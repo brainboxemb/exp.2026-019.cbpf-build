@@ -1,5 +1,5 @@
 """Repository-local command entry point."""
 
-from ci.src.cli import main
+from .ci_tools.cli import main
 
 raise SystemExit(main())

@@ -1,6 +1,6 @@
 # Engineering agreements
 
-- Keep CI implementation directly in ci/src/ with functional subpackages. Do not introduce ci/src/cbpf_ci or any additional wrapper package directory. Keep tests, features and docs alongside src/ inside ci/. Only the minimal Python command entry point belongs at ci/ root.
+- Keep CI implementation in the generic Python package ci/ci_tools/ with functional subpackages. Use the standard flat setuptools layout. Keep tests, features and docs alongside ci_tools/ inside ci/. Do not use the product-specific cbpf_ci package name. Only the minimal repository-local command entry point belongs at ci/ root.
 - Keep the root library separately buildable/testable.
 - Use native tools and a small process interface; test actual planning/execution with stubs and mocks. Keep actual runner integration separate.
 - Keep task logs, timing and result evidence, including failures.

@@ -1,6 +1,6 @@
 """Small explicit project policy, not a generic build configuration language."""
 
-from ci.src.model import Task
+from ..model import Task
 
 CI_TASKS = (Task.CI_BUILD, Task.CI_UNIT, Task.CI_BDD)
 LIBRARY_TASKS = (Task.LIBRARY_BUILD, Task.LIBRARY_TEST)

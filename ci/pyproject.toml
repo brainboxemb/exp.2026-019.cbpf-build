@@ -3,19 +3,19 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "cbpf-ci"
+name = "ci-tools"
 version = "0.1.0"
 description = "Repository-local build tooling experiment"
 requires-python = ">=3.12"
 dependencies = []
 
 [project.scripts]
-cbpf-ci = "ci.src.cli:main"
+ci-tools = "ci_tools.cli:main"
 
-[tool.setuptools]
-# Keep implementation in src/ and a minimal package entry point at ci/.
-packages = ["ci", "ci.src", "ci.src.planning", "ci.src.execution", "ci.src.adapters", "ci.src.reporting"]
-package-dir = {ci = "."}
+[tool.setuptools.packages.find]
+# Standard flat package layout; exclude tests and project files from wheels.
+where = ["."]
+include = ["ci_tools", "ci_tools.*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
