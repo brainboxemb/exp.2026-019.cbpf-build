@@ -13,6 +13,6 @@ python -m ci merge 1 --repo brainboxemb/exp.2026-019.cbpf-build --dry-run
 python -m ci merge 1 --repo brainboxemb/exp.2026-019.cbpf-build
 ```
 
-The command selects the method, checks PR state and the named CI job, binds the API merge to the observed head SHA, and retains a decision/result log. Dry-run performs no write. It never uses admin bypass or deletes branches.
+The command selects the method, checks PR state and the named CI job, binds the API merge to the observed head SHA, and retains a decision/result log. Dry-run performs no write. It never uses admin bypass or deletes branches. Branch deletion is a separate [cleanup command](branch-cleanup.md).
 
 This is a repository-local command, not server-side enforcement: other GitHub clients can bypass it without rulesets. The expected head guard does not lock the target branch. Native GitHub protections, if configured later, remain authoritative. There is no automatic promotion.

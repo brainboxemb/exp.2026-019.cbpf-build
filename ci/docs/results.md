@@ -48,3 +48,7 @@ Read from the actual GitHub Actions run and job API metadata (attempt 1). Second
 | 50674416205 | two-worker full | 6 | 13 | 19 | 4.748 |
 
 Native setup, queue/scheduling and artifact overhead dominate these tiny fixture workloads. Different samples are not a controlled performance comparison. The new timing command saves exact attempt/job/step evidence after completion. Its mocked API tests verify timestamp calculations and missing intervals; the native API fields were independently inspected for the five observed runs.
+
+## Branch cleanup candidate
+
+The live repository inventory before this change contained DEV, MAIN and seven merged topic branches. Every topic head matched the corresponding merged DEV PR. No open PR existed at inspection time. The cleanup policy therefore has seven initial candidates; no remote deletion was performed. The candidate adds tests for exact-head matching, protected and active branches, complete pagination, read-only preview and a real Git lease against a local bare repository. Build verification is pending.

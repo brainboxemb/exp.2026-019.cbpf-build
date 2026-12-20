@@ -19,8 +19,11 @@ from .reporting.recorder import RunRecorder
 
 
 def main() -> int:
-    """Dispatch the repository-local build, setup, merge and timing commands."""
+    """Dispatch the repository-local build, setup and repository maintenance commands."""
     command = sys.argv[1:2]
+    if command == ["cleanup"]:
+        from .adapters.cleanup import cleanup_cli
+        return cleanup_cli(sys.argv[2:])
     if command == ["timing"]:
         from .reporting.hosted import timing_cli
         return timing_cli(sys.argv[2:])
