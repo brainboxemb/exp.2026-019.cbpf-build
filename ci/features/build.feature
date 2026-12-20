@@ -13,7 +13,7 @@ Feature: Repository-local build behavior
     And the build passes
 
   Scenario: Infrastructure changes require both packages
-    Given the changed path is ci/model.py
+    Given the changed path is ci/src/model.py
     When the build is executed
     Then the executed tasks are ci-build, ci-unit, ci-bdd, library-build, library-test
     And the build passes

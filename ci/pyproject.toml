@@ -10,11 +10,11 @@ requires-python = ">=3.12"
 dependencies = []
 
 [project.scripts]
-cbpf-ci = "ci.cli:main"
+cbpf-ci = "ci.src.cli:main"
 
 [tool.setuptools]
-# ci/ is both the package root and the repository-local project directory.
-packages = ["ci", "ci.planning", "ci.execution", "ci.adapters", "ci.reporting"]
+# Keep implementation in src/ and a minimal package entry point at ci/.
+packages = ["ci", "ci.src", "ci.src.planning", "ci.src.execution", "ci.src.adapters", "ci.src.reporting"]
 package-dir = {ci = "."}
 
 [tool.pytest.ini_options]

@@ -4,7 +4,7 @@ import subprocess
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 
-from ci.model import Task
+from ci.src.model import Task
 
 
 class SubprocessRunner:

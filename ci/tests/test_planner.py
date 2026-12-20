@@ -1,7 +1,7 @@
 import pytest
-from ci.model import BuildRequest, Scope, Task
-from ci.planning.planner import plan
-from ci.planning.policy import CI_TASKS, LIBRARY_TASKS, merge_method
+from ci.src.model import BuildRequest, Scope, Task
+from ci.src.planning.planner import plan
+from ci.src.planning.policy import CI_TASKS, LIBRARY_TASKS, merge_method
 
 
 @pytest.mark.parametrize("scope, paths, expected", [
@@ -9,7 +9,7 @@ from ci.planning.policy import CI_TASKS, LIBRARY_TASKS, merge_method
     (Scope.CI, (), CI_TASKS),
     (Scope.LIBRARY, (), LIBRARY_TASKS),
     (Scope.CHANGED, ("src/demo_library/__init__.py",), LIBRARY_TASKS),
-    (Scope.CHANGED, ("ci/model.py",), tuple(Task)),
+    (Scope.CHANGED, ("ci/src/model.py",), tuple(Task)),
     (Scope.CHANGED, ("README.md",), ()),
     (Scope.CHANGED, ("unknown",), tuple(Task)),
     (Scope.CHANGED, ("tests/test_library.py", "src/a.py"), LIBRARY_TASKS),

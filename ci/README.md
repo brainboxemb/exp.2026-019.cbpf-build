@@ -11,7 +11,7 @@ python -m ci --scope library
 python -m ci --scope all
 ```
 
-The CI package has no runtime dependencies. The directory ci/ is itself the Python package; no additional src or package directory is necessary. The consuming library is at the repository root. Both produce actual wheels; tests run against source in this first experiment.
+The CI package has no runtime dependencies. Implementation files are directly under `ci/src/`, grouped into subpackages. The two small files `ci/__init__.py` and `ci/__main__.py` retain the repository-root `python -m ci` command. No extra named package directory exists under `src/`. The consuming library is at the repository root. Both produce actual wheels; tests run against source in this first experiment.
 
 `--scope changed --changed src/example.py` exercises explicit selection. Automatic Git event/diff selection is not connected yet. Hosted PR and push builds intentionally use all checks for the baseline.
 
@@ -25,7 +25,7 @@ BuildRequest → planner → BuildPlan → executor → TaskRunner
                                 RunRecorder
 ```
 
-`planning/` selects tasks, `execution/` runs dependencies, `adapters/` owns external process calls, and `reporting/` owns evidence. Native Python tools build wheels and run tests. There is no custom test runner.
+Under `ci/src/`, `planning/` selects tasks, `execution/` runs dependencies, `adapters/` owns external process calls, and `reporting/` owns evidence. Native Python tools build wheels and run tests. There is no custom test runner.
 
 Unit tests exercise planner, merge route, mock failure and real process adapter. Behave drives the same planner/executor with a process stub. Test failure does not suppress independent checks; dependent checks are blocked. The initial scheduler is sequential to establish a correct baseline.
 

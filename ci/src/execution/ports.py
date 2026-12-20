@@ -2,7 +2,7 @@
 
 from pathlib import Path
 from typing import Protocol
-from ci.model import Task
+from ci.src.model import Task
 
 
 class TaskRunner(Protocol):

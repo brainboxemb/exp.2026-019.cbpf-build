@@ -7,8 +7,8 @@ from pathlib import Path
 from time import perf_counter
 from uuid import uuid4
 
-from ci.planning.policy import merge_method
-from ci.reporting.recorder import RunRecorder
+from ci.src.planning.policy import merge_method
+from ci.src.reporting.recorder import RunRecorder
 
 
 def gh_json(*args: str) -> dict:

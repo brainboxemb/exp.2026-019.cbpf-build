@@ -6,7 +6,7 @@ from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
 
-from ci.model import BuildPlan, BuildRequest, BuildResult, Task
+from ci.src.model import BuildPlan, BuildRequest, BuildResult, Task
 
 LOGGER = logging.getLogger("ci")
 

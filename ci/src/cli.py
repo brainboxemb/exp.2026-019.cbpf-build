@@ -9,28 +9,28 @@ from pathlib import Path
 from time import perf_counter
 from uuid import uuid4
 
-from ci.adapters.process import SubprocessRunner
-from ci.adapters.project import commands
-from ci.execution.executor import execute
-from ci.model import BuildRequest, Scope
-from ci.planning.planner import plan
-from ci.reporting.recorder import RunRecorder
+from ci.src.adapters.process import SubprocessRunner
+from ci.src.adapters.project import commands
+from ci.src.execution.executor import execute
+from ci.src.model import BuildRequest, Scope
+from ci.src.planning.planner import plan
+from ci.src.reporting.recorder import RunRecorder
 
 
 def main() -> int:
     """Dispatch the repository-local build, setup and merge commands."""
     command = sys.argv[1:2]
     if command == ["merge"]:
-        from ci.adapters.github import merge_cli
+        from ci.src.adapters.github import merge_cli
         return merge_cli(sys.argv[2:])
     if command == ["prepare"]:
-        from ci.adapters.project import prepare
+        from ci.src.adapters.project import prepare
         parser = argparse.ArgumentParser(description="Install pinned build tools.")
         parser.add_argument("--output", type=Path, required=True)
         args = parser.parse_args(sys.argv[2:])
         return prepare(Path.cwd(), args.output)
     if command == ["check-route"]:
-        from ci.planning.policy import merge_method
+        from ci.src.planning.policy import merge_method
         try:
             print(merge_method(os.environ["SOURCE"], os.environ["TARGET"],
                                same_repository=os.environ["SAME_REPO"] == "true"))

@@ -5,8 +5,8 @@ import sys
 from time import perf_counter
 from pathlib import Path
 
-from ci.model import Task
-from ci.adapters.process import run_process
+from ci.src.model import Task
+from ci.src.adapters.process import run_process
 
 
 def commands(output: Path) -> dict[Task, tuple[str, ...]]:

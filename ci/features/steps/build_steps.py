@@ -5,10 +5,10 @@ from tempfile import TemporaryDirectory
 
 from behave import given, when, then
 
-from ci.execution.executor import execute
-from ci.model import BuildRequest, Scope, Status, Task
-from ci.planning.planner import plan
-from ci.reporting.recorder import RunRecorder
+from ci.src.execution.executor import execute
+from ci.src.model import BuildRequest, Scope, Status, Task
+from ci.src.planning.planner import plan
+from ci.src.reporting.recorder import RunRecorder
 
 
 class ProcessStub:
