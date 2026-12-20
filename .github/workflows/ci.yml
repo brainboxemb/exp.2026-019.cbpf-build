@@ -53,18 +53,16 @@ jobs:
           SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
         run: python -m ci check-route
 
-      # Install the pinned tools; record installation output, time and exit code.
-      - name: Prepare build tools
-        run: python -m ci prepare --output ci/_output
-
-      # Execute the local entry point; no task selection or test logic in YAML.
+      # Python selects work before installing dependencies. An empty plan
+      # does not invoke pip or any build/test process. Setup evidence is
+      # retained with the selected run, including installation failures.
       - name: Execute repository-local build
         env:
           SCOPE: ${{ inputs.scope || 'auto' }}
           # Python validates these revisions against the actual checkout.
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: python -m ci --scope "$SCOPE" --output ci/_output/run
+        run: python -m ci --scope "$SCOPE" --prepare --output ci/_output/run
 
       # Retain evidence even when a build or test fails. Keep attempts distinct.
       - name: Retain logs, timing, tests and wheels
