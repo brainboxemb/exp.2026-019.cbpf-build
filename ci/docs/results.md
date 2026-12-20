@@ -33,4 +33,18 @@ This change updates only this experiment results document. It exercises the real
 
 ## Parallel execution candidate
 
-The initial baseline was sequential. Use the standard ThreadPoolExecutor for two independent tests on one runner, retaining exact start/end events and separate logs. The default local reference remains one worker; the hosted workflow uses two. Unit tests synchronize two tasks using a barrier rather than relying on arbitrary sleep durations. This proves overlap and failure propagation, not a particular performance improvement. Compare actual hosted timings after verification.
+The initial baseline was sequential. Use the standard ThreadPoolExecutor for two independent tests on one runner, retaining exact start/end events and separate logs. The default local reference remains one worker; the hosted workflow uses two. Unit tests synchronize two tasks using a barrier rather than relying on arbitrary sleep durations. This proves overlap and failure propagation, not a particular performance improvement. [Run 50674416205](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50674416205) passed 35 infrastructure pytest tests, six Behave scenarios and six library tests. Unit and Behave processes both started at 20:14:07.268 UTC; the library build started only after both completed. Setup took 2.971 s, total CLI 4.748 s. Permanent DEV [run 50674497173](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50674497173) passed. This proves overlap, not a statistically controlled speedup.
+
+## End-to-end hosted timings
+
+Read from the actual GitHub Actions run and job API metadata (attempt 1). Seconds are rounded by the provider. CLI times are measured with the monotonic timer.
+
+| Run | Case | Attempt to first job | Job duration | Attempt to job completion | CLI |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 50673329567 | initial full | 6 | 10 | 16 | 1.295 (setup separate) |
+| 50674012095 | full, integrated setup | 7 | 12 | 19 | 6.186 |
+| 50674127232 | docs only | 7 | 9 | 16 | 0.006 |
+| 50674232171 | library only | 7 | 10 | 17 | 4.352 |
+| 50674416205 | two-worker full | 6 | 13 | 19 | 4.748 |
+
+Native setup, queue/scheduling and artifact overhead dominate these tiny fixture workloads. Different samples are not a controlled performance comparison. The new timing command saves exact attempt/job/step evidence after completion. Its mocked API tests verify timestamp calculations and missing intervals; the native API fields were independently inspected for the five observed runs.
