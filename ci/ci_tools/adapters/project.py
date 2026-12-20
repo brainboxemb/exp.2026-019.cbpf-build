@@ -1,0 +1,41 @@
+"""Real native commands for this repository's two Python packages."""
+
+import json
+import sys
+from time import perf_counter
+from pathlib import Path
+
+from ..model import Task
+from ..adapters.process import run_process
+
+
+def commands(output: Path) -> dict[Task, tuple[str, ...]]:
+    """Build real wheels and test both source packages."""
+    python = sys.executable
+    return {
+        Task.CI_BUILD: (python, "-m", "build", "--wheel", "--no-isolation",
+                        "--outdir", str(output / "wheels/ci"), "ci"),
+        Task.CI_UNIT: (python, "-m", "pytest", "-q", "-c", "ci/pyproject.toml", "ci/tests",
+                       "--junitxml", str(output / "ci-unit.xml")),
+        Task.CI_BDD: (python, "-m", "behave", "ci/features", "--junit",
+                      "--junit-directory", str(output / "bdd")),
+        Task.LIBRARY_BUILD: (python, "-m", "build", "--wheel", "--no-isolation",
+                             "--outdir", str(output / "wheels/library"), "."),
+        Task.LIBRARY_TEST: (python, "-m", "pytest", "-q", "tests",
+                            "--junitxml", str(output / "library-test.xml")),
+    }
+
+
+def prepare(root: Path, output: Path) -> int:
+    """Install pinned build tools; preserve setup time and exit code."""
+    output.mkdir(parents=True, exist_ok=True)
+    start = perf_counter()
+    code = 1
+    try:
+        code = run_process(root, (sys.executable, "-m", "pip", "install",
+                           "-r", "ci/requirements-dev.txt"), output / "setup.log")
+        return code
+    finally:
+        (output / "setup.json").write_text(json.dumps({
+            "duration_s": perf_counter() - start, "exit_code": code,
+        }, indent=2) + "\n", encoding="utf-8")

@@ -1,0 +1,66 @@
+"""Explicit PR merge using the shared route policy and authenticated gh CLI."""
+
+import argparse
+import json
+import subprocess
+from pathlib import Path
+from time import perf_counter
+from uuid import uuid4
+
+from ..planning.policy import merge_method
+from ..reporting.recorder import RunRecorder
+
+
+def gh_json(*args: str) -> dict:
+    """Execute a GitHub read or write and return its actual response."""
+    return json.loads(subprocess.run(
+        ["gh", *args], check=True, capture_output=True, text=True
+    ).stdout)
+
+
+def merge_pr(repository: str, number: int, recorder: RunRecorder, *, dry_run: bool) -> dict:
+    """Inspect one PR; reject unverified work and bind the merge to its head."""
+    pr = gh_json("pr", "view", str(number), "--repo", repository, "--json",
+                 "number,headRefName,baseRefName,headRefOid,isCrossRepository,state,isDraft,mergeable,statusCheckRollup")
+    method = merge_method(pr["headRefName"], pr["baseRefName"],
+                          same_repository=not pr["isCrossRepository"])
+    if pr["number"] != number or pr["state"] != "OPEN" or pr["isDraft"] or pr["mergeable"] != "MERGEABLE":
+        raise ValueError("PR must be open, ready and mergeable.")
+    checks = [c for c in pr["statusCheckRollup"] if c.get("name") == "Build and test"
+              and c.get("workflowName") == "CI"]
+    if not checks or any(c.get("status") != "COMPLETED" or c.get("conclusion") != "SUCCESS" for c in checks):
+        raise ValueError("CI / Build and test must be successful.")
+    decision = {"number": number, "method": method, "head_sha": pr["headRefOid"]}
+    recorder.event("merge_planned", **decision)
+    if dry_run:
+        return decision
+    response = gh_json("api", "--method", "PUT", f"repos/{repository}/pulls/{number}/merge",
+                       "-f", f"sha={decision['head_sha']}", "-f", f"merge_method={method}")
+    if response.get("merged") is not True:
+        raise ValueError(response.get("message", "GitHub refused the merge."))
+    return {**decision, "merge_sha": response["sha"]}
+
+
+def merge_cli(argv: list[str]) -> int:
+    """Merge a named PR only when explicitly requested; retain local evidence."""
+    parser = argparse.ArgumentParser(description=__doc__, prog="python -m ci merge")
+    parser.add_argument("number", type=int)
+    parser.add_argument("--repo", required=True, metavar="OWNER/REPO")
+    parser.add_argument("--dry-run", action="store_true")
+    args = parser.parse_args(argv)
+    if args.number < 1:
+        parser.error("PR number must be positive.")
+    recorder = RunRecorder(Path("ci/_output") / ("merge-" + uuid4().hex))
+    start = perf_counter()
+    evidence = {"repository": args.repo, "number": args.number, "dry_run": args.dry_run}
+    recorder.event("merge_requested", **evidence)
+    try:
+        evidence.update(merge_pr(args.repo, args.number, recorder, dry_run=args.dry_run))
+        evidence["status"] = "planned" if args.dry_run else "merged"
+    except (ValueError, KeyError, OSError, subprocess.CalledProcessError) as exc:
+        evidence.update(status="failed", error=str(exc))
+    evidence["duration_s"] = perf_counter() - start
+    (recorder.output / "merge.json").write_text(json.dumps(evidence, indent=2) + "\n", encoding="utf-8")
+    recorder.event("merge_finished", **evidence)
+    print(json.dumps(evidence, indent=2))
+    return int(evidence["status"] == "failed")

@@ -1,3 +1,5 @@
 # EXP 019 — CBPF build environment
 
-A small, self-contained experiment in building and testing repository-local CI tooling. The implementation and its tests live under `ci/`; the root represents the consuming project. No external test repository is required.
+The root is a small consuming Python library. The repository-local build infrastructure lives entirely in [ci/](ci/README.md). Both packages are built and tested independently. The experiment has no CAD runtime or external test repository.
+
+Development: topic branch → squash PR to DEV → merge-commit PR from DEV to MAIN. See [merge policy](ci/docs/merge-policy.md).
