@@ -20,13 +20,13 @@ class RunRecorder:
         self._event_lock = Lock()
         self.output.mkdir(parents=True, exist_ok=False)
 
-    def event(self, name: str, **fields: object) -> None:
+    def event(self, event_name: str, **fields: object) -> None:
         """Append a UTC timestamped event immediately."""
         with self._event_lock:
-            record = {"time": datetime.now(timezone.utc).isoformat(), "event": name, **fields}
+            record = {"time": datetime.now(timezone.utc).isoformat(), "event": event_name, **fields}
             with (self.output / "events.jsonl").open("a", encoding="utf-8") as file:
                 file.write(json.dumps(record) + "\n")
-            LOGGER.info("%s %s", name, fields)
+            LOGGER.info("%s %s", event_name, fields)
 
     def task_log(self, task: Task) -> Path:
         return self.output / f"{task.value}.log"
