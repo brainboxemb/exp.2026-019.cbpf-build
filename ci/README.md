@@ -40,3 +40,7 @@ python -m ci timing 50674416205 --repo brainboxemb/exp.2026-019.cbpf-build
 This reads native API timestamps and writes hosted-<run>-<attempt>.json. No additional CI job or service is required. Attempt-to-first-job is a scheduling-delay proxy, not a separately measured runner queue. Native metadata has second-level resolution; internal task timing retains subsecond precision.
 
 The workflow contains comments and delegates preparation, route validation and builds to the same Python entry point. See [merge policy](docs/merge-policy.md) for the explicit merge command. No performance claim until real measurements are available.
+
+## Repository maintenance
+
+Use `python -m ci cleanup --repo OWNER/REPO` to preview merged topic branches. Add `--apply` only when deletion is intended. See [branch cleanup](docs/branch-cleanup.md).
