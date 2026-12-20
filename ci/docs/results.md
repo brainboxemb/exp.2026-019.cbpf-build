@@ -25,4 +25,12 @@ These are measured task durations from the run log, not total GitHub turnaround.
 
 ## Hosted documentation-only selection
 
-This change updates only this experiment results document. It exercises the real GitHub DEV PR path: no build tools should be installed and no software tasks should execute. Checkout, Python setup and evidence upload remain necessary. Record the observed results after the run.
+This change updates only this experiment results document. It exercises the real GitHub DEV PR path: no build tools should be installed and no software tasks should execute. Checkout, Python setup and evidence upload remain necessary. [Run 50674127232](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50674127232) confirmed an empty plan, zero setup and zero task starts; CLI time was 0.00592 s. Evidence artifact: 968 bytes. The docs PR was squash-merged.
+
+## Hosted library-only selection
+
+[Run 50674232171](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50674232171) selected only library-build and library-test. Six library tests passed. Preparation took 3.435 s; total CLI time including preparation was 4.352 s. Evidence artifact: 5,075 bytes. The PR was squash-merged.
+
+## Parallel execution candidate
+
+The initial baseline was sequential. Use the standard ThreadPoolExecutor for two independent tests on one runner, retaining exact start/end events and separate logs. The default local reference remains one worker; the hosted workflow uses two. Unit tests synchronize two tasks using a barrier rather than relying on arbitrary sleep durations. This proves overlap and failure propagation, not a particular performance improvement. Compare actual hosted timings after verification.

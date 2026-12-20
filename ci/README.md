@@ -27,7 +27,7 @@ BuildRequest → planner → BuildPlan → executor → TaskRunner
 
 Under `ci/ci_tools/`, `planning/` selects tasks, `execution/` runs dependencies, `adapters/` owns external process calls, and `reporting/` owns evidence. Native Python tools build wheels and run tests. There is no custom test runner.
 
-Unit tests exercise planner, merge route, mock failure and real process adapter. Behave drives the same planner/executor with a process stub. Test failure does not suppress independent checks; dependent checks are blocked. The initial scheduler is sequential to establish a correct baseline.
+Unit tests exercise planner, merge route, mock failure and real process adapter. Behave drives the same planner/executor with a process stub. Test failure does not suppress independent checks; dependent checks are blocked. The same executor supports one worker (sequential reference) or two workers (hosted default). Only dependency-ready tasks overlap. For example, CI unit tests and Behave run together after the CI wheel build; both must finish successfully before the library build. Use `--workers 1` or `--workers 2` for comparison. Each task has its own log; console output includes task names.
 
 ## Evidence
 

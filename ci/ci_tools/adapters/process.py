@@ -16,10 +16,10 @@ class SubprocessRunner:
 
     def run(self, task: Task, log: Path) -> int:
         """Preserve both output streams and the original exit code."""
-        return run_process(self.root, self.commands[task], log)
+        return run_process(self.root, self.commands[task], log, label=task.value)
 
 
-def run_process(root: Path, command: Sequence[str], log: Path) -> int:
+def run_process(root: Path, command: Sequence[str], log: Path, *, label: str = "setup") -> int:
     """Stream a native command to the console and a retained log."""
     with log.open("w", encoding="utf-8") as output:
         output.write(f"Command: {command!r}\nWorking directory: {root}\n\n")
@@ -32,7 +32,7 @@ def run_process(root: Path, command: Sequence[str], log: Path) -> int:
                 for line in process.stdout:
                     output.write(line)
                     output.flush()
-                    print(line, end="", flush=True)
+                    print(f"[{label}] {line}", end="", flush=True)
                 return process.wait()
         except OSError as exc:
             output.write(f"Process start/execution failed: {exc}\n")

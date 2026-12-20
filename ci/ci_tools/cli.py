@@ -48,9 +48,13 @@ def build_main(argv: list[str]) -> int:
     parser.add_argument("--changed", action="append", default=[], metavar="PATH")
     parser.add_argument("--root", type=Path, default=Path.cwd())
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--workers", type=int, default=1,
+                        help="Maximum concurrent independent tasks (default: 1).")
     parser.add_argument("--prepare", action="store_true",
                         help="Install build tools only after selecting nonempty work.")
     args = parser.parse_args(argv)
+    if args.workers < 1:
+        parser.error("--workers must be positive")
     if args.scope != Scope.CHANGED and args.changed:
         parser.error("--changed requires --scope changed")
     root = args.root.resolve()
@@ -61,7 +65,8 @@ def build_main(argv: list[str]) -> int:
     revision = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, capture_output=True,
                               text=True, check=True).stdout.strip()
     metadata = {"revision": revision, "run_id": os.getenv("GITHUB_RUN_ID", "local"),
-                "run_attempt": os.getenv("GITHUB_RUN_ATTEMPT", "local")}
+                "run_attempt": os.getenv("GITHUB_RUN_ATTEMPT", "local"),
+                "workers": str(args.workers)}
     recorder.event("run_started", requested_scope=args.scope, **metadata)
     planning_start = perf_counter()
     if args.scope == "auto":
@@ -95,7 +100,8 @@ def build_main(argv: list[str]) -> int:
         result = BuildResult(tuple(TaskResult(task, Status.BLOCKED, 0.0,
                             reason="Build tool preparation failed") for task in selected.tasks))
     else:
-        result = execute(selected, SubprocessRunner(root, commands(output)), recorder)
+        result = execute(selected, SubprocessRunner(root, commands(output)), recorder,
+                         workers=args.workers)
     execution_s = perf_counter() - execution_start
     recorder.finish(request, selected, result, planning_s, execution_s,
                     perf_counter() - start, metadata, setup_s=setup_s)

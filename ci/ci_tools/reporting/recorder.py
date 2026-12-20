@@ -5,6 +5,7 @@ import logging
 from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
+from threading import Lock
 
 from ..model import BuildPlan, BuildRequest, BuildResult, Task
 
@@ -16,14 +17,16 @@ class RunRecorder:
 
     def __init__(self, output: Path) -> None:
         self.output = output
+        self._event_lock = Lock()
         self.output.mkdir(parents=True, exist_ok=False)
 
     def event(self, name: str, **fields: object) -> None:
         """Append a UTC timestamped event immediately."""
-        record = {"time": datetime.now(timezone.utc).isoformat(), "event": name, **fields}
-        with (self.output / "events.jsonl").open("a", encoding="utf-8") as file:
-            file.write(json.dumps(record) + "\n")
-        LOGGER.info("%s %s", name, fields)
+        with self._event_lock:
+            record = {"time": datetime.now(timezone.utc).isoformat(), "event": name, **fields}
+            with (self.output / "events.jsonl").open("a", encoding="utf-8") as file:
+                file.write(json.dumps(record) + "\n")
+            LOGGER.info("%s %s", name, fields)
 
     def task_log(self, task: Task) -> Path:
         return self.output / f"{task.value}.log"

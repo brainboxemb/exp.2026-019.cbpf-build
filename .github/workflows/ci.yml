@@ -19,6 +19,11 @@ on:
         type: choice
         options: [all, ci, library]
         default: all
+      workers:
+        description: Concurrent independent tasks (1 = sequential baseline)
+        type: choice
+        options: ['1', '2']
+        default: '2'
 
 # CI cannot merge PRs, push commits or publish anything.
 permissions:
@@ -59,10 +64,11 @@ jobs:
       - name: Execute repository-local build
         env:
           SCOPE: ${{ inputs.scope || 'auto' }}
+          WORKERS: ${{ inputs.workers || '2' }}
           # Python validates these revisions against the actual checkout.
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: python -m ci --scope "$SCOPE" --prepare --output ci/_output/run
+        run: python -m ci --scope "$SCOPE" --prepare --workers "$WORKERS" --output ci/_output/run
 
       # Retain evidence even when a build or test fails. Keep attempts distinct.
       - name: Retain logs, timing, tests and wheels
