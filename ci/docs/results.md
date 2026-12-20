@@ -51,4 +51,8 @@ Native setup, queue/scheduling and artifact overhead dominate these tiny fixture
 
 ## Branch cleanup candidate
 
-The live repository inventory before this change contained DEV, MAIN and seven merged topic branches. Every topic head matched the corresponding merged DEV PR. No open PR existed at inspection time. The cleanup policy therefore has seven initial candidates; no remote deletion was performed. The candidate adds tests for exact-head matching, protected and active branches, complete pagination, read-only preview and a real Git lease against a local bare repository. Build verification is pending.
+The live repository inventory before this change contained DEV, MAIN and seven merged topic branches. Every topic head matched the corresponding merged DEV PR. No open PR existed at inspection time. The cleanup policy therefore has seven initial candidates; no remote deletion was performed. The candidate adds tests for exact-head matching, protected and active branches, complete pagination, read-only preview and a real Git lease against a local bare repository. [Run 50675155926](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50675155926) caught an event-field name collision; corrected [run 50675226526](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50675226526) passed 53 pytest tests, six Behave scenarios and six library tests. The native Git lease test passed and permanent DEV [run 50675309175](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50675309175) succeeded. No remote branches were deleted.
+
+## Reuse candidate
+
+Record the actual wheel manifest and allow explicit local staging of a trusted successful full build without rebuilding. Test refusal of stale, failed, partial and corrupted output. The promotion PR will exercise the stage command on actual built wheels. Verification pending.

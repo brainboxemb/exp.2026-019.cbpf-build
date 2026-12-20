@@ -1,0 +1,21 @@
+"""Describe and verify the actual wheel files produced by a build."""
+
+import hashlib
+from pathlib import Path
+
+
+def fingerprint(file: Path) -> dict:
+    """Return file size and SHA-256 without loading the complete wheel."""
+    with file.open("rb") as stream:
+        return {"size": file.stat().st_size,
+                "sha256": hashlib.file_digest(stream, "sha256").hexdigest()}
+
+
+def wheel_manifest(output: Path) -> dict[str, dict]:
+    """Inventory the two package output locations, not arbitrary build files."""
+    return {
+        file.relative_to(output).as_posix(): fingerprint(file)
+        for group in ("ci", "library")
+        for file in sorted((output / "wheels" / group).glob("*.whl"))
+        if file.is_file() and not file.is_symlink()
+    }

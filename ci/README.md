@@ -44,3 +44,7 @@ The workflow contains comments and delegates preparation, route validation and b
 ## Repository maintenance
 
 Use `python -m ci cleanup --repo OWNER/REPO` to preview merged topic branches. Add `--apply` only when deletion is intended. See [branch cleanup](docs/branch-cleanup.md).
+
+## Reuse a completed build
+
+Use `python -m ci stage --source RUN_DIR --revision COMMIT_SHA --output NEW_DIR` to stage the two verified wheels without invoking a build tool. See [artifact reuse](docs/artifact-reuse.md).

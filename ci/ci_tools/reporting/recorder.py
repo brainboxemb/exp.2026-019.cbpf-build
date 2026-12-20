@@ -8,6 +8,7 @@ from pathlib import Path
 from threading import Lock
 
 from ..model import BuildPlan, BuildRequest, BuildResult, Task
+from .artifacts import wheel_manifest
 
 LOGGER = logging.getLogger("ci")
 
@@ -42,6 +43,7 @@ class RunRecorder:
             "passed": result.passed,
             "timing_s": {"planning": planning_s, "setup": setup_s, "execution": execution_s, "total": total_s},
             "results": [asdict(task) for task in result.tasks],
+            "wheels": wheel_manifest(self.output),
         }
         (self.output / "run.json").write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
         self.event("run_finished", passed=result.passed, duration_s=total_s)

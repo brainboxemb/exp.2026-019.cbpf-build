@@ -70,6 +70,12 @@ jobs:
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: python -m ci --scope "$SCOPE" --prepare --workers "$WORKERS" --output ci/_output/run
 
+      # Promotion smoke: stage the successful full-build wheels without
+      # rebuilding or publishing externally. Run only on DEV -> MAIN PRs.
+      - name: Verify reusable promotion output
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        run: python -m ci stage --source ci/_output/run --revision "$GITHUB_SHA" --output ci/_output/staged
+
       # Retain evidence even when a build or test fails. Keep attempts distinct.
       - name: Retain logs, timing, tests and wheels
         if: always()

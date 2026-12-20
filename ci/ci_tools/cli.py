@@ -21,6 +21,9 @@ from .reporting.recorder import RunRecorder
 def main() -> int:
     """Dispatch the repository-local build, setup and repository maintenance commands."""
     command = sys.argv[1:2]
+    if command == ["stage"]:
+        from .adapters.stage import stage_cli
+        return stage_cli(sys.argv[2:])
     if command == ["cleanup"]:
         from .adapters.cleanup import cleanup_cli
         return cleanup_cli(sys.argv[2:])
@@ -70,7 +73,9 @@ def build_main(argv: list[str]) -> int:
     recorder = RunRecorder(output)
     revision = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, capture_output=True,
                               text=True, check=True).stdout.strip()
-    metadata = {"revision": revision, "run_id": os.getenv("GITHUB_RUN_ID", "local"),
+    changes = subprocess.run(["git", "status", "--porcelain", "--untracked-files=normal"],
+                             cwd=root, capture_output=True, text=True, check=True).stdout
+    metadata = {"revision": revision, "source_state": "dirty" if changes.strip() else "clean", "run_id": os.getenv("GITHUB_RUN_ID", "local"),
                 "run_attempt": os.getenv("GITHUB_RUN_ATTEMPT", "local"),
                 "workers": str(args.workers)}
     recorder.event("run_started", requested_scope=args.scope, **metadata)
