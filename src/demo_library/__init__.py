@@ -1,7 +1,13 @@
 """Small consumer fixture, not the CBPF implementation."""
 
+from math import isfinite
+
+
 def volume(x: float, y: float, z: float) -> float:
-    """Calculate the volume of a box in cubic millimetres."""
-    if min(x, y, z) <= 0:
-        raise ValueError("Dimensions must be positive.")
+    """Calculate the volume of a box in cubic millimetres.
+
+    Dimensions must be finite and strictly positive.
+    """
+    if not all(isfinite(dimension) and dimension > 0 for dimension in (x, y, z)):
+        raise ValueError("Dimensions must be finite and positive.")
     return x * y * z
