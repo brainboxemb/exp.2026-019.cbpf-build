@@ -55,4 +55,8 @@ The live repository inventory before this change contained DEV, MAIN and seven m
 
 ## Reuse candidate
 
-Record the actual wheel manifest and allow explicit local staging of a trusted successful full build without rebuilding. Test refusal of stale, failed, partial and corrupted output. The promotion PR will exercise the stage command on actual built wheels. Verification pending.
+Record the actual wheel manifest and allow explicit local staging of a trusted successful full build without rebuilding. Test refusal of stale, failed, partial and corrupted output. [Run 50675490937](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50675490937) passed 62 infrastructure pytest tests, six Behave scenarios and six library tests. Permanent DEV [run 50675559242](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50675559242) passed. Promotion [run 50675611454](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50675611454) verified actual wheel staging in 0.00174 s with identical hashes. PR #10 merged with two parents (previous MAIN and DEV); permanent MAIN [run 50675672909](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50675672909) passed. No external publication took place.
+
+## Controlled performance comparison
+
+The next comparison uses three pairs of identical full workloads in one prepared runner, retaining all run reports. One additional read-only hosted cleanup preview exercises the real GitHub adapter. Results pending.

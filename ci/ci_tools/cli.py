@@ -21,6 +21,9 @@ from .reporting.recorder import RunRecorder
 def main() -> int:
     """Dispatch the repository-local build, setup and repository maintenance commands."""
     command = sys.argv[1:2]
+    if command == ["benchmark"]:
+        from .execution.benchmark import benchmark_cli
+        return benchmark_cli(sys.argv[2:], build_main)
     if command == ["stage"]:
         from .adapters.stage import stage_cli
         return stage_cli(sys.argv[2:])
