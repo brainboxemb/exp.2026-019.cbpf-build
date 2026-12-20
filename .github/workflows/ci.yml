@@ -32,8 +32,6 @@ on:
 # CI cannot merge PRs, push commits or publish anything.
 permissions:
   contents: read
-  # Temporary read permission for the one-off cleanup preview experiment.
-  pull-requests: read
 
 jobs:
   build:
@@ -82,19 +80,11 @@ jobs:
         if: github.event_name == 'pull_request' && github.base_ref == 'main'
         run: python -m ci stage --source ci/_output/run --revision "$GITHUB_SHA" --output ci/_output/staged
 
-      # Optional controlled performance comparison. The first experiment PR
-      # runs it once automatically; this temporary branch condition is removed
-      # before integration. Normal builds must not benchmark repeatedly.
+      # Manual performance experiment only: ordinary PR and push builds
+      # never repeat the workload. Dependencies were prepared by the build.
       - name: Compare one and two workers
-        if: inputs.benchmark || (github.event_name == 'pull_request' && github.head_ref == 'feature/benchmark')
+        if: github.event_name == 'workflow_dispatch' && inputs.benchmark
         run: python -m ci benchmark --repeat 3 --output ci/_output/benchmark
-
-      # One-off read-only check of the actual GitHub cleanup inventory.
-      - name: Verify live branch cleanup preview
-        if: github.event_name == 'pull_request' && github.head_ref == 'feature/benchmark'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python -m ci cleanup --repo "$GITHUB_REPOSITORY"
 
       # Retain evidence even when a build or test fails. Keep attempts distinct.
       - name: Retain logs, timing, tests and wheels

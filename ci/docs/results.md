@@ -59,4 +59,13 @@ Record the actual wheel manifest and allow explicit local staging of a trusted s
 
 ## Controlled performance comparison
 
-The next comparison uses three pairs of identical full workloads in one prepared runner, retaining all run reports. One additional read-only hosted cleanup preview exercises the real GitHub adapter. Results pending.
+[Run 50675881805](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50675881805) executed six full builds of the exact same candidate revision on one prepared hosted runner (Python 3.12.16). All samples passed, including 64 infrastructure pytest tests, six Behave scenarios and six library tests in each full build.
+
+| Pair | One worker execution (s) | Two workers execution (s) |
+| --- | ---: | ---: |
+| 1 | 1.670 | 1.256 |
+| 2 | 1.346 | 1.300 |
+| 3 | 1.377 | 1.408 |
+| Median | 1.377 | 1.300 |
+
+The two-worker median was 5.65% lower for this tiny warm fixture; the third pair was slower with two workers. No conclusion about real CAD workloads follows. Keep the optional benchmark input and remove the temporary PR trigger. The same run exercised the actual GitHub cleanup preview: nine merged feature branches eligible, DEV, MAIN and the active benchmark branch kept; no errors, duration 1.070 s. Preview used read-only access and deleted nothing. Remove the one-off preview step and its extra permission before integration; normal CI stays lean.
