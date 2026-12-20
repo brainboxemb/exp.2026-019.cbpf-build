@@ -25,6 +25,6 @@ flowchart TD
     G --> H
 ```
 
-The actual Git diff includes removed and added paths for renames. No custom Git parser, new scheduler or external service is required. The adapter verifies the checkout SHA and ordered candidate parents; an invalid comparison falls back to all checks. A successful empty plan is an explicit software skip, not a passed library test. This experiment does not yet build documentation. Tool installation still occurs for every hosted run; provisioning savings are a separate measurement.
+The actual Git diff includes removed and added paths for renames. No custom Git parser, new scheduler or external service is required. The adapter verifies the checkout SHA and ordered candidate parents; an invalid comparison falls back to all checks. A successful empty plan is an explicit software skip, not a passed library test. This experiment does not yet build documentation. Tool installation occurs only after selecting nonempty work. Checkout and Python setup still occur, even for an empty plan. Measure their overhead separately.
 
 The test suite includes a real temporary Git repository and controlled Git error responses. The existing Behave scenarios exercise the unchanged planner/executor.

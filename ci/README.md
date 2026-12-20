@@ -13,7 +13,7 @@ python -m ci --scope all
 
 The CI package has no runtime dependencies. The implementation lives in the standard flat Python package `ci/ci_tools/`, grouped into functional subpackages. The two small files `ci/__init__.py` and `ci/__main__.py` retain the repository-root `python -m ci` command without installing the tooling first. The installed wheel exposes `ci-tools`. The consuming library is at the repository root. Both produce actual wheels; tests run against source in this first experiment.
 
-`--scope changed --changed src/example.py` exercises explicit selection. The hosted workflow uses `--scope auto`: a PR targeting DEV selects work from the actual candidate merge tree relative to its verified first parent. A MAIN promotion, push to DEV/MAIN, or unavailable/mismatched comparison runs all checks. Manual scopes remain explicit. Selection reason, compared revisions and changed paths are retained with the run. See [selection](docs/selection.md).
+`--scope changed --changed src/example.py` exercises explicit selection. The hosted workflow uses `--scope auto --prepare`: a PR targeting DEV selects work from the actual candidate merge tree relative to its verified first parent. A MAIN promotion, push to DEV/MAIN, or unavailable/mismatched comparison runs all checks. Manual scopes remain explicit. Selection reason, compared revisions and changed paths are retained with the run. See [selection](docs/selection.md).
 
 ## Architecture
 
@@ -31,6 +31,6 @@ Unit tests exercise planner, merge route, mock failure and real process adapter.
 
 ## Evidence
 
-Each CLI run has its own output directory under `ci/_output/`. UTC events, elapsed monotonic durations, command output, exit codes, blocked tasks, source revision, JUnit XML and wheels are retained. GitHub Actions also retains setup time/logs and uploads the evidence even when a task fails (30 days). Runner queue, checkout, setup-python and artifact upload durations remain in native Actions job metadata; they are not yet imported into the run summary.
+Each CLI run has its own output directory under `ci/_output/`. UTC events, elapsed monotonic durations, command output, exit codes, blocked tasks, source revision, JUnit XML and wheels are retained. With `--prepare`, setup runs only for a nonempty plan. Setup time/logs are retained inside the invocation directory; a failed setup blocks every selected task and returns a failed build. GitHub Actions uploads the evidence even when a task fails (30 days). Runner queue, checkout, setup-python and artifact upload durations remain in native Actions job metadata; they are not yet imported into the run summary.
 
 The workflow contains comments and delegates preparation, route validation and builds to the same Python entry point. See [merge policy](docs/merge-policy.md) for the explicit merge command. No performance claim until real measurements are available.

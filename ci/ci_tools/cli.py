@@ -11,9 +11,9 @@ from uuid import uuid4
 
 from .adapters.changes import select_request
 from .adapters.process import SubprocessRunner
-from .adapters.project import commands
+from .adapters.project import commands, prepare
 from .execution.executor import execute
-from .model import BuildRequest, Scope
+from .model import BuildRequest, BuildResult, Scope, Status, TaskResult
 from .planning.planner import plan
 from .reporting.recorder import RunRecorder
 
@@ -25,7 +25,6 @@ def main() -> int:
         from .adapters.github import merge_cli
         return merge_cli(sys.argv[2:])
     if command == ["prepare"]:
-        from .adapters.project import prepare
         parser = argparse.ArgumentParser(description="Install pinned build tools.")
         parser.add_argument("--output", type=Path, required=True)
         args = parser.parse_args(sys.argv[2:])
@@ -49,6 +48,8 @@ def build_main(argv: list[str]) -> int:
     parser.add_argument("--changed", action="append", default=[], metavar="PATH")
     parser.add_argument("--root", type=Path, default=Path.cwd())
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--prepare", action="store_true",
+                        help="Install build tools only after selecting nonempty work.")
     args = parser.parse_args(argv)
     if args.scope != Scope.CHANGED and args.changed:
         parser.error("--changed requires --scope changed")
@@ -74,9 +75,28 @@ def build_main(argv: list[str]) -> int:
     recorder.event("plan_ready", scope=request.scope, changed_paths=request.changed_paths,
                    tasks=selected.tasks, duration_s=planning_s,
                    reason=metadata["selection_reason"])
+    setup_s = 0.0
+    setup_code = 0
+    if args.prepare and selected.tasks:
+        setup_start = perf_counter()
+        recorder.event("setup_started")
+        try:
+            setup_code = prepare(root, output)
+        except OSError as exc:
+            setup_code = 1
+            recorder.event("setup_error", reason=str(exc))
+        setup_s = perf_counter() - setup_start
+        recorder.event("setup_finished", exit_code=setup_code, duration_s=setup_s)
+    else:
+        recorder.event("setup_skipped", reason="no selected tasks" if not selected.tasks
+                       else "tools prepared externally")
     execution_start = perf_counter()
-    result = execute(selected, SubprocessRunner(root, commands(output)), recorder)
+    if setup_code:
+        result = BuildResult(tuple(TaskResult(task, Status.BLOCKED, 0.0,
+                            reason="Build tool preparation failed") for task in selected.tasks))
+    else:
+        result = execute(selected, SubprocessRunner(root, commands(output)), recorder)
     execution_s = perf_counter() - execution_start
     recorder.finish(request, selected, result, planning_s, execution_s,
-                    perf_counter() - start, metadata)
+                    perf_counter() - start, metadata, setup_s=setup_s)
     return 0 if result.passed else 1
