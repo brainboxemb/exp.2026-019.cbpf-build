@@ -4,25 +4,51 @@ import argparse
 import logging
 import os
 import subprocess
+import sys
 from pathlib import Path
 from time import perf_counter
 from uuid import uuid4
 
-from cbpf_ci.adapters.process import SubprocessRunner
-from cbpf_ci.adapters.project import commands
-from cbpf_ci.execution.executor import execute
-from cbpf_ci.model import BuildRequest, Scope
-from cbpf_ci.planning.planner import plan
-from cbpf_ci.reporting.recorder import RunRecorder
+from ci.adapters.process import SubprocessRunner
+from ci.adapters.project import commands
+from ci.execution.executor import execute
+from ci.model import BuildRequest, Scope
+from ci.planning.planner import plan
+from ci.reporting.recorder import RunRecorder
 
 
 def main() -> int:
+    """Dispatch the repository-local build, setup and merge commands."""
+    command = sys.argv[1:2]
+    if command == ["merge"]:
+        from ci.adapters.github import merge_cli
+        return merge_cli(sys.argv[2:])
+    if command == ["prepare"]:
+        from ci.adapters.project import prepare
+        parser = argparse.ArgumentParser(description="Install pinned build tools.")
+        parser.add_argument("--output", type=Path, required=True)
+        args = parser.parse_args(sys.argv[2:])
+        return prepare(Path.cwd(), args.output)
+    if command == ["check-route"]:
+        from ci.planning.policy import merge_method
+        try:
+            print(merge_method(os.environ["SOURCE"], os.environ["TARGET"],
+                               same_repository=os.environ["SAME_REPO"] == "true"))
+            return 0
+        except (ValueError, KeyError) as exc:
+            print(str(exc), file=sys.stderr)
+            return 1
+    return build_main(sys.argv[1:])
+
+
+def build_main(argv: list[str]) -> int:
+    """Execute a selected build scope and retain its observed results."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scope", choices=list(Scope), default=Scope.ALL)
     parser.add_argument("--changed", action="append", default=[], metavar="PATH")
     parser.add_argument("--root", type=Path, default=Path.cwd())
     parser.add_argument("--output", type=Path)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if args.scope != Scope.CHANGED and args.changed:
         parser.error("--changed requires --scope changed")
     root = args.root.resolve()

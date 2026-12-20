@@ -1,4 +1,11 @@
+# Purpose: build and test this repository's CI package and consuming library.
+# GitHub owns triggering, runners and artifact retention. Python under ci/
+# owns build selection, route policy, execution, logs and timing.
+# See ci/README.md for the same commands on a developer machine.
 name: CI
+
+# Verify PR candidates and the exact integrated DEV/MAIN revisions.
+# Manual runs can isolate either package; normal runs check both.
 on:
   push:
     branches: [dev, main]
@@ -12,50 +19,48 @@ on:
         options: [all, ci, library]
         default: all
 
+# CI cannot merge PRs, push commits or publish anything.
 permissions:
   contents: read
 
 jobs:
   build:
+    # Stable check name consumed by the explicit merge command.
     name: Build and test
     runs-on: ubuntu-latest
     steps:
+      # For PRs, test GitHub's candidate merge checkout.
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # Prepare Python; cache downloads, not build outputs.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: ci/requirements-dev.txt
+
+      # Reuse the tested Python route policy. MAIN only accepts same-repo DEV.
       - name: Validate PR route
         if: github.event_name == 'pull_request'
         env:
           SOURCE: ${{ github.head_ref }}
           TARGET: ${{ github.base_ref }}
           SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
-        run: |
-          if [ "$TARGET" = main ]; then
-            test "$SOURCE" = dev && test "$SAME_REPO" = true
-          elif [ "$TARGET" = dev ]; then
-            test "$SOURCE" != main && test "$SOURCE" != dev
-          else
-            exit 1
-          fi
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-          cache: pip
-          cache-dependency-path: ci/requirements-dev.txt
+        run: python -m ci check-route
+
+      # Install the pinned tools; record installation output, time and exit code.
       - name: Prepare build tools
-        run: |
-          mkdir -p ci/_output
-          start=$(date +%s%N)
-          set +e
-          python -m pip install -r ci/requirements-dev.txt 2>&1 | tee ci/_output/setup.log
-          status=${PIPESTATUS[0]}
-          set -e
-          end=$(date +%s%N)
-          python -c "import json; print(json.dumps({'duration_s': ($end - $start)/1e9, 'exit_code': $status}))" > ci/_output/setup.json
-          exit "$status"
+        run: python -m ci prepare --output ci/_output
+
+      # Execute the local entry point; no task selection or test logic in YAML.
       - name: Execute repository-local build
         env:
-          PYTHONPATH: ${{ github.workspace }}/ci/src
           SCOPE: ${{ inputs.scope || 'all' }}
-        run: python -m cbpf_ci --scope "$SCOPE" --output ci/_output/run
+        run: python -m ci --scope "$SCOPE" --output ci/_output/run
+
+      # Retain evidence even when a build or test fails. Keep attempts distinct.
       - name: Retain logs, timing, tests and wheels
         if: always()
         uses: actions/upload-artifact@v4

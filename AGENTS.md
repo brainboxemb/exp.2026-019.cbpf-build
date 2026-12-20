@@ -1,9 +1,10 @@
 # Engineering agreements
 
-- Keep the build infrastructure under ci/ as a normal Python src-layout package with independent tests, not a second repository.
+- Keep the build infrastructure under ci/ as a directly importable Python package with subpackages; do not introduce ci/src/ci or similar nesting with independent tests, not a second repository.
 - Keep the root library separately buildable/testable.
 - Use native tools and a small process interface; test actual planning/execution with stubs and mocks. Keep actual runner integration separate.
 - Keep task logs, timing and result evidence, including failures.
-- Topic PRs to dev use squash; dev to main uses merge commit. Require green CI before merging. Native rulesets own enforcement; no custom merge service.
+- Topic PRs to dev use squash; dev to main uses merge commit. Require green CI before merging. Use the repository-local merge command. No merge service or admin bypass.
 - Source docstrings own class and method documentation. Architecture documents explain collaboration.
+- Workflow YAML must explain its purpose, triggers, permissions, each step and retained outputs. Keep decision logic in tested Python rather than inline shell.
 - Measure before optimizing; avoid extra tooling until needed.

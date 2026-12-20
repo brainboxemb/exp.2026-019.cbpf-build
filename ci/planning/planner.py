@@ -1,7 +1,7 @@
 """Pure task selection without external processes."""
 
-from cbpf_ci.model import BuildPlan, BuildRequest, Scope, Task
-from cbpf_ci.planning.policy import CI_TASKS, LIBRARY_TASKS, affected_tasks
+from ci.model import BuildPlan, BuildRequest, Scope, Task
+from ci.planning.policy import CI_TASKS, LIBRARY_TASKS, affected_tasks
 
 
 def plan(request: BuildRequest) -> BuildPlan:

@@ -10,11 +10,13 @@ requires-python = ">=3.12"
 dependencies = []
 
 [project.scripts]
-cbpf-ci = "cbpf_ci.cli:main"
+cbpf-ci = "ci.cli:main"
 
-[tool.setuptools.packages.find]
-where = ["src"]
+[tool.setuptools]
+# ci/ is both the package root and the repository-local project directory.
+packages = ["ci", "ci.planning", "ci.execution", "ci.adapters", "ci.reporting"]
+package-dir = {ci = "."}
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src"]
+pythonpath = [".."]

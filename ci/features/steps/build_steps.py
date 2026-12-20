@@ -5,10 +5,10 @@ from tempfile import TemporaryDirectory
 
 from behave import given, when, then
 
-from cbpf_ci.execution.executor import execute
-from cbpf_ci.model import BuildRequest, Scope, Status, Task
-from cbpf_ci.planning.planner import plan
-from cbpf_ci.reporting.recorder import RunRecorder
+from ci.execution.executor import execute
+from ci.model import BuildRequest, Scope, Status, Task
+from ci.planning.planner import plan
+from ci.reporting.recorder import RunRecorder
 
 
 class ProcessStub:
@@ -34,12 +34,12 @@ def changed(context, path):
 
 @given("{task} will fail")
 def fail(context, task):
-    context.failed = {Task(task)}
+    context.failing_tasks = {Task(task)}
 
 
 @when("the build is executed")
 def run(context):
-    context.runner = ProcessStub(getattr(context, "failed", set()))
+    context.runner = ProcessStub(getattr(context, "failing_tasks", set()))
     with TemporaryDirectory() as directory:
         context.result = execute(plan(context.request), context.runner,
                                  RunRecorder(Path(directory) / "run"))

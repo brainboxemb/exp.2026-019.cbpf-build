@@ -1,6 +1,6 @@
 """Small explicit project policy, not a generic build configuration language."""
 
-from cbpf_ci.model import Task
+from ci.model import Task
 
 CI_TASKS = (Task.CI_BUILD, Task.CI_UNIT, Task.CI_BDD)
 LIBRARY_TASKS = (Task.LIBRARY_BUILD, Task.LIBRARY_TEST)
@@ -26,10 +26,10 @@ def affected_tasks(path: str) -> tuple[Task, ...]:
     return tuple(Task)
 
 
-def merge_method(source: str, target: str) -> str:
+def merge_method(source: str, target: str, *, same_repository: bool = True) -> str:
     """Return the required PR merge method or reject an unsupported route."""
     if target == "dev" and source not in ("main", "dev"):
         return "squash"
-    if source == "dev" and target == "main":
+    if source == "dev" and target == "main" and same_repository:
         return "merge"
     raise ValueError(f"Unsupported merge route: {source} -> {target}")

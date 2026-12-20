@@ -3,10 +3,10 @@
 from dataclasses import asdict
 from time import perf_counter
 
-from cbpf_ci.execution.ports import TaskRunner
-from cbpf_ci.model import BuildPlan, BuildResult, Status, TaskResult
-from cbpf_ci.planning.policy import DEPENDENCIES
-from cbpf_ci.reporting.recorder import RunRecorder
+from ci.execution.ports import TaskRunner
+from ci.model import BuildPlan, BuildResult, Status, TaskResult
+from ci.planning.policy import DEPENDENCIES
+from ci.reporting.recorder import RunRecorder
 
 
 def execute(plan: BuildPlan, runner: TaskRunner, recorder: RunRecorder) -> BuildResult:

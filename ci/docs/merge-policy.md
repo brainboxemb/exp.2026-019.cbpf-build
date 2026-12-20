@@ -2,19 +2,17 @@
 
 | Source | Target | Method |
 | --- | --- | --- |
-| Topic branch | dev | Squash merge |
-| dev (same repository) | main | Merge commit |
+| Topic branch | DEV | Squash merge |
+| DEV (same repository) | MAIN | Merge commit |
 
-Use pull requests. The CI route check rejects direct topic PRs to MAIN and MAIN-to-DEV PRs. The expected method is represented in the policy module and tested. A PR status check cannot guarantee which merge button is chosen later.
+Use the same tested Python route policy in CI and the explicit merge command.
+From the repository root, with authenticated GitHub CLI:
 
-## Native GitHub enforcement
+```bash
+python -m ci merge 1 --repo brainboxemb/exp.2026-019.cbpf-build --dry-run
+python -m ci merge 1 --repo brainboxemb/exp.2026-019.cbpf-build
+```
 
-In Settings → Rules → Rulesets, configure two active branch rulesets:
+The command selects the method, checks PR state and the named CI job, binds the API merge to the observed head SHA, and retains a decision/result log. Dry-run performs no write. It never uses admin bypass or deletes branches.
 
-- Target `dev`: require pull request; allowed merge methods: squash only.
-- Target `main`: require pull request; allowed merge methods: merge only.
-- Both: require the `Build and test` check, prohibit force pushes and deletion. Keep bypass empty unless explicitly approved. Do not require linear history on MAIN.
-
-Repository-wide merge and squash methods must both be enabled. The GitHub connector cannot set repository rulesets; activation is a manual repository-admin operation. Until activated, the merge method is a working agreement, not enforced protection. Do not create a custom merge bot.
-
-The first bootstrap PR establishes the build check. No automatic publication or promotion is implemented.
+This is a repository-local command, not server-side enforcement: other GitHub clients can bypass it without rulesets. The expected head guard does not lock the target branch. Native GitHub protections, if configured later, remain authoritative. There is no automatic promotion.

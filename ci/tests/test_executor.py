@@ -2,11 +2,11 @@ import json
 import sys
 from unittest.mock import Mock, call
 
-from cbpf_ci.adapters.process import SubprocessRunner
-from cbpf_ci.execution.executor import execute
-from cbpf_ci.execution.ports import TaskRunner
-from cbpf_ci.model import BuildPlan, BuildRequest, Scope, Status, Task
-from cbpf_ci.reporting.recorder import RunRecorder
+from ci.adapters.process import SubprocessRunner
+from ci.execution.executor import execute
+from ci.execution.ports import TaskRunner
+from ci.model import BuildPlan, BuildRequest, Scope, Status, Task
+from ci.reporting.recorder import RunRecorder
 
 
 def test_failed_infrastructure_blocks_library(tmp_path):

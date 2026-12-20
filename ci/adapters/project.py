@@ -1,9 +1,12 @@
 """Real native commands for this repository's two Python packages."""
 
+import json
 import sys
+from time import perf_counter
 from pathlib import Path
 
-from cbpf_ci.model import Task
+from ci.model import Task
+from ci.adapters.process import run_process
 
 
 def commands(output: Path) -> dict[Task, tuple[str, ...]]:
@@ -21,3 +24,18 @@ def commands(output: Path) -> dict[Task, tuple[str, ...]]:
         Task.LIBRARY_TEST: (python, "-m", "pytest", "-q", "tests",
                             "--junitxml", str(output / "library-test.xml")),
     }
+
+
+def prepare(root: Path, output: Path) -> int:
+    """Install pinned build tools; preserve setup time and exit code."""
+    output.mkdir(parents=True, exist_ok=True)
+    start = perf_counter()
+    code = 1
+    try:
+        code = run_process(root, (sys.executable, "-m", "pip", "install",
+                           "-r", "ci/requirements-dev.txt"), output / "setup.log")
+        return code
+    finally:
+        (output / "setup.json").write_text(json.dumps({
+            "duration_s": perf_counter() - start, "exit_code": code,
+        }, indent=2) + "\n", encoding="utf-8")

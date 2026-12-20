@@ -6,9 +6,9 @@ from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
 
-from cbpf_ci.model import BuildPlan, BuildRequest, BuildResult, Task
+from ci.model import BuildPlan, BuildRequest, BuildResult, Task
 
-LOGGER = logging.getLogger("cbpf_ci")
+LOGGER = logging.getLogger("ci")
 
 
 class RunRecorder:
