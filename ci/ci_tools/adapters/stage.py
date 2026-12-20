@@ -1,0 +1,75 @@
+"""Stage already built wheels from a trusted, successful build result."""
+
+import argparse
+import json
+import shutil
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from time import perf_counter
+
+from ..model import Task
+from ..reporting.artifacts import wheel_manifest
+
+
+def stage(source: Path, destination: Path, revision: str) -> dict:
+    """Copy the exact successful full-build output; never invoke a build tool.
+
+    The caller chooses a trusted run artifact. The manifest detects accidental
+    changes, not malicious replacement of both report and artifact.
+    """
+    start = perf_counter()
+    report = json.loads((source / "run.json").read_text(encoding="utf-8"))
+    metadata = report["metadata"]
+    if metadata["revision"] != revision or metadata.get("source_state") != "clean":
+        raise ValueError("Source revision differs or build did not start from a clean checkout")
+    expected = [task.value for task in Task]
+    if report["passed"] is not True or report["plan"]["tasks"] != expected:
+        raise ValueError("A successful full build is required")
+    if [(r["task"], r["status"], r["exit_code"]) for r in report["results"]] != [
+        (task, "passed", 0) for task in expected
+    ]:
+        raise ValueError("Full successful task results are required")
+
+    files = wheel_manifest(source)
+    if files != report.get("wheels"):
+        raise ValueError("Wheel manifest differs from build evidence")
+    if len(files) != 2 or {Path(name).parent.as_posix() for name in files} != {
+        "wheels/ci", "wheels/library"
+    }:
+        raise ValueError("Exactly one wheel per package is required")
+
+    if destination.exists():
+        raise FileExistsError(destination)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    # Construct and verify the destination before exposing it as staged output.
+    with TemporaryDirectory(dir=destination.parent) as temp:
+        candidate = Path(temp) / "staged"
+        for name in files:
+            target = candidate / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source / name, target)
+        if wheel_manifest(candidate) != files:
+            raise ValueError("Copied wheel verification failed")
+        shutil.copyfile(source / "run.json", candidate / "run.json")
+        evidence = {"revision": revision, "producer": metadata,
+                    "wheels": files, "duration_s": perf_counter() - start,
+                    "action": "reuse-existing-wheels"}
+        (candidate / "stage.json").write_text(json.dumps(evidence, indent=2) + "\n",
+                                              encoding="utf-8")
+        candidate.rename(destination)
+    return evidence
+
+
+def stage_cli(argv: list[str]) -> int:
+    """Stage retained output for a named revision without running a rebuild."""
+    parser = argparse.ArgumentParser(description=__doc__, prog="python -m ci stage")
+    parser.add_argument("--source", type=Path, required=True, help="Directory containing run.json")
+    parser.add_argument("--output", type=Path, required=True, help="New staging directory")
+    parser.add_argument("--revision", required=True, help="Exact expected source commit")
+    args = parser.parse_args(argv)
+    try:
+        evidence = stage(args.source, args.output, args.revision)
+    except (OSError, KeyError, ValueError) as exc:
+        parser.exit(1, f"Staging failed: {exc}\n")
+    print(json.dumps(evidence, indent=2))
+    return 0
