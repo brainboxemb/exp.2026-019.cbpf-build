@@ -50,3 +50,54 @@ def test_process_start_error(tmp_path):
     assert [r.status for r in result.tasks] == [Status.FAILED, Status.BLOCKED]
     assert "not available" in result.tasks[0].reason
     assert runner.run.call_count == 1
+
+
+def test_parallel_independent_tasks_overlap_and_dependencies_wait(tmp_path):
+    from threading import Barrier, Lock
+
+    rendezvous = Barrier(2, timeout=5)
+    lock = Lock()
+    finished = set()
+
+    class ConcurrentStub:
+        def run(self, task, log):
+            with lock:
+                if task in (Task.CI_UNIT, Task.CI_BDD):
+                    assert Task.CI_BUILD in finished
+                if task == Task.LIBRARY_BUILD:
+                    assert {Task.CI_UNIT, Task.CI_BDD} <= finished
+                if task == Task.LIBRARY_TEST:
+                    assert Task.LIBRARY_BUILD in finished
+            if task in (Task.CI_UNIT, Task.CI_BDD):
+                rendezvous.wait()
+            with lock:
+                finished.add(task)
+            return 0
+
+    recorder = RunRecorder(tmp_path / "run")
+    result = execute(BuildPlan(tuple(Task)), ConcurrentStub(), recorder, workers=2)
+    assert result.passed
+    assert [r.task for r in result.tasks] == list(Task)
+    events = [json.loads(line) for line in (recorder.output / "events.jsonl").read_text().splitlines()]
+    pair = [e for e in events if e["task"] in ("ci-unit", "ci-bdd")]
+    assert [e["event"] for e in pair] == [
+        "task_started", "task_started", "task_finished", "task_finished"
+    ]
+
+
+def test_parallel_failure_still_runs_independent_test(tmp_path):
+    from threading import Barrier
+
+    rendezvous = Barrier(2, timeout=5)
+
+    class FailureStub:
+        def run(self, task, log):
+            if task in (Task.CI_UNIT, Task.CI_BDD):
+                rendezvous.wait()
+            return int(task == Task.CI_UNIT)
+
+    result = execute(BuildPlan(tuple(Task)), FailureStub(),
+                     RunRecorder(tmp_path / "run"), workers=2)
+    assert [r.status for r in result.tasks] == [
+        Status.PASSED, Status.FAILED, Status.PASSED, Status.BLOCKED, Status.BLOCKED
+    ]
