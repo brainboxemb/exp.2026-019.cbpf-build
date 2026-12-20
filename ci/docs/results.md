@@ -1,0 +1,58 @@
+# Experiment results
+
+## Baseline: standard flat CI package
+
+PR #1, run [50673329567](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50673329567), succeeded on the hosted runner. Both wheels were built, 22 infrastructure pytest tests, 6 Behave scenarios and 2 library tests passed. The retained build-evidence artifact was 18,643 bytes.
+
+| Task | Wall time (s) |
+| --- | ---: |
+| CI wheel | 0.391 |
+| CI unit tests | 0.352 |
+| CI BDD | 0.089 |
+| Library wheel | 0.320 |
+| Library tests | 0.138 |
+| Total CLI invocation | 1.295 |
+
+These are measured task durations from the run log, not total GitHub turnaround. Queue, environment preparation and artifact retention are additional. A single sample is not a performance benchmark. The PR was squash-merged into DEV.
+
+## Native Git PR selection
+
+[Run 50673674245](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50673674245) verified the actual DEV candidate diff; planning took 0.00353 s. All 30 pytest tests, 6 Behave scenarios and 2 library tests passed. CLI execution took 1.514 s. Permanent DEV [run 50673875617](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50673875617) also passed. The PR log timestamps put approximately 2.40 s between starting tool preparation and starting the build, compared with about 1.56 s for the build step and 0.97 s for artifact upload. These are step-boundary approximations, not measured queue or job totals.
+
+## Provisioning after selection
+
+[Run 50674012095](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50674012095) passed 33 pytest infrastructure tests, six Behave scenarios and two library tests. The full invocation took 6.186 s, including 3.552 s of dependency installation and 0.00536 s of planning. Three new CLI tests prove an empty plan skips pip and task execution, provisioning failure blocks all selected tasks, and a nonempty plan installs once before execution.
+
+## Hosted documentation-only selection
+
+This change updates only this experiment results document. It exercises the real GitHub DEV PR path: no build tools should be installed and no software tasks should execute. Checkout, Python setup and evidence upload remain necessary. [Run 50674127232](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50674127232) confirmed an empty plan, zero setup and zero task starts; CLI time was 0.00592 s. Evidence artifact: 968 bytes. The docs PR was squash-merged.
+
+## Hosted library-only selection
+
+[Run 50674232171](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50674232171) selected only library-build and library-test. Six library tests passed. Preparation took 3.435 s; total CLI time including preparation was 4.352 s. Evidence artifact: 5,075 bytes. The PR was squash-merged.
+
+## Parallel execution candidate
+
+The initial baseline was sequential. Use the standard ThreadPoolExecutor for two independent tests on one runner, retaining exact start/end events and separate logs. The default local reference remains one worker; the hosted workflow uses two. Unit tests synchronize two tasks using a barrier rather than relying on arbitrary sleep durations. This proves overlap and failure propagation, not a particular performance improvement. [Run 50674416205](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50674416205) passed 35 infrastructure pytest tests, six Behave scenarios and six library tests. Unit and Behave processes both started at 20:14:07.268 UTC; the library build started only after both completed. Setup took 2.971 s, total CLI 4.748 s. Permanent DEV [run 50674497173](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50674497173) passed. This proves overlap, not a statistically controlled speedup.
+
+## End-to-end hosted timings
+
+Read from the actual GitHub Actions run and job API metadata (attempt 1). Seconds are rounded by the provider. CLI times are measured with the monotonic timer.
+
+| Run | Case | Attempt to first job | Job duration | Attempt to job completion | CLI |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 50673329567 | initial full | 6 | 10 | 16 | 1.295 (setup separate) |
+| 50674012095 | full, integrated setup | 7 | 12 | 19 | 6.186 |
+| 50674127232 | docs only | 7 | 9 | 16 | 0.006 |
+| 50674232171 | library only | 7 | 10 | 17 | 4.352 |
+| 50674416205 | two-worker full | 6 | 13 | 19 | 4.748 |
+
+Native setup, queue/scheduling and artifact overhead dominate these tiny fixture workloads. Different samples are not a controlled performance comparison. The new timing command saves exact attempt/job/step evidence after completion. Its mocked API tests verify timestamp calculations and missing intervals; the native API fields were independently inspected for the five observed runs.
+
+## Branch cleanup candidate
+
+The live repository inventory before this change contained DEV, MAIN and seven merged topic branches. Every topic head matched the corresponding merged DEV PR. No open PR existed at inspection time. The cleanup policy therefore has seven initial candidates; no remote deletion was performed. The candidate adds tests for exact-head matching, protected and active branches, complete pagination, read-only preview and a real Git lease against a local bare repository. [Run 50675155926](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50675155926) caught an event-field name collision; corrected [run 50675226526](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50675226526) passed 53 pytest tests, six Behave scenarios and six library tests. The native Git lease test passed and permanent DEV [run 50675309175](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50675309175) succeeded. No remote branches were deleted.
+
+## Reuse candidate
+
+Record the actual wheel manifest and allow explicit local staging of a trusted successful full build without rebuilding. Test refusal of stale, failed, partial and corrupted output. The promotion PR will exercise the stage command on actual built wheels. Verification pending.

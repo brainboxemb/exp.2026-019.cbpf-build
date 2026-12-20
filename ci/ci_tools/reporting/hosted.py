@@ -1,0 +1,96 @@
+"""Read and retain completed GitHub Actions timing evidence."""
+
+import argparse
+import json
+import subprocess
+from datetime import datetime
+from pathlib import Path
+
+from ..adapters.github import gh_json
+
+
+def elapsed(start: str | None, end: str | None) -> float | None:
+    """Return observed seconds; do not invent missing timestamps."""
+    if not start or not end:
+        return None
+    seconds = (datetime.fromisoformat(end) - datetime.fromisoformat(start)).total_seconds()
+    if seconds < 0:
+        raise ValueError("Invalid timestamp order")
+    return seconds
+
+
+def interval(record: dict) -> dict:
+    """Retain the source timestamps as well as their derived duration."""
+    start, end = record.get("started_at"), record.get("completed_at")
+    return {"started_at": start, "completed_at": end, "duration_s": elapsed(start, end)}
+
+
+def collect(repository: str, run_id: int, attempt: int | None = None) -> dict:
+    """Read the selected completed attempt and its exact job/step intervals.
+
+    No remote write occurs. The first job start is a scheduling-delay proxy,
+    not a separately measured runner queue. Job durations can overlap.
+    """
+    base = f"repos/{repository}/actions/runs/{run_id}"
+    if attempt is None:
+        attempt = gh_json("api", base)["run_attempt"]
+    base += f"/attempts/{attempt}"
+    run = gh_json("api", base)
+    if run["status"] != "completed":
+        raise ValueError("Timing collection requires a completed attempt")
+    jobs = []
+    page = 1
+    while True:
+        response = gh_json("api", f"{base}/jobs?per_page=100&page={page}")
+        batch = response["jobs"]
+        jobs.extend(batch)
+        if len(jobs) >= response["total_count"]:
+            break
+        if not batch:
+            raise ValueError("Incomplete job response")
+        page += 1
+
+    starts = [job["started_at"] for job in jobs if job.get("started_at")]
+    ends = [job["completed_at"] for job in jobs if job.get("completed_at")]
+    first = min(starts, default=None)
+    last = max(ends, default=None)
+    started = run.get("run_started_at")
+    return {
+        "repository": repository, "run_id": run_id, "attempt": attempt,
+        "revision": run["head_sha"], "event": run["event"],
+        "conclusion": run["conclusion"], "url": run["html_url"],
+        "created_at": run.get("created_at"), "run_started_at": started,
+        "first_job_started_at": first, "last_job_completed_at": last,
+        "attempt_to_first_job_s": elapsed(started, first),
+        "attempt_to_last_job_s": elapsed(started, last) if len(ends) == len(jobs) else None,
+        "jobs": [
+            {"id": job["id"], "name": job["name"], "conclusion": job.get("conclusion"),
+             **interval(job), "steps": [
+                 {"name": step["name"], "number": step["number"],
+                  "conclusion": step.get("conclusion"), **interval(step)}
+                 for step in job.get("steps", [])
+             ]}
+            for job in jobs
+        ],
+    }
+
+
+def timing_cli(argv: list[str]) -> int:
+    """Save completed hosted timings locally; no extra workflow is required."""
+    parser = argparse.ArgumentParser(description=__doc__, prog="python -m ci timing")
+    parser.add_argument("run_id", type=int)
+    parser.add_argument("--repo", required=True, metavar="OWNER/REPO")
+    parser.add_argument("--attempt", type=int)
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args(argv)
+    if args.run_id < 1 or (args.attempt is not None and args.attempt < 1):
+        parser.error("Run and attempt numbers must be positive.")
+    try:
+        report = collect(args.repo, args.run_id, args.attempt)
+        output = args.output or Path("ci/_output") / f"hosted-{args.run_id}-{report['attempt']}.json"
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    except (ValueError, KeyError, OSError, subprocess.CalledProcessError) as exc:
+        parser.exit(1, f"Timing collection failed: {exc}\n")
+    print(output)
+    return 0
