@@ -55,4 +55,17 @@ The live repository inventory before this change contained DEV, MAIN and seven m
 
 ## Reuse candidate
 
-Record the actual wheel manifest and allow explicit local staging of a trusted successful full build without rebuilding. Test refusal of stale, failed, partial and corrupted output. The promotion PR will exercise the stage command on actual built wheels. Verification pending.
+Record the actual wheel manifest and allow explicit local staging of a trusted successful full build without rebuilding. Test refusal of stale, failed, partial and corrupted output. [Run 50675490937](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50675490937) passed 62 infrastructure pytest tests, six Behave scenarios and six library tests. Permanent DEV [run 50675559242](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50675559242) passed. Promotion [run 50675611454](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50675611454) verified actual wheel staging in 0.00174 s with identical hashes. PR #10 merged with two parents (previous MAIN and DEV); permanent MAIN [run 50675672909](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50675672909) passed. No external publication took place.
+
+## Controlled performance comparison
+
+[Run 50675881805](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50675881805) executed six full builds of the exact same candidate revision on one prepared hosted runner (Python 3.12.16). All samples passed, including 64 infrastructure pytest tests, six Behave scenarios and six library tests in each full build.
+
+| Pair | One worker execution (s) | Two workers execution (s) |
+| --- | ---: | ---: |
+| 1 | 1.670 | 1.256 |
+| 2 | 1.346 | 1.300 |
+| 3 | 1.377 | 1.408 |
+| Median | 1.377 | 1.300 |
+
+The two-worker median was 5.65% lower for this tiny warm fixture; the third pair was slower with two workers. No conclusion about real CAD workloads follows. Keep the optional benchmark input and remove the temporary PR trigger. The same run exercised the actual GitHub cleanup preview: nine merged feature branches eligible, DEV, MAIN and the active benchmark branch kept; no errors, duration 1.070 s. Preview used read-only access and deleted nothing. Remove the one-off preview step and its extra permission before integration; normal CI stays lean.

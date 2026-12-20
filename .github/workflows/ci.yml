@@ -24,6 +24,10 @@ on:
         type: choice
         options: ['1', '2']
         default: '2'
+      benchmark:
+        description: Compare sequential and parallel full builds after preparation
+        type: boolean
+        default: false
 
 # CI cannot merge PRs, push commits or publish anything.
 permissions:
@@ -75,6 +79,12 @@ jobs:
       - name: Verify reusable promotion output
         if: github.event_name == 'pull_request' && github.base_ref == 'main'
         run: python -m ci stage --source ci/_output/run --revision "$GITHUB_SHA" --output ci/_output/staged
+
+      # Manual performance experiment only: ordinary PR and push builds
+      # never repeat the workload. Dependencies were prepared by the build.
+      - name: Compare one and two workers
+        if: github.event_name == 'workflow_dispatch' && inputs.benchmark
+        run: python -m ci benchmark --repeat 3 --output ci/_output/benchmark
 
       # Retain evidence even when a build or test fails. Keep attempts distinct.
       - name: Retain logs, timing, tests and wheels

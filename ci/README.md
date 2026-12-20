@@ -48,3 +48,7 @@ Use `python -m ci cleanup --repo OWNER/REPO` to preview merged topic branches. A
 ## Reuse a completed build
 
 Use `python -m ci stage --source RUN_DIR --revision COMMIT_SHA --output NEW_DIR` to stage the two verified wheels without invoking a build tool. See [artifact reuse](docs/artifact-reuse.md).
+
+## Controlled performance comparison
+
+After preparing the environment, run `python -m ci benchmark --repeat 3`. The command alternates one and two workers on the same prepared checkout, retains each full run, and calculates execution medians only for a complete successful comparison. The optional GitHub manual benchmark input performs the same comparison on one runner. Ordinary PR and push builds do not benchmark. See [performance comparison](docs/benchmark.md).
