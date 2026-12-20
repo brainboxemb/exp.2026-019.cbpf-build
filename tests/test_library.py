@@ -6,6 +6,10 @@ def test_volume():
     assert volume(10, 20, 30) == 6000
 
 
-def test_invalid_dimension():
+@pytest.mark.parametrize("dimensions", [
+    (10, 0, 30), (-1, 20, 30), (10, 20, -1),
+    (float("nan"), 20, 30), (10, float("inf"), 30),
+])
+def test_invalid_dimension(dimensions):
     with pytest.raises(ValueError):
-        volume(10, 0, 30)
+        volume(*dimensions)
