@@ -19,6 +19,10 @@ These are measured task durations from the run log, not total GitHub turnaround.
 
 [Run 50673674245](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50673674245) verified the actual DEV candidate diff; planning took 0.00353 s. All 30 pytest tests, 6 Behave scenarios and 2 library tests passed. CLI execution took 1.514 s. Permanent DEV [run 50673875617](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50673875617) also passed. The PR log timestamps put approximately 2.40 s between starting tool preparation and starting the build, compared with about 1.56 s for the build step and 0.97 s for artifact upload. These are step-boundary approximations, not measured queue or job totals.
 
-## Next increment
+## Provisioning after selection
 
-Select before installing tools, retain setup duration within each build report and fail visibly on provisioning errors. An empty plan should not start pip or build/test processes. Checkout and Python setup still run.
+[Run 50674012095](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50674012095) passed 33 pytest infrastructure tests, six Behave scenarios and two library tests. The full invocation took 6.186 s, including 3.552 s of dependency installation and 0.00536 s of planning. Three new CLI tests prove an empty plan skips pip and task execution, provisioning failure blocks all selected tasks, and a nonempty plan installs once before execution.
+
+## Hosted documentation-only selection
+
+This change updates only this experiment results document. It exercises the real GitHub DEV PR path: no build tools should be installed and no software tasks should execute. Checkout, Python setup and evidence upload remain necessary. Record the observed results after the run.
