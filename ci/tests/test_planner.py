@@ -1,0 +1,25 @@
+import pytest
+from cbpf_ci.model import BuildRequest, Scope, Task
+from cbpf_ci.planning.planner import plan
+from cbpf_ci.planning.policy import CI_TASKS, LIBRARY_TASKS, merge_method
+
+
+@pytest.mark.parametrize("scope, paths, expected", [
+    (Scope.ALL, (), tuple(Task)),
+    (Scope.CI, (), CI_TASKS),
+    (Scope.LIBRARY, (), LIBRARY_TASKS),
+    (Scope.CHANGED, ("src/demo_library/__init__.py",), LIBRARY_TASKS),
+    (Scope.CHANGED, ("ci/src/cbpf_ci/model.py",), tuple(Task)),
+    (Scope.CHANGED, ("README.md",), ()),
+    (Scope.CHANGED, ("unknown",), tuple(Task)),
+    (Scope.CHANGED, ("tests/test_library.py", "src/a.py"), LIBRARY_TASKS),
+])
+def test_selection(scope, paths, expected):
+    assert plan(BuildRequest(scope, paths)).tasks == expected
+
+
+def test_merge_routes():
+    assert merge_method("feature/initial-ci", "dev") == "squash"
+    assert merge_method("dev", "main") == "merge"
+    with pytest.raises(ValueError):
+        merge_method("feature/initial-ci", "main")

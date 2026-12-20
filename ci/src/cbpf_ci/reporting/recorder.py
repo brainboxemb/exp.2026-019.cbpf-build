@@ -1,0 +1,44 @@
+"""Persist structured events, individual process logs and a final summary."""
+
+import json
+import logging
+from dataclasses import asdict
+from datetime import datetime, timezone
+from pathlib import Path
+
+from cbpf_ci.model import BuildPlan, BuildRequest, BuildResult, Task
+
+LOGGER = logging.getLogger("cbpf_ci")
+
+
+class RunRecorder:
+    """Own a separate output directory for each invocation."""
+
+    def __init__(self, output: Path) -> None:
+        self.output = output
+        self.output.mkdir(parents=True, exist_ok=False)
+
+    def event(self, name: str, **fields: object) -> None:
+        """Append a UTC timestamped event immediately."""
+        record = {"time": datetime.now(timezone.utc).isoformat(), "event": name, **fields}
+        with (self.output / "events.jsonl").open("a", encoding="utf-8") as file:
+            file.write(json.dumps(record) + "\n")
+        LOGGER.info("%s %s", name, fields)
+
+    def task_log(self, task: Task) -> Path:
+        return self.output / f"{task.value}.log"
+
+    def finish(
+        self, request: BuildRequest, plan: BuildPlan, result: BuildResult,
+        planning_s: float, execution_s: float, total_s: float,
+        metadata: dict[str, str],
+    ) -> None:
+        """Write a machine-readable run summary after resolving tasks."""
+        data = {
+            "metadata": metadata, "request": asdict(request), "plan": asdict(plan),
+            "passed": result.passed,
+            "timing_s": {"planning": planning_s, "execution": execution_s, "total": total_s},
+            "results": [asdict(task) for task in result.tasks],
+        }
+        (self.output / "run.json").write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+        self.event("run_finished", passed=result.passed, duration_s=total_s)

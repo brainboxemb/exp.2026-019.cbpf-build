@@ -1,0 +1,52 @@
+import json
+import sys
+from unittest.mock import Mock, call
+
+from cbpf_ci.adapters.process import SubprocessRunner
+from cbpf_ci.execution.executor import execute
+from cbpf_ci.execution.ports import TaskRunner
+from cbpf_ci.model import BuildPlan, BuildRequest, Scope, Status, Task
+from cbpf_ci.reporting.recorder import RunRecorder
+
+
+def test_failed_infrastructure_blocks_library(tmp_path):
+    runner = Mock(spec=TaskRunner)
+    runner.run.side_effect = [0, 1, 0]
+    recorder = RunRecorder(tmp_path / "run")
+    selected = BuildPlan(tuple(Task))
+    result = execute(selected, runner, recorder)
+    assert not result.passed
+    assert [r.status for r in result.tasks] == [
+        Status.PASSED, Status.FAILED, Status.PASSED, Status.BLOCKED, Status.BLOCKED
+    ]
+    assert runner.run.call_args_list == [
+        call(task, recorder.task_log(task)) for task in tuple(Task)[:3]
+    ]
+    recorder.finish(BuildRequest(Scope.ALL), selected, result, 0.01, 0.02, 0.03, {})
+    report = json.loads((recorder.output / "run.json").read_text())
+    assert report["passed"] is False
+    assert len(report["results"]) == 5
+    assert report["results"][1]["exit_code"] == 1
+    events = [json.loads(line) for line in (recorder.output / "events.jsonl").read_text().splitlines()]
+    assert events[-1]["event"] == "run_finished"
+
+
+def test_process_adapter_records_real_failure(tmp_path):
+    recorder = RunRecorder(tmp_path / "run")
+    runner = SubprocessRunner(tmp_path, {
+        Task.LIBRARY_BUILD: (sys.executable, "-c", "import sys; print('out'); print('err', file=sys.stderr); sys.exit(7)")
+    })
+    result = execute(BuildPlan((Task.LIBRARY_BUILD,)), runner, recorder)
+    assert result.tasks[0].exit_code == 7
+    log = recorder.task_log(Task.LIBRARY_BUILD).read_text()
+    assert "out" in log and "err" in log
+
+
+def test_process_start_error(tmp_path):
+    recorder = RunRecorder(tmp_path / "run")
+    runner = Mock(spec=TaskRunner)
+    runner.run.side_effect = OSError("not available")
+    result = execute(BuildPlan((Task.LIBRARY_BUILD, Task.LIBRARY_TEST)), runner, recorder)
+    assert [r.status for r in result.tasks] == [Status.FAILED, Status.BLOCKED]
+    assert "not available" in result.tasks[0].reason
+    assert runner.run.call_count == 1
