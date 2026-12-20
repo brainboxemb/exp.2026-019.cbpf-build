@@ -5,7 +5,8 @@
 name: CI
 
 # Verify PR candidates and the exact integrated DEV/MAIN revisions.
-# Manual runs can isolate either package; normal runs check both.
+# DEV PRs select affected work; promotion and integrated revisions check both.
+# Manual runs can isolate either package.
 on:
   push:
     branches: [dev, main]
@@ -33,6 +34,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          # The candidate and its two parents suffice for the PR diff.
+          fetch-depth: 2
 
       # Prepare Python; cache downloads, not build outputs.
       - uses: actions/setup-python@v5
@@ -57,7 +60,10 @@ jobs:
       # Execute the local entry point; no task selection or test logic in YAML.
       - name: Execute repository-local build
         env:
-          SCOPE: ${{ inputs.scope || 'all' }}
+          SCOPE: ${{ inputs.scope || 'auto' }}
+          # Python validates these revisions against the actual checkout.
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: python -m ci --scope "$SCOPE" --output ci/_output/run
 
       # Retain evidence even when a build or test fails. Keep attempts distinct.

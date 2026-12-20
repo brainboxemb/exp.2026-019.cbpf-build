@@ -9,6 +9,7 @@ from pathlib import Path
 from time import perf_counter
 from uuid import uuid4
 
+from .adapters.changes import select_request
 from .adapters.process import SubprocessRunner
 from .adapters.project import commands
 from .execution.executor import execute
@@ -44,7 +45,7 @@ def main() -> int:
 def build_main(argv: list[str]) -> int:
     """Execute a selected build scope and retain its observed results."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--scope", choices=list(Scope), default=Scope.ALL)
+    parser.add_argument("--scope", choices=[*Scope, "auto"], default=Scope.ALL)
     parser.add_argument("--changed", action="append", default=[], metavar="PATH")
     parser.add_argument("--root", type=Path, default=Path.cwd())
     parser.add_argument("--output", type=Path)
@@ -56,16 +57,23 @@ def build_main(argv: list[str]) -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     start = perf_counter()
     recorder = RunRecorder(output)
-    request = BuildRequest(Scope(args.scope), tuple(args.changed))
     revision = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, capture_output=True,
                               text=True, check=True).stdout.strip()
     metadata = {"revision": revision, "run_id": os.getenv("GITHUB_RUN_ID", "local"),
                 "run_attempt": os.getenv("GITHUB_RUN_ATTEMPT", "local")}
-    recorder.event("run_started", scope=request.scope, **metadata)
+    recorder.event("run_started", requested_scope=args.scope, **metadata)
     planning_start = perf_counter()
+    if args.scope == "auto":
+        request, selection = select_request(root, revision, os.environ)
+        metadata.update(selection)
+    else:
+        request = BuildRequest(Scope(args.scope), tuple(args.changed))
+        metadata["selection_reason"] = "explicit scope"
     selected = plan(request)
     planning_s = perf_counter() - planning_start
-    recorder.event("plan_ready", tasks=selected.tasks, duration_s=planning_s)
+    recorder.event("plan_ready", scope=request.scope, changed_paths=request.changed_paths,
+                   tasks=selected.tasks, duration_s=planning_s,
+                   reason=metadata["selection_reason"])
     execution_start = perf_counter()
     result = execute(selected, SubprocessRunner(root, commands(output)), recorder)
     execution_s = perf_counter() - execution_start
