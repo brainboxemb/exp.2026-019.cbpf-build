@@ -83,7 +83,7 @@ The generated site is exported from the staged Git tree without a second checkou
 
 ## Implementation status
 
-Snapshot adapters, artifact partitioning and trusted publication workflow are implemented on DEV. The workflow has not been promoted to MAIN or verified against live generated branches. Pages is disabled. Automatic TEST cleanup and extended remote named-target commands are not implemented. See [actual results](history/results.md). Release remains an explicit versioned-library operation.
+The snapshot adapters, artifact partitioning and trusted publication workflow are active on MAIN. [The first hosted publication](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50787536628) created build, run and gh-pages snapshots for the verified MAIN revision. Native Pages deployment was skipped because Pages is disabled. Hosted TEST publication and recovery are not yet verified. Automatic TEST cleanup and extended remote named-target commands are not implemented. See [actual results](history/results.md). Release remains an explicit versioned-library operation.
 
 ## Reporting
 

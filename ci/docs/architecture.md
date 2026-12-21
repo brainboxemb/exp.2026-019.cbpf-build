@@ -139,7 +139,7 @@ The graph applies only to tasks in the selected plan. Independent ready tasks ca
 
 ## Hosted boundary
 
-`.github/workflows/ci.yml` is read-only. It executes the candidate, retains per-attempt artifacts and exposes the stable required check name. The separate `commands.yml` runs owner-authorized operations on trusted MAIN. The `publication.yml` workflow on DEV is implemented but not yet active on MAIN; it validates native producer identity and retained bytes before writing generated refs. See [storage](storage.md) for the actual publication contract.
+`.github/workflows/ci.yml` is read-only. It executes the candidate, retains per-attempt artifacts and exposes the stable required check name. The separate `commands.yml` runs owner-authorized operations on trusted MAIN. The trusted `publication.yml` workflow on MAIN validates native producer identity and retained bytes before writing generated refs. Its first hosted MAIN publication created all three generated snapshots; website deployment remains disabled. See [storage](storage.md) for the actual publication contract.
 
 ## Remaining scope
 
