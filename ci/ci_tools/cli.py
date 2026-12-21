@@ -21,6 +21,9 @@ from .reporting.recorder import RunRecorder
 def main() -> int:
     """Dispatch the repository-local build, setup and repository maintenance commands."""
     command = sys.argv[1:2]
+    if command == ["report"]:
+        from .reporting.summary import report_cli
+        return report_cli(sys.argv[2:])
     if command == ["remote"]:
         from .commands.dispatcher import main as remote_main
         return remote_main()
