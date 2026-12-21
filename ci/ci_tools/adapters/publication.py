@@ -14,6 +14,7 @@ from tempfile import TemporaryDirectory
 
 from ..model import Task
 from ..planning.publication import Publication
+from ..planning.run_record import compact_build
 from ..reporting.artifacts import fingerprint
 from ..reporting.manifest import GROUPS
 
@@ -42,7 +43,8 @@ def _json(root: Path, name: str) -> dict:
 
 
 def stage_publication(source: Path, destination: Path, request: Publication,
-                      *, repository: str, run: int, attempt: int, revision: str) -> dict:
+                      *, repository: str, run: int, attempt: int, revision: str,
+                      run_number: int) -> dict:
     """Stage an isolated public directory from only the selected artifact files.
 
     Full output must have all six successful tasks and both package wheels.
@@ -50,6 +52,8 @@ def stage_publication(source: Path, destination: Path, request: Publication,
     are copied into public output. The destination must not already exist.
     """
     request.artifact_names(run, attempt)
+    if type(run_number) is not int or run_number < 1:
+        raise ValueError("Invalid native run number")
     if not re.fullmatch(r"[0-9a-f]{40}", revision):
         raise ValueError("Expected verified source revision")
     if destination.exists() or destination.is_symlink():
@@ -87,6 +91,8 @@ def stage_publication(source: Path, destination: Path, request: Publication,
 
     selected = {"run.json"}
     inventory = manifest["files"]
+    if "reports/test-counts.json" in inventory:
+        selected.add("reports/test-counts.json")
     for name in inventory:
         path = PurePosixPath(name)
         if (path.is_absolute() or path.as_posix() != name or ".." in path.parts
@@ -109,14 +115,20 @@ def stage_publication(source: Path, destination: Path, request: Publication,
         if fingerprint(_safe_file(source, name)) != inventory.get(name):
             raise ValueError(f"Retained file checksum mismatch: {name}")
 
+    counts = (_json(source, "reports/test-counts.json")
+              if "reports/test-counts.json" in selected else None)
+    build = compact_build(evidence, counts)
+    content = {name.replace("products/", "downloads/", 1) if name.startswith("products/") else name:
+               inventory[name] for name in selected if name.startswith(("documentation/", "products/"))}
     public = {"schema_version": 1, "repository": repository, "revision": revision,
-              "run_id": run, "attempt": attempt, "environment": request.environment,
-              "profile": request.profile, "pr": request.pr, "tasks": planned}
+              "run_id": run, "attempt": attempt, "run_number": run_number,
+              "environment": request.environment, "profile": request.profile,
+              "pr": request.pr, "build": build, "files": content}
     destination.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=destination.parent) as directory:
         candidate = Path(directory) / "publication"
         candidate.mkdir()
-        for name in sorted(selected - {"run.json"}):
+        for name in sorted(selected - {"run.json", "reports/test-counts.json"}):
             relative = name.replace("products/", "downloads/", 1) if name.startswith("products/") else name
             target = candidate / relative
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -125,6 +137,22 @@ def stage_publication(source: Path, destination: Path, request: Publication,
                 raise ValueError("Copied output checksum mismatch")
         (candidate / "manifest.json").write_text(json.dumps(public, indent=2) + "\n", encoding="utf-8")
         rows = "".join(f"<li>{html.escape(task)}: passed</li>" for task in planned)
+        for group in ("tests", "reports"):
+            (candidate / group).mkdir()
+        tests = build["tests"]
+        test_rows = ("<p>Test counts unavailable.</p>" if tests is None else
+                     "<ul>" + "".join(
+                         f'<li>{html.escape(row["task"])}: {html.escape(row["evidence"])} — '
+                         f'{html.escape(str(row["counts"]))}</li>' for row in tests) + "</ul>")
+        timing = "".join(f"<li>{key}: {value:.3f} s</li>"
+                         for key, value in build["timing_s"].items())
+        (candidate / "tests/index.html").write_text(
+            '<!doctype html><meta charset="utf-8"><title>Tests</title><h1>Tests</h1>' + test_rows,
+            encoding="utf-8")
+        (candidate / "reports/index.html").write_text(
+            '<!doctype html><meta charset="utf-8"><title>Build report</title>'
+            f'<h1>Build report</h1><ul>{rows}</ul><h2>Timing</h2><ul>{timing}</ul>',
+            encoding="utf-8")
         links = ('<p><a href="documentation/">Documentation</a></p>'
                  if "documentation" in request.groups else "")
         for name in sorted(selected):
@@ -134,7 +162,8 @@ def stage_publication(source: Path, destination: Path, request: Publication,
         (candidate / "index.html").write_text(
             f'<!doctype html><meta charset="utf-8"><title>CI publication</title>'
             f'<h1>{html.escape(request.directory)}</h1><p>Revision: {revision}</p>'
-            f'<p>Run {run}, attempt {attempt}</p><ul>{rows}</ul>{links}',
+            f'<p>Run {run}, attempt {attempt}</p><ul>{rows}</ul>{links}'
+            '<p><a href="tests/">Tests</a> · <a href="reports/">Report</a></p>',
             encoding="utf-8")
         candidate.rename(destination)
     return public
