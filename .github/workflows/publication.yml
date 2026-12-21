@@ -60,7 +60,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      # No dependencies or source-provided commands with the write token.
+      # Use only the pinned configuration loader from trusted MAIN.
+      - name: Install trusted YAML loader
+        run: python -m pip install -r ci/requirements-config.txt
+      # No producer source or source-provided commands with the write token.
       # GitHub CLI authenticates only the native adapter's Git/API operations.
       - name: Validate and store retained evidence
         id: store

@@ -17,7 +17,7 @@ from .publication import stage_publication
 from .publication_source import verify_source
 from .run_history import build_record, read_run
 from .snapshot import export_pages, update_snapshot
-from .snapshot_content import apply_build, apply_pages, apply_run
+from .snapshot_content import apply_build, apply_context, apply_pages, apply_run
 from ..planning.publication import Publication
 from ..planning.run_record import native_record
 
@@ -85,8 +85,34 @@ def process_run(repository: str, run: int, attempt: int, output: Path, *,
             metadata = (json.loads((source / "run.json").read_text(encoding="utf-8"))["metadata"]
                         if build is not None else {})
             request = select_publication(producer, metadata, explicit=explicit)
+            context_ready = (
+                build is not None and producer["conclusion"] == "success"
+                and producer["event"] in ("push", "workflow_dispatch")
+                and producer["head_branch"] in ("main", "dev")
+                and bool(json.loads((source / "manifest.json").read_text(encoding="utf-8"))
+                         .get("context_files"))
+            )
+            if context_ready:
+                branch = producer["head_branch"]
+                context_request = Publication(branch, "full")
+                current = gh_json("api", f"repos/{repository}/git/ref/heads/{branch}")["object"]["sha"]
+                if current != producer["head_sha"] and not explicit:
+                    report["pages_state"] = "superseded"
+                    report["status"] = "success"
+                    return report
+                context_identity = verify_source(repository, run, attempt, context_request)
+                context_revision, context_number = context_identity
+                report["artifacts"].append(download_group(repository, run, attempt, "context", source))
+
+                def verify_context():
+                    if verify_source(repository, run, attempt, context_request) != context_identity:
+                        raise ValueError("Source changed before documentation update")
+
+                update(f"doc/{branch}", lambda root: apply_context(
+                    root, source, repository=repository, branch=branch, revision=context_revision,
+                    run=run, attempt=attempt, run_number=context_number), verify=verify_context)
             if request is None:
-                if explicit:
+                if explicit and not context_ready:
                     raise ValueError("Run has no eligible recorded publication target")
             else:
                 # A superseded integrated run remains visible in history.

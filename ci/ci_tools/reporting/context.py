@@ -231,6 +231,10 @@ def _build_tree(root, destination, revision, state):
                     _relation(item, "test_candidate", candidate)
         else:
             _markdown(item, text, modules)
+            item["document"] = "docs/" + path
+            copy = destination / item["document"]
+            copy.parent.mkdir(parents=True, exist_ok=True)
+            copy.write_bytes(raw)
         _metadata_links(item)
         if isinstance(item["metadata"].get("purpose"), str):
             item["summary"] = item["metadata"]["purpose"]

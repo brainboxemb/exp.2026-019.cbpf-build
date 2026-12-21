@@ -28,8 +28,20 @@ def write_manifest(root: Path) -> dict:
                 raise ValueError(f"Unexpected symlink: {path.relative_to(root)}")
             if path.is_file():
                 files[path.relative_to(root).as_posix()] = fingerprint(path)
+    context = root / "context"
+    context_files = {}
+    if context.is_symlink():
+        raise ValueError("Unexpected symlink: context")
+    for path in sorted(context.rglob("*")):
+        if path.is_symlink():
+            raise ValueError("Unexpected symlink in context")
+        if path.is_file():
+            context_files[path.relative_to(root).as_posix()] = fingerprint(path)
     manifest = {"schema_version": 1, "producer": run["metadata"],
                 "passed": run["passed"], "files": files,
                 "inventory_duration_s": perf_counter() - start}
+    # Separate inventory preserves compatibility with older MAIN publishers.
+    if context_files:
+        manifest["context_files"] = context_files
     (root / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     return manifest

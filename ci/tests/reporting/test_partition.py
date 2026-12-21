@@ -13,6 +13,7 @@ def test_partition_disjoint_and_canonical(tmp_path):
         "report": ["run.json", "manifest.json", "reports/summary.md"],
         "products": ["products/ci/a.whl", "products/library/b.whl"],
         "documentation": ["documentation/index.html", "documentation/assets/app.js"],
+        "context": ["context/manifest.yml", "context/catalog.yml", "context/docs/README.md"],
         "diagnostics": ["logs/build.log", "tests/ci-unit.xml", "timing/setup.json",
                         "benchmark/run.json", "staged/stage.json", "configuration-error.txt"],
     }

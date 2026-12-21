@@ -113,6 +113,21 @@ jobs:
             python -m ci --scope "$SCOPE" --prepare --workers "$WORKERS" --output "$RUN_OUTPUT"
           fi
 
+      # Generate agent-readable context independently of HTML and wheel output.
+      # Only integrated source is eligible for permanent documentation refs.
+      - name: Generate engineering context
+        if: >-
+          success() &&
+          (github.ref_name == 'main' || github.ref_name == 'dev') &&
+          (github.event_name == 'push' ||
+           (github.event_name == 'workflow_dispatch' &&
+            (inputs.target == 'docs' || inputs.target == 'auto' ||
+             inputs.target == 'main' || inputs.target == 'dev' ||
+             (inputs.target == '' && (inputs.scope == 'docs' || inputs.scope == 'all')))))
+        run: |
+          python -m ci context
+          mv build/context "$RUN_OUTPUT/context"
+
       # Promotion smoke: stage the successful full-build wheels without
       # rebuilding or publishing externally. Run only on DEV -> MAIN PRs.
       - name: Verify reusable promotion output
@@ -163,6 +178,15 @@ jobs:
         with:
           name: build-documentation-${{ github.run_id }}-${{ github.run_attempt }}
           path: build/artifacts/documentation/
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Retain context artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-context-${{ github.run_id }}-${{ github.run_attempt }}
+          path: build/artifacts/context/
           if-no-files-found: ignore
           retention-days: 30
 
