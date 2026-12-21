@@ -20,3 +20,4 @@ include = ["ci_tools", "ci_tools.*"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = [".."]
+junit_family = "xunit1" # Per-case properties from the native pytest record_property fixture.

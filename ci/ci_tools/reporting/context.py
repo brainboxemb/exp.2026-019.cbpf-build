@@ -148,6 +148,7 @@ def _markdown(record, text, modules):
     fence = None
     directive = ""
     definition = ""
+    native_design = ""
     for line_no, line in enumerate(text.splitlines(), 1):
         marker = _FENCE.match(line)
         if marker:
@@ -170,6 +171,15 @@ def _markdown(record, text, modules):
                     for identity in line.split(":", 2)[2].split(","):
                         _contract(record, identity.strip(), "satisfies", line_no, design=definition)
             continue
+        heading = re.fullmatch(r"#{2,6}\s+((?:REQ|DES)_[A-Z0-9_]+)\s*", line)
+        if line.startswith("#"):
+            native_design = ""
+        if heading:
+            identity = heading.group(1)
+            kind = "requirement" if identity.startswith("REQ_") else "design"
+            _contract(record, identity, "definition", line_no, kind=kind)
+            if kind == "design":
+                native_design = identity
         if line.startswith("::: "):
             name = line[4:].strip()
             for target in modules.get(name, ()):
@@ -178,6 +188,8 @@ def _markdown(record, text, modules):
             target = _relative(record["source"], value)
             if target:
                 _relation(record, "markdown_link", target[0], anchor=target[1])
+                if native_design and re.fullmatch(r"req_[a-z0-9_]+", target[1]):
+                    _contract(record, target[1].upper(), "satisfies", line_no, design=native_design)
 
 
 def _module_names(path):
