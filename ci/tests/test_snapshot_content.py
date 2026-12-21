@@ -1,0 +1,101 @@
+"""Exercise partial updates and bounded run history with actual Git snapshots."""
+
+import json
+import subprocess
+from datetime import datetime, timedelta, timezone
+
+import pytest
+
+from ci.ci_tools.adapters.snapshot import update_snapshot
+from ci.ci_tools.adapters.snapshot_content import apply_build, apply_pages, apply_run, remove_preview
+from ci.ci_tools.planning.publication import Publication
+from ci.ci_tools.reporting.artifacts import fingerprint
+
+
+def git(root, *args):
+    return subprocess.check_output(["git", *args], cwd=root,
+                                   stderr=subprocess.PIPE, text=True).strip()
+
+
+@pytest.fixture
+def remote(tmp_path):
+    path = tmp_path / "remote.git"
+    git(tmp_path, "init", "--bare", str(path))
+    return path
+
+
+def staged(root, request, number=1, attempt=1):
+    root.mkdir()
+    names = ["index.html", "tests/index.html", "reports/index.html"]
+    content = []
+    if "documentation" in request.groups:
+        content.append("documentation/index.html")
+    if "products" in request.groups:
+        content += ["downloads/ci/ci.whl", "downloads/library/lib.whl"]
+    for name in names + content:
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(f"{request.directory} {number} {attempt}")
+    manifest = {"schema_version": 1, "environment": request.environment,
+                "profile": request.profile, "pr": request.pr,
+                "run_number": number, "attempt": attempt, "run_id": number,
+                "files": {name: fingerprint(root / name) for name in content}}
+    (root / "manifest.json").write_text(json.dumps(manifest))
+    return root
+
+
+def test_independent_pages_and_preview_cleanup(remote, tmp_path):
+    for i, request in enumerate((Publication("main", "full"), Publication("dev", "full"),
+                                 Publication("test", "report", 1), Publication("test", "documentation", 2))):
+        source = staged(tmp_path / f"stage-{i}", request)
+        update_snapshot(str(remote), "gh-pages", lambda root: apply_pages(root, source, request))
+    update_snapshot(str(remote), "gh-pages", lambda root: remove_preview(root, 1))
+    listing = git(remote, "ls-tree", "-r", "--name-only", "gh-pages")
+    assert "main/documentation/index.html" in listing
+    assert "dev/downloads/ci/ci.whl" in listing
+    assert "test/pr-2/documentation/index.html" in listing
+    assert "test/pr-1/" not in listing
+    assert "test/pr-1" not in git(remote, "show", "gh-pages:index.html")
+    assert git(remote, "rev-list", "--count", "gh-pages") == "1"
+
+
+def test_reuse_build_and_refuse_stale_replacement(remote, tmp_path):
+    for name in ("main", "dev"):
+        request = Publication(name, "full")
+        source = staged(tmp_path / name, request, number=2)
+        update_snapshot(str(remote), "build", lambda root: apply_build(root, source, request))
+    request = Publication("dev", "full")
+    old = staged(tmp_path / "old", request, number=1)
+    first = git(remote, "rev-parse", "build")
+    with pytest.raises(ValueError, match="newer"):
+        update_snapshot(str(remote), "build", lambda root: apply_build(root, old, request))
+    assert git(remote, "rev-parse", "build") == first
+    assert git(remote, "show", "build:main/products/ci/ci.whl") == "main 2 1"
+    assert git(remote, "show", "build:dev/products/library/lib.whl") == "dev 2 1"
+    assert "dev/reports/" not in git(remote, "ls-tree", "-r", "--name-only", "build")
+
+
+def test_failed_build_copy_never_replaces_ref(remote, tmp_path):
+    request = Publication("dev", "full")
+    first = staged(tmp_path / "first", request)
+    commit = update_snapshot(str(remote), "build", lambda root: apply_build(root, first, request))
+    changed = staged(tmp_path / "changed", request, number=2)
+    (changed / "downloads/ci/ci.whl").write_text("corrupted")
+    with pytest.raises(ValueError, match="checksum"):
+        update_snapshot(str(remote), "build", lambda root: apply_build(root, changed, request))
+    assert git(remote, "rev-parse", "build") == commit
+
+
+def test_run_history_retains_attempts_and_prunes_by_time(remote):
+    now = datetime(2026, 12, 21, tzinfo=timezone.utc)
+    def record(run, attempt, when):
+        return {"run_id": run, "attempt": attempt, "updated_at": when.isoformat(),
+                "conclusion": "failure" if attempt == 1 else "success"}
+
+    for value, time in [(record(1, 1, now - timedelta(days=31)), now - timedelta(days=31)),
+                        (record(2, 1, now), now), (record(2, 2, now), now)]:
+        update_snapshot(str(remote), "run", lambda root: apply_run(root, value, now=time))
+    paths = git(remote, "ls-tree", "-r", "--name-only", "run").splitlines()
+    assert paths == ["runs/2-1/record.json", "runs/2-2/record.json"]
+    assert git(remote, "rev-list", "--count", "run") == "1"
+    assert json.loads(git(remote, "show", "run:runs/2-1/record.json"))["conclusion"] == "failure"
