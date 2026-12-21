@@ -1,0 +1,71 @@
+"""Prepare compact history from one completed native CI attempt."""
+
+import re
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from .artifact_download import download_group
+from .github import gh_json
+from .publication import _json, _safe_file
+from ..planning.run_record import compact_build, native_record
+from ..reporting.artifacts import fingerprint
+
+
+def read_run(repository: str, run: int, attempt: int) -> dict:
+    """Read exactly one native completed CI attempt, successful or not."""
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository):
+        raise ValueError("Expected OWNER/REPO")
+    if any(type(n) is not int or n < 1 for n in (run, attempt)):
+        raise ValueError("Invalid run or attempt")
+    producer = gh_json("api", f"repos/{repository}/actions/runs/{run}/attempts/{attempt}")
+    if producer["id"] != run or producer["run_attempt"] != attempt:
+        raise ValueError("Native attempt mismatch")
+    native_record(producer, repository)
+    return producer
+
+
+def build_record(source: Path, producer: dict, repository: str) -> dict | None:
+    """Verify compact report evidence; early failures may have no build record."""
+    if not (source / "manifest.json").exists():
+        return None
+    manifest = _json(source, "manifest.json")
+    evidence = _json(source, "run.json")
+    metadata = evidence["metadata"]
+    if (manifest["schema_version"] != 1 or manifest["producer"] != metadata
+            or manifest["passed"] != evidence["passed"]
+            or metadata.get("repository") != repository
+            or metadata.get("run_id") != str(producer["id"])
+            or metadata.get("run_attempt") != str(producer["run_attempt"])
+            or metadata.get("event") != producer["event"]
+            or not re.fullmatch(r"[0-9a-f]{40}", metadata.get("revision", ""))):
+        raise ValueError("Run history provenance mismatch")
+    if producer["event"] != "pull_request" and metadata["revision"] != producer["head_sha"]:
+        raise ValueError("Run history source mismatch")
+    if producer["event"] == "pull_request" and metadata.get("pr_head", producer["head_sha"]) != producer["head_sha"]:
+        raise ValueError("Run history PR head mismatch")
+    files = manifest["files"]
+    selected = ["run.json"]
+    if "reports/test-counts.json" in files:
+        selected.append("reports/test-counts.json")
+    for name in selected:
+        if fingerprint(_safe_file(source, name)) != files.get(name):
+            raise ValueError("Run history checksum mismatch")
+    counts = _json(source, selected[1]) if len(selected) == 2 else None
+    return {"revision": metadata["revision"], **compact_build(evidence, counts)}
+
+
+def prepare_run(repository: str, run: int, attempt: int,
+                *, prepared_build: dict | None = None) -> dict:
+    """Download only the report, or reuse an already validated publication.
+
+    Native conclusion is preserved even if report evidence is unavailable.
+    A corrupt report fails rather than being recorded as verified.
+    """
+    producer = read_run(repository, run, attempt)
+    if prepared_build is not None:
+        return native_record(producer, repository, prepared_build)
+    with TemporaryDirectory() as directory:
+        source = Path(directory)
+        artifact = download_group(repository, run, attempt, "report", source, required=False)
+        build = build_record(source, producer, repository) if artifact is not None else None
+    return native_record(producer, repository, build)
