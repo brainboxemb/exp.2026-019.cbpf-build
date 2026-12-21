@@ -1,6 +1,6 @@
 # Proposed target and publication architecture
 
-**Status: accepted design; increments A and B in implementation.** This document describes the intended complete architecture; persistent publication is not yet implemented. It builds on the verified CI, remote commands, reporting and release preparation of EXP 019. No new build engine is proposed.
+**Status: accepted design; A and B integrated, B2 storage implementation in progress.** This document describes the intended complete architecture; persistent publication is not yet implemented. It builds on the verified CI, remote commands, reporting and release preparation of EXP 019. No new build engine is proposed.
 
 ## 1. Goal and boundaries
 
@@ -254,7 +254,7 @@ Every publication reads a completed retained result and checks its actual proven
 
 ## 7. Public storage and Pages
 
-Proposed initial implementation: retain full internal evidence in Actions artifacts (current 30-day policy); maintain a single persistent, generated website snapshot in a dedicated `gh-pages` branch. This branch is generated storage, not a software-development branch. It is explicitly excluded from ordinary topic cleanup. Use one trusted publication path to assemble and deploy the snapshot. No new build service, database, external artifact server or extra repo.
+The storage architecture is specified in [generated storage and retention](storage-design.md). Full evidence remains in Actions artifacts (30 days). Separate parentless `build`, `run` and `gh-pages` snapshots hold reusable permanent output, bounded run summaries and the current website respectively. All are excluded from topic cleanup. Native Actions deploys the complete website. No new build service, database, external artifact server or extra repo.
 
 ```text
 pages snapshot/
@@ -284,7 +284,7 @@ pages snapshot/
 
 The publisher copies the existing generated site and selected products. It renders small static index/test/report pages from recorded evidence; this is presentation, not a software or MkDocs rebuild. Public manifests contain only intended public provenance. Raw logs, raw JUnit XML, arbitrary stdout, runner paths and sensitive metadata remain in internal evidence. TEST full publication of candidate HTML and downloads is an explicit owner request, not the default for every PR; review public content and never expose secrets.
 
-A single trusted publisher serializes updates to the snapshot. It loads the current snapshot, replaces only the named environment or PR directory, preserves every other directory, writes an index, validates the requested source is still current, then commits with a Git ref lease. MAIN and DEV are updated only from their exact successful integrated revision, never from a PR result. TEST is bound to an open PR and its exact candidate. A stale request is refused; an older run must not overwrite newer output.
+A single trusted publisher serializes updates to the snapshot. It loads the current snapshot, replaces only the named environment or PR directory, preserves every other directory, writes an index, validates the requested source is still current, then creates a parentless commit and replaces the ref with an exact Git lease. MAIN and DEV are updated only from their exact successful integrated revision, never from a PR result. TEST is bound to an open PR and its exact candidate. A stale request is refused; an older run must not overwrite newer output.
 
 Deploy the complete assembled snapshot using native GitHub Pages Actions (`upload-pages-artifact`, `deploy-pages`), not an implicit Pages build caused by a token-authored branch push. The site source must be configured for GitHub Actions. A failed staging/validation must leave the previous snapshot unchanged. A failed Pages deployment leaves the last served site available; the committed snapshot can be retried without rebuilding. Record snapshot SHA, producer run, environment, deployment result and timing. A publication is complete only after successful deployment.
 
@@ -294,7 +294,7 @@ The write-capable publisher executes trusted MAIN implementation; no PR scripts,
 
 Closing a PR requests removal of its TEST directory only. Never delete DEV, MAIN or release assets. Allow explicit TEST cleanup as a recovery mechanism. Serialize snapshot mutations and deployment; do not rely on a queued Actions request as proof that it ran. GitHub concurrency may replace a pending run; the caller checks each result and retries a missed publication from retained evidence. Re-read current branch and PR identity before retrying. No custom scheduler or persistent job queue.
 
-For the first experiment, keep only the latest successful public output per environment and PR. GitHub Releases retain versioned products independently. The snapshot branch history will accumulate; measure actual growth before introducing history pruning or a separate durable store.
+Keep only the latest successful public output per environment and open PR. Generated branches have one reachable root commit. Retention of run data is independent of Git history; unreachable objects may remain until GitHub housekeeping. GitHub Releases are optional and only for explicit versioned library distribution.
 
 ## 8. Implementation and acceptance plan
 
@@ -302,6 +302,7 @@ For the first experiment, keep only the latest successful public output per envi
 | --- | --- | --- |
 | A | Add build.yml, safe loading and target resolution; retain existing task adapters | Parameterized config validation, event mapping, shallow candidate comparison and Behave use cases; automatic PR still works without comments |
 | B | Switch to build/runs layout and manifest | Real shallow build, exact paths, missing outputs, failure evidence, stage/release regression; local and hosted commands match |
+| B2 | Define storage contracts, protect generated refs and implement shallow parentless snapshot update | Local bare Git remote: partial update, one reachable commit, concurrent lease refusal, protected source refs |
 | C | Prepare local publication snapshot from existing outputs | TEST report-only, TEST docs-only and full profiles; minimal artifact selection; DEV/MAIN independent; no build calls; checksum/path validation and stale refusal |
 | D | Native Pages publication from trusted code | Publish MAIN, DEV and two TEST PRs; shallow snapshot checkout; measure transfer and deploy; verify URLs and retained output; concurrent requests and failure/retry preserve existing site |
 | E | Wire remote named targets, recovery and TEST cleanup | Real agent comment, exact candidate checks, separate normal required check, closed PR cleanup, republish without build; update existing release tests |
@@ -312,7 +313,7 @@ The acceptance tests are initially in the same experiment repository with dummy 
 
 1. Confirm this small YAML schema and the proposed named targets.
 2. Confirm that normal PRs generate documentation only for authored site changes (or uncertain selection), while full DEV/MAIN generate the complete site.
-3. Confirm `build/runs/<id>-<attempt>` as local storage and `gh-pages` as generated snapshot storage, with native Pages deployment.
+3. Confirm `build/runs/<id>-<attempt>` as local storage and separate generated build/run/gh-pages snapshots with native Pages deployment.
 4. Confirm the initial public content: small TEST reports by explicit request, full DEV/MAIN, no raw logs and no automatic full TEST previews.
 
 Design review accepted. Implement in the listed increments and record actual evidence separately. Persistent publication and Pages configuration are not changed by increment A.
