@@ -44,3 +44,5 @@ python -m ci report --kind command --output RUN_DIR
 
 The same Markdown is written to summary.md and the native step-summary file.
 Rendering never invokes a build, test, merge, or release.
+
+The build report also retains `reports/test-counts.json`: one compact record per test suite, with passed/failed/error/skipped counts or null when unavailable. The raw JUnit files remain in the diagnostics artifact. See [retained artifact groups](storage-design.md#retained-artifact-groups) for the canonical file partition.

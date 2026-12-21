@@ -31,6 +31,19 @@ flowchart TD
 
 The build snapshot contains only main/ and dev/ with manifest, products and generated documentation. Failed or partial runs never replace complete permanent products. Candidate output remains in Actions artifacts unless explicitly published to TEST. The run snapshot keeps records by run ID and attempt, not a copy of the complete artifact. Keep raw diagnostic logs in Actions. The website contains rendered reports and documentation; avoid duplicating release assets in it. Full publication includes the verified non-release wheels as downloads, as specified by the full profile; report-only and documentation-only never fetch or publish wheels. Release assets remain separate.
 
+## Retained artifact groups
+
+Each completed invocation is partitioned once, retaining canonical relative paths. No full duplicate artifact is uploaded.
+
+| Group | Contents | Consumers |
+| --- | --- | --- |
+| build-report-RUN-ATTEMPT | manifest.json, run.json, reports/ (Markdown and compact test counts) | All publication profiles; run history; release preparation |
+| build-products-RUN-ATTEMPT | products/ | Full publication and explicit library release |
+| build-documentation-RUN-ATTEMPT | documentation/ | Documentation and full publication |
+| build-diagnostics-RUN-ATTEMPT | logs, raw test XML, timing setup, benchmark/stage and other invocation evidence | Diagnosis only |
+
+Absent groups are not uploaded. All retain the existing 30-day policy. Failures still retain available output. The report group contains compact test counts rather than raw test XML. The trusted downloader requests exact artifact names and IDs, verifies current native run/PR/branch identity, checks safe extraction and manifest hashes, and rechecks freshness after staging. It records actual archive bytes. A writer must revalidate at the time of the ref update; preparation does not lock the source revision.
+
 ## Update protocol
 
 1. A trusted writer validates the source run, selected outputs, current revision and destination.
@@ -44,4 +57,4 @@ Each branch update is independently atomic at the Git ref level, not a transacti
 
 ## Implementation boundary
 
-B2 implements the common Git snapshot update adapter and generated-branch cleanup protection. C1 implements local profile selection and validated staging of public output: report-only consumes manifest/run evidence; documentation adds the existing site; full adds both verified wheels. The local caller supplies independently verified producer identity and current revision. C2 splits hosted artifacts, validates native run identity and freshness and assembles the durable build/run/site content. D wires trusted hosted storage/publication and native Pages; E wires recovery and cleanup. No remote generated branches or Pages deployment exist yet. Validate retention defaults and measure actual bytes and timings on hosted runs. Releases remain the existing explicit library distribution path; no expansion of release functionality in B2–E.
+B2 implements the common Git snapshot update adapter and generated-branch cleanup protection. C1 implements local profile selection and validated staging of public output: report-only consumes manifest/run evidence; documentation adds the existing site; full adds both verified wheels. The local caller supplies independently verified producer identity and current revision. C2 implements hosted artifact partitioning and upload, exact group download, native producer identity and freshness checks and local selective staging. C3 assembles the durable build/run/site content and retention. D wires trusted hosted storage/publication and native Pages; E wires recovery and cleanup. No remote generated branches or Pages deployment exist yet. Validate retention defaults and measure actual bytes and timings on hosted runs. Releases remain the existing explicit library distribution path; no expansion of release functionality in B2–E.

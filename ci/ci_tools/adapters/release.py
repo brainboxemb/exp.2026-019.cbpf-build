@@ -13,6 +13,7 @@ from zipfile import BadZipFile, ZipFile
 from ..reporting.layout import evidence_root
 from ..reporting.artifacts import wheel_manifest
 
+from .artifact_download import find_artifact, download_group
 from .github import gh_json
 from .stage import stage
 
@@ -81,9 +82,17 @@ def release(repository: str, run_id: int, attempt: int, revision: str,
         report["artifact"] = artifact
         with TemporaryDirectory() as directory:
             download = Path(directory)
-            subprocess.run(["gh", "run", "download", str(run_id), "--repo", repository,
-                            "--name", artifact, "--dir", str(download)],
-                           check=True, capture_output=True, text=True)
+            # Read new disjoint artifacts, retaining compatibility with older runs.
+            if find_artifact(repository, run_id, f"build-report-{run_id}-{attempt}") is not None:
+                report["artifacts"] = [
+                    download_group(repository, run_id, attempt, group, download)
+                    for group in ("report", "products")
+                ]
+                report["artifact"] = ", ".join(item["name"] for item in report["artifacts"])
+            else:
+                subprocess.run(["gh", "run", "download", str(run_id), "--repo", repository,
+                                "--name", artifact, "--dir", str(download)],
+                               check=True, capture_output=True, text=True)
             source = evidence_root(download, "build")
             metadata = json.loads((source / "run.json").read_text(encoding="utf-8"))["metadata"]
             if metadata["run_id"] != str(run_id) or metadata["run_attempt"] != str(attempt):

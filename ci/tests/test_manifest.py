@@ -30,7 +30,7 @@ def test_manifest_inventory_and_report(tmp_path):
     manifest = json.loads((root / "manifest.json").read_text())
     assert manifest["producer"]["revision"] == "rev"
     assert manifest["passed"] is True
-    assert set(manifest["files"]) == {"run.json", "documentation/index.html", "reports/summary.md"}
+    assert set(manifest["files"]) == {"run.json", "documentation/index.html", "reports/summary.md", "reports/test-counts.json"}
     assert manifest["files"]["documentation/index.html"] == fingerprint(root / "documentation/index.html")
     assert (root / "reports/summary.md").read_text() == text
     assert "generated" in text

@@ -220,7 +220,7 @@ Record the actual checked-out refs and depth, extra fetch reason (if any), check
 
 ## 6. Build output contract
 
-Keep build results separate from the source tree and from Pages. The proposed standard local output root is `build/`, Git-ignored. One invocation has a unique directory. The host retains the complete directory in an Actions artifact; the migrated workflow uses build/runs directly, not a second output tree.
+Keep build results separate from the source tree and from Pages. The proposed standard local output root is `build/`, Git-ignored. One invocation has a unique directory. The host retains the complete directory across four disjoint Actions artifact groups (see [storage design](storage-design.md)); the migrated workflow uses build/runs directly, not a second output tree.
 
 ```text
 build/
@@ -303,7 +303,9 @@ Keep only the latest successful public output per environment and open PR. Gener
 | A | Add build.yml, safe loading and target resolution; retain existing task adapters | Parameterized config validation, event mapping, shallow candidate comparison and Behave use cases; automatic PR still works without comments |
 | B | Switch to build/runs layout and manifest | Real shallow build, exact paths, missing outputs, failure evidence, stage/release regression; local and hosted commands match |
 | B2 | Define storage contracts, protect generated refs and implement shallow parentless snapshot update | Local bare Git remote: partial update, one reachable commit, concurrent lease refusal, protected source refs |
-| C | Prepare local publication snapshot from existing outputs | TEST report-only, TEST docs-only and full profiles; minimal artifact selection; DEV/MAIN independent; no build calls; checksum/path validation and stale refusal |
+| C1 | Prepare local publication directory from existing output | TEST report-only, docs-only and full profiles; no build calls; checksum/path validation |
+| C2 | Partition hosted artifacts and validate native producer identity before selective download | Disjoint files, exact artifact IDs, safe extraction, stale refusal before/after download, release compatibility; measure actual artifact upload |
+| C3 | Assemble durable build/run/Pages snapshots and retention | DEV/MAIN independent, compact run data, preserve other environments and remove expired records |
 | D | Native Pages publication from trusted code | Publish MAIN, DEV and two TEST PRs; shallow snapshot checkout; measure transfer and deploy; verify URLs and retained output; concurrent requests and failure/retry preserve existing site |
 | E | Wire remote named targets, recovery and TEST cleanup | Real agent comment, exact candidate checks, separate normal required check, closed PR cleanup, republish without build; update existing release tests |
 

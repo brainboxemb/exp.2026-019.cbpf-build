@@ -27,6 +27,9 @@ def main() -> int:
             print("Usage: python -m ci build TARGET [options]", file=sys.stderr)
             return 2
         return build_main(["--target", sys.argv[2], *sys.argv[3:]])
+    if command == ["partition"]:
+        from .reporting.partition import partition_cli
+        return partition_cli(sys.argv[2:])
     if command == ["report"]:
         from .reporting.summary import report_cli
         return report_cli(sys.argv[2:])

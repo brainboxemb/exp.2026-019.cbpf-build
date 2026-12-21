@@ -26,15 +26,15 @@ flowchart TD
 
 ## Repository-local release command
 
-The command downloads the named successful permanent MAIN CI artifact with
-GitHub CLI, verifies its source run, attempt and revision, stages the existing
+The command downloads the report and product groups from the named successful
+permanent MAIN CI run (or the legacy single artifact), using GitHub CLI, verifies its source run, attempt and revision, stages the existing
 wheels and checks that the tag matches the library wheel's actual version.
 It records the source and checksums in `release.json`. Preparation is local:
 no tag, release or GitHub mutation is created.
 
 ```bash
 python -m ci release --repo OWNER/REPO --run RUN_ID --attempt 1 \
-  --revision MAIN_SHA --tag v0.1.0 --output ci/_output/release-v0.1.0
+  --revision MAIN_SHA --tag v0.1.0 --output build/release-v0.1.0
 ```
 
 For a draft, first create the version tag at the exact verified commit
@@ -48,8 +48,8 @@ The command does not create tags or publish releases.
 ## Website alternative
 
 1. Select the successful full **push** or **workflow_dispatch** run for the exact MAIN revision in GitHub Actions.
-2. Download its build-evidence artifact and extract it. Verify the run and attempt identity.
-3. Run `python -m ci stage --source EXTRACTED/run --revision MAIN_SHA --output ci/_output/release-stage`.
+2. Download its build-report and build-products artifacts into the same empty directory (or its older build-evidence artifact) and extract them. Verify the run and attempt identity.
+3. Run `python -m ci stage --source EXTRACTED --revision MAIN_SHA --output build/release-stage`.
 4. Review the staged wheel versions, checksums and original run report.
 5. In GitHub Releases, use **Draft a new release**, choose the verified existing version tag, add notes and upload the verified wheel files and evidence.
 6. Review before publishing. Do not use the mutable current branch as an unverified substitute for the intended commit.
