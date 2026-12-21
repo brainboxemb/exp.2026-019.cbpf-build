@@ -31,14 +31,15 @@ def fixture(root, request):
                 "private": "do not publish"}
     (root / "run.json").write_text(json.dumps({
         "metadata": metadata, "passed": True, "plan": {"tasks": tasks},
-        "results": [{"task": t, "status": "passed", "exit_code": 0} for t in tasks],
+        "results": [{"task": t, "status": "passed", "exit_code": 0, "duration_s": 0.1} for t in tasks],
+        "timing_s": {"total": 0.6},
         "wheels": wheel_manifest(root),
     }))
     write_manifest(root)
 
 
 def stage(root, output, request, revision=REV):
-    return stage_publication(root, output, request, repository=REPO, run=42, attempt=1, revision=revision)
+    return stage_publication(root, output, request, repository=REPO, run=42, attempt=1, revision=revision, run_number=12)
 
 
 @pytest.mark.parametrize("profile,groups", [
