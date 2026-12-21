@@ -133,3 +133,65 @@ def test_failed_final_verification_never_pushes(remote, tmp_path):
         update_snapshot(str(remote), "gh-pages", mutate, verify=verify,
                         export_to=tmp_path / "export")
     assert git(remote, "for-each-ref", "refs/heads") == ""
+
+
+def test_documentation_only_updates_independent_ref(monkeypatch, tmp_path, remote):
+    """Retain documentation without downloading wheels or rendered HTML."""
+    import yaml
+
+    source = tmp_path / "evidence"
+    fixture(source)
+    evidence = json.loads((source / "run.json").read_text())
+    evidence["metadata"].update(event="workflow_dispatch", publication_policy="none",
+                                publication_environment="")
+    evidence["plan"]["tasks"] = ["docs-build"]
+    evidence["results"] = [r for r in evidence["results"] if r["task"] == "docs-build"]
+    (source / "run.json").write_text(json.dumps(evidence))
+    context = source / "context"
+    (context / "docs").mkdir(parents=True)
+    (context / "manifest.yml").write_text(yaml.safe_dump({
+        "schema_version": 1, "generator": "ci-context", "source_revision": REV,
+        "source_state": "clean", "entry": "catalog.yml"}))
+    (context / "catalog.yml").write_text("entries: []\n")
+    (context / "docs/README.md").write_text("# Documentation\n")
+    write_manifest(source)
+
+    monkeypatch.setattr(adapter, "read_run", lambda *args: native(event="workflow_dispatch"))
+    monkeypatch.setattr(adapter, "verify_source", lambda *args: (REV, 12))
+    monkeypatch.setattr(adapter, "gh_json", lambda *args: {"object": {"sha": REV}})
+    monkeypatch.setattr(adapter, "update_snapshot",
+                        lambda _, branch, mutation, **kw: update_snapshot(str(remote), branch, mutation, **kw))
+    downloads = []
+
+    def download(repository, run, attempt, group, destination, **kwargs):
+        downloads.append(group)
+        if group == "report":
+            for name in ("manifest.json", "run.json"):
+                shutil.copyfile(source / name, destination / name)
+        else:
+            shutil.copytree(source / group, destination / group)
+        return {"name": group, "downloaded_bytes": 10}
+
+    monkeypatch.setattr(adapter, "download_group", download)
+    update_snapshot(str(remote), "doc/main", lambda root: (root / "keep").write_text("MAIN"))
+    first = adapter.process_run(REPO, 42, 1, tmp_path / "publication")
+    assert first["status"] == "success", first
+    assert downloads == ["report", "context"]
+    assert set(first["snapshots"]) == {"run", "doc/dev"}
+    assert git(remote, "show", "doc/main:keep") == "MAIN"
+    assert git(remote, "show", "doc/dev:docs/README.md") == "# Documentation"
+    manifest = yaml.safe_load(git(remote, "show", "doc/dev:manifest.yml"))
+    assert manifest["publication"]["revision"] == REV
+    assert manifest["publication"]["branch"] == "dev"
+    assert git(remote, "rev-list", "--count", "doc/dev") == "1"
+    (context / "docs/README.md").unlink()
+    write_manifest(source)
+    second = adapter.process_run(REPO, 42, 1, tmp_path / "second")
+    assert second["status"] == "success", second
+    assert "docs/README.md" not in git(remote, "ls-tree", "-r", "--name-only", "doc/dev")
+    assert git(remote, "rev-list", "--count", "doc/dev") == "1"
+    (context / "catalog.yml").write_text("tampered")
+    failed = adapter.process_run(REPO, 42, 1, tmp_path / "failed")
+    assert failed["status"] == "failed"
+    assert "checksum" in failed["error"]
+    assert git(remote, "rev-parse", "doc/dev") == second["snapshots"]["doc/dev"]["sha"]
