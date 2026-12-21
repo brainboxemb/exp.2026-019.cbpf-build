@@ -3,11 +3,11 @@
 | Repository status | Details |
 | --- | --- |
 | Lifecycle | Experimental — build tooling; repository foundation reorganized |
-| MAIN | Earlier verified baseline; not yet promoted to the current DEV structure |
+| MAIN | [Verified experimental reference](https://github.com/brainboxemb/exp.2026-019.cbpf-build/tree/main); repository foundation promoted |
 | DEV | Current development reference; root build policy and documentation checks |
-| Verification | [MAIN baseline](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50756826221) · [DEV baseline: 246 checks](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50784263162) · [all runs](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions) |
+| Verification | [MAIN: 246 checks](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50787426215) · [DEV baseline: 246 checks](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50784263162) · [all runs](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions) |
 | Documentation | [Current architecture](ci/docs/architecture.md); generated HTML in CI artifacts; live Pages disabled |
-| Release | No production release; root job.yml and live publication verification remain open |
+| Release | No production release; root job.yml and live Pages deployment remain open |
 
 This experiment builds and tests a small example library at the repository root and its own Python tooling under `ci/`. Both have independent `pyproject.toml` files. There is no CAD runtime or external test repository in this experiment.
 
