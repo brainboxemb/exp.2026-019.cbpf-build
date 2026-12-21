@@ -1,0 +1,56 @@
+"""Verify compact run metadata and preservation of failed native attempts."""
+
+import pytest
+
+from ci.ci_tools.planning.run_record import compact_build, native_record, test_counts as parse_counts
+from ci.ci_tools.adapters import run_history
+
+REPO = "owner/repo"
+
+
+def producer(**overrides):
+    return {"id": 42, "run_attempt": 1, "run_number": 12,
+            "status": "completed", "conclusion": "failure",
+            "repository": {"full_name": REPO}, "head_repository": {"full_name": REPO},
+            "path": ".github/workflows/ci.yml", "event": "push", "head_sha": "a" * 40,
+            "run_started_at": "2026-12-21T09:00:00Z", "updated_at": "2026-12-21T09:00:05Z",
+            **overrides}
+
+
+def test_missing_report_does_not_invent_test_results(monkeypatch):
+    monkeypatch.setattr(run_history, "read_run", lambda *args: producer())
+    monkeypatch.setattr(run_history, "download_group", lambda *args, **kwargs: None)
+    value = run_history.prepare_run(REPO, 42, 1)
+    assert value["conclusion"] == "failure"
+    assert value["build"] is None
+
+
+def test_use_validated_build_without_another_download(monkeypatch):
+    monkeypatch.setattr(run_history, "read_run", lambda *args: producer(conclusion="success"))
+    def unexpected(*args, **kwargs):
+        pytest.fail("No duplicate download")
+    monkeypatch.setattr(run_history, "download_group", unexpected)
+    build = {"tasks": [], "timing_s": {"total": 0.1}, "tests": None}
+    assert run_history.prepare_run(REPO, 42, 1, prepared_build=build)["build"] == build
+
+
+@pytest.mark.parametrize("changes", [{"status": "in_progress"}, {"updated_at": "2026-12-20T09:00:00Z"},
+    {"run_attempt": 0}, {"head_sha": "wrong"}, {"path": "other"}])
+def test_invalid_native_record(changes):
+    with pytest.raises(ValueError):
+        native_record(producer(**changes), REPO)
+
+
+def test_compact_build_omits_raw_metadata():
+    data = {"results": [{"task": "ci-unit", "status": "failed", "duration_s": 0.5,
+                        "reason": "internal file path"}], "timing_s": {"total": 1.0, "private": 3},
+            "metadata": {"secret": "not for generated history"}}
+    compact = compact_build(data, None)
+    assert compact == {"tasks": [{"task": "ci-unit", "status": "failed", "duration_s": 0.5}],
+                       "timing_s": {"total": 1.0}, "tests": None}
+
+
+def test_invalid_test_counts_rejected():
+    with pytest.raises(ValueError):
+        parse_counts({"suites": [{"task": "ci-unit", "evidence": "passed",
+                                  "counts": {"passed": -1, "failed": 0, "errors": 0, "skipped": 0}}]})
