@@ -1,5 +1,5 @@
-# Repository-specific named targets. Python owns task selection and execution.
-# Publication fields are recorded intent; persistent publication is not yet enabled.
+# Permanent repository build policy: named targets and event defaults.
+# This is not a per-PR job request. Python validates and executes this policy.
 defaults:
   pull_request_dev: pr
   pull_request_main: promotion

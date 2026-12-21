@@ -5,6 +5,8 @@ from enum import StrEnum
 
 
 class Task(StrEnum):
+    """The six supported task identities in this two-package experiment."""
+
     CI_BUILD = "ci-build"
     CI_UNIT = "ci-unit"
     CI_BDD = "ci-bdd"
@@ -14,6 +16,8 @@ class Task(StrEnum):
 
 
 class Scope(StrEnum):
+    """Legacy explicit or change-based task selection scope."""
+
     ALL = "all"
     CI = "ci"
     LIBRARY = "library"
@@ -22,6 +26,8 @@ class Scope(StrEnum):
 
 
 class Status(StrEnum):
+    """Observed process success, failure or dependency-blocked outcome."""
+
     PASSED = "passed"
     FAILED = "failed"
     BLOCKED = "blocked"
@@ -57,4 +63,5 @@ class BuildResult:
 
     @property
     def passed(self) -> bool:
+        """True only if every selected task passed; an empty plan is a skip."""
         return all(task.status == Status.PASSED for task in self.tasks)

@@ -20,7 +20,7 @@ on:
         options: [all, ci, library, docs]
         default: all
       target:
-        description: Optional named target from ci/build.yml (empty uses legacy scope)
+        description: Optional named target from build.yml (empty uses legacy scope)
         type: string
         default: ''
       workers:

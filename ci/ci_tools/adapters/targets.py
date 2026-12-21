@@ -10,9 +10,15 @@ from ..model import BuildPlan, BuildRequest, Scope, Task
 from ..planning.targets import event_key, load, select, Target
 
 
-def resolve(root: Path, revision: str, env: Mapping[str, str], name: str):
-    """Return the request, exact plan and evidence; never run build actions here."""
-    candidate = load((root / "ci/build.yml").read_text(encoding="utf-8"))
+def resolve(root: Path, revision: str, env: Mapping[str, str], name: str) -> tuple[BuildRequest, BuildPlan, dict[str, str]]:
+    """Resolve repository-root build.yml for the checked-out revision.
+
+    Automatic DEV PRs use the verified base policy when unchanged; missing
+    or changed policy requires full verification. Explicit targets are checked
+    against the event before publication intent is recorded. No process runs
+    other than the native Git comparison and base-policy read.
+    """
+    candidate = load((root / "build.yml").read_text(encoding="utf-8"))
     comparison, evidence = select_request(root, revision, env)
     automatic = name == "auto"
     if automatic:
@@ -23,12 +29,12 @@ def resolve(root: Path, revision: str, env: Mapping[str, str], name: str):
             if comparison.scope == Scope.CHANGED:
                 try:
                     raw = subprocess.check_output(
-                        ["git", "show", evidence["comparison_base"] + ":ci/build.yml"],
+                        ["git", "show", evidence["comparison_base"] + ":build.yml"],
                         cwd=root, stderr=subprocess.PIPE).decode("utf-8")
                     trusted = load(raw)
                 except (OSError, ValueError, subprocess.CalledProcessError):
                     trusted = None
-                if trusted is not None and "ci/build.yml" not in comparison.changed_paths:
+                if trusted is not None and "build.yml" not in comparison.changed_paths:
                     name = trusted.defaults[key]
                     target = trusted.targets[name]
                 else:
