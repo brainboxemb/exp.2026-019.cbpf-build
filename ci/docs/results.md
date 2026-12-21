@@ -69,3 +69,7 @@ Record the actual wheel manifest and allow explicit local staging of a trusted s
 | Median | 1.377 | 1.300 |
 
 The two-worker median was 5.65% lower for this tiny warm fixture; the third pair was slower with two workers. No conclusion about real CAD workloads follows. Keep the optional benchmark input and remove the temporary PR trigger. The same run exercised the actual GitHub cleanup preview: nine merged feature branches eligible, DEV, MAIN and the active benchmark branch kept; no errors, duration 1.070 s. Preview used read-only access and deleted nothing. Remove the one-off preview step and its extra permission before integration; normal CI stays lean.
+
+## Documentation generation increment
+
+The next increment adds a distinct documentation task and scope, with MkDocs Material and source-owned API reference from EXP 018. Documentation-only changes select this task and install only its dependencies. The regular task evidence includes the generated site, log and measured duration. Verification pending.

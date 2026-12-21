@@ -15,13 +15,13 @@ Feature: Repository-local build behavior
   Scenario: Infrastructure changes require both packages
     Given the changed path is ci/ci_tools/model.py
     When the build is executed
-    Then the executed tasks are ci-build, ci-unit, ci-bdd, library-build, library-test
+    Then the executed tasks are ci-build, ci-unit, ci-bdd, library-build, library-test, docs-build
     And the build passes
 
-  Scenario: Library changes do not rebuild infrastructure
+  Scenario: Library source changes also regenerate its API reference
     Given the changed path is src/demo_library/__init__.py
     When the build is executed
-    Then the executed tasks are library-build, library-test
+    Then the executed tasks are library-build, library-test, docs-build
     And the build passes
 
   Scenario: Failed infrastructure prevents dependent library work
@@ -30,10 +30,22 @@ Feature: Repository-local build behavior
     When the build is executed
     Then the executed tasks are ci-build, ci-unit, ci-bdd
     And the build fails
-    And library-build, library-test are blocked
+    And library-build, library-test, docs-build are blocked
 
-  Scenario: Documentation changes require no software processes
+  Scenario: Repository README changes require no build processes
     Given the changed path is README.md
     When the build is executed
     Then no tasks are executed
+    And the build passes
+
+  Scenario: Site documentation changes do not build software
+    Given the changed path is ci/docs/index.md
+    When the build is executed
+    Then the executed tasks are docs-build
+    And the build passes
+
+  Scenario: Build documentation independently
+    Given the build scope is docs
+    When the build is executed
+    Then the executed tasks are docs-build
     And the build passes

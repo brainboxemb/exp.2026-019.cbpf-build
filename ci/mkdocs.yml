@@ -1,0 +1,53 @@
+# Generate the engineering reference from the existing narrative and Python.
+# This config is local to ci/; the executor supplies the per-run site directory.
+site_name: EXP 019 — Repository-local CI
+repo_url: https://github.com/brainboxemb/exp.2026-019.cbpf-build
+docs_dir: docs
+site_dir: _output/site
+strict: true
+
+# Use the presentation and source-documentation tools verified in EXP 018.
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: ['..', '../src']
+          options:
+            show_root_heading: true
+            show_root_full_path: false
+            show_source: true
+            members: true
+            merge_init_into_class: false
+            show_signature_annotations: true
+            docstring_style: google
+
+# Mermaid diagrams remain authored in Markdown, not in generated Python.
+markdown_extensions:
+  - tables
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+nav:
+  - Overview: index.md
+  - Build and test control: selection.md
+  - Merge policy: merge-policy.md
+  - Branch cleanup: branch-cleanup.md
+  - Artifact reuse: artifact-reuse.md
+  - Documentation generation: documentation.md
+  - Performance comparison: benchmark.md
+  - Experiment results: results.md
+  - Python reference:
+      - Build objects: reference/build.md
+      - Planner and executor: reference/execution.md
+      - Logging and timing: reference/reporting.md
+      - Library API: reference/library.md

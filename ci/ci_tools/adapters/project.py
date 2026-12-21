@@ -10,7 +10,7 @@ from ..adapters.process import run_process
 
 
 def commands(output: Path) -> dict[Task, tuple[str, ...]]:
-    """Build real wheels and test both source packages."""
+    """Map selected tasks to native Python build, test and documentation tools."""
     python = sys.executable
     return {
         Task.CI_BUILD: (python, "-m", "build", "--wheel", "--no-isolation",
@@ -23,17 +23,27 @@ def commands(output: Path) -> dict[Task, tuple[str, ...]]:
                              "--outdir", str(output / "wheels/library"), "."),
         Task.LIBRARY_TEST: (python, "-m", "pytest", "-q", "tests",
                             "--junitxml", str(output / "library-test.xml")),
+        Task.DOCS_BUILD: (python, "-m", "mkdocs", "build", "--strict",
+                          "--config-file", "ci/mkdocs.yml",
+                          "--site-dir", str(output / "site")),
     }
 
 
-def prepare(root: Path, output: Path) -> int:
-    """Install pinned build tools; preserve setup time and exit code."""
+def prepare(root: Path, output: Path, *, software: bool = True, docs: bool = True) -> int:
+    """Install only the selected tool groups; retain setup timing and exit code."""
     output.mkdir(parents=True, exist_ok=True)
     start = perf_counter()
     code = 1
     try:
+        requirements = []
+        if software:
+            requirements.extend(("-r", "ci/requirements-dev.txt"))
+        if docs:
+            requirements.extend(("-r", "ci/requirements-docs.txt"))
+        if not requirements:
+            raise ValueError("No tool group selected")
         code = run_process(root, (sys.executable, "-m", "pip", "install",
-                           "-r", "ci/requirements-dev.txt"), output / "setup.log")
+                           *requirements), output / "setup.log")
         return code
     finally:
         (output / "setup.json").write_text(json.dumps({

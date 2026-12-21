@@ -4,12 +4,14 @@ The purpose is to avoid unnecessary builds while never treating missing evidence
 
 | Trigger or change | Selected work |
 | --- | --- |
-| DEV PR: only library sources/tests or root pyproject | Library build and tests |
-| DEV PR: only README.md, docs/ or ci/docs/ | No software tasks |
-| DEV PR: infrastructure, workflow or unknown file | Both packages |
-| DEV PR: no trustworthy comparison | Both packages |
-| DEV/MAIN push or DEV → MAIN PR | Both packages |
-| Explicit ci, library or all scope | Requested package(s) |
+| DEV PR: only library sources/tests or root pyproject | Library build, tests and API documentation |
+| DEV PR: only library tests | Library build and tests |
+| DEV PR: site documentation, config or docs dependencies | Documentation only |
+| DEV PR: only repository README files or non-site docs/ | No build tasks |
+| DEV PR: infrastructure, workflow or unknown file | Both packages and documentation |
+| DEV PR: no trustworthy comparison | Both packages and documentation |
+| DEV/MAIN push or DEV → MAIN PR | Both packages and documentation |
+| Explicit ci, library, docs or all scope | Requested package(s) |
 
 ```mermaid
 flowchart TD
@@ -25,6 +27,6 @@ flowchart TD
     G --> H
 ```
 
-The actual Git diff includes removed and added paths for renames. No custom Git parser, new scheduler or external service is required. The adapter verifies the checkout SHA and ordered candidate parents; an invalid comparison falls back to all checks. A successful empty plan is an explicit software skip, not a passed library test. This experiment does not yet build documentation. Tool installation occurs only after selecting nonempty work. Checkout and Python setup still occur, even for an empty plan. Measure their overhead separately.
+The actual Git diff includes removed and added paths for renames. No custom Git parser, new scheduler or external service is required. The adapter verifies the checkout SHA and ordered candidate parents; an invalid comparison falls back to all checks. A successful empty plan is an explicit software skip, not a passed library test. Documentation generation is a separate task. It waits for selected software tests in a full build, but runs independently for a documentation-only selection. Tool installation selects software and/or documentation requirements after planning. Checkout and Python setup still occur, even for an empty plan. Measure their overhead separately.
 
 The test suite includes a real temporary Git repository and controlled Git error responses. The existing Behave scenarios exercise the unchanged planner/executor.
