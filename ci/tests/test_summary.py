@@ -44,7 +44,7 @@ def test_build_summary_preserves_status_and_counts(tmp_path):
     assert "| Library tests | — | — | — | — | blocked |" in result
     assert "Blocked &#124; by CI" in result
     assert "not selected" in result
-    assert summary.read_text() == (output / "summary.md").read_text() == result
+    assert summary.read_text() == (output / "reports/summary.md").read_text() == result
 
 
 def test_missing_evidence_and_empty_plan_are_distinct(tmp_path):

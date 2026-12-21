@@ -33,9 +33,10 @@ def stage(source: Path, destination: Path, revision: str) -> dict:
     files = wheel_manifest(source)
     if files != report.get("wheels"):
         raise ValueError("Wheel manifest differs from build evidence")
-    if len(files) != 2 or {Path(name).parent.as_posix() for name in files} != {
-        "wheels/ci", "wheels/library"
-    }:
+    parents = {Path(name).parent.as_posix() for name in files}
+    if len(files) != 2 or parents not in (
+        {"wheels/ci", "wheels/library"}, {"products/ci", "products/library"}
+    ):
         raise ValueError("Exactly one wheel per package is required")
 
     if destination.exists():

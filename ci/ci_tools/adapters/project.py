@@ -14,24 +14,25 @@ def commands(output: Path) -> dict[Task, tuple[str, ...]]:
     python = sys.executable
     return {
         Task.CI_BUILD: (python, "-m", "build", "--wheel", "--no-isolation",
-                        "--outdir", str(output / "wheels/ci"), "ci"),
+                        "--outdir", str(output / "products/ci"), "ci"),
         Task.CI_UNIT: (python, "-m", "pytest", "-q", "-c", "ci/pyproject.toml", "ci/tests",
-                       "--junitxml", str(output / "ci-unit.xml")),
+                       "--junitxml", str(output / "tests/ci-unit.xml")),
         Task.CI_BDD: (python, "-m", "behave", "ci/features", "--junit",
-                      "--junit-directory", str(output / "bdd")),
+                      "--junit-directory", str(output / "tests/behave")),
         Task.LIBRARY_BUILD: (python, "-m", "build", "--wheel", "--no-isolation",
-                             "--outdir", str(output / "wheels/library"), "."),
+                             "--outdir", str(output / "products/library"), "."),
         Task.LIBRARY_TEST: (python, "-m", "pytest", "-q", "tests",
-                            "--junitxml", str(output / "library-test.xml")),
+                            "--junitxml", str(output / "tests/library-test.xml")),
         Task.DOCS_BUILD: (python, "-m", "mkdocs", "build", "--strict",
                           "--config-file", "ci/mkdocs.yml",
-                          "--site-dir", str(output / "site")),
+                          "--site-dir", str(output / "documentation")),
     }
 
 
 def prepare(root: Path, output: Path, *, software: bool = True, docs: bool = True) -> int:
     """Install only the selected tool groups; retain setup timing and exit code."""
-    output.mkdir(parents=True, exist_ok=True)
+    (output / "logs").mkdir(parents=True, exist_ok=True)
+    (output / "timing").mkdir(parents=True, exist_ok=True)
     start = perf_counter()
     code = 1
     try:
@@ -43,9 +44,9 @@ def prepare(root: Path, output: Path, *, software: bool = True, docs: bool = Tru
         if not requirements:
             raise ValueError("No tool group selected")
         code = run_process(root, (sys.executable, "-m", "pip", "install",
-                           *requirements), output / "setup.log")
+                           *requirements), output / "logs/setup.log")
         return code
     finally:
-        (output / "setup.json").write_text(json.dumps({
+        (output / "timing/setup.json").write_text(json.dumps({
             "duration_s": perf_counter() - start, "exit_code": code,
         }, indent=2) + "\n", encoding="utf-8")

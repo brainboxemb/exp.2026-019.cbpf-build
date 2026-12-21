@@ -26,9 +26,9 @@ def successful_main(**overrides):
 
 @pytest.fixture
 def artifact(tmp_path):
-    recorder = RunRecorder(tmp_path / "artifact" / "run")
+    recorder = RunRecorder(tmp_path / "artifact")
     for group in ("ci", "library"):
-        wheel = recorder.output / "wheels" / group / "fixture-0.1.0-py3-none-any.whl"
+        wheel = recorder.output / "products" / group / "fixture-0.1.0-py3-none-any.whl"
         wheel.parent.mkdir(parents=True)
         with ZipFile(wheel, "w") as archive:
             archive.writestr("fixture-0.1.0.dist-info/METADATA", "Name: fixture\nVersion: 0.1.0\n")
@@ -36,7 +36,7 @@ def artifact(tmp_path):
     result = BuildResult(tuple(TaskResult(task, Status.PASSED, 0.1, 0) for task in Task))
     recorder.finish(BuildRequest(Scope.ALL), plan, result, 0.01, 0.5, 0.51,
                     {"revision": REV, "source_state": "clean", "run_id": "42", "run_attempt": "1"})
-    return recorder.output.parent
+    return recorder.output
 
 
 @pytest.mark.parametrize("changes", [

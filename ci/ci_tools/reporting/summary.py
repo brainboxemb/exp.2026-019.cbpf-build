@@ -8,6 +8,8 @@ from pathlib import Path
 from xml.etree import ElementTree
 
 from ..model import Task
+from .layout import evidence_root
+from .manifest import write_manifest
 
 
 def cell(value: object) -> str:
@@ -71,7 +73,9 @@ def read_json(path: Path) -> dict | None:
 
 def build_summary(output: Path) -> list[str]:
     """Describe the selected tasks, observed results and test evidence."""
-    root = output / "run"
+    root = evidence_root(output, "build")
+    tests = root / "tests" if (root / "tests").is_dir() else root
+    bdd = tests / "behave" if tests != root else root / "bdd"
     report = read_json(root / "run.json")
     if report is None:
         return ["## ⚠️ Build evidence unavailable",
@@ -98,9 +102,9 @@ def build_summary(output: Path) -> list[str]:
         (name, duration(seconds)) for name, seconds in report["timing_s"].items()
     ]), "Total is the Python invocation, not the complete GitHub job duration. Parallel tasks can overlap.",
         "### Test results"]
-    suites = (("CI unit tests", Task.CI_UNIT, [root / "ci-unit.xml"]),
-              ("Behave scenarios", Task.CI_BDD, sorted((root / "bdd").glob("*.xml"))),
-              ("Library tests", Task.LIBRARY_TEST, [root / "library-test.xml"]))
+    suites = (("CI unit tests", Task.CI_UNIT, [tests / "ci-unit.xml"]),
+              ("Behave scenarios", Task.CI_BDD, sorted(bdd.glob("*.xml"))),
+              ("Library tests", Task.LIBRARY_TEST, [tests / "library-test.xml"]))
     rows = []
     for name, task, files in suites:
         status = results.get(task.value, {}).get("status")
@@ -113,7 +117,7 @@ def build_summary(output: Path) -> list[str]:
     lines.append(table(("Suite", "Passed", "Failed", "Errors", "Skipped", "Evidence"), rows))
     lines += ["### Produced files", table(("Output", "Bytes / status"), [
         *[(name, info["size"]) for name, info in report.get("wheels", {}).items()],
-        ("Documentation site", "generated" if (root / "site/index.html").is_file() else "not available"),
+        ("Documentation site", "generated" if any((root / name).is_file() for name in ("documentation/index.html", "site/index.html")) else "not available"),
         ("Logs and test reports", "see artifact upload step"),
     ])]
     staged = read_json(output / "staged/stage.json")
@@ -131,7 +135,7 @@ def build_summary(output: Path) -> list[str]:
 
 def command_summary(output: Path) -> list[str]:
     """Describe actual remote operation results, not an assumed downstream outcome."""
-    report = read_json(output / "command/command.json")
+    report = read_json(evidence_root(output, "command") / "command.json")
     if report is None:
         return ["## ⚠️ Command evidence unavailable", "See the preceding workflow steps."]
     request = report.get("request", {})
@@ -189,8 +193,10 @@ def report(output: Path, kind: str, *, job_status: str = "local",
         lines.extend(["## ⚠️ Incomplete evidence", table(("Detail",), [(str(exc),)])])
     lines.append("See the Actions artifact upload step for retention status and full evidence.")
     text = "\n\n".join(lines) + "\n"
-    output.mkdir(parents=True, exist_ok=True)
-    (output / "summary.md").write_text(text, encoding="utf-8")
+    (output / "reports").mkdir(parents=True, exist_ok=True)
+    (output / "reports/summary.md").write_text(text, encoding="utf-8")
+    if kind == "build" and (output / "run.json").is_file():
+        write_manifest(output)
     if github_summary is not None:
         with github_summary.open("a", encoding="utf-8") as file:
             file.write(text)
@@ -201,7 +207,7 @@ def report_cli(argv: list[str]) -> int:
     """Render existing evidence without running any build or external command."""
     parser = argparse.ArgumentParser(description=__doc__, prog="python -m ci report")
     parser.add_argument("--kind", choices=("build", "command"), default="build")
-    parser.add_argument("--output", type=Path, default=Path("ci/_output"))
+    parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--job-status", default="local")
     args = parser.parse_args(argv)
     summary = os.getenv("GITHUB_STEP_SUMMARY")
