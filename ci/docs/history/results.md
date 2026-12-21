@@ -90,3 +90,17 @@ This documentation-only PR is the candidate for exercising remote merge and its 
 ## Named targets and generated storage preparation
 
 PR #24 [candidate run 50766677646](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50766677646) and [DEV 50768270478](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50768270478) passed the parentless snapshot and cleanup checks. C1 PR #25 [candidate 50768606736](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50768606736) and [DEV 50768832825](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50768832825) passed. C2 PR #26 and permanent [DEV 50769950197](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50769950197) passed 206 unit tests, 11 scenarios and six library tests. Its four actual artifacts: report 6,989 bytes, products 45,318, documentation 739,025 and diagnostics 13,014; total 804,346. C3 PR #27 [candidate 50771017686](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50771017686) passed 220 unit tests, 11 scenarios and six library tests; permanent [DEV 50771147097](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50771147097) succeeded. These runs verified local Git snapshot behavior, not hosted Pages deployment.
+
+## First public repository foundation and hosted publication
+
+PR [#29](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/29) reorganized the repository and added three documentation checks. DEV run [50784263162](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50784263162) passed 229 CI pytest cases, 11 Behave scenarios, six library tests and strict MkDocs. PR [#31](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/31) promoted the verified baseline via merge commit `1aa6a7dcc04b49433a8f612f670e66359dc40a62`. MAIN CI [50787426215](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50787426215) passed the same 246 checks. The recorded planning/setup/execution/total times were 0.021/8.206/6.801/15.036 s respectively.
+
+Publication [50787536628](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50787536628) successfully stored the MAIN output. Direct GitHub tree and manifest inspection confirmed:
+
+| Ref | Snapshot commit | Files | Uncompressed bytes |
+| --- | --- | ---: | ---: |
+| build | `e6798183d0792683829adcde98b8f1e4996b8c31` | 65 | 3,481,442 |
+| run | `96a4328dfa6cdb91401df35154c6d6c7e806979f` | 1 | 1,906 |
+| gh-pages | `cc4240324c9cdadb79709a17900f0741fb83aac6` | 69 | 3,483,104 |
+
+Both manifests identify the exact MAIN producer and 246 passing checks; run history contains the matching successful attempt. The website snapshot exists, but native deployment was skipped (Pages disabled). No release, live TEST publication or job.yml implementation is claimed.
