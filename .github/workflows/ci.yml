@@ -32,8 +32,6 @@ on:
 # CI cannot merge PRs, push commits or publish anything.
 permissions:
   contents: read
-  # Temporary: read retained MAIN artifact for the release preparation experiment.
-  actions: read
 
 jobs:
   build:
@@ -90,16 +88,6 @@ jobs:
       - name: Compare one and two workers
         if: github.event_name == 'workflow_dispatch' && inputs.benchmark
         run: python -m ci benchmark --repeat 3 --output ci/_output/benchmark
-
-      # One-off read-only native release preparation check, removed before merge.
-      - name: Verify release preparation from permanent MAIN output
-        if: github.event_name == 'pull_request' && github.head_ref == 'feature/verify-release-preparation'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: >-
-          python -m ci release --repo "$GITHUB_REPOSITORY" --run 50744493929 --attempt 1
-          --revision ecfc4144ba81fce2e6167dddc850d6875f3c194a --tag v0.1.0
-          --output ci/_output/release-verification
 
       # Retain evidence even when a build or test fails. Keep attempts distinct.
       - name: Retain logs, timing, tests, wheels and documentation
