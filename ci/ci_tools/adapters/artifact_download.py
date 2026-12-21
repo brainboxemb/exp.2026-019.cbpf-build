@@ -67,14 +67,19 @@ def unpack(archive: Path, destination: Path, group: str) -> None:
 
 
 def download_group(repository: str, run: int, attempt: int, group: str,
-                   destination: Path) -> dict:
-    """Fetch one exact artifact by native ID and return observed transfer size."""
+                   destination: Path, *, required: bool = True) -> dict | None:
+    """Fetch one exact artifact by native ID and return observed transfer size.
+
+    A missing optional report is distinct from an invalid or expired artifact.
+    """
     if type(attempt) is not int or attempt < 1 or group not in ("report", "products", "documentation"):
         raise ValueError("Invalid attempt or artifact group")
     name = f"build-{group}-{run}-{attempt}"
     artifact = find_artifact(repository, run, name)
     if artifact is None:
-        raise ValueError(f"Missing artifact: {name}")
+        if required:
+            raise ValueError(f"Missing artifact: {name}")
+        return None
     with TemporaryDirectory() as directory:
         archive = Path(directory) / "artifact.zip"
         with archive.open("wb") as stream:
