@@ -1,0 +1,110 @@
+# Trusted post-CI storage and deployment. Never checks out producer/PR code.
+# Native CI remains read-only. This workflow consumes its completed evidence.
+name: Publication
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Publish a retained run, or redeploy the existing Pages snapshot
+        type: choice
+        options: [publish, redeploy]
+        default: publish
+      run:
+        description: Exact producer run ID (publish only)
+        type: string
+        default: ''
+      attempt:
+        description: Exact producer attempt
+        type: string
+        default: '1'
+
+# All generated branch writes and Pages deployment share one native lock.
+# A replaced pending request can be recovered explicitly from its run.
+concurrency:
+  group: generated-publication
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  storage:
+    name: Store verified output
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      ((github.event_name == 'workflow_run' &&
+        github.event.workflow_run.head_repository.full_name == github.repository) ||
+       (github.event_name == 'workflow_dispatch' &&
+        github.actor_id == format('{0}', github.event.repository.owner.id)))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+      pages: read
+    env:
+      PUBLICATION_OUTPUT: build/publication/${{ github.run_id }}-${{ github.run_attempt }}
+    outputs:
+      pages_ready: ${{ steps.store.outputs.pages_ready }}
+    steps:
+      # The triggering MAIN SHA is trusted; no producer source checkout.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      # No dependencies or source-provided commands with the write token.
+      # GitHub CLI authenticates only the native adapter's Git/API operations.
+      - name: Validate and store retained evidence
+        id: store
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          python -m ci hosted-publication --output "$PUBLICATION_OUTPUT"
+      # Record actual ref updates and measured transfers, including failures.
+      - name: Retain publication evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: publication-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.PUBLICATION_OUTPUT }}/publication.json
+          if-no-files-found: warn
+          retention-days: 30
+      # An unconfigured repository still retains all generated snapshots.
+      # Enable Pages once in repository Settings > Pages > GitHub Actions.
+      - name: Configure GitHub Pages
+        if: steps.store.outputs.pages_ready == 'true'
+        uses: actions/configure-pages@v5
+      # Native Pages needs the complete assembled site, not a directory patch.
+      - name: Upload complete Pages snapshot
+        if: steps.store.outputs.pages_ready == 'true'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ env.PUBLICATION_OUTPUT }}/site
+
+  deploy:
+    name: Deploy Pages
+    needs: storage
+    if: needs.storage.outputs.pages_ready == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      # Only the native deployment action receives the deployment token.
+      - name: Deploy retained snapshot
+        id: deployment
+        uses: actions/deploy-pages@v4
