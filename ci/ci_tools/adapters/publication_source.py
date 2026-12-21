@@ -12,7 +12,7 @@ from ..planning.publication import Publication
 
 
 def verify_source(repository: str, run: int, attempt: int,
-                  request: Publication) -> str:
+                  request: Publication) -> tuple[str, int]:
     """Resolve the current eligible candidate or integrated source revision."""
     request.artifact_names(run, attempt)
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository):
@@ -46,7 +46,10 @@ def verify_source(repository: str, run: int, attempt: int,
             raise ValueError("Permanent producer is stale")
     if not isinstance(revision, str) or not re.fullmatch(r"[0-9a-f]{40}", revision):
         raise ValueError("Missing source revision")
-    return revision
+    run_number = producer["run_number"]
+    if type(run_number) is not int or run_number < 1:
+        raise ValueError("Invalid native run number")
+    return revision, run_number
 
 
 def prepare_publication(repository: str, run: int, attempt: int,
@@ -59,7 +62,7 @@ def prepare_publication(repository: str, run: int, attempt: int,
     if destination.exists() or destination.is_symlink():
         raise FileExistsError(destination)
     start = perf_counter()
-    revision = verify_source(repository, run, attempt, request)
+    revision, run_number = verify_source(repository, run, attempt, request)
     destination.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=destination.parent) as directory:
         root = Path(directory)
@@ -69,8 +72,8 @@ def prepare_publication(repository: str, run: int, attempt: int,
                      for group in request.groups]
         candidate = root / "publication"
         public = stage_publication(source, candidate, request, repository=repository,
-                                   run=run, attempt=attempt, revision=revision)
-        if verify_source(repository, run, attempt, request) != revision:
+                                   run=run, attempt=attempt, revision=revision, run_number=run_number)
+        if verify_source(repository, run, attempt, request) != (revision, run_number):
             raise ValueError("Producer changed during preparation")
         candidate.rename(destination)
     return {"publication": public, "artifacts": transfers, "duration_s": perf_counter() - start}
