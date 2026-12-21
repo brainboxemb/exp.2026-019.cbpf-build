@@ -31,7 +31,13 @@ def test_use_validated_build_without_another_download(monkeypatch):
         pytest.fail("No duplicate download")
     monkeypatch.setattr(run_history, "download_group", unexpected)
     build = {"tasks": [], "timing_s": {"total": 0.1}, "tests": None}
-    assert run_history.prepare_run(REPO, 42, 1, prepared_build=build)["build"] == build
+    public = {"repository": REPO, "run_id": 42, "attempt": 1, "run_number": 12,
+              "revision": "a" * 40, "build": build}
+    assert run_history.prepare_run(REPO, 42, 1, prepared_publication=public)["build"] == {
+        "revision": "a" * 40, **build}
+    public["attempt"] = 2
+    with pytest.raises(ValueError, match="identify"):
+        run_history.prepare_run(REPO, 42, 1, prepared_publication=public)
 
 
 @pytest.mark.parametrize("changes", [{"status": "in_progress"}, {"updated_at": "2026-12-20T09:00:00Z"},
