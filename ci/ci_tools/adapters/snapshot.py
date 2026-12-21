@@ -37,7 +37,7 @@ def _export(root: Path, destination: Path) -> None:
     if destination.exists() or destination.is_symlink():
         raise FileExistsError(destination)
     destination.mkdir(parents=True)
-    names = subprocess.check_output(["git", "ls-files", "-z"], cwd=root).decode("utf-8").split("\\0")
+    names = subprocess.check_output(["git", "ls-files", "-z"], cwd=root).decode("utf-8").split(chr(0))
     for name in filter(None, names):
         path = PurePosixPath(name)
         if path.is_absolute() or any(p in (".", "..") or p.casefold() == ".git" for p in path.parts):
