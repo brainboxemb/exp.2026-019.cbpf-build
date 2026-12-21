@@ -1,0 +1,98 @@
+"""Verify native identity and freshness before and after selective preparation."""
+
+import pytest
+
+from ci.ci_tools.adapters import publication_source as adapter
+from ci.ci_tools.planning.publication import Publication
+
+REPO = "owner/repo"
+REV = "a" * 40
+HEAD = "b" * 40
+
+
+def producer(**overrides):
+    return {"id": 42, "run_attempt": 1, "run_number": 12, "status": "completed", "conclusion": "success",
+            "path": ".github/workflows/ci.yml", "repository": {"full_name": REPO},
+            "head_repository": {"full_name": REPO}, "head_branch": "dev",
+            "head_sha": REV, "event": "push", **overrides}
+
+
+def pr(**overrides):
+    return {"number": 2, "state": "open", "base": {"ref": "dev", "repo": {"full_name": REPO}},
+            "head": {"repo": {"full_name": REPO}, "sha": HEAD},
+            "merge_commit_sha": REV, **overrides}
+
+
+def responses(monkeypatch, *items):
+    sequence = iter(items)
+    monkeypatch.setattr(adapter, "gh_json", lambda *args: next(sequence))
+
+
+def test_permanent_source(monkeypatch):
+    responses(monkeypatch, producer(), {"object": {"sha": REV}})
+    assert adapter.verify_source(REPO, 42, 1, Publication("dev", "full")) == (REV, 12)
+
+
+@pytest.mark.parametrize("changes", [{"run_attempt": 2}, {"conclusion": "failure"},
+    {"status": "in_progress"}, {"path": ".github/workflows/other.yml"},
+    {"head_repository": {"full_name": "other/repo"}}, {"head_branch": "main"}])
+def test_invalid_producer(monkeypatch, changes):
+    responses(monkeypatch, producer(**changes))
+    with pytest.raises(ValueError):
+        adapter.verify_source(REPO, 42, 1, Publication("dev", "full"))
+
+
+def test_stale_permanent_source(monkeypatch):
+    responses(monkeypatch, producer(), {"object": {"sha": HEAD}})
+    with pytest.raises(ValueError, match="stale"):
+        adapter.verify_source(REPO, 42, 1, Publication("dev", "full"))
+
+
+def test_test_candidate_identity(monkeypatch):
+    responses(monkeypatch, producer(event="pull_request", head_sha=HEAD,
+                                   pull_requests=[{"number": 2}]), pr())
+    assert adapter.verify_source(REPO, 42, 1, Publication("test", "report", 2)) == (REV, 12)
+
+
+@pytest.mark.parametrize("changes", [{"state": "closed"},
+    {"head": {"repo": {"full_name": REPO}, "sha": REV}},
+    {"head": {"repo": {"full_name": "other/repo"}, "sha": HEAD}}])
+def test_stale_or_invalid_pr(monkeypatch, changes):
+    responses(monkeypatch, producer(event="pull_request", head_sha=HEAD,
+                                   pull_requests=[{"number": 2}]), pr(**changes))
+    with pytest.raises(ValueError):
+        adapter.verify_source(REPO, 42, 1, Publication("test", "report", 2))
+
+
+@pytest.mark.parametrize("profile,expected", [
+    ("report", ["report"]), ("documentation", ["report", "documentation"]),
+    ("full", ["report", "documentation", "products"]),
+])
+@pytest.mark.parametrize("stale", [False, True])
+def test_preparation_downloads_only_selected(monkeypatch, tmp_path, profile, expected, stale):
+    revisions = iter([(REV, 12), (HEAD if stale else REV, 12)])
+    monkeypatch.setattr(adapter, "verify_source", lambda *args: next(revisions))
+    groups = []
+
+    def download(repo, run, attempt, group, destination):
+        groups.append(group)
+        return {"name": group, "downloaded_bytes": 10}
+
+    def stage(source, destination, request, **kwargs):
+        destination.mkdir()
+        (destination / "index.html").write_text("staged")
+        return {"revision": kwargs["revision"]}
+
+    monkeypatch.setattr(adapter, "download_group", download)
+    monkeypatch.setattr(adapter, "stage_publication", stage)
+    output = tmp_path / "output"
+    request = Publication("test", profile, 2)
+    if stale:
+        with pytest.raises(ValueError, match="changed"):
+            adapter.prepare_publication(REPO, 42, 1, request, output)
+        assert not output.exists()
+    else:
+        result = adapter.prepare_publication(REPO, 42, 1, request, output)
+        assert len(result["artifacts"]) == len(expected)
+        assert (output / "index.html").read_text() == "staged"
+    assert groups == expected

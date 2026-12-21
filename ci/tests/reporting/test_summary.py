@@ -44,7 +44,11 @@ def test_build_summary_preserves_status_and_counts(tmp_path):
     assert "| Library tests | — | — | — | — | blocked |" in result
     assert "Blocked &#124; by CI" in result
     assert "not selected" in result
-    assert summary.read_text() == (output / "summary.md").read_text() == result
+    assert summary.read_text() == (output / "reports/summary.md").read_text() == result
+    suites = json.loads((output / "reports/test-counts.json").read_text())["suites"]
+    assert suites[0]["counts"] == {"passed": 3, "failed": 1, "errors": 0, "skipped": 0}
+    assert suites[1]["counts"] is None
+    assert suites[2]["evidence"] == "blocked"
 
 
 def test_missing_evidence_and_empty_plan_are_distinct(tmp_path):

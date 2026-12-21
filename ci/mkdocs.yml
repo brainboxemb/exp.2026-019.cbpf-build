@@ -3,7 +3,7 @@
 site_name: EXP 019 — Repository-local CI
 repo_url: https://github.com/brainboxemb/exp.2026-019.cbpf-build
 docs_dir: docs
-site_dir: _output/site
+site_dir: ../build/documentation
 strict: true
 
 # Use the presentation and source-documentation tools verified in EXP 018.
@@ -22,8 +22,10 @@ plugins:
           options:
             show_root_heading: true
             show_root_full_path: false
-            show_source: true
+            show_source: false
             members: true
+            show_submodules: false
+            filters: ['!^_']
             merge_init_into_class: false
             show_signature_annotations: true
             docstring_style: google
@@ -39,19 +41,17 @@ markdown_extensions:
 
 nav:
   - Overview: index.md
-  - Build and test control: selection.md
-  - Development and agent workflow: agent-workflow.md
-  - Remote commands: remote-commands.md
-  - Merge policy: merge-policy.md
-  - Release procedure: release.md
-  - Branch cleanup: branch-cleanup.md
-  - Artifact reuse: artifact-reuse.md
-  - Documentation generation: documentation.md
-  - Reporting: reporting.md
-  - Performance comparison: benchmark.md
-  - Experiment results: results.md
+  - Architecture: architecture.md
+  - Operations: operations.md
+  - Verification: verification.md
+  - Storage: storage.md
   - Python reference:
-      - Build objects: reference/build.md
-      - Planner and executor: reference/execution.md
-      - Logging and timing: reference/reporting.md
-      - Library API: reference/library.md
+      - Build model and selection: reference/build.md
+      - Execution and native tools: reference/execution.md
+      - Evidence and reporting: reference/reporting.md
+      - Repository operations: reference/repository.md
+      - Publication and generated storage: reference/publication.md
+      - Example library: reference/library.md
+  - History:
+      - Measured results: history/results.md
+      - Earlier design: history/target-publication-design.md

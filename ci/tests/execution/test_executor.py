@@ -27,7 +27,7 @@ def test_failed_infrastructure_blocks_library(tmp_path):
     assert report["passed"] is False
     assert len(report["results"]) == 6
     assert report["results"][1]["exit_code"] == 1
-    events = [json.loads(line) for line in (recorder.output / "events.jsonl").read_text().splitlines()]
+    events = [json.loads(line) for line in (recorder.output / "logs/events.jsonl").read_text().splitlines()]
     assert events[-1]["event"] == "run_finished"
 
 
@@ -80,7 +80,7 @@ def test_parallel_independent_tasks_overlap_and_dependencies_wait(tmp_path):
     result = execute(BuildPlan(tuple(Task)), ConcurrentStub(), recorder, workers=2)
     assert result.passed
     assert [r.task for r in result.tasks] == list(Task)
-    events = [json.loads(line) for line in (recorder.output / "events.jsonl").read_text().splitlines()]
+    events = [json.loads(line) for line in (recorder.output / "logs/events.jsonl").read_text().splitlines()]
     pair = [e for e in events if e["task"] in ("ci-unit", "ci-bdd")]
     assert [e["event"] for e in pair] == [
         "task_started", "task_started", "task_finished", "task_finished"

@@ -1,19 +1,14 @@
-# Repository-local CI
+# Repository-local Python build tooling
 
-This experiment implements and verifies a small build environment inside its consuming repository. The Python tooling is under `ci/ci_tools/` and the dummy library under `src/`. Both can be built and tested independently.
+EXP 019 builds two independent Python packages and exercises one native execution path, from selection through recorded results and optional publication. The root is a small example library; the tooling lives under `ci/`.
 
-| Area | Purpose |
+| Read this | To understand |
 | --- | --- |
-| [Development and agent workflow](agent-workflow.md) | Practical GitHub and terminal procedures |
-| [Release procedure](release.md) | Verified MAIN output, version tag and distribution |
-| [Remote commands](remote-commands.md) | Execute Python remotely through GitHub |
-| [Merge policy](merge-policy.md) | Squash to DEV, merge commit to MAIN |
-| [Build and test control](selection.md) | Select and execute only affected tasks |
-| [Reporting](reporting.md) | Human-readable GitHub Actions summaries from recorded evidence |
-| [Logging and timing](reference/reporting.md) | Preserve process output, status and elapsed time |
-| [Branch cleanup](branch-cleanup.md) | Inspect and remove completed topic branches |
-| [Documentation generation](documentation.md) | Generate source-owned API and architecture reference |
-| [Artifact reuse](artifact-reuse.md) | Stage verified existing wheels |
-| [Experiment results](results.md) | Measured results and verification evidence |
+| [Architecture](architecture.md) | Repository structure, configuration, objects, task dependencies and workflow boundaries |
+| [Operations](operations.md) | Commands, PR procedure, remote actions, cleanup and release |
+| [Verification](verification.md) | Test scenarios, expected results and how to run tests |
+| [Storage](storage.md) | Output layout, provenance, artifacts and generated snapshots |
+| [Python reference](reference/build.md) | Source-owned API and links to the functional reference |
+| [Experiment history](history/results.md) | Actual run results and earlier design, not current policy |
 
-The reference is generated from Python source. The architecture and functional policies are documented separately. No additional build service is required.
+Start with the architecture before changing behavior. The root `build.yml` holds permanent build policy. The proposed root `job.yml` is intentionally not implemented yet.

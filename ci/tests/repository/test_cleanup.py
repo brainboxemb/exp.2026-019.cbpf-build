@@ -32,6 +32,9 @@ def pull(name, sha="a", state="closed", merged=True, target="dev", repo=REPO):
     ("topic", "a", True, [pull("topic")], False),
     ("dev", "a", False, [pull("dev")], False),
     ("main", "a", False, [pull("main")], False),
+    ("build", "a", False, [pull("build")], False),
+    ("run", "a", False, [pull("run")], False),
+    ("gh-pages", "a", False, [pull("gh-pages")], False),
     ("default", "a", False, [pull("default")], False),
     ("unmerged", "a", False, [], False),
 ])
@@ -53,7 +56,7 @@ def test_preview_never_deletes(tmp_path, monkeypatch):
          patch("ci.ci_tools.adapters.cleanup.delete_branch") as delete:
         assert cleanup_cli(["--repo", REPO]) == 0
         delete.assert_not_called()
-    assert len(list(tmp_path.glob("ci/_output/*/cleanup.json"))) == 1
+    assert len(list(tmp_path.glob("build/commands/*/cleanup.json"))) == 1
 
 
 def git(root, *args):

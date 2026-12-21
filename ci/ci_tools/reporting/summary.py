@@ -8,6 +8,8 @@ from pathlib import Path
 from xml.etree import ElementTree
 
 from ..model import Task
+from .layout import evidence_root
+from .manifest import write_manifest
 
 
 def cell(value: object) -> str:
@@ -69,9 +71,33 @@ def read_json(path: Path) -> dict | None:
         return None
 
 
-def build_summary(output: Path) -> list[str]:
+def test_evidence(root: Path, report: dict) -> list[dict]:
+    """Summarize test evidence without persisting individual test names or logs."""
+    tests = root / "tests" if (root / "tests").is_dir() else root
+    bdd = tests / "behave" if tests != root else root / "bdd"
+    selected = report["plan"]["tasks"]
+    results = {r["task"]: r for r in report["results"]}
+    suites = (("CI unit tests", Task.CI_UNIT, [tests / "ci-unit.xml"]),
+              ("Behave scenarios", Task.CI_BDD, sorted(bdd.glob("*.xml"))),
+              ("Library tests", Task.LIBRARY_TEST, [tests / "library-test.xml"]))
+    records = []
+    for name, task, files in suites:
+        status = results.get(task.value, {}).get("status")
+        counts = None
+        if task.value not in selected or status == "blocked":
+            evidence = status or "not selected"
+        else:
+            counts = junit_counts(files)
+            evidence = (status or "missing result") if counts is not None else "report unavailable"
+        records.append({"suite": name, "task": task.value, "evidence": evidence,
+                        "counts": dict(zip(("passed", "failed", "errors", "skipped"), counts))
+                        if counts is not None else None})
+    return records
+
+
+def build_summary(output: Path, records: list[dict] | None = None) -> list[str]:
     """Describe the selected tasks, observed results and test evidence."""
-    root = output / "run"
+    root = evidence_root(output, "build")
     report = read_json(root / "run.json")
     if report is None:
         return ["## ⚠️ Build evidence unavailable",
@@ -85,6 +111,9 @@ def build_summary(output: Path) -> list[str]:
     lines = ["## " + heading, table(("Property", "Value"), [
         ("Revision", metadata.get("revision")), ("Scope", report["request"]["scope"]),
         ("Selection reason", metadata.get("selection_reason")), ("Workers", metadata.get("workers")),
+        ("Named target", metadata.get("target")), ("Target mode", metadata.get("target_mode")),
+        ("Software policy", metadata.get("build_policy")), ("Documentation policy", metadata.get("documentation_policy")),
+        ("Publication policy", metadata.get("publication_policy")), ("Publication state", metadata.get("publication_state")),
         ("Changed paths", len(report["request"].get("changed_paths", []))),
     ]), "### Tasks", table(("Task", "Result", "Duration", "Detail"), [
         (task.value, results[task.value]["status"], duration(results[task.value]["duration_s"]),
@@ -95,22 +124,13 @@ def build_summary(output: Path) -> list[str]:
         (name, duration(seconds)) for name, seconds in report["timing_s"].items()
     ]), "Total is the Python invocation, not the complete GitHub job duration. Parallel tasks can overlap.",
         "### Test results"]
-    suites = (("CI unit tests", Task.CI_UNIT, [root / "ci-unit.xml"]),
-              ("Behave scenarios", Task.CI_BDD, sorted((root / "bdd").glob("*.xml"))),
-              ("Library tests", Task.LIBRARY_TEST, [root / "library-test.xml"]))
-    rows = []
-    for name, task, files in suites:
-        status = results.get(task.value, {}).get("status")
-        if task.value not in selected or status == "blocked":
-            rows.append((name, "—", "—", "—", "—", status or "not selected"))
-            continue
-        counts = junit_counts(files)
-        rows.append((name, *(counts or ("—",) * 4),
-                     (status or "missing result") if counts is not None else "report unavailable"))
+    rows = [(record["suite"], *((record["counts"][key] for key in ("passed", "failed", "errors", "skipped"))
+              if record["counts"] is not None else ("—",) * 4), record["evidence"])
+            for record in (records if records is not None else test_evidence(root, report))]
     lines.append(table(("Suite", "Passed", "Failed", "Errors", "Skipped", "Evidence"), rows))
     lines += ["### Produced files", table(("Output", "Bytes / status"), [
         *[(name, info["size"]) for name, info in report.get("wheels", {}).items()],
-        ("Documentation site", "generated" if (root / "site/index.html").is_file() else "not available"),
+        ("Documentation site", "generated" if any((root / name).is_file() for name in ("documentation/index.html", "site/index.html")) else "not available"),
         ("Logs and test reports", "see artifact upload step"),
     ])]
     staged = read_json(output / "staged/stage.json")
@@ -128,7 +148,7 @@ def build_summary(output: Path) -> list[str]:
 
 def command_summary(output: Path) -> list[str]:
     """Describe actual remote operation results, not an assumed downstream outcome."""
-    report = read_json(output / "command/command.json")
+    report = read_json(evidence_root(output, "command") / "command.json")
     if report is None:
         return ["## ⚠️ Command evidence unavailable", "See the preceding workflow steps."]
     request = report.get("request", {})
@@ -181,13 +201,25 @@ def report(output: Path, kind: str, *, job_status: str = "local",
         ("Job status before reporting", job_status),
     ])]
     try:
-        lines.extend(build_summary(output) if kind == "build" else command_summary(output))
+        if kind == "build":
+            root = evidence_root(output, "build")
+            run = read_json(root / "run.json")
+            records = test_evidence(root, run) if run is not None else None
+            if records is not None:
+                (output / "reports").mkdir(parents=True, exist_ok=True)
+                (output / "reports/test-counts.json").write_text(
+                    json.dumps({"suites": records}, indent=2) + "\n", encoding="utf-8")
+            lines.extend(build_summary(output, records))
+        else:
+            lines.extend(command_summary(output))
     except (KeyError, TypeError, ValueError) as exc:
         lines.extend(["## ⚠️ Incomplete evidence", table(("Detail",), [(str(exc),)])])
     lines.append("See the Actions artifact upload step for retention status and full evidence.")
     text = "\n\n".join(lines) + "\n"
-    output.mkdir(parents=True, exist_ok=True)
-    (output / "summary.md").write_text(text, encoding="utf-8")
+    (output / "reports").mkdir(parents=True, exist_ok=True)
+    (output / "reports/summary.md").write_text(text, encoding="utf-8")
+    if kind == "build" and (output / "run.json").is_file():
+        write_manifest(output)
     if github_summary is not None:
         with github_summary.open("a", encoding="utf-8") as file:
             file.write(text)
@@ -198,7 +230,7 @@ def report_cli(argv: list[str]) -> int:
     """Render existing evidence without running any build or external command."""
     parser = argparse.ArgumentParser(description=__doc__, prog="python -m ci report")
     parser.add_argument("--kind", choices=("build", "command"), default="build")
-    parser.add_argument("--output", type=Path, default=Path("ci/_output"))
+    parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--job-status", default="local")
     args = parser.parse_args(argv)
     summary = os.getenv("GITHUB_STEP_SUMMARY")

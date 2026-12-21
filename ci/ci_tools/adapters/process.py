@@ -11,6 +11,7 @@ class SubprocessRunner:
     """Execute explicit argument vectors in the consuming repository."""
 
     def __init__(self, root: Path, commands: Mapping[Task, Sequence[str]]) -> None:
+        """Bind immutable argument vectors to a consuming checkout."""
         self.root = root
         self.commands = {task: tuple(argv) for task, argv in commands.items()}
 

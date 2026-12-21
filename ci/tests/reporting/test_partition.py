@@ -1,0 +1,48 @@
+"""Partition every file exactly once, including failed invocation evidence."""
+
+from pathlib import Path
+
+import pytest
+
+from ci.ci_tools.reporting.partition import partition
+
+
+def test_partition_disjoint_and_canonical(tmp_path):
+    source, output = tmp_path / "source", tmp_path / "output"
+    groups = {
+        "report": ["run.json", "manifest.json", "reports/summary.md"],
+        "products": ["products/ci/a.whl", "products/library/b.whl"],
+        "documentation": ["documentation/index.html", "documentation/assets/app.js"],
+        "diagnostics": ["logs/build.log", "tests/ci-unit.xml", "timing/setup.json",
+                        "benchmark/run.json", "staged/stage.json", "configuration-error.txt"],
+    }
+    for names in groups.values():
+        for name in names:
+            path = source / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(name)
+    partition(source, output)
+    for group, names in groups.items():
+        assert sorted(p.relative_to(output / group).as_posix()
+                      for p in (output / group).rglob("*") if p.is_file()) == sorted(names)
+        for name in names:
+            assert (output / group / name).read_bytes() == (source / name).read_bytes()
+    assert len(list(p for p in output.rglob("*") if p.is_file())) == sum(map(len, groups.values()))
+
+
+def test_partition_early_failure(tmp_path):
+    source = tmp_path / "source"
+    source.mkdir()
+    (source / "configuration-error.txt").write_text("invalid configuration")
+    output = tmp_path / "output"
+    partition(source, output)
+    assert (output / "diagnostics/configuration-error.txt").is_file()
+    assert not (output / "products").exists()
+
+
+def test_partition_rejects_symlink(tmp_path):
+    source = tmp_path / "source"
+    source.mkdir()
+    (source / "link").symlink_to(tmp_path / "external")
+    with pytest.raises(ValueError, match="symlink"):
+        partition(source, tmp_path / "output")

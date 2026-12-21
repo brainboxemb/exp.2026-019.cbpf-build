@@ -1,0 +1,54 @@
+"""Verify the publication inventory against actual files and canonical paths."""
+
+import json
+import pytest
+
+from ci.ci_tools.reporting.artifacts import fingerprint
+from ci.ci_tools.reporting.manifest import write_manifest
+from ci.ci_tools.reporting.layout import evidence_root
+from ci.ci_tools.reporting.summary import report
+
+
+def create_run(root):
+    root.mkdir()
+    (root / "run.json").write_text(json.dumps({
+        "metadata": {"revision": "rev", "run_id": "42", "run_attempt": "1"},
+        "request": {"scope": "docs"}, "plan": {"tasks": ["docs-build"]},
+        "passed": True, "timing_s": {}, "results": [
+            {"task": "docs-build", "status": "passed", "duration_s": 0.1}],
+    }))
+    (root / "documentation").mkdir()
+    (root / "documentation/index.html").write_text("<html>site</html>")
+
+
+def test_manifest_inventory_and_report(tmp_path):
+    root = tmp_path / "run"
+    create_run(root)
+    (root / "staged").mkdir()
+    (root / "staged/duplicate").write_text("not primary output")
+    text = report(root, "build")
+    manifest = json.loads((root / "manifest.json").read_text())
+    assert manifest["producer"]["revision"] == "rev"
+    assert manifest["passed"] is True
+    assert set(manifest["files"]) == {"run.json", "documentation/index.html", "reports/summary.md", "reports/test-counts.json"}
+    assert manifest["files"]["documentation/index.html"] == fingerprint(root / "documentation/index.html")
+    assert (root / "reports/summary.md").read_text() == text
+    assert "generated" in text
+
+
+def test_manifest_rejects_symlink(tmp_path):
+    root = tmp_path / "run"
+    create_run(root)
+    try:
+        (root / "documentation/link").symlink_to(root / "run.json")
+    except OSError:
+        pytest.skip("Symlink creation unavailable")
+    with pytest.raises(ValueError, match="symlink"):
+        write_manifest(root)
+
+
+def test_legacy_evidence_root(tmp_path):
+    root = tmp_path / "old"
+    root.mkdir()
+    create_run(root / "run")
+    assert evidence_root(root, "build") == root / "run"

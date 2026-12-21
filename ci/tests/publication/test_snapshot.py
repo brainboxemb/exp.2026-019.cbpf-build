@@ -1,0 +1,81 @@
+"""Verify snapshot updates and leases against a real local bare Git remote."""
+
+import subprocess
+
+import pytest
+
+from ci.ci_tools.adapters.snapshot import update_snapshot
+
+
+def git(root, *args):
+    return subprocess.check_output(
+        ["git", *args], cwd=root, stderr=subprocess.PIPE, text=True
+    ).strip()
+
+
+@pytest.fixture
+def remote(tmp_path):
+    path = tmp_path / "remote.git"
+    git(tmp_path, "init", "--bare", str(path))
+    return path
+
+
+def put(root, path, text):
+    file = root / path
+    file.parent.mkdir(parents=True, exist_ok=True)
+    file.write_text(text, encoding="utf-8")
+
+
+@pytest.mark.parametrize("branch", ["build", "run", "gh-pages"])
+def test_snapshot_replaces_history_and_preserves_other_paths(remote, branch):
+    def initial(root):
+        put(root, "main/index.html", "main")
+        put(root, "dev/old.txt", "old")
+
+    first = update_snapshot(str(remote), branch, initial)
+
+    def change(root):
+        (root / "dev/old.txt").unlink()
+        put(root, "dev/index.html", "dev")
+
+    second = update_snapshot(str(remote), branch, change)
+    assert first != second
+    assert git(remote, "rev-list", "--count", branch) == "1"
+    assert git(remote, "show", f"{branch}:main/index.html") == "main"
+    assert git(remote, "show", f"{branch}:dev/index.html") == "dev"
+    assert git(remote, "ls-tree", "-r", "--name-only", branch).splitlines() == [
+        "dev/index.html", "main/index.html"
+    ]
+
+
+@pytest.mark.parametrize("existing", [True, False])
+def test_stale_writer_cannot_overwrite_new_snapshot(remote, existing):
+    if existing:
+        update_snapshot(str(remote), "run", lambda root: put(root, "value", "initial"))
+
+    def stale(root):
+        update_snapshot(str(remote), "run", lambda other: put(other, "value", "new"))
+        put(root, "value", "stale")
+
+    with pytest.raises(subprocess.CalledProcessError):
+        update_snapshot(str(remote), "run", stale)
+    assert git(remote, "show", "run:value") == "new"
+
+
+def test_failed_mutation_does_not_change_ref(remote):
+    first = update_snapshot(str(remote), "gh-pages", lambda root: put(root, "index", "old"))
+
+    def fail(root):
+        put(root, "index", "broken")
+        raise ValueError("invalid output")
+
+    with pytest.raises(ValueError):
+        update_snapshot(str(remote), "gh-pages", fail)
+    assert git(remote, "rev-parse", "gh-pages") == first
+
+
+@pytest.mark.parametrize("branch", ["main", "dev", "feature/test"])
+def test_source_branches_cannot_be_updated(remote, branch):
+    with pytest.raises(ValueError):
+        update_snapshot(str(remote), branch, lambda root: None)
+    assert git(remote, "for-each-ref", "refs/heads") == ""

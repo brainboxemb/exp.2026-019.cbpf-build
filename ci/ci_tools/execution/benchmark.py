@@ -71,7 +71,7 @@ def benchmark_cli(argv: list[str], build: Callable[[list[str]], int]) -> int:
     if args.repeat < 1:
         parser.error("--repeat must be positive")
     root = args.root.resolve()
-    output = (args.output or root / "ci/_output" / ("benchmark-" + uuid4().hex)).resolve()
+    output = (args.output or root / "build/benchmarks" / uuid4().hex).resolve()
     report = benchmark(root, output, args.repeat, build)
     print(json.dumps(report, indent=2))
     return int(not report["passed"])
