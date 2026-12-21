@@ -57,3 +57,7 @@ After preparing the environment, run `python -m ci benchmark --repeat 3`. The co
 ## Documentation generation
 
 `python -m ci --scope docs --prepare` generates a strict HTML site in the invocation's `site/` directory. Only documentation dependencies are installed. A full build also generates the site; source changes regenerate the API reference. The site is retained with the usual logs and timings, not automatically published. See [documentation build](docs/documentation.md).
+
+## Development and release
+
+See [development and agent workflow](docs/agent-workflow.md) for normal PRs, verification, merge and cleanup through GitHub or the terminal. See [release procedure](docs/release.md) for the verified MAIN artifact and draft-release contract.

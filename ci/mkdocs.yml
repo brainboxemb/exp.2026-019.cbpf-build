@@ -40,7 +40,9 @@ markdown_extensions:
 nav:
   - Overview: index.md
   - Build and test control: selection.md
+  - Development and agent workflow: agent-workflow.md
   - Merge policy: merge-policy.md
+  - Release procedure: release.md
   - Branch cleanup: branch-cleanup.md
   - Artifact reuse: artifact-reuse.md
   - Documentation generation: documentation.md

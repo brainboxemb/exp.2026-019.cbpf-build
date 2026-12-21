@@ -8,3 +8,6 @@
 - Source docstrings own class and method documentation. Architecture documents explain collaboration.
 - Workflow YAML must explain its purpose, triggers, permissions, each step and retained outputs. Keep decision logic in tested Python rather than inline shell.
 - Measure before optimizing; avoid extra tooling until needed.
+
+- Follow ci/docs/agent-workflow.md for the actual PR, verification, merge and cleanup sequence. Do not report queued or unrelated CI as success.
+- Follow ci/docs/release.md for release provenance. Release only explicitly selected, verified MAIN output; no silent rebuild or tag reuse.
