@@ -17,7 +17,7 @@ flowchart TD
 
 ## Intended release contract
 
-- Source: a successful permanent MAIN push run, not a feature PR artifact.
+- Source: a successful full MAIN CI run (push or explicitly dispatched after a remote merge), not a feature PR artifact.
 - Identity: an explicit version tag tied to the exact MAIN commit. A tag must not be moved or reused for a different commit.
 - Inputs: both versioned wheels, successful full-build evidence, hashes and release notes.
 - Distribution: create a draft GitHub Release from the verified retained files; publish explicitly after checking the version, commit and assets.
@@ -47,7 +47,7 @@ The command does not create tags or publish releases.
 
 ## Website alternative
 
-1. Select the successful **push** run for the exact MAIN revision in GitHub Actions.
+1. Select the successful full **push** or **workflow_dispatch** run for the exact MAIN revision in GitHub Actions.
 2. Download its build-evidence artifact and extract it. Verify the run and attempt identity.
 3. Run `python -m ci stage --source EXTRACTED/run --revision MAIN_SHA --output ci/_output/release-stage`.
 4. Review the staged wheel versions, checksums and original run report.

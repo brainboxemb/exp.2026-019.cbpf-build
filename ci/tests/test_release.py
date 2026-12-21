@@ -108,3 +108,9 @@ def test_wrong_tag_target_is_refused():
     }):
         with pytest.raises(ValueError, match="verified MAIN commit"):
             verify_tag(REPO, "v0.1.0", REV)
+
+
+def test_full_main_dispatch_is_eligible_for_release():
+    with patch("ci.ci_tools.adapters.release.gh_json",
+               return_value=successful_main(event="workflow_dispatch")):
+        assert verify_run(REPO, 42, 1, REV)["event"] == "workflow_dispatch"

@@ -21,6 +21,9 @@ from .reporting.recorder import RunRecorder
 def main() -> int:
     """Dispatch the repository-local build, setup and repository maintenance commands."""
     command = sys.argv[1:2]
+    if command == ["remote"]:
+        from .commands.dispatcher import main as remote_main
+        return remote_main()
     if command == ["benchmark"]:
         from .execution.benchmark import benchmark_cli
         return benchmark_cli(sys.argv[2:], build_main)

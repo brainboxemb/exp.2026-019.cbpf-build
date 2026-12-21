@@ -11,3 +11,5 @@
 
 - Follow ci/docs/agent-workflow.md for the actual PR, verification, merge and cleanup sequence. Do not report queued or unrelated CI as success.
 - Follow ci/docs/release.md for release provenance. Release only explicitly selected, verified MAIN output; no silent rebuild or tag reuse.
+
+- For connector-only execution use ci/docs/remote-commands.md. Never evaluate comment text as shell or run topic code with a write token. Verify separately dispatched CI by exact revision.

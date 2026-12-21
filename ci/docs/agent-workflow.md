@@ -38,3 +38,7 @@ python -m ci merge PR_NUMBER --repo OWNER/REPO
 Read the repository instructions and relevant code first. Use the existing planner and native test tools; do not invent another build path. A change to CI code requires tests of the real behavior with stubs or mocks. Preserve failed run evidence, fix the cause, and repeat only the necessary checks. Do not infer success from a queued run or a successful unrelated commit. Record the PR, head SHA, test counts and permanent branch run before reporting completion. Keep MAIN and DEV; never force-push them. Branch cleanup is a separate operation. A release must have a verified MAIN source and exact build provenance.
 
 The merge command is the preferred terminal route. Website merges and connector merges must follow the same policy; the command is not server-side enforcement. Do not add a separate merge bot.
+
+## Remote agent invocation
+
+An agent without shell access uses [remote commands](remote-commands.md) by placing an owner-authored `/ci ...` comment. Read the resulting Actions run and command evidence. A build or post-merge verification request is asynchronous in GitHub; its command success does not prove that the separately dispatched CI run passed. Verify the exact target revision before reporting success.

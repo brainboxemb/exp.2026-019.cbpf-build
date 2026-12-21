@@ -1,0 +1,129 @@
+"""Exercise the actual remote request boundary without GitHub writes."""
+
+import json
+from unittest.mock import patch
+
+import pytest
+
+from ci.ci_tools.commands.dispatcher import execute_request, handle
+from ci.ci_tools.commands.request import parse
+from ci.ci_tools.reporting.recorder import RunRecorder
+
+REV = "a" * 40
+REPO = "owner/repo"
+
+
+def event(body, *, user_id=42, user_type="User", action="created"):
+    sender = {"id": user_id, "type": user_type, "login": "owner"}
+    return {"repository": {"full_name": REPO, "owner": {"id": 42, "type": "User"}},
+            "sender": sender, "action": action,
+            "comment": {"body": body, "user": sender}, "issue": {"number": 1}}
+
+
+@pytest.mark.parametrize("body", [
+    "/ci cleanup preview", "/ci cleanup apply", "/ci build dev library",
+    "/ci build main docs", "/ci timing 42 1",
+    f"/ci merge 1 {REV} preview", f"/ci merge 1 {REV} apply",
+    f"/ci release prepare 42 1 {REV} v0.1.0",
+    f"/ci release draft 42 1 {REV} v0.1.0",
+])
+def test_valid_commands(body):
+    assert parse(body).action == body.split()[1]
+
+
+@pytest.mark.parametrize("body", [
+    "/ci shell ls", "/ci cleanup apply; rm", "/ci build feature/x all",
+    "/ci build main all --repo other/repo", "/ci timing -1 1",
+    "/ci cleanup preview\n/ci cleanup apply", "/ci merge 1 apply",
+    "/ci release publish 42 1 " + REV + " v0.1.0",
+    "/ci release prepare 42 1 " + REV + " ../../path",
+])
+def test_invalid_commands(body):
+    with pytest.raises(ValueError):
+        parse(body)
+
+
+@pytest.mark.parametrize("payload,attempt", [
+    (event("/ci cleanup apply", user_id=7), "1"),
+    (event("/ci cleanup apply", user_type="Bot"), "1"),
+    (event("/ci cleanup apply", action="edited"), "1"),
+    (event("/ci cleanup apply"), "2"),
+    (event("/ci shell ls"), "1"),
+])
+def test_rejected_requests_do_not_execute(tmp_path, payload, attempt):
+    recorder = RunRecorder(tmp_path / "run")
+    with patch("ci.ci_tools.commands.dispatcher.execute_request") as execute:
+        result = handle(payload, "issue_comment", attempt, recorder)
+    execute.assert_not_called()
+    assert result["status"] == "failed"
+    assert json.loads((recorder.output / "command.json").read_text()) == result
+
+
+def test_manual_request(tmp_path):
+    payload = event("")
+    payload["inputs"] = {"command": "/ci cleanup preview"}
+    with patch("ci.ci_tools.commands.dispatcher.execute_request", return_value={"branches": []}) as execute:
+        result = handle(payload, "workflow_dispatch", "1", RunRecorder(tmp_path / "run"))
+    assert result["status"] == "success"
+    assert execute.call_args.args[1] == parse("/ci cleanup preview")
+
+
+def test_build_dispatches_exact_revision(tmp_path):
+    with patch("ci.ci_tools.commands.dispatcher.gh_json", return_value={"object": {"sha": REV}}), \
+         patch("ci.ci_tools.commands.dispatcher.subprocess.run") as run:
+        result = execute_request(REPO, parse("/ci build dev docs"), RunRecorder(tmp_path / "run"))
+    assert result["state"] == "requested"
+    assert run.call_args.args[0] == [
+        "gh", "workflow", "run", "ci.yml", "--repo", REPO, "--ref", "dev",
+        "-f", "scope=docs", "-f", "expected_revision=" + REV,
+    ]
+
+
+def test_merge_preview_does_not_dispatch(tmp_path):
+    recorder = RunRecorder(tmp_path / "run")
+    with patch("ci.ci_tools.commands.dispatcher.merge_pr", return_value={"method": "squash"}) as merge, \
+         patch("ci.ci_tools.commands.dispatcher.dispatch_build") as dispatch:
+        result = execute_request(REPO, parse(f"/ci merge 1 {REV} preview"), recorder)
+    merge.assert_called_once_with(REPO, 1, recorder, dry_run=True, expected_head=REV)
+    dispatch.assert_not_called()
+    assert result["method"] == "squash"
+
+
+def test_merge_requests_full_verification(tmp_path):
+    merged = "b" * 40
+    with patch("ci.ci_tools.commands.dispatcher.merge_pr",
+               return_value={"target": "dev", "merge_sha": merged}), \
+         patch("ci.ci_tools.commands.dispatcher.dispatch_build", return_value={"state": "requested"}) as dispatch:
+        result = execute_request(REPO, parse(f"/ci merge 1 {REV} apply"), RunRecorder(tmp_path / "run"))
+    dispatch.assert_called_once_with(REPO, "dev", "all", merged)
+    assert result["verification"]["state"] == "requested"
+
+
+def test_merge_dispatch_failure_retains_merge_sha(tmp_path):
+    from subprocess import CalledProcessError
+    with patch("ci.ci_tools.commands.dispatcher.merge_pr",
+               return_value={"target": "dev", "merge_sha": REV}), \
+         patch("ci.ci_tools.commands.dispatcher.dispatch_build", side_effect=CalledProcessError(1, "gh")):
+        result = execute_request(REPO, parse(f"/ci merge 1 {REV} apply"), RunRecorder(tmp_path / "run"))
+    assert result["merge_sha"] == REV
+    assert result["errors"]
+
+
+def test_cleanup_preview_has_no_mutation(tmp_path):
+    from ci.ci_tools.planning.cleanup import BranchDecision
+    with patch("ci.ci_tools.commands.dispatcher.inspect", return_value=(
+        BranchDecision("feature/a", REV, True, "merged", 1),)), \
+         patch("ci.ci_tools.commands.dispatcher.delete_branch") as delete, \
+         patch("ci.ci_tools.commands.dispatcher.subprocess.run") as run:
+        result = execute_request(REPO, parse("/ci cleanup preview"), RunRecorder(tmp_path / "run"))
+    assert result["branches"][0]["status"] == "eligible"
+    delete.assert_not_called()
+    run.assert_not_called()
+
+
+def test_release_prepare_never_creates_draft(tmp_path):
+    with patch("ci.ci_tools.commands.dispatcher.release", return_value={"status": "prepared"}) as release:
+        result = execute_request(REPO, parse(f"/ci release prepare 42 1 {REV} v0.1.0"),
+                                 RunRecorder(tmp_path / "run"))
+    assert result["status"] == "prepared"
+    assert release.call_args.kwargs["draft"] is False
