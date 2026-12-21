@@ -1,0 +1,153 @@
+"""Exercise context generation on a working tree without importing its source."""
+
+import json
+from pathlib import Path
+import subprocess
+
+import pytest
+import yaml
+
+from ci.ci_tools.reporting.context import generate
+
+
+def git(root, *args):
+    subprocess.run(["git", "-C", str(root), *args], check=True, capture_output=True)
+
+
+def write(root, path, content):
+    target = root / path
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(content, encoding="utf-8")
+
+
+def read(root, path):
+    return yaml.safe_load((root / "build/context" / path).read_text(encoding="utf-8"))
+
+
+@pytest.fixture
+def checkout(tmp_path):
+    git(tmp_path, "init")
+    git(tmp_path, "config", "user.email", "test@example.invalid")
+    git(tmp_path, "config", "user.name", "Context test")
+    write(tmp_path, ".gitignore", "build/\nignored.py\n")
+    write(tmp_path, "src/pkg/shape.py", '''"""Shape operations.
+
+---
+kind: implementation
+component: geometry
+purpose: Own shape construction.
+context:
+  requirements: docs/requirements.md
+  design: docs/design.md#DES_SHAPE
+---
+"""
+
+raise RuntimeError("Do not import this module")
+
+def make_shape():
+    """Create a shape. Contract: :need:''' + chr(96) + "REQ_SHAPE" + chr(96) + '''."""
+    return 1
+''')
+    write(tmp_path, "tests/unit/test_shape.py", '''"""Shape tests."""
+
+def test_shape(record_case):
+    """Check construction."""
+    record_case("CASE_SHAPE", "REQ_SHAPE")
+''')
+    tick = chr(96) * 3
+    write(tmp_path, "docs/requirements.md", "# Requirements\n\n" + tick +
+          "{req} Shape\n:id: REQ_SHAPE\n\nA shape.\n" + tick + "\n")
+    write(tmp_path, "docs/design.md", "# Design\n\n" + tick +
+          "{design} Shape\n:id: DES_SHAPE\n:satisfies: REQ_SHAPE\n" + tick +
+          "\n\n[Requirements](requirements.md#REQ_SHAPE)\n\n::: pkg.shape\n")
+    git(tmp_path, "add", ".")
+    git(tmp_path, "commit", "-m", "fixture")
+    return tmp_path
+
+
+def test_explicit_and_candidate_links(checkout):
+    """Preserve authored references and label convention-only candidates."""
+    result = generate(checkout)
+    assert result["source_files"] == 4
+    document = read(checkout, "tree/docs/requirements.md.yml")["document"]
+    assert (checkout / "build/context" / document).read_bytes() == (checkout / "docs/requirements.md").read_bytes()
+    assert (checkout / "build/context/catalog.yml").read_text().startswith("directory:")
+    assert not list((checkout / "build/context").rglob("*.json"))
+    assert read(checkout, "manifest.yml")["source_state"] == "clean"
+    source = read(checkout, "tree/src/pkg/shape.py.yml")
+    assert source["summary"] == "Own shape construction."
+    assert source["symbols"][0]["name"] == "make_shape"
+    assert any(link["role"] == "test_candidate" and link["target"] ==
+               "tests/unit/test_shape.py" for link in source["links"])
+    assert any(link["role"] == "api_reference" for link in source["backlinks"])
+    requirement = read(checkout, "contracts/REQ_SHAPE.yml")["references"]
+    assert {item["role"] for item in requirement} == {
+        "definition", "satisfies", "source_reference", "declared_test"}
+    assert any(item.get("case") == "CASE_SHAPE" for item in requirement)
+    assert any(link["source"] == "src/pkg/shape.py" for link in
+               read(checkout, "tree/docs/requirements.md.yml")["backlinks"])
+    assert any(item.get("catalog") == "tree/src/catalog.yml" for item in
+               read(checkout, "catalog.yml")["entries"])
+
+
+def test_dirty_regeneration_and_deletion(checkout):
+    """Regenerate from actual modified, new and deleted files; ignore ignored files."""
+    generate(checkout)
+    write(checkout, "src/pkg/shape.py", '"""Modified."""\ndef revised():\n    pass\n')
+    write(checkout, "src/pkg/new.py", '"""New."""\n')
+    write(checkout, "ignored.py", "not Python!")
+    (checkout / "docs/design.md").unlink()
+    generate(checkout)
+    assert read(checkout, "manifest.yml")["source_state"] == "dirty"
+    assert read(checkout, "tree/src/pkg/shape.py.yml")["symbols"][0]["name"] == "revised"
+    assert read(checkout, "tree/src/pkg/new.py.yml")["summary"] == "New."
+    assert not (checkout / "build/context/tree/docs/design.md.yml").exists()
+    assert not (checkout / "build/context/tree/ignored.py.yml").exists()
+    assert {r["role"] for r in read(checkout, "contracts/REQ_SHAPE.yml")["references"]} == {
+        "definition", "declared_test"}
+    output = checkout / "build/context"
+    before = {p.relative_to(output): p.read_bytes() for p in output.rglob("*") if p.is_file()}
+    generate(checkout)
+    assert before == {p.relative_to(output): p.read_bytes() for p in output.rglob("*") if p.is_file()}
+
+
+def test_invalid_source_preserves_previous_tree(checkout):
+    """Reject invalid source before replacing the previous valid output."""
+    generate(checkout)
+    before = (checkout / "build/context/manifest.yml").read_bytes()
+    write(checkout, "src/pkg/shape.py", "def broken(")
+    with pytest.raises(SyntaxError):
+        generate(checkout)
+    assert (checkout / "build/context/manifest.yml").read_bytes() == before
+
+
+def test_wide_directory_is_paged(checkout):
+    """Keep wide directory indexes scoped to at most 100 direct entries."""
+    for index in range(205):
+        write(checkout, f"wide/module_{index:03}.py", '"""A module."""\n')
+    generate(checkout)
+    catalog = read(checkout, "tree/wide/catalog.yml")
+    assert len(catalog["pages"]) == 3
+    sizes = [len(read(checkout, page["path"])["entries"]) for page in catalog["pages"]]
+    assert sizes == [100, 100, 5]
+
+
+def test_unrelated_output_is_not_removed(checkout):
+    """Do not overwrite a directory that is not identified as generated context."""
+    write(checkout, "build/context/user.txt", "keep")
+    with pytest.raises(ValueError, match="unrelated"):
+        generate(checkout)
+    assert (checkout / "build/context/user.txt").read_text() == "keep"
+
+
+def test_current_repository_context(tmp_path):
+    """Use the public CLI against the actual repository and report measured size."""
+    root = Path(__file__).resolve().parents[3]
+    result = subprocess.run(["python", "-m", "ci", "context", "--root", str(root)],
+                            cwd=root, check=True, capture_output=True, text=True)
+    measured = json.loads(result.stdout)
+    assert measured["source_files"] > 30
+    manifest = read(root, "manifest.yml")
+    assert manifest["source_revision"]
+    assert read(root, "tree/ci/ci_tools/reporting/context.py.yml")["symbols"]
+    print("CONTEXT_MEASUREMENT " + json.dumps(measured))

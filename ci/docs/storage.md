@@ -8,12 +8,13 @@ Avoid accumulating generated content in source branches or Git history. Separate
 | --- | --- | --- |
 | main / dev | Source, configuration and authored documentation | Normal Git history |
 | build | Latest verified complete MAIN and DEV reusable products and generated documentation, with provenance | Until replaced |
+| doc/main, doc/dev | Latest verified YAML navigation tree and authored Markdown, separate from products and HTML | Until replaced |
 | run | Compact CI run/test/timing summaries; no wheels, generated site or raw logs | 30 days for individual records, pruned on updates; no aggregate policy implemented |
 | gh-pages | Latest website snapshot for MAIN, DEV and explicitly published open TEST PRs | Until replaced or explicitly removed; automatic closure cleanup pending |
 | Actions artifacts | Complete per-attempt evidence, including failures and raw logs | Existing 30-day policy |
 | GitHub Releases | Explicit versioned library distribution only | Independent of CI |
 
-All three generated branches are reserved, parentless snapshots. No source ancestry, tags, merge or promotion; no ordinary topic cleanup. This bounds reachable history, not immediate GitHub physical storage: unreachable objects can survive server housekeeping.
+All five generated branches are reserved, parentless snapshots. No source ancestry, tags, merge or promotion; no ordinary topic cleanup. This bounds reachable history, not immediate GitHub physical storage: unreachable objects can survive server housekeeping.
 
 ## Data flow
 
@@ -60,6 +61,7 @@ Each completed invocation is partitioned once, retaining canonical relative path
 | build-report-RUN-ATTEMPT | manifest.json, run.json, reports/ (Markdown and compact test counts) | All publication profiles; run history; release preparation |
 | build-products-RUN-ATTEMPT | products/ | Full publication and explicit library release |
 | build-documentation-RUN-ATTEMPT | documentation/ | Documentation and full publication |
+| build-context-RUN-ATTEMPT | context/ (YAML records and Markdown copies) | Independent documentation snapshots |
 | build-diagnostics-RUN-ATTEMPT | logs, raw test XML, timing setup, benchmark/stage and other invocation evidence | Diagnosis only |
 
 Absent groups are not uploaded. All retain the existing 30-day policy. Failures still retain available output. The report group contains compact test counts rather than raw test XML. The trusted downloader requests exact artifact names and IDs, verifies current native run/PR/branch identity, checks safe extraction and manifest hashes, and rechecks freshness after staging. It records actual archive bytes. A writer must revalidate at the time of the ref update; preparation does not lock the source revision.
@@ -73,7 +75,11 @@ Absent groups are not uploaded. All retain the existing 30-day policy. Failures 
 5. On rejection, reload the current snapshot and revalidate the producer before retrying. No stale full-tree overwrite.
 6. For Pages only, upload/deploy the complete assembled snapshot using native Actions; a branch push alone is not the deployment mechanism. Serialize writers and deployment. Keep the last served site on failure and allow recovery without rebuilding.
 
-Each branch update is independently atomic at the Git ref level, not a transaction across all three branches. Record resulting refs and deployment result; retry only the failed operation. No automatic release on normal build.
+Each branch update is independently atomic at the Git ref level, not a transaction across the generated branches. Record resulting refs and deployment result; retry only the failed operation. No automatic release on normal build.
+
+## Independent documentation snapshots
+
+The existing read-only CI runs the same context command after a successful integrated build or documentation-only request. The report manifest retains the context checksums in `context_files`, separately from the legacy `files` inventory; existing MAIN publishers can still read normal products during migration. The trusted publisher downloads report and context only for documentation-only runs, validates the exact native revision and inventory, and replaces only the matching `doc/main` or `doc/dev` ref using the existing lease and parentless commit. No source checkout or software execution occurs in the publication job. The root `manifest.yml` adds verified publication identity. Authored Markdown is copied under `docs/<source-path>`; generated records reference it. Rendered HTML remains in the existing website storage. Failed or stale producers cannot replace the last valid documentation. Live publication requires the updated publisher on MAIN.
 
 ## Hosted publication workflow
 

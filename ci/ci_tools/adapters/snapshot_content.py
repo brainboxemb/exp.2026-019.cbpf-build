@@ -7,6 +7,7 @@ import shutil
 from datetime import datetime, timedelta
 from pathlib import Path, PurePosixPath
 
+from .publication import _safe_file
 from ..planning.publication import Publication
 from ..planning.run_record import timestamp
 from ..reporting.artifacts import fingerprint
@@ -186,3 +187,72 @@ def apply_run(root: Path, record: dict, *, now: datetime, retention_days: int = 
             shutil.rmtree(path)
     if timestamp(record["updated_at"]) >= cutoff:
         _write_json(_directory(runs, f"{run}-{attempt}") / "record.json", record)
+
+
+def apply_context(root: Path, source: Path, *, repository: str, branch: str,
+                  revision: str, run: int, attempt: int, run_number: int) -> None:
+    """Replace one documentation ref using verified context bytes, without HTML."""
+    import yaml
+
+    if branch not in ("main", "dev"):
+        raise ValueError("Invalid documentation branch")
+    manifest = _read_json(source / "manifest.json")
+    evidence = _read_json(source / "run.json")
+    metadata = evidence["metadata"]
+    expected = {"repository": repository, "revision": revision, "source_state": "clean",
+                "run_id": str(run), "run_attempt": str(attempt), "ref": f"refs/heads/{branch}"}
+    if (manifest["schema_version"] != 1 or manifest["producer"] != metadata
+            or manifest["passed"] is not True or evidence["passed"] is not True
+            or metadata.get("event") not in ("push", "workflow_dispatch")
+            or any(metadata.get(key) != value for key, value in expected.items())
+            or fingerprint(_safe_file(source, "run.json")) != manifest["files"]["run.json"]):
+        raise ValueError("Context producer mismatch")
+    inventory = manifest["context_files"]
+    if not {"context/manifest.yml", "context/catalog.yml"} <= set(inventory):
+        raise ValueError("Incomplete context inventory")
+    actual = {}
+    for path in (source / "context").rglob("*"):
+        if path.is_symlink():
+            raise ValueError("Unsafe context file")
+        if path.is_file():
+            name = path.relative_to(source).as_posix()
+            relative = path.relative_to(source / "context")
+            if not (relative.as_posix() in ("manifest.yml", "catalog.yml")
+                    or (relative.parts[0] in ("tree", "contracts") and path.suffix == ".yml")
+                    or (relative.parts[0] == "docs" and path.suffix == ".md")):
+                raise ValueError("Unexpected context file")
+            actual[name] = fingerprint(path)
+    if actual != inventory:
+        raise ValueError("Context inventory or checksum mismatch")
+    context = yaml.safe_load(_safe_file(source, "context/manifest.yml").read_text(encoding="utf-8"))
+    if (not isinstance(context, dict) or context.get("generator") != "ci-context"
+            or context.get("schema_version") != 1 or context.get("source_revision") != revision
+            or context.get("source_state") != "clean" or context.get("entry") != "catalog.yml"):
+        raise ValueError("Context source identity mismatch")
+    publication = {"repository": repository, "branch": branch, "revision": revision,
+                   "run_id": run, "attempt": attempt, "run_number": run_number}
+    _current_order(publication)
+    previous = root / "manifest.yml"
+    entries = [path for path in root.iterdir() if path.name != ".git"]
+    if entries:
+        if previous.is_symlink() or not previous.is_file():
+            raise ValueError("Not a generated documentation snapshot")
+        existing = yaml.safe_load(previous.read_text(encoding="utf-8"))
+        if existing.get("generator") != "ci-context" or existing["publication"]["branch"] != branch:
+            raise ValueError("Documentation snapshot identity mismatch")
+        if _current_order(existing["publication"]) > _current_order(publication):
+            raise ValueError("Cannot replace a newer documentation snapshot")
+    for path in entries:
+        if path.is_dir() and not path.is_symlink():
+            shutil.rmtree(path)
+        else:
+            path.unlink()
+    for name in sorted(inventory):
+        path = _safe_file(source, name)
+        target = root / PurePosixPath(name).relative_to("context")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(path, target)
+        if fingerprint(target) != inventory[name]:
+            raise ValueError("Copied context checksum mismatch")
+    context["publication"] = publication
+    previous.write_text(yaml.safe_dump(context, sort_keys=False, allow_unicode=True), encoding="utf-8")

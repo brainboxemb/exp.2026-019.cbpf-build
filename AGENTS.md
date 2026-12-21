@@ -1,5 +1,7 @@
 # Engineering agreements
 
+For targeted navigation without checkout, start at `catalog.yml` on `doc/dev` or `doc/main`; check `manifest.yml` against the intended source revision. In a local working tree, use `python -m ci context` and open `build/context/catalog.yml`; see [operations](ci/docs/operations.md#local-engineering-context). Do not build HTML just to find source.
+
 Read [architecture](ci/docs/architecture.md), [operations](ci/docs/operations.md) and the applicable [verification case](ci/docs/verification.md) before changing behavior.
 
 - Keep the independently buildable root library and CI package. Use the existing flat setuptools layout of `ci/ci_tools/`; the root entry point remains small.

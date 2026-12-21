@@ -17,7 +17,7 @@ def find_artifact(repository: str, run: int, name: str) -> dict | None:
         raise ValueError("Expected OWNER/REPO")
     if type(run) is not int or run < 1:
         raise ValueError("Invalid run ID")
-    if not re.fullmatch(r"build-(report|products|documentation|diagnostics|evidence)-[0-9]+-[0-9]+", name):
+    if not re.fullmatch(r"build-(report|products|documentation|context|diagnostics|evidence)-[0-9]+-[0-9]+", name):
         raise ValueError("Invalid build artifact name")
     response = gh_json("api", f"repos/{repository}/actions/runs/{run}/artifacts?name={name}&per_page=100")
     entries = response["artifacts"]
@@ -41,7 +41,7 @@ def _allowed(path: PurePosixPath, group: str) -> bool:
 
 def unpack(archive: Path, destination: Path, group: str) -> None:
     """Extract regular files only; refuse traversal, symlinks and collisions."""
-    if group not in ("report", "products", "documentation"):
+    if group not in ("report", "products", "documentation", "context"):
         raise ValueError("Invalid artifact group")
     with ZipFile(archive) as source:
         for entry in source.infolist():
@@ -72,7 +72,7 @@ def download_group(repository: str, run: int, attempt: int, group: str,
 
     A missing optional report is distinct from an invalid or expired artifact.
     """
-    if type(attempt) is not int or attempt < 1 or group not in ("report", "products", "documentation"):
+    if type(attempt) is not int or attempt < 1 or group not in ("report", "products", "documentation", "context"):
         raise ValueError("Invalid attempt or artifact group")
     name = f"build-{group}-{run}-{attempt}"
     artifact = find_artifact(repository, run, name)
