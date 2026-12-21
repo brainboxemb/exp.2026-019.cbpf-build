@@ -1,0 +1,95 @@
+"""Compact, allowlisted run information for generated history and reports."""
+
+import math
+from datetime import datetime
+from pathlib import Path
+import re
+
+from ..model import Task
+
+
+def timestamp(value: str) -> datetime:
+    """Parse an observed timestamp with an explicit time zone."""
+    result = datetime.fromisoformat(value)
+    if result.tzinfo is None:
+        raise ValueError("Timestamp must include a time zone")
+    return result
+
+
+def durations(values: dict) -> dict:
+    """Keep only recognized finite, nonnegative build timings."""
+    result = {}
+    for key in ("planning", "setup", "execution", "total"):
+        value = values.get(key)
+        if value is not None:
+            if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
+                raise ValueError("Invalid recorded duration")
+            result[key] = value
+    return result
+
+
+def test_counts(value: dict) -> list[dict]:
+    """Accept only the known test suites, counts and evidence states."""
+    allowed = {"ci-unit", "ci-bdd", "library-test"}
+    states = {"passed", "failed", "blocked", "not selected", "report unavailable", "missing result"}
+    keys = {"passed", "failed", "errors", "skipped"}
+    records = []
+    for row in value["suites"]:
+        task = row["task"]
+        counts = row["counts"]
+        if task not in allowed or row["evidence"] not in states:
+            raise ValueError("Invalid test suite evidence")
+        if counts is not None and (set(counts) != keys or any(
+                type(n) is not int or n < 0 for n in counts.values())):
+            raise ValueError("Invalid test counts")
+        allowed.remove(task)
+        records.append({"task": task, "evidence": row["evidence"], "counts": counts})
+    if allowed:
+        raise ValueError("Incomplete test summary")
+    return records
+
+
+def compact_build(evidence: dict, counts: dict | None) -> dict:
+    """Summarize observed build results without logs or arbitrary metadata."""
+    known = {task.value for task in Task}
+    tasks = []
+    for row in evidence["results"]:
+        task, state = row["task"], row["status"]
+        if task not in known or state not in ("passed", "failed", "blocked"):
+            raise ValueError("Invalid recorded task")
+        known.remove(task)
+        duration = durations({"total": row["duration_s"]})["total"]
+        tasks.append({"task": task, "status": state, "duration_s": duration})
+    return {"tasks": tasks, "timing_s": durations(evidence["timing_s"]),
+            "tests": test_counts(counts) if counts is not None else None}
+
+
+def native_record(producer: dict, repository: str, build: dict | None = None) -> dict:
+    """Record a completed attempt independently of whether it passed.
+
+    Native status remains authoritative. Missing build data is represented by
+    null rather than zero tests or an assumed success.
+    """
+    if (producer["status"] != "completed" or producer["repository"]["full_name"] != repository
+            or producer["head_repository"]["full_name"] != repository
+            or producer["path"] != ".github/workflows/ci.yml"
+            or producer["event"] not in ("push", "pull_request", "workflow_dispatch")):
+        raise ValueError("Expected completed CI attempt")
+    if any(type(producer[key]) is not int or producer[key] < 1
+           for key in ("id", "run_attempt", "run_number")):
+        raise ValueError("Invalid attempt identity")
+    if not re.fullmatch(r"[0-9a-f]{40}", producer["head_sha"]):
+        raise ValueError("Invalid source SHA")
+    start = timestamp(producer["run_started_at"])
+    end = timestamp(producer["updated_at"])
+    if end < start:
+        raise ValueError("Invalid attempt time")
+    conclusion = producer["conclusion"]
+    if conclusion not in ("success", "failure", "cancelled", "skipped", "timed_out",
+                          "action_required", "neutral", "stale", "startup_failure"):
+        raise ValueError("Invalid native conclusion")
+    return {"schema_version": 1, "repository": repository, "run_id": producer["id"],
+            "attempt": producer["run_attempt"], "run_number": producer["run_number"],
+            "event": producer["event"], "head_sha": producer["head_sha"],
+            "conclusion": conclusion, "run_started_at": producer["run_started_at"],
+            "updated_at": producer["updated_at"], "build": build}
