@@ -8,6 +8,7 @@ from behave import given, when, then
 from ci.ci_tools.execution.executor import execute
 from ci.ci_tools.model import BuildRequest, Scope, Status, Task
 from ci.ci_tools.planning.planner import plan
+from ci.ci_tools.planning.targets import load, select
 from ci.ci_tools.reporting.recorder import RunRecorder
 
 
@@ -37,11 +38,17 @@ def fail(context, task):
     context.failing_tasks = {Task(task)}
 
 
+@given("the named target is {name}")
+def named_target(context, name):
+    context.target = load(Path("ci/build.yml").read_text()).targets[name]
+
+
 @when("the build is executed")
 def run(context):
     context.runner = ProcessStub(getattr(context, "failing_tasks", set()))
     with TemporaryDirectory() as directory:
-        context.result = execute(plan(context.request), context.runner,
+        selected = select(context.target, context.request) if hasattr(context, 'target') else plan(context.request)
+        context.result = execute(selected, context.runner,
                                  RunRecorder(Path(directory) / "run"))
 
 

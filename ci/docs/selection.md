@@ -33,4 +33,4 @@ The test suite includes a real temporary Git repository and controlled Git error
 
 ## Planned extension
 
-The current selection rules above remain implemented. See the [proposed target and publication architecture](target-publication-design.md) for the next design, including separate documentation selection. It is not active yet.
+The table above describes the legacy scope interface. The first named-target increment now reads ci/build.yml, selects software and documentation independently, and uses the trusted PR base configuration. Ordinary library-source PRs no longer generate the site; authored site changes do. Configuration changes or unavailable comparisons force full verification. Full integrated builds use depth 1; PRs use depth 2. See the [target architecture](target-publication-design.md). Publication is still recorded intent only.
