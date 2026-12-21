@@ -85,6 +85,9 @@ def build_summary(output: Path) -> list[str]:
     lines = ["## " + heading, table(("Property", "Value"), [
         ("Revision", metadata.get("revision")), ("Scope", report["request"]["scope"]),
         ("Selection reason", metadata.get("selection_reason")), ("Workers", metadata.get("workers")),
+        ("Named target", metadata.get("target")), ("Target mode", metadata.get("target_mode")),
+        ("Software policy", metadata.get("build_policy")), ("Documentation policy", metadata.get("documentation_policy")),
+        ("Publication policy", metadata.get("publication_policy")), ("Publication state", metadata.get("publication_state")),
         ("Changed paths", len(report["request"].get("changed_paths", []))),
     ]), "### Tasks", table(("Task", "Result", "Duration", "Detail"), [
         (task.value, results[task.value]["status"], duration(results[task.value]["duration_s"]),

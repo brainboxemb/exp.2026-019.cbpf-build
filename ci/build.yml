@@ -1,0 +1,54 @@
+# Repository-specific named targets. Python owns task selection and execution.
+# Publication fields are recorded intent; persistent publication is not yet enabled.
+defaults:
+  pull_request_dev: pr
+  pull_request_main: promotion
+  push_dev: dev
+  push_main: main
+
+targets:
+  pr:
+    build: affected
+    documentation: changed
+    publish: none
+  pr-preview:
+    build: affected
+    documentation: changed
+    publish: report
+    environment: test
+  pr-full:
+    build: full
+    documentation: full
+    publish: full
+    environment: test
+  promotion:
+    build: full
+    documentation: full
+    publish: none
+  dev:
+    build: full
+    documentation: full
+    publish: full
+    environment: dev
+  main:
+    build: full
+    documentation: full
+    publish: full
+    environment: main
+  ci:
+    build: ci
+    documentation: none
+    publish: none
+  library:
+    build: library
+    documentation: none
+    publish: none
+  docs:
+    build: none
+    documentation: full
+    publish: none
+  pr-docs:
+    build: none
+    documentation: full
+    publish: documentation
+    environment: test

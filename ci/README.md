@@ -75,3 +75,7 @@ Each hosted build or command renders a native GitHub Actions Job Summary and ret
 ## Proposed next change
 
 Review [target and publication architecture](docs/target-publication-design.md) before implementing YAML targets, the standardized build output directory and Pages publication. The existing commands and workflows remain unchanged.
+
+## Named targets (first implementation)
+
+`ci/build.yml` defines repository targets and event defaults. Install the small configuration dependency with `python -m pip install -r ci/requirements-config.txt`; run `python -m ci build library --prepare` or `python -m ci build docs --prepare`. Automatic PR and push builds select `auto`. Existing `--scope` commands remain available. Publication policies are recorded intent only in this increment; no Pages or remote publication is performed. See [target architecture](docs/target-publication-design.md).

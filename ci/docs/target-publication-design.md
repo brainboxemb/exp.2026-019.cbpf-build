@@ -1,6 +1,6 @@
 # Proposed target and publication architecture
 
-**Status: design proposal — review before implementation.** This document specifies the next change, not the current behavior. It builds on the verified CI, remote commands, reporting and release preparation of EXP 019. No new build engine is proposed.
+**Status: accepted design; increment A in implementation.** This document describes the intended complete architecture; persistent publication and the new output layout are not yet implemented. It builds on the verified CI, remote commands, reporting and release preparation of EXP 019. No new build engine is proposed.
 
 ## 1. Goal and boundaries
 
@@ -22,7 +22,7 @@ The configuration is deliberately limited to named targets and a small set of su
 
 ## 2. Concrete repository configuration
 
-The proposed file is `ci/build.yml`. It belongs to the consuming repository, not to the reusable CI package. The following is the complete initial example; it is **not yet an active configuration file**.
+The proposed file is `ci/build.yml`. It belongs to the consuming repository, not to the reusable CI package. The following is the complete initial example; the active first-increment configuration is ci/build.yml. Publication fields are intent only.
 
 ```yaml
 # Automatic events select a named target. Manual requests select one explicitly.
@@ -315,4 +315,4 @@ The acceptance tests are initially in the same experiment repository with dummy 
 3. Confirm `build/runs/<id>-<attempt>` as local storage and `gh-pages` as generated snapshot storage, with native Pages deployment.
 4. Confirm the initial public content: small TEST reports by explicit request, full DEV/MAIN, no raw logs and no automatic full TEST previews.
 
-Only after reviewing this design should implementation start. No code, workflow, branch publication, Pages configuration or release is changed by this proposal.
+Design review accepted. Implement in the listed increments and record actual evidence separately. Persistent publication and Pages configuration are not changed by increment A.

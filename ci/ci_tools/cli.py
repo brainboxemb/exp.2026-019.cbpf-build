@@ -21,6 +21,11 @@ from .reporting.recorder import RunRecorder
 def main() -> int:
     """Dispatch the repository-local build, setup and repository maintenance commands."""
     command = sys.argv[1:2]
+    if command == ["build"]:
+        if len(sys.argv) < 3:
+            print("Usage: python -m ci build TARGET [options]", file=sys.stderr)
+            return 2
+        return build_main(["--target", sys.argv[2], *sys.argv[3:]])
     if command == ["report"]:
         from .reporting.summary import report_cli
         return report_cli(sys.argv[2:])
@@ -65,7 +70,9 @@ def main() -> int:
 def build_main(argv: list[str]) -> int:
     """Execute a selected build scope and retain its observed results."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--scope", choices=[*Scope, "auto"], default=Scope.ALL)
+    selection_group = parser.add_mutually_exclusive_group()
+    selection_group.add_argument("--scope", choices=[*Scope, "auto"], default=Scope.ALL)
+    selection_group.add_argument("--target", help="Named target from ci/build.yml, or auto")
     parser.add_argument("--changed", action="append", default=[], metavar="PATH")
     parser.add_argument("--root", type=Path, default=Path.cwd())
     parser.add_argument("--output", type=Path)
@@ -90,15 +97,25 @@ def build_main(argv: list[str]) -> int:
     metadata = {"revision": revision, "source_state": "dirty" if changes.strip() else "clean", "run_id": os.getenv("GITHUB_RUN_ID", "local"),
                 "run_attempt": os.getenv("GITHUB_RUN_ATTEMPT", "local"),
                 "workers": str(args.workers)}
-    recorder.event("run_started", requested_scope=args.scope, **metadata)
+    recorder.event("run_started", requested_scope=args.scope, requested_target=args.target, **metadata)
     planning_start = perf_counter()
-    if args.scope == "auto":
+    if args.target is not None:
+        from .adapters.targets import resolve
+        try:
+            request, selected, selection = resolve(root, revision, os.environ, args.target)
+            metadata.update(selection)
+        except (OSError, ValueError) as exc:
+            recorder.event("configuration_error", reason=str(exc))
+            (output / "configuration-error.txt").write_text(str(exc) + "\n", encoding="utf-8")
+            return 1
+    elif args.scope == "auto":
         request, selection = select_request(root, revision, os.environ)
         metadata.update(selection)
     else:
         request = BuildRequest(Scope(args.scope), tuple(args.changed))
         metadata["selection_reason"] = "explicit scope"
-    selected = plan(request)
+    if args.target is None:
+        selected = plan(request)
     planning_s = perf_counter() - planning_start
     recorder.event("plan_ready", scope=request.scope, changed_paths=request.changed_paths,
                    tasks=selected.tasks, duration_s=planning_s,

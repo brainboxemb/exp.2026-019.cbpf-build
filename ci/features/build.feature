@@ -49,3 +49,24 @@ Feature: Repository-local build behavior
     When the build is executed
     Then the executed tasks are docs-build
     And the build passes
+
+  Scenario: Ordinary library PR does not generate a site
+    Given the named target is pr
+    And the changed path is src/demo_library/__init__.py
+    When the build is executed
+    Then the executed tasks are library-build, library-test
+    And the build passes
+
+  Scenario: Full TEST preview includes the documentation site
+    Given the named target is pr-full
+    And the changed path is README.md
+    When the build is executed
+    Then the executed tasks are ci-build, ci-unit, ci-bdd, library-build, library-test, docs-build
+    And the build passes
+
+  Scenario: Documentation-only preview does not build software
+    Given the named target is pr-docs
+    And the changed path is src/demo_library/__init__.py
+    When the build is executed
+    Then the executed tasks are docs-build
+    And the build passes
