@@ -15,6 +15,21 @@ python -m ci build docs --prepare
 
 The existing `--scope ci|library|docs|all` interface remains available, as does `--scope changed --changed PATH`. Use `--workers 1` for a sequential reference or `--workers 2` for parallel execution. A local invocation does not publish to GitHub. All invocation evidence is under `build/runs/`. Root `job.yml` is not implemented; do not create an unused configuration.
 
+## Local engineering context
+
+After checkout, generate the compact navigation tree without building software, running tests or rendering the site:
+
+```bash
+python -m pip install -r ci/requirements-config.txt
+python -m ci context
+```
+
+Open `build/context/catalog.json`, then the relevant directory catalog or the direct `tree/<source-path>.json` record. A known requirement ID can be read directly at `contracts/<ID>.json`. All paths in these records are relative to the generated context root or the source root as indicated by their field. `source` and `target` refer to source paths; `record`, `catalog` and page `path` refer to generated files. Use the actual source for changes; the index is navigation, not a second specification. Regenerate after edits or deletions. The manifest identifies the base commit and dirty state; a dirty tree is not evidence for the committed revision.
+
+To index another Git working tree, invoke the same command from this tool's checkout with `--root PATH`. The output is that tree's `build/context/`. Ensure `build/` is ignored in that repository. The command reports files scanned, output count, bytes and duration, not the whole index. Git-tracked and nonignored untracked Python and Markdown files are included; hidden paths and build/dist directories are excluded. Explicit YAML context links, supported MyST need/record_case relationships, MkDocs source directives and simple relative Markdown links are indexed. Same-stem test candidates are not verified coverage. Unsupported syntax or absent relationships must not be treated as proof of no dependency.
+
+Connector-only access to the generated snapshot is the subsequent publication slice of CR 034; it is not implemented yet.
+
 ## Development workflow
 
 ### Purpose

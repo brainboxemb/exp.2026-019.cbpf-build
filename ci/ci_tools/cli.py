@@ -27,6 +27,9 @@ def main() -> int:
             print("Usage: python -m ci build TARGET [options]", file=sys.stderr)
             return 2
         return build_main(["--target", sys.argv[2], *sys.argv[3:]])
+    if command == ["context"]:
+        from .reporting.context import context_cli
+        return context_cli(sys.argv[2:])
     if command == ["hosted-publication"]:
         from .adapters.hosted_publication import hosted_cli
         return hosted_cli(sys.argv[2:])
