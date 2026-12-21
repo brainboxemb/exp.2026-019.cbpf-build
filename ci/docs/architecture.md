@@ -137,6 +137,10 @@ flowchart TD
 
 The graph applies only to tasks in the selected plan. Independent ready tasks can overlap; failed selected prerequisites block their dependents. Dependencies outside a plan do not get silently added. Native tool setup occurs after selection, and a documentation-only or empty plan avoids unnecessary software setup. An empty plan is a recorded skip, not passing library tests.
 
+## Engineering context
+
+The independent `context` command uses `reporting.context` to scan the actual Git working tree without importing project code. It generates YAML per-directory catalogs and per-file records from source-owned docstrings and Markdown, with explicit forward/reverse relationships and requirement-ID lookup where declared. Test filename matches are candidates only. The output is ignored, regenerated rather than maintained by hand, and independent of the six selected build tasks. A source change that cannot be parsed leaves the previous valid index in place. See [operations](operations.md#local-engineering-context) for the read path and [verification](verification.md) for the checks.
+
 ## Hosted boundary
 
 `.github/workflows/ci.yml` is read-only. It executes the candidate, retains per-attempt artifacts and exposes the stable required check name. The separate `commands.yml` runs owner-authorized operations on trusted MAIN. The trusted `publication.yml` workflow on MAIN validates native producer identity and retained bytes before writing generated refs. Its first hosted MAIN publication created all three generated snapshots; website deployment remains disabled. See [storage](storage.md) for the actual publication contract.

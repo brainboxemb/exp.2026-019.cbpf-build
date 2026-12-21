@@ -43,3 +43,9 @@ The recorder captures observed output. The reporting modules derive inventory, c
 ::: ci.ci_tools.reporting.hosted
     options:
       heading_level: 3
+
+## reporting.context
+
+::: ci.ci_tools.reporting.context
+    options:
+      heading_level: 3
