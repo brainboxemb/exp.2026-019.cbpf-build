@@ -1,0 +1,68 @@
+"""Check selective download and archive extraction without remote writes."""
+
+import stat
+from zipfile import ZipFile, ZipInfo
+
+import pytest
+
+from ci.ci_tools.adapters import artifact_download as adapter
+
+
+def test_exact_name_download(monkeypatch, tmp_path):
+    requests = []
+
+    def api(*args):
+        requests.append(args)
+        return {"total_count": 1, "artifacts": [
+            {"name": "build-report-42-2", "id": 123, "expired": False}]}
+
+    def download(args, **kwargs):
+        requests.append(args)
+        with ZipFile(kwargs["stdout"], "w") as archive:
+            archive.writestr("run.json", "{}")
+            archive.writestr("reports/summary.md", "report")
+
+    monkeypatch.setattr(adapter, "gh_json", api)
+    monkeypatch.setattr(adapter.subprocess, "run", download)
+    report = adapter.download_group("owner/repo", 42, 2, "report", tmp_path)
+    assert report["name"] == "build-report-42-2"
+    assert report["id"] == 123 and report["downloaded_bytes"] > 0
+    assert (tmp_path / "reports/summary.md").read_text() == "report"
+    assert len(requests) == 2
+    assert "name=build-report-42-2" in requests[0][-1]
+    assert requests[1][-1].endswith("/123/zip")
+
+
+@pytest.mark.parametrize("name", ["../outside", "/absolute", "reports/../outside",
+                                  "reports/.git/config", "products/ci/a.whl",
+                                  "reports/evil\\file"])
+def test_unsafe_archive_paths(tmp_path, name):
+    archive = tmp_path / "archive.zip"
+    with ZipFile(archive, "w") as output:
+        output.writestr(name, "bad")
+    with pytest.raises(ValueError, match="Unsafe artifact entry"):
+        adapter.unpack(archive, tmp_path / "extracted", "report")
+    assert not (tmp_path / "extracted").exists()
+
+
+def test_archive_rejects_symlink(tmp_path):
+    archive = tmp_path / "archive.zip"
+    with ZipFile(archive, "w") as output:
+        entry = ZipInfo("reports/link")
+        entry.create_system = 3
+        entry.external_attr = (stat.S_IFLNK | 0o777) << 16
+        output.writestr(entry, "elsewhere")
+    with pytest.raises(ValueError, match="Unsafe artifact entry"):
+        adapter.unpack(archive, tmp_path / "extracted", "report")
+
+
+@pytest.mark.parametrize("entries", [[], [{"name": "build-report-42-1", "id": 1, "expired": True}],
+    [{"name": "build-report-42-1", "id": i, "expired": False} for i in (1, 2)]])
+def test_missing_expired_or_ambiguous(monkeypatch, tmp_path, entries):
+    monkeypatch.setattr(adapter, "gh_json", lambda *args: {
+        "total_count": len(entries), "artifacts": entries})
+    def unexpected(*args, **kwargs):
+        pytest.fail("No download permitted")
+    monkeypatch.setattr(adapter.subprocess, "run", unexpected)
+    with pytest.raises(ValueError):
+        adapter.download_group("owner/repo", 42, 1, "report", tmp_path)
