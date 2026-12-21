@@ -72,4 +72,8 @@ The two-worker median was 5.65% lower for this tiny warm fixture; the third pair
 
 ## Documentation generation increment
 
-The next increment adds a distinct documentation task and scope, with MkDocs Material and source-owned API reference from EXP 018. Documentation-only changes select this task and install only its dependencies. The regular task evidence includes the generated site, log and measured duration. Verification pending.
+The next increment adds a distinct documentation task and scope, with MkDocs Material and source-owned API reference from EXP 018. Documentation-only changes select this task and install only its dependencies. The regular task evidence includes the generated site, log and measured duration. [Run 50743811312](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50743811312) passed 71 CI pytest tests, eight Behave scenarios, six library tests and the strict documentation build (MkDocs 0.79 s). PR #12 was squash-merged and permanent DEV [run 50743890343](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50743890343) passed.
+
+## Release command candidate
+
+The release command verifies the native successful MAIN CI run, downloads its retained exact attempt artifact and stages it without rebuilding. Draft creation is explicit and requires an existing verified version tag and notes. No public release is created. Mocked GitHub calls and real filesystem verification cover the first implementation; hosted verification is pending.

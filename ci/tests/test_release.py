@@ -1,0 +1,110 @@
+"""Exercise release preparation with mocked GitHub reads and actual wheel staging."""
+
+import json
+import shutil
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+from zipfile import ZipFile
+
+import pytest
+
+from ci.ci_tools.adapters.release import release, verify_run, verify_tag
+from ci.ci_tools.model import BuildPlan, BuildRequest, BuildResult, Scope, Status, Task, TaskResult
+from ci.ci_tools.reporting.recorder import RunRecorder
+
+REPO = "owner/repo"
+REV = "a" * 40
+
+
+def successful_main(**overrides):
+    return {"id": 42, "run_attempt": 1, "head_sha": REV, "head_branch": "main",
+            "event": "push", "status": "completed", "conclusion": "success",
+            "path": ".github/workflows/ci.yml", "repository": {"full_name": REPO},
+            "head_repository": {"full_name": REPO}, **overrides}
+
+
+@pytest.fixture
+def artifact(tmp_path):
+    recorder = RunRecorder(tmp_path / "artifact" / "run")
+    for group in ("ci", "library"):
+        wheel = recorder.output / "wheels" / group / "fixture-0.1.0-py3-none-any.whl"
+        wheel.parent.mkdir(parents=True)
+        with ZipFile(wheel, "w") as archive:
+            archive.writestr("fixture-0.1.0.dist-info/METADATA", "Name: fixture\nVersion: 0.1.0\n")
+    plan = BuildPlan(tuple(Task))
+    result = BuildResult(tuple(TaskResult(task, Status.PASSED, 0.1, 0) for task in Task))
+    recorder.finish(BuildRequest(Scope.ALL), plan, result, 0.01, 0.5, 0.51,
+                    {"revision": REV, "source_state": "clean", "run_id": "42", "run_attempt": "1"})
+    return recorder.output.parent
+
+
+@pytest.mark.parametrize("changes", [
+    {"event": "pull_request"}, {"head_branch": "dev"}, {"conclusion": "failure"},
+    {"run_attempt": 2}, {"head_sha": "b" * 40}, {"status": "in_progress"},
+    {"head_repository": {"full_name": "other/repo"}},
+])
+def test_wrong_run_is_refused(changes):
+    with patch("ci.ci_tools.adapters.release.gh_json", return_value=successful_main(**changes)):
+        with pytest.raises(ValueError, match="permanent MAIN"):
+            verify_run(REPO, 42, 1, REV)
+
+
+def download_stub(artifact, calls):
+    def run(argv, **kwargs):
+        calls.append(argv)
+        if argv[:3] == ["gh", "run", "download"]:
+            assert argv[argv.index("--name") + 1] == "build-evidence-42-1"
+            shutil.copytree(artifact, Path(argv[argv.index("--dir") + 1]), dirs_exist_ok=True)
+            return SimpleNamespace(stdout="")
+        assert argv[:3] == ["gh", "release", "create"]
+        assert "--draft" in argv and "--verify-tag" in argv
+        return SimpleNamespace(stdout="https://github.com/owner/repo/releases/tag/v0.1.0\n")
+    return run
+
+
+def test_prepare_downloads_and_stages_without_writing_github(tmp_path, artifact):
+    calls = []
+    output = tmp_path / "release"
+    with patch("ci.ci_tools.adapters.release.gh_json", return_value=successful_main()), \
+         patch("ci.ci_tools.adapters.release.subprocess.run", side_effect=download_stub(artifact, calls)):
+        report = release(REPO, 42, 1, REV, "v0.1.0", output)
+    assert report["status"] == "prepared"
+    assert len(calls) == 1
+    assert len(report["wheels"]) == 2
+    assert json.loads((output / "release.json").read_text()) == report
+
+
+def test_draft_requires_exact_tag_and_notes(tmp_path, artifact):
+    calls = []
+    notes = tmp_path / "notes.md"
+    notes.write_text("Test release")
+    with patch("ci.ci_tools.adapters.release.gh_json", side_effect=[
+        successful_main(), {"object": {"type": "tag", "sha": "b" * 40}},
+        {"object": {"type": "commit", "sha": REV}}
+    ]), patch("ci.ci_tools.adapters.release.subprocess.run", side_effect=download_stub(artifact, calls)):
+        report = release(REPO, 42, 1, REV, "v0.1.0", tmp_path / "release",
+                         draft=True, notes=notes)
+    assert report["status"] == "draft"
+    assert len(calls) == 2
+    assert calls[-1][:4] == ["gh", "release", "create", "v0.1.0"]
+
+
+def test_wrong_version_never_drafts(tmp_path, artifact):
+    calls = []
+    notes = tmp_path / "notes.md"
+    notes.write_text("Test release")
+    with patch("ci.ci_tools.adapters.release.gh_json", return_value=successful_main()), \
+         patch("ci.ci_tools.adapters.release.subprocess.run", side_effect=download_stub(artifact, calls)):
+        report = release(REPO, 42, 1, REV, "v0.2.0", tmp_path / "release",
+                         draft=True, notes=notes)
+    assert report["status"] == "failed"
+    assert len(calls) == 1
+
+
+def test_wrong_tag_target_is_refused():
+    with patch("ci.ci_tools.adapters.release.gh_json", return_value={
+        "object": {"type": "commit", "sha": "b" * 40}
+    }):
+        with pytest.raises(ValueError, match="verified MAIN commit"):
+            verify_tag(REPO, "v0.1.0", REV)
