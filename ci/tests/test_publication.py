@@ -1,0 +1,108 @@
+"""Test selective staging using actual files; no build tools or network."""
+
+import json
+
+import pytest
+
+from ci.ci_tools.adapters.publication import stage_publication
+from ci.ci_tools.planning.publication import Publication
+from ci.ci_tools.model import Task
+from ci.ci_tools.reporting.artifacts import wheel_manifest
+from ci.ci_tools.reporting.manifest import write_manifest
+
+REV = "a" * 40
+REPO = "owner/repo"
+
+
+def fixture(root, request):
+    root.mkdir()
+    tasks = ([t.value for t in Task] if request.profile == "full"
+             else ["docs-build"] if request.profile == "documentation" else ["ci-unit"])
+    for name in ("products/ci/ci.whl", "products/library/lib.whl",
+                 "documentation/index.html", "logs/private.log"):
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(name)
+    metadata = {"repository": REPO, "run_id": "42", "run_attempt": "1",
+                "revision": REV, "source_state": "clean",
+                "publication_policy": request.profile, "publication_environment": request.environment,
+                "event": "pull_request" if request.pr else "push",
+                "ref": f"refs/pull/{request.pr}/merge" if request.pr else f"refs/heads/{request.environment}",
+                "private": "do not publish"}
+    (root / "run.json").write_text(json.dumps({
+        "metadata": metadata, "passed": True, "plan": {"tasks": tasks},
+        "results": [{"task": t, "status": "passed", "exit_code": 0} for t in tasks],
+        "wheels": wheel_manifest(root),
+    }))
+    write_manifest(root)
+
+
+def stage(root, output, request, revision=REV):
+    return stage_publication(root, output, request, repository=REPO, run=42, attempt=1, revision=revision)
+
+
+@pytest.mark.parametrize("profile,groups", [
+    ("report", ("report",)), ("documentation", ("report", "documentation")),
+    ("full", ("report", "documentation", "products")),
+])
+def test_selective_artifact_names(profile, groups):
+    request = Publication("test", profile, 2)
+    assert request.directory == "test/pr-2"
+    assert request.artifact_names(42, 1) == tuple(f"build-{g}-42-1" for g in groups)
+
+
+@pytest.mark.parametrize("environment,profile,pr", [
+    ("test", "report", 2), ("test", "documentation", 2), ("test", "full", 2),
+    ("dev", "full", None), ("main", "full", None),
+])
+def test_only_selected_files_required(tmp_path, environment, profile, pr):
+    import shutil
+    request = Publication(environment, profile, pr)
+    source, output = tmp_path / "source", tmp_path / "output"
+    fixture(source, request)
+    for group in ("documentation", "products", "logs"):
+        if group not in request.groups:
+            shutil.rmtree(source / group)
+    stage(source, output, request)
+    assert (output / "index.html").is_file()
+    assert (output / "documentation").exists() == ("documentation" in request.groups)
+    assert (output / "downloads").exists() == ("products" in request.groups)
+    assert not (output / "logs").exists()
+    assert not (output / "run.json").exists()
+    assert "private" not in (output / "manifest.json").read_text()
+
+
+@pytest.mark.parametrize("failure", ["checksum", "missing", "stale", "traversal", "symlink", "wrong-pr"])
+def test_invalid_evidence_never_staged(tmp_path, failure):
+    request = Publication("test", "full", 2)
+    source, output = tmp_path / "source", tmp_path / "output"
+    fixture(source, request)
+    revision = REV
+    if failure == "checksum":
+        (source / "documentation/index.html").write_text("changed")
+    elif failure == "missing":
+        (source / "products/ci/ci.whl").unlink()
+    elif failure == "stale":
+        revision = "b" * 40
+    elif failure == "traversal":
+        manifest = json.loads((source / "manifest.json").read_text())
+        manifest["files"]["documentation/../escape"] = {}
+        (source / "manifest.json").write_text(json.dumps(manifest))
+    elif failure == "symlink":
+        target = source / "documentation/index.html"
+        target.unlink()
+        target.symlink_to(source / "run.json")
+    elif failure == "wrong-pr":
+        request = Publication("test", "full", 3)
+    with pytest.raises(ValueError):
+        stage(source, output, request, revision)
+    assert not output.exists()
+
+
+@pytest.mark.parametrize("environment,profile,pr", [
+    ("dev", "report", None), ("test", "report", None),
+    ("main", "full", 1), ("../dev", "full", None),
+])
+def test_invalid_destination(environment, profile, pr):
+    with pytest.raises(ValueError):
+        Publication(environment, profile, pr)
