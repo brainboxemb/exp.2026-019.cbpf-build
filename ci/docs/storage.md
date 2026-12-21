@@ -8,8 +8,8 @@ Avoid accumulating generated content in source branches or Git history. Separate
 | --- | --- | --- |
 | main / dev | Source, configuration and authored documentation | Normal Git history |
 | build | Latest verified complete MAIN and DEV reusable products and generated documentation, with provenance | Until replaced |
-| run | Compact run/test/timing/command summaries; no wheels, generated site or raw logs | 30 days for individual records, pruned on updates; no aggregate policy implemented |
-| gh-pages | Latest website snapshot for MAIN, DEV and explicitly published open TEST PRs | Until replaced or PR closed |
+| run | Compact CI run/test/timing summaries; no wheels, generated site or raw logs | 30 days for individual records, pruned on updates; no aggregate policy implemented |
+| gh-pages | Latest website snapshot for MAIN, DEV and explicitly published open TEST PRs | Until replaced or explicitly removed; automatic closure cleanup pending |
 | Actions artifacts | Complete per-attempt evidence, including failures and raw logs | Existing 30-day policy |
 | GitHub Releases | Explicit versioned library distribution only | Independent of CI |
 
@@ -132,4 +132,4 @@ python -m ci report --kind command --output RUN_DIR
 The same Markdown is written to summary.md and the native step-summary file.
 Rendering never invokes a build, test, merge, or release.
 
-The build report also retains `reports/test-counts.json`: one compact record per test suite, with passed/failed/error/skipped counts or null when unavailable. The raw JUnit files remain in the diagnostics artifact. See [retained artifact groups](storage.md#retained-artifact-groups) for the canonical file partition.
+The build report also retains `reports/test-counts.json`: one compact record per test suite, with passed/failed/error/skipped counts or null when unavailable. The raw JUnit files remain in the diagnostics artifact. See [retained artifact groups](#retained-artifact-groups) for the canonical file partition.

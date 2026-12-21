@@ -1,3 +1,5 @@
+"""Verify the explicit scopes, affected-path rules and allowed merge routes."""
+
 import pytest
 from ci.ci_tools.model import BuildRequest, Scope, Task
 from ci.ci_tools.planning.planner import plan
