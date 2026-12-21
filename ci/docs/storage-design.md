@@ -29,7 +29,7 @@ flowchart TD
     P --> L[Optional explicit library release]
 ```
 
-The build snapshot contains only main/ and dev/ with manifest, products and generated documentation. Failed or partial runs never replace complete permanent products. Candidate output remains in Actions artifacts unless explicitly published to TEST. The run snapshot keeps records by run ID and attempt, not a copy of the complete artifact. Keep raw diagnostic logs in Actions. The website contains rendered reports and documentation; avoid duplicating release assets in it. The exact product download policy for non-release builds is resolved in C.
+The build snapshot contains only main/ and dev/ with manifest, products and generated documentation. Failed or partial runs never replace complete permanent products. Candidate output remains in Actions artifacts unless explicitly published to TEST. The run snapshot keeps records by run ID and attempt, not a copy of the complete artifact. Keep raw diagnostic logs in Actions. The website contains rendered reports and documentation; avoid duplicating release assets in it. Full publication includes the verified non-release wheels as downloads, as specified by the full profile; report-only and documentation-only never fetch or publish wheels. Release assets remain separate.
 
 ## Update protocol
 
@@ -44,4 +44,4 @@ Each branch update is independently atomic at the Git ref level, not a transacti
 
 ## Implementation boundary
 
-B2 implements the common Git snapshot update adapter and generated-branch cleanup protection. It does not create remote generated branches, store run records, copy public data, change retention or deploy Pages yet. C implements validated artifact selection and snapshot contents; D wires trusted hosted storage/publication and native Pages; E wires recovery and cleanup. Validate retention defaults and measure actual bytes and timings on hosted runs. Releases remain the existing explicit library distribution path; no expansion of release functionality in B2–E.
+B2 implements the common Git snapshot update adapter and generated-branch cleanup protection. C1 implements local profile selection and validated staging of public output: report-only consumes manifest/run evidence; documentation adds the existing site; full adds both verified wheels. The local caller supplies independently verified producer identity and current revision. C2 splits hosted artifacts, validates native run identity and freshness and assembles the durable build/run/site content. D wires trusted hosted storage/publication and native Pages; E wires recovery and cleanup. No remote generated branches or Pages deployment exist yet. Validate retention defaults and measure actual bytes and timings on hosted runs. Releases remain the existing explicit library distribution path; no expansion of release functionality in B2–E.
