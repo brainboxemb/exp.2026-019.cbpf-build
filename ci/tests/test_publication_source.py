@@ -11,7 +11,7 @@ HEAD = "b" * 40
 
 
 def producer(**overrides):
-    return {"id": 42, "run_attempt": 1, "status": "completed", "conclusion": "success",
+    return {"id": 42, "run_attempt": 1, "run_number": 12, "status": "completed", "conclusion": "success",
             "path": ".github/workflows/ci.yml", "repository": {"full_name": REPO},
             "head_repository": {"full_name": REPO}, "head_branch": "dev",
             "head_sha": REV, "event": "push", **overrides}
@@ -30,7 +30,7 @@ def responses(monkeypatch, *items):
 
 def test_permanent_source(monkeypatch):
     responses(monkeypatch, producer(), {"object": {"sha": REV}})
-    assert adapter.verify_source(REPO, 42, 1, Publication("dev", "full")) == REV
+    assert adapter.verify_source(REPO, 42, 1, Publication("dev", "full")) == (REV, 12)
 
 
 @pytest.mark.parametrize("changes", [{"run_attempt": 2}, {"conclusion": "failure"},
@@ -51,7 +51,7 @@ def test_stale_permanent_source(monkeypatch):
 def test_test_candidate_identity(monkeypatch):
     responses(monkeypatch, producer(event="pull_request", head_sha=HEAD,
                                    pull_requests=[{"number": 2}]), pr())
-    assert adapter.verify_source(REPO, 42, 1, Publication("test", "report", 2)) == REV
+    assert adapter.verify_source(REPO, 42, 1, Publication("test", "report", 2)) == (REV, 12)
 
 
 @pytest.mark.parametrize("changes", [{"state": "closed"},
@@ -70,7 +70,7 @@ def test_stale_or_invalid_pr(monkeypatch, changes):
 ])
 @pytest.mark.parametrize("stale", [False, True])
 def test_preparation_downloads_only_selected(monkeypatch, tmp_path, profile, expected, stale):
-    revisions = iter([REV, HEAD if stale else REV])
+    revisions = iter([(REV, 12), (HEAD if stale else REV, 12)])
     monkeypatch.setattr(adapter, "verify_source", lambda *args: next(revisions))
     groups = []
 
