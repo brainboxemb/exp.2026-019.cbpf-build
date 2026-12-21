@@ -23,7 +23,8 @@ def _safe_file(root: Path, name: str) -> Path:
     """Reject traversal, ambiguous separators, symlinks and special files."""
     path = PurePosixPath(name)
     if (path.is_absolute() or path.as_posix() != name or ".." in path.parts
-            or not path.parts or "\\" in name or ":" in name):
+            or not path.parts or any(p.casefold() == ".git" for p in path.parts)
+            or "\\" in name or ":" in name):
         raise ValueError("Invalid manifest path")
     current = root
     for part in path.parts:
@@ -97,6 +98,7 @@ def stage_publication(source: Path, destination: Path, request: Publication,
         path = PurePosixPath(name)
         if (path.is_absolute() or path.as_posix() != name or ".." in path.parts
                 or "\\" in name or ":" in name or not path.parts
+                or any(p.casefold() == ".git" for p in path.parts)
                 or (name != "run.json" and (len(path.parts) < 2 or path.parts[0] not in GROUPS))):
             raise ValueError("Invalid manifest path")
         if path.parts[0] in ("products", "documentation") and path.parts[0] in request.groups:
