@@ -1,4 +1,4 @@
-# Generated storage and retention (B2)
+# Output, storage and publication
 
 ## Purpose
 
@@ -8,7 +8,7 @@ Avoid accumulating generated content in source branches or Git history. Separate
 | --- | --- | --- |
 | main / dev | Source, configuration and authored documentation | Normal Git history |
 | build | Latest verified complete MAIN and DEV reusable products and generated documentation, with provenance | Until replaced |
-| run | Compact run/test/timing/command summaries; no wheels, generated site or raw logs | Proposed 30 days for individual records; aggregate policy to be verified |
+| run | Compact run/test/timing/command summaries; no wheels, generated site or raw logs | 30 days for individual records, pruned on updates; no aggregate policy implemented |
 | gh-pages | Latest website snapshot for MAIN, DEV and explicitly published open TEST PRs | Until replaced or PR closed |
 | Actions artifacts | Complete per-attempt evidence, including failures and raw logs | Existing 30-day policy |
 | GitHub Releases | Explicit versioned library distribution only | Independent of CI |
@@ -31,6 +31,26 @@ flowchart TD
 
 The build snapshot contains only main/ and dev/ with manifest, products and generated documentation. Failed or partial runs never replace complete permanent products. Candidate output remains in Actions artifacts unless explicitly published to TEST. The run snapshot keeps records by run ID and attempt, not a copy of the complete artifact. Keep raw diagnostic logs in Actions. The website contains rendered reports and documentation; avoid duplicating release assets in it. Full publication includes the verified non-release wheels as downloads, as specified by the full profile; report-only and documentation-only never fetch or publish wheels. Release assets remain separate.
 
+## Local output contract
+
+```text
+build/
+  runs/<run-id>-<attempt>/
+    run.json                 # request, plan, actual results
+    manifest.json            # exact source and hashes
+    products/{ci,library}/   # wheels
+    documentation/           # generated site
+    tests/                   # raw JUnit
+    reports/                 # readable summary and compact counts
+    logs/                    # event and per-task logs
+    timing/                  # setup evidence
+  commands/                  # command evidence
+  timing/                    # explicitly collected native timings
+  publication/               # publication evidence and staged site
+```
+
+Only produced files exist. A failed or empty run does not imply a built wheel or passing test. Generated local output is ignored by Git.
+
 ## Retained artifact groups
 
 Each completed invocation is partitioned once, retaining canonical relative paths. No full duplicate artifact is uploaded.
@@ -48,7 +68,7 @@ Absent groups are not uploaded. All retain the existing 30-day policy. Failures 
 
 1. A trusted writer validates the source run, selected outputs, current revision and destination.
 2. Fetch only the destination branch tip at depth one (or initialize a new empty snapshot); do not fetch software branches or tags.
-3. Apply only the relevant directory mutation; preserve unrelated environments and records. Expired records and closed PR previews are removed by their explicit retention policy.
+3. Apply only the relevant directory mutation; preserve unrelated environments and records. Expired run records are pruned on updates. The TEST removal adapter exists; automatic closed-PR cleanup is not yet wired.
 4. Stage the resulting tree and create a commit without parents. Push with an exact force-with-lease (including an absent-ref lease on initial creation). Never rewrite MAIN, DEV or topic branches.
 5. On rejection, reload the current snapshot and revalidate the producer before retrying. No stale full-tree overwrite.
 6. For Pages only, upload/deploy the complete assembled snapshot using native Actions; a branch push alone is not the deployment mechanism. Serialize writers and deployment. Keep the last served site on failure and allow recovery without rebuilding.
@@ -61,6 +81,55 @@ The trusted MAIN workflow `.github/workflows/publication.yml` reacts to native C
 
 The generated site is exported from the staged Git tree without a second checkout; native Pages upload and deployment are separate from CI. The publisher stores snapshots even if Pages is disabled. A repository administrator must enable Settings → Pages → Source: GitHub Actions once. This workflow does not acquire a personal access token or alter repository settings. To recover, use Actions → Publication → Run workflow (MAIN), operation publish with the exact source run and attempt, or redeploy to export the current gh-pages snapshot without any producer artifacts or rebuild. Run history is pruned on updates. Native concurrency serializes publication, but a pending run can be replaced; an explicit request can recover a missed publication.
 
-## Implementation boundary
+## Implementation status
 
-B2 implements the common Git snapshot update adapter and generated-branch cleanup protection. C1 implements local profile selection and validated staging of public output: report-only consumes manifest/run evidence; documentation adds the existing site; full adds both verified wheels. The local caller supplies independently verified producer identity and current revision. C2 implements hosted artifact partitioning and upload, exact group download, native producer identity and freshness checks and local selective staging. C3 implements local durable build/run/site assembly, compact reports and a 30-day run-record retention policy. The build snapshot uses canonical product paths and hashes from the same validated staging directory; no second artifact transfer. The Pages snapshot replaces only the selected environment or TEST PR. The run snapshot keeps one compact record per native attempt, including failures and explicit missing evidence, and prunes expired records during updates. Native run number and attempt prevent an older result replacing a newer snapshot. D wires trusted hosted storage/publication and native Pages; E wires owner remote commands and automatic TEST cleanup. Actual hosted results and Pages configuration are tracked in experiment results. Validate retention defaults and measure actual bytes and timings on hosted runs. Releases remain the existing explicit library distribution path; no expansion of release functionality in B2–E.
+Snapshot adapters, artifact partitioning and trusted publication workflow are implemented on DEV. The workflow has not been promoted to MAIN or verified against live generated branches. Pages is disabled. Automatic TEST cleanup and extended remote named-target commands are not implemented. See [actual results](history/results.md). Release remains an explicit versioned-library operation.
+
+## Reporting
+
+### Purpose
+
+Give developers and agents a readable report on the GitHub Actions Summary
+page without opening individual task logs. Keep the underlying JSON, JUnit
+and process logs as the source of truth. No new runner or external reporting
+service is required.
+
+```mermaid
+flowchart LR
+    A[Existing JSON and JUnit] --> B[Python Markdown renderer]
+    B --> C[summary.md in artifact]
+    B --> D[GITHUB_STEP_SUMMARY]
+    D --> E[Actions Summary page]
+```
+
+| Report | Contents |
+| --- | --- |
+| Build and test | Scope, selection reason, exact revision, task results, phase durations, JUnit counts, produced files |
+| Documentation | Documentation task, observed duration and generated site availability |
+| Promotion | Staged wheel count and revision |
+| Benchmark | Valid completed comparison medians |
+| Merge | PR, method, target, head and resulting commit |
+| Cleanup | Actual branch decisions, kept/eligible/deleted/failed |
+| Release | Source run, tag, status and wheel hashes |
+| Remote build | Dispatch requested, not proof of CI success |
+| Timing | Actual recorded hosted job intervals |
+
+The report step runs even after earlier failures. Unselected and blocked tasks
+are distinct from successful tasks. Missing or malformed JUnit evidence is
+shown as unavailable, not zero tests. Counts come from leaf suites; aggregate
+JUnit suites are not counted twice. The native job status is a snapshot before
+report generation and upload; the Actions conclusion remains authoritative.
+Produced files are local observations, not proof of successful artifact upload.
+A runner or checkout failure may prevent any report from being produced.
+
+Run locally after extracting evidence:
+
+```bash
+python -m ci report --kind build --output RUN_DIR
+python -m ci report --kind command --output RUN_DIR
+```
+
+The same Markdown is written to summary.md and the native step-summary file.
+Rendering never invokes a build, test, merge, or release.
+
+The build report also retains `reports/test-counts.json`: one compact record per test suite, with passed/failed/error/skipped counts or null when unavailable. The raw JUnit files remain in the diagnostics artifact. See [retained artifact groups](storage.md#retained-artifact-groups) for the canonical file partition.
