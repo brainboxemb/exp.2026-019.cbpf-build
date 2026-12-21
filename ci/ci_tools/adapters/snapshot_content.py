@@ -60,8 +60,33 @@ def _assert_public(staged: Path, request: Publication) -> dict:
             or manifest["pr"] != request.pr):
         raise ValueError("Staged destination mismatch")
     _current_order(manifest)
-    if any(path.is_symlink() for path in staged.rglob("*")):
-        raise ValueError("Symlink in staged publication")
+    generated = {"index.html", "manifest.json", "tests/index.html", "reports/index.html"}
+    actual = {}
+    seen = set()
+    for path in staged.rglob("*"):
+        relative = path.relative_to(staged)
+        if path.is_symlink() or any(p.casefold() == ".git" for p in relative.parts):
+            raise ValueError("Unsafe path in staged publication")
+        if path.is_file():
+            name = relative.as_posix()
+            seen.add(name)
+            if name in generated:
+                continue
+            if (not name.startswith(("documentation/", "downloads/"))
+                    or (name.startswith("documentation/") and "documentation" not in request.groups)
+                    or (name.startswith("downloads/") and "products" not in request.groups)):
+                raise ValueError("Unexpected staged file")
+            actual[name] = fingerprint(path)
+    if not generated <= seen or actual != manifest["files"]:
+        raise ValueError("Staged content checksum or inventory mismatch")
+    if "documentation" in request.groups and "documentation/index.html" not in actual:
+        raise ValueError("Missing staged documentation")
+    if "products" in request.groups and (
+        len([p for p in actual if p.startswith("downloads/")]) != 2 or
+        {str(PurePosixPath(p).parent) for p in actual if p.startswith("downloads/")}
+        != {"downloads/ci", "downloads/library"}
+    ):
+        raise ValueError("Missing staged wheels")
     return manifest
 
 
@@ -76,7 +101,10 @@ def pages_index(root: Path) -> None:
                             and (_directory(root, f"test/{p.name}") / "manifest.json").is_file())
     links = "".join(f'<li><a href="{html.escape(name)}/">{html.escape(name)}</a></li>'
                     for name in destinations)
-    (root / "index.html").write_text(
+    index = root / "index.html"
+    if index.is_symlink():
+        raise ValueError("Unsafe Pages index")
+    index.write_text(
         '<!doctype html><meta charset="utf-8"><title>CI publications</title>'
         f'<h1>CI publications</h1><ul>{links}</ul>', encoding="utf-8")
 
