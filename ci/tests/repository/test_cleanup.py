@@ -35,6 +35,8 @@ def pull(name, sha="a", state="closed", merged=True, target="dev", repo=REPO):
     ("build", "a", False, [pull("build")], False),
     ("run", "a", False, [pull("run")], False),
     ("gh-pages", "a", False, [pull("gh-pages")], False),
+    ("doc/main", "a", False, [pull("doc/main")], False),
+    ("doc/dev", "a", False, [pull("doc/dev")], False),
     ("default", "a", False, [pull("default")], False),
     ("unmerged", "a", False, [], False),
 ])

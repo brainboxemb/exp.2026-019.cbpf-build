@@ -69,6 +69,8 @@ def test_explicit_and_candidate_links(checkout):
     """Preserve authored references and label convention-only candidates."""
     result = generate(checkout)
     assert result["source_files"] == 4
+    document = read(checkout, "tree/docs/requirements.md.yml")["document"]
+    assert (checkout / "build/context" / document).read_bytes() == (checkout / "docs/requirements.md").read_bytes()
     assert (checkout / "build/context/catalog.yml").read_text().startswith("directory:")
     assert not list((checkout / "build/context").rglob("*.json"))
     assert read(checkout, "manifest.yml")["source_state"] == "clean"

@@ -22,7 +22,7 @@ def partition(source: Path, destination: Path) -> None:
             continue
         relative = path.relative_to(source)
         first = relative.parts[0]
-        if first in ("documentation", "products"):
+        if first in ("documentation", "products", "context"):
             group = first
         elif relative.as_posix() in ("manifest.json", "run.json") or first == "reports":
             group = "report"
