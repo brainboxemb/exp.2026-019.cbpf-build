@@ -99,3 +99,13 @@ def test_run_history_retains_attempts_and_prunes_by_time(remote):
     assert paths == ["runs/2-1/record.json", "runs/2-2/record.json"]
     assert git(remote, "rev-list", "--count", "run") == "1"
     assert json.loads(git(remote, "show", "run:runs/2-1/record.json"))["conclusion"] == "failure"
+
+
+def test_older_page_attempt_cannot_replace_newer_attempt(remote, tmp_path):
+    request = Publication("test", "report", 1)
+    newer = staged(tmp_path / "new", request, number=2, attempt=2)
+    first = update_snapshot(str(remote), "gh-pages", lambda root: apply_pages(root, newer, request))
+    older = staged(tmp_path / "old", request, number=2, attempt=1)
+    with pytest.raises(ValueError, match="newer"):
+        update_snapshot(str(remote), "gh-pages", lambda root: apply_pages(root, older, request))
+    assert git(remote, "rev-parse", "gh-pages") == first
