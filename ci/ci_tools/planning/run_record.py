@@ -79,9 +79,9 @@ def native_record(producer: dict, repository: str, build: dict | None = None) ->
         raise ValueError("Invalid attempt identity")
     if not re.fullmatch(r"[0-9a-f]{40}", producer["head_sha"]):
         raise ValueError("Invalid source SHA")
-    start = timestamp(producer["run_started_at"])
+    start = producer.get("run_started_at")
     end = timestamp(producer["updated_at"])
-    if end < start:
+    if start is not None and end < timestamp(start):
         raise ValueError("Invalid attempt time")
     conclusion = producer["conclusion"]
     if conclusion not in ("success", "failure", "cancelled", "skipped", "timed_out",
@@ -90,5 +90,5 @@ def native_record(producer: dict, repository: str, build: dict | None = None) ->
     return {"schema_version": 1, "repository": repository, "run_id": producer["id"],
             "attempt": producer["run_attempt"], "run_number": producer["run_number"],
             "event": producer["event"], "head_sha": producer["head_sha"],
-            "conclusion": conclusion, "run_started_at": producer["run_started_at"],
+            "conclusion": conclusion, "run_started_at": start,
             "updated_at": producer["updated_at"], "build": build}
