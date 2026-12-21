@@ -133,12 +133,44 @@ jobs:
           JOB_STATUS: ${{ job.status }}
         run: python -m ci report --kind build --output "$RUN_OUTPUT" --job-status "$JOB_STATUS"
 
-      # Retain evidence even when a build or test fails. Keep attempts distinct.
-      - name: Retain logs, timing, tests, wheels and documentation
+      # Partition all existing output once. Keep raw diagnostics separate
+      # from the compact report, wheel products and generated documentation.
+      - name: Prepare independent artifact groups
+        if: always()
+        run: python -m ci partition --source "$RUN_OUTPUT" --output build/artifacts
+
+      - name: Retain report artifact
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: build-evidence-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ env.RUN_OUTPUT }}/
-          if-no-files-found: warn
+          name: build-report-${{ github.run_id }}-${{ github.run_attempt }}
+          path: build/artifacts/report/
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Retain products artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-products-${{ github.run_id }}-${{ github.run_attempt }}
+          path: build/artifacts/products/
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Retain documentation artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-documentation-${{ github.run_id }}-${{ github.run_attempt }}
+          path: build/artifacts/documentation/
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Retain diagnostics artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
+          path: build/artifacts/diagnostics/
+          if-no-files-found: ignore
           retention-days: 30
