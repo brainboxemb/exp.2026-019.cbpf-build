@@ -1,0 +1,47 @@
+# Generated storage and retention (B2)
+
+## Purpose
+
+Avoid accumulating generated content in source branches or Git history. Separate reusable products, run information, the website and temporary diagnostic evidence. The normal CI build remains read-only. No new service or repository.
+
+| Storage | Contents | Lifetime |
+| --- | --- | --- |
+| main / dev | Source, configuration and authored documentation | Normal Git history |
+| build | Latest verified complete MAIN and DEV reusable products and generated documentation, with provenance | Until replaced |
+| run | Compact run/test/timing/command summaries; no wheels, generated site or raw logs | Proposed 30 days for individual records; aggregate policy to be verified |
+| gh-pages | Latest website snapshot for MAIN, DEV and explicitly published open TEST PRs | Until replaced or PR closed |
+| Actions artifacts | Complete per-attempt evidence, including failures and raw logs | Existing 30-day policy |
+| GitHub Releases | Explicit versioned library distribution only | Independent of CI |
+
+All three generated branches are reserved, parentless snapshots. No source ancestry, tags, merge or promotion; no ordinary topic cleanup. This bounds reachable history, not immediate GitHub physical storage: unreachable objects can survive server housekeeping.
+
+## Data flow
+
+```mermaid
+flowchart TD
+    S[Source revision] --> B[Read-only CI build]
+    B --> A[Actions evidence]
+    A --> V[Trusted validation and selection]
+    V --> R[run snapshot: compact evidence]
+    V --> P[build snapshot: verified permanent products]
+    V --> W[gh-pages snapshot: selected presentation]
+    W --> D[Native Pages Actions deployment]
+    P --> L[Optional explicit library release]
+```
+
+The build snapshot contains only main/ and dev/ with manifest, products and generated documentation. Failed or partial runs never replace complete permanent products. Candidate output remains in Actions artifacts unless explicitly published to TEST. The run snapshot keeps records by run ID and attempt, not a copy of the complete artifact. Keep raw diagnostic logs in Actions. The website contains rendered reports and documentation; avoid duplicating release assets in it. The exact product download policy for non-release builds is resolved in C.
+
+## Update protocol
+
+1. A trusted writer validates the source run, selected outputs, current revision and destination.
+2. Fetch only the destination branch tip at depth one (or initialize a new empty snapshot); do not fetch software branches or tags.
+3. Apply only the relevant directory mutation; preserve unrelated environments and records. Expired records and closed PR previews are removed by their explicit retention policy.
+4. Stage the resulting tree and create a commit without parents. Push with an exact force-with-lease (including an absent-ref lease on initial creation). Never rewrite MAIN, DEV or topic branches.
+5. On rejection, reload the current snapshot and revalidate the producer before retrying. No stale full-tree overwrite.
+6. For Pages only, upload/deploy the complete assembled snapshot using native Actions; a branch push alone is not the deployment mechanism. Serialize writers and deployment. Keep the last served site on failure and allow recovery without rebuilding.
+
+Each branch update is independently atomic at the Git ref level, not a transaction across all three branches. Record resulting refs and deployment result; retry only the failed operation. No automatic release on normal build.
+
+## Implementation boundary
+
+B2 implements the common Git snapshot update adapter and generated-branch cleanup protection. It does not create remote generated branches, store run records, copy public data, change retention or deploy Pages yet. C implements validated artifact selection and snapshot contents; D wires trusted hosted storage/publication and native Pages; E wires recovery and cleanup. Validate retention defaults and measure actual bytes and timings on hosted runs. Releases remain the existing explicit library distribution path; no expansion of release functionality in B2–E.
