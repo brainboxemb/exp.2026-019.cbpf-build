@@ -20,7 +20,7 @@ run report. An existing output directory is not overwritten. A failed
 verification leaves no staged directory.
 
 ```bash
-python -m ci stage --source ci/_output/run --revision COMMIT_SHA --output ci/_output/staged
+python -m ci stage --source build/runs/RUN_ID-ATTEMPT --revision COMMIT_SHA --output build/staged
 ```
 
 The same command works on extracted retained artifacts. It does not invoke

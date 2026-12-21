@@ -53,7 +53,7 @@ def merge_cli(argv: list[str]) -> int:
     args = parser.parse_args(argv)
     if args.number < 1:
         parser.error("PR number must be positive.")
-    recorder = RunRecorder(Path("ci/_output") / ("merge-" + uuid4().hex))
+    recorder = RunRecorder(Path("build/commands") / ("merge-" + uuid4().hex))
     start = perf_counter()
     evidence = {"repository": args.repo, "number": args.number, "dry_run": args.dry_run}
     recorder.event("merge_requested", **evidence)

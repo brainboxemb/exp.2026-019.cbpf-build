@@ -38,8 +38,8 @@ A runner or checkout failure may prevent any report from being produced.
 Run locally after extracting evidence:
 
 ```bash
-python -m ci report --kind build --output ci/_output
-python -m ci report --kind command --output ci/_output
+python -m ci report --kind build --output RUN_DIR
+python -m ci report --kind command --output RUN_DIR
 ```
 
 The same Markdown is written to summary.md and the native step-summary file.

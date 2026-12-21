@@ -13,6 +13,7 @@ from ..adapters.github import gh_json, merge_pr
 from ..adapters.release import release
 from ..reporting.hosted import collect
 from ..reporting.recorder import RunRecorder
+from ..reporting.layout import output_directory
 
 
 def dispatch_build(repository: str, branch: str, scope: str, revision: str) -> dict:
@@ -100,7 +101,7 @@ def handle(event: dict, event_name: str, attempt: str, recorder: RunRecorder) ->
 def main() -> int:
     """Read the native event file, return result via artifact and PR comment."""
     event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
-    recorder = RunRecorder(Path("ci/_output/command"))
+    recorder = RunRecorder(output_directory("commands"))
     report = handle(event, os.environ["GITHUB_EVENT_NAME"], os.environ["GITHUB_RUN_ATTEMPT"], recorder)
     print(json.dumps(report, indent=2))
     if os.environ["GITHUB_EVENT_NAME"] == "issue_comment" and "actor" in report:

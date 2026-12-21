@@ -5,7 +5,7 @@
 Python 3.12:
 
 ```bash
-python -m ci prepare --output ci/_output
+python -m ci prepare --output RUN_DIR
 python -m ci --scope ci
 python -m ci --scope library
 python -m ci --scope all
@@ -32,7 +32,7 @@ Unit tests exercise planner, merge route, mock failure and real process adapter.
 
 ## Evidence
 
-Each CLI run has its own output directory under `ci/_output/`. UTC events, elapsed monotonic durations, command output, exit codes, blocked tasks, source revision, JUnit XML and wheels are retained. With `--prepare`, setup runs only for a nonempty plan. Setup time/logs are retained inside the invocation directory; a failed setup blocks every selected task and returns a failed build. GitHub Actions uploads the evidence even when a task fails (30 days). The completed GitHub job and step intervals are available separately, including checkout, Python setup and artifact upload. With authenticated gh CLI, save the exact completed attempt locally using:
+Each CLI run has its own output directory under `build/`. UTC events, elapsed monotonic durations, command output, exit codes, blocked tasks, source revision, JUnit XML and wheels are retained. With `--prepare`, setup runs only for a nonempty plan. Setup time/logs are retained inside the invocation directory; a failed setup blocks every selected task and returns a failed build. GitHub Actions uploads the evidence even when a task fails (30 days). The completed GitHub job and step intervals are available separately, including checkout, Python setup and artifact upload. With authenticated gh CLI, save the exact completed attempt locally using:
 
 ```bash
 python -m ci timing 50674416205 --repo brainboxemb/exp.2026-019.cbpf-build
@@ -56,7 +56,7 @@ After preparing the environment, run `python -m ci benchmark --repeat 3`. The co
 
 ## Documentation generation
 
-`python -m ci --scope docs --prepare` generates a strict HTML site in the invocation's `site/` directory. Only documentation dependencies are installed. A full build also generates the site; source changes regenerate the API reference. The site is retained with the usual logs and timings, not automatically published. See [documentation build](docs/documentation.md).
+`python -m ci --scope docs --prepare` generates a strict HTML site in the invocation's `documentation/` directory. Only documentation dependencies are installed. A full build also generates the site; source changes regenerate the API reference. The site is retained with the usual logs and timings, not automatically published. See [documentation build](docs/documentation.md).
 
 ## Development and release
 
@@ -70,7 +70,7 @@ Use the owner-only [remote command interface](docs/remote-commands.md) through a
 
 ## Reports
 
-Each hosted build or command renders a native GitHub Actions Job Summary and retains the identical `summary.md` alongside its JSON, logs and other evidence. Re-render existing local evidence without running any task: `python -m ci report --kind build --output ci/_output`. See [reporting](docs/reporting.md).
+Each hosted build or command renders a native GitHub Actions Job Summary and retains the identical `reports/summary.md` alongside its JSON, logs and other evidence. Re-render existing local evidence without running any task: `python -m ci report --kind build --output build`. See [reporting](docs/reporting.md).
 
 ## Proposed next change
 
@@ -79,3 +79,7 @@ Review [target and publication architecture](docs/target-publication-design.md) 
 ## Named targets (first implementation)
 
 `ci/build.yml` defines repository targets and event defaults. Install the small configuration dependency with `python -m pip install -r ci/requirements-config.txt`; run `python -m ci build library --prepare` or `python -m ci build docs --prepare`. Automatic PR and push builds select `auto`. Existing `--scope` commands remain available. Publication policies are recorded intent only in this increment; no Pages or remote publication is performed. See [target architecture](docs/target-publication-design.md).
+
+## Canonical output (increment B)
+
+Hosted and local builds now use a unique `build/runs/<id>-<attempt>` directory (random ID locally), with products, documentation, tests, reports, logs and timing subdirectories. The final report writes `reports/summary.md` and `manifest.json`; use `python -m ci report --kind build --output RUN_DIR` to render retained results. Legacy nested artifacts remain readable by release preparation during migration. Commands retain evidence under `build/commands/`. Pages publication is not active yet.

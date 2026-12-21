@@ -16,6 +16,6 @@ dummy workload is deliberately small; results cannot predict CAD workloads.
 Do not enable repeated performance measurements for ordinary development PRs.
 
 ```bash
-python -m ci prepare --output ci/_output/setup
+python -m ci prepare --output build/setup
 python -m ci benchmark --repeat 3
 ```

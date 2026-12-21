@@ -3,7 +3,7 @@
 site_name: EXP 019 — Repository-local CI
 repo_url: https://github.com/brainboxemb/exp.2026-019.cbpf-build
 docs_dir: docs
-site_dir: _output/site
+site_dir: ../build/documentation
 strict: true
 
 # Use the presentation and source-documentation tools verified in EXP 018.
