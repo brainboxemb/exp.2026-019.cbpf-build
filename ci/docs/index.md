@@ -8,6 +8,7 @@ This experiment implements and verifies a small build environment inside its con
 | [Release procedure](release.md) | Verified MAIN output, version tag and distribution |
 | [Remote commands](remote-commands.md) | Execute Python remotely through GitHub |
 | [Merge policy](merge-policy.md) | Squash to DEV, merge commit to MAIN |
+| [Proposed target and publication architecture](target-publication-design.md) | Design for review; named YAML targets, automatic and manual CI, build output and Pages |
 | [Build and test control](selection.md) | Select and execute only affected tasks |
 | [Reporting](reporting.md) | Human-readable GitHub Actions summaries from recorded evidence |
 | [Logging and timing](reference/reporting.md) | Preserve process output, status and elapsed time |

@@ -71,3 +71,7 @@ Use the owner-only [remote command interface](docs/remote-commands.md) through a
 ## Reports
 
 Each hosted build or command renders a native GitHub Actions Job Summary and retains the identical `summary.md` alongside its JSON, logs and other evidence. Re-render existing local evidence without running any task: `python -m ci report --kind build --output ci/_output`. See [reporting](docs/reporting.md).
+
+## Proposed next change
+
+Review [target and publication architecture](docs/target-publication-design.md) before implementing YAML targets, the standardized build output directory and Pages publication. The existing commands and workflows remain unchanged.
