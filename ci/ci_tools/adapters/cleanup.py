@@ -58,7 +58,7 @@ def cleanup_cli(argv: list[str]) -> int:
     parser.add_argument("--repo", required=True, metavar="OWNER/REPO")
     parser.add_argument("--apply", action="store_true", help="Delete eligible remote branches.")
     args = parser.parse_args(argv)
-    recorder = RunRecorder(Path("ci/_output") / ("cleanup-" + uuid4().hex))
+    recorder = RunRecorder(Path("build/commands") / ("cleanup-" + uuid4().hex))
     start = perf_counter()
     report = {"repository": args.repo, "apply": args.apply, "branches": [], "errors": []}
     recorder.event("cleanup_started", repository=args.repo, apply=args.apply)

@@ -8,7 +8,10 @@ from email.parser import BytesParser
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import perf_counter
-from zipfile import ZipFile
+from zipfile import BadZipFile, ZipFile
+
+from ..reporting.layout import evidence_root
+from ..reporting.artifacts import wheel_manifest
 
 from .github import gh_json
 from .stage import stage
@@ -29,7 +32,8 @@ def verify_run(repository: str, run_id: int, attempt: int, revision: str) -> dic
 
 def library_version(staged: Path) -> str:
     """Read the actual library wheel's distribution metadata."""
-    (wheel,) = (staged / "wheels/library").glob("*.whl")
+    (wheel,) = [staged / name for name in wheel_manifest(staged)
+                if Path(name).parent.name == "library"]
     with ZipFile(wheel) as archive:
         (name,) = [name for name in archive.namelist() if name.endswith(".dist-info/METADATA")]
         version = BytesParser().parsebytes(archive.read(name))["Version"]
@@ -80,7 +84,7 @@ def release(repository: str, run_id: int, attempt: int, revision: str,
             subprocess.run(["gh", "run", "download", str(run_id), "--repo", repository,
                             "--name", artifact, "--dir", str(download)],
                            check=True, capture_output=True, text=True)
-            source = download / "run"
+            source = evidence_root(download, "build")
             metadata = json.loads((source / "run.json").read_text(encoding="utf-8"))["metadata"]
             if metadata["run_id"] != str(run_id) or metadata["run_attempt"] != str(attempt):
                 raise ValueError("Downloaded build evidence does not match run/attempt")
@@ -100,7 +104,7 @@ def release(repository: str, run_id: int, attempt: int, revision: str,
                 check=True, capture_output=True, text=True)
             report["release_url"] = response.stdout.strip()
             report["status"] = "draft"
-    except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as exc:
+    except (OSError, ValueError, KeyError, BadZipFile, subprocess.CalledProcessError) as exc:
         report["status"] = "failed"
         report["error"] = str(exc)
     finally:

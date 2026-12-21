@@ -16,6 +16,7 @@ from .execution.executor import execute
 from .model import BuildRequest, BuildResult, Scope, Status, Task, TaskResult
 from .planning.planner import plan
 from .reporting.recorder import RunRecorder
+from .reporting.layout import output_directory
 
 
 def main() -> int:
@@ -86,7 +87,7 @@ def build_main(argv: list[str]) -> int:
     if args.scope != Scope.CHANGED and args.changed:
         parser.error("--changed requires --scope changed")
     root = args.root.resolve()
-    output = (args.output or root / "ci/_output" / uuid4().hex).resolve()
+    output = (args.output or output_directory(root=root)).resolve()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     start = perf_counter()
     recorder = RunRecorder(output)
@@ -97,6 +98,10 @@ def build_main(argv: list[str]) -> int:
     metadata = {"revision": revision, "source_state": "dirty" if changes.strip() else "clean", "run_id": os.getenv("GITHUB_RUN_ID", "local"),
                 "run_attempt": os.getenv("GITHUB_RUN_ATTEMPT", "local"),
                 "workers": str(args.workers)}
+    metadata.update(repository=os.getenv("GITHUB_REPOSITORY", "local"),
+                    event=os.getenv("GITHUB_EVENT_NAME", "local"),
+                    ref=os.getenv("GITHUB_REF", "local"),
+                    checkout_depth=os.getenv("CI_CHECKOUT_DEPTH", "local"))
     recorder.event("run_started", requested_scope=args.scope, requested_target=args.target, **metadata)
     planning_start = perf_counter()
     if args.target is not None:
@@ -146,4 +151,7 @@ def build_main(argv: list[str]) -> int:
     execution_s = perf_counter() - execution_start
     recorder.finish(request, selected, result, planning_s, execution_s,
                     perf_counter() - start, metadata, setup_s=setup_s)
+    if os.getenv("GITHUB_ACTIONS") != "true":
+        from .reporting.summary import report
+        report(output, "build", job_status="success" if result.passed else "failure")
     return 0 if result.passed else 1

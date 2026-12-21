@@ -87,7 +87,7 @@ def timing_cli(argv: list[str]) -> int:
         parser.error("Run and attempt numbers must be positive.")
     try:
         report = collect(args.repo, args.run_id, args.attempt)
-        output = args.output or Path("ci/_output") / f"hosted-{args.run_id}-{report['attempt']}.json"
+        output = args.output or Path("build/timing") / f"hosted-{args.run_id}-{report['attempt']}.json"
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     except (ValueError, KeyError, OSError, subprocess.CalledProcessError) as exc:

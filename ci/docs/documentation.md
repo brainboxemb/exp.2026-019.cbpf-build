@@ -17,4 +17,4 @@ python -m ci --scope docs --prepare
 | src/ | Consuming library API |
 | ci/mkdocs.yml | Site navigation and rendering configuration |
 
-The generated HTML site is stored under the run's `site/` directory, with `docs-build.log`, task duration and exit code in the regular evidence. Documentation-only changes do not build or test software. In a full build documentation follows successful selected software tests. This slice does not yet publish Pages or import Sphinx-Needs and JUnit traceability; it validates the basic documentation build without additional infrastructure.
+The generated HTML site is stored under the run's `documentation/` directory, with `docs-build.log`, task duration and exit code in the regular evidence. Documentation-only changes do not build or test software. In a full build documentation follows successful selected software tests. This slice does not yet publish Pages or import Sphinx-Needs and JUnit traceability; it validates the basic documentation build without additional infrastructure.

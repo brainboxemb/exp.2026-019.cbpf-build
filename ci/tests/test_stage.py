@@ -14,7 +14,7 @@ from ci.ci_tools.reporting.recorder import RunRecorder
 def successful_run(tmp_path):
     recorder = RunRecorder(tmp_path / "run")
     for group, content in (("ci", b"ci wheel"), ("library", b"library wheel")):
-        file = recorder.output / "wheels" / group / "fixture.whl"
+        file = recorder.output / "products" / group / "fixture.whl"
         file.parent.mkdir(parents=True)
         file.write_bytes(content)
     plan = BuildPlan(tuple(Task))
@@ -54,9 +54,9 @@ def test_invalid_result_never_stages(successful_run, tmp_path, change):
     elif change == "task_failed":
         report["results"][0]["status"] = "failed"
     elif change == "tampered":
-        (successful_run / "wheels/ci/fixture.whl").write_bytes(b"changed")
+        (successful_run / "products/ci/fixture.whl").write_bytes(b"changed")
     elif change == "missing":
-        (successful_run / "wheels/library/fixture.whl").unlink()
+        (successful_run / "products/library/fixture.whl").unlink()
     path.write_text(json.dumps(report))
     target = tmp_path / "stage"
     with pytest.raises(ValueError):

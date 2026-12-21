@@ -53,7 +53,7 @@ def test_preview_never_deletes(tmp_path, monkeypatch):
          patch("ci.ci_tools.adapters.cleanup.delete_branch") as delete:
         assert cleanup_cli(["--repo", REPO]) == 0
         delete.assert_not_called()
-    assert len(list(tmp_path.glob("ci/_output/*/cleanup.json"))) == 1
+    assert len(list(tmp_path.glob("build/commands/*/cleanup.json"))) == 1
 
 
 def git(root, *args):

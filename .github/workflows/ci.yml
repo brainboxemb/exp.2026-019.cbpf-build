@@ -46,6 +46,9 @@ jobs:
     # Stable check name consumed by the explicit merge command.
     name: ${{ github.event_name == 'pull_request' && 'Build and test' || 'Build verification' }}
     runs-on: ubuntu-latest
+    env:
+      RUN_OUTPUT: build/runs/${{ github.run_id }}-${{ github.run_attempt }}
+      CI_CHECKOUT_DEPTH: ${{ github.event_name == 'pull_request' && 2 || 1 }}
     steps:
       # For PRs, test GitHub's candidate merge checkout.
       - uses: actions/checkout@v4
@@ -105,22 +108,22 @@ jobs:
             TARGET=auto
           fi
           if [ -n "$TARGET" ]; then
-            python -m ci build "$TARGET" --prepare --workers "$WORKERS" --output ci/_output/run
+            python -m ci build "$TARGET" --prepare --workers "$WORKERS" --output "$RUN_OUTPUT"
           else
-            python -m ci --scope "$SCOPE" --prepare --workers "$WORKERS" --output ci/_output/run
+            python -m ci --scope "$SCOPE" --prepare --workers "$WORKERS" --output "$RUN_OUTPUT"
           fi
 
       # Promotion smoke: stage the successful full-build wheels without
       # rebuilding or publishing externally. Run only on DEV -> MAIN PRs.
       - name: Verify reusable promotion output
         if: github.event_name == 'pull_request' && github.base_ref == 'main'
-        run: python -m ci stage --source ci/_output/run --revision "$GITHUB_SHA" --output ci/_output/staged
+        run: python -m ci stage --source "$RUN_OUTPUT" --revision "$GITHUB_SHA" --output "$RUN_OUTPUT/staged"
 
       # Manual performance experiment only: ordinary PR and push builds
       # never repeat the workload. Dependencies were prepared by the build.
       - name: Compare one and two workers
         if: github.event_name == 'workflow_dispatch' && inputs.benchmark
-        run: python -m ci benchmark --repeat 3 --output ci/_output/benchmark
+        run: python -m ci benchmark --repeat 3 --output "$RUN_OUTPUT/benchmark"
 
       # Render the recorded evidence as native GitHub Job Summary Markdown.
       # Run after failures too, and retain the same Markdown with the artifact.
@@ -128,7 +131,7 @@ jobs:
         if: always()
         env:
           JOB_STATUS: ${{ job.status }}
-        run: python -m ci report --kind build --job-status "$JOB_STATUS"
+        run: python -m ci report --kind build --output "$RUN_OUTPUT" --job-status "$JOB_STATUS"
 
       # Retain evidence even when a build or test fails. Keep attempts distinct.
       - name: Retain logs, timing, tests, wheels and documentation
@@ -136,6 +139,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: build-evidence-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ci/_output/
+          path: ${{ env.RUN_OUTPUT }}/
           if-no-files-found: warn
           retention-days: 30

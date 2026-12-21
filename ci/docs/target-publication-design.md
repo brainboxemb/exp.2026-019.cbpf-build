@@ -1,6 +1,6 @@
 # Proposed target and publication architecture
 
-**Status: accepted design; increment A in implementation.** This document describes the intended complete architecture; persistent publication and the new output layout are not yet implemented. It builds on the verified CI, remote commands, reporting and release preparation of EXP 019. No new build engine is proposed.
+**Status: accepted design; increments A and B in implementation.** This document describes the intended complete architecture; persistent publication is not yet implemented. It builds on the verified CI, remote commands, reporting and release preparation of EXP 019. No new build engine is proposed.
 
 ## 1. Goal and boundaries
 
@@ -22,7 +22,7 @@ The configuration is deliberately limited to named targets and a small set of su
 
 ## 2. Concrete repository configuration
 
-The proposed file is `ci/build.yml`. It belongs to the consuming repository, not to the reusable CI package. The following is the complete initial example; the active first-increment configuration is ci/build.yml. Publication fields are intent only.
+The proposed file is `ci/build.yml`. It belongs to the consuming repository, not to the reusable CI package. The following is the complete initial example; the active configuration is ci/build.yml. Publication fields are intent only.
 
 ```yaml
 # Automatic events select a named target. Manual requests select one explicitly.
@@ -220,7 +220,7 @@ Record the actual checked-out refs and depth, extra fetch reason (if any), check
 
 ## 6. Build output contract
 
-Keep build results separate from the source tree and from Pages. The proposed standard local output root is `build/`, Git-ignored. One invocation has a unique directory. The host retains the complete directory in an Actions artifact; changing the root from ci/_output is a migration, not a second output tree.
+Keep build results separate from the source tree and from Pages. The proposed standard local output root is `build/`, Git-ignored. One invocation has a unique directory. The host retains the complete directory in an Actions artifact; the migrated workflow uses build/runs directly, not a second output tree.
 
 ```text
 build/
@@ -246,9 +246,9 @@ build/
         setup.json
 ```
 
-The exact folder mapping replaces the existing wheels/site/bdd/log layout in one change, with adapters, tests, stage and release updated together. Preserve current evidence semantics rather than create a second recorder.
+The folder mapping replaces wheels/site/bdd/log with the standard layout. Stage and release retain read support for previously retained nested artifacts during migration. Preserve current evidence semantics rather than create a second recorder.
 
-The manifest records schema version, repository, target, resolved configuration, event, source branch or PR, exact revision and candidate parents if applicable, producer run/attempt, software and documentation results, and available relative file paths, sizes and SHA-256 hashes. Omitted outputs remain absent, not empty successful products. The existing run.json continues to own detailed execution results; avoid duplicating that entire report.
+The manifest records schema version, producer metadata (repository, target, resolved policies, event, ref, revision, comparison parents when available, run/attempt), overall pass status, and available relative file paths, sizes and SHA-256 hashes. The final report inventories the canonical output directories once; auxiliary staged copies and benchmark samples remain separate. Omitted outputs remain absent, not empty successful products. The existing run.json continues to own detailed execution results; avoid duplicating that entire report.
 
 Every publication reads a completed retained result and checks its actual provenance and required files. No output is copied from the current working tree in place of missing verified evidence. A failed or expired source is an error; rebuilding requires a separately requested build. Partial results are not merged into a permanent full site in this initial design.
 
