@@ -1,4 +1,6 @@
-# Proposed target and publication architecture
+# Historical change request: named targets and publication
+
+This is the retained earlier design, not the current operating specification. Paths, proposed interfaces and implementation status are historical. See [architecture](../architecture.md), [storage](../storage.md) and [operating manual](../operations.md).
 
 **Status: accepted design; A and B integrated, B2 storage implementation in progress.** This document describes the intended complete architecture; persistent publication is not yet implemented. It builds on the verified CI, remote commands, reporting and release preparation of EXP 019. No new build engine is proposed.
 
@@ -220,7 +222,7 @@ Record the actual checked-out refs and depth, extra fetch reason (if any), check
 
 ## 6. Build output contract
 
-Keep build results separate from the source tree and from Pages. The proposed standard local output root is `build/`, Git-ignored. One invocation has a unique directory. The host retains the complete directory across four disjoint Actions artifact groups (see [storage design](storage-design.md)); the migrated workflow uses build/runs directly, not a second output tree.
+Keep build results separate from the source tree and from Pages. The proposed standard local output root is `build/`, Git-ignored. One invocation has a unique directory. The host retains the complete directory across four disjoint Actions artifact groups (see [storage design](../storage.md)); the migrated workflow uses build/runs directly, not a second output tree.
 
 ```text
 build/
@@ -254,7 +256,7 @@ Every publication reads a completed retained result and checks its actual proven
 
 ## 7. Public storage and Pages
 
-The storage architecture is specified in [generated storage and retention](storage-design.md). Full evidence remains in Actions artifacts (30 days). Separate parentless `build`, `run` and `gh-pages` snapshots hold reusable permanent output, bounded run summaries and the current website respectively. All are excluded from topic cleanup. Native Actions deploys the complete website. No new build service, database, external artifact server or extra repo.
+The storage architecture is specified in [generated storage and retention](../storage.md). Full evidence remains in Actions artifacts (30 days). Separate parentless `build`, `run` and `gh-pages` snapshots hold reusable permanent output, bounded run summaries and the current website respectively. All are excluded from topic cleanup. Native Actions deploys the complete website. No new build service, database, external artifact server or extra repo.
 
 ```text
 pages snapshot/

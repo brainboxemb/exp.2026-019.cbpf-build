@@ -40,7 +40,7 @@ def fail(context, task):
 
 @given("the named target is {name}")
 def named_target(context, name):
-    context.target = load(Path("ci/build.yml").read_text()).targets[name]
+    context.target = load(Path("build.yml").read_text()).targets[name]
 
 
 @when("the build is executed")

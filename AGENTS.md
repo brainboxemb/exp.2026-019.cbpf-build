@@ -1,15 +1,13 @@
 # Engineering agreements
 
-- Keep CI implementation in the generic Python package ci/ci_tools/ with functional subpackages. Use the standard flat setuptools layout. Keep tests, features and docs alongside ci_tools/ inside ci/. Do not use the product-specific cbpf_ci package name. Only the minimal repository-local command entry point belongs at ci/ root.
-- Keep the root library separately buildable/testable.
-- Use native tools and a small process interface; test actual planning/execution with stubs and mocks. Keep actual runner integration separate.
-- Keep task logs, timing and result evidence, including failures.
-- Topic PRs to dev use squash; dev to main uses merge commit. Require green CI before merging. Use the repository-local merge command. No merge service or admin bypass.
-- Source docstrings own class and method documentation. Architecture documents explain collaboration.
-- Workflow YAML must explain its purpose, triggers, permissions, each step and retained outputs. Keep decision logic in tested Python rather than inline shell.
-- Measure before optimizing; avoid extra tooling until needed.
+Read [architecture](ci/docs/architecture.md), [operations](ci/docs/operations.md) and the applicable [verification case](ci/docs/verification.md) before changing behavior.
 
-- Follow ci/docs/agent-workflow.md for the actual PR, verification, merge and cleanup sequence. Do not report queued or unrelated CI as success.
-- Follow ci/docs/release.md for release provenance. Release only explicitly selected, verified MAIN output; no silent rebuild or tag reuse.
-
-- For connector-only execution use ci/docs/remote-commands.md. Never evaluate comment text as shell or run topic code with a write token. Verify separately dispatched CI by exact revision.
+- Keep the independently buildable root library and CI package. Use the existing flat setuptools layout of `ci/ci_tools/`; the root entry point remains small.
+- Root `build.yml` owns permanent build policy. GitHub workflows own triggers, runners and permissions. Do not invent a `job.yml` interface without a reviewed change request.
+- Maintain one native execution path; use simple Python and native tools. Keep planning separate from I/O. Preserve selected task logs, timings, outcomes and failure evidence.
+- Keep source docstrings as the API reference. Explain collaboration in architecture, user actions in operations, test scenarios and expected outcomes in verification. Update them with behavior changes, not afterward. Store actual run observations separately in history. Do not create another overlapping manual.
+- Group tests by responsibility. Preserve existing behavior with regressions; add functional tests for changed behavior. Strict documentation generation must pass. Test counts alone do not prove coverage.
+- Topic PR to DEV: squash; DEV to MAIN: merge commit. Require green CI for the exact candidate and verify the resulting integrated revision. Use the repository-local merge command or connector equivalent with expected-head guard. Never force-push source branches.
+- Keep CI read-only. Privileged commands and publication execute trusted MAIN, never candidate code. Do not evaluate user text as shell.
+- Follow the operating manual for cleanup, release provenance and remote commands. Do not silently rebuild or reuse a tag. Do not report queued or unrelated runs as success.
+- Measure before optimizing. No extra service or new tooling without a demonstrated need.

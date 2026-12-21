@@ -11,7 +11,8 @@ class Publication:
     profile: str
     pr: int | None = None
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
+        """Reject invalid environment, PR number or output profile combinations."""
         if self.environment == "test":
             if type(self.pr) is not int or self.pr < 1:
                 raise ValueError("TEST requires a positive PR number")

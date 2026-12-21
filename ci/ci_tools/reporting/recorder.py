@@ -17,6 +17,7 @@ class RunRecorder:
     """Own a separate output directory for each invocation."""
 
     def __init__(self, output: Path) -> None:
+        """Create a fresh run directory; never overwrite retained evidence."""
         self.output = output
         self._event_lock = Lock()
         self.output.mkdir(parents=True, exist_ok=False)
@@ -31,6 +32,7 @@ class RunRecorder:
             LOGGER.info("%s %s", event_name, fields)
 
     def task_log(self, task: Task) -> Path:
+        """Return the unique process log path for one selected task."""
         return self.output / "logs" / f"{task.value}.log"
 
     def finish(

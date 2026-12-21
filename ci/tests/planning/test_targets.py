@@ -10,7 +10,7 @@ from ci.ci_tools.model import BuildRequest, Scope, Task
 from ci.ci_tools.planning.targets import load, select
 from ci.ci_tools.planning.policy import LIBRARY_TASKS, DOCS_TASKS
 
-CONFIG = Path(__file__).resolve().parents[1].joinpath("build.yml").read_text()
+CONFIG = Path(__file__).resolve().parents[3].joinpath("build.yml").read_text()
 
 
 @pytest.mark.parametrize("old,new", [
@@ -51,8 +51,7 @@ def test_real_shallow_candidate_uses_base_config(tmp_path, change_config):
     git(origin, "init", "-b", "dev")
     git(origin, "config", "user.name", "Test")
     git(origin, "config", "user.email", "test@example.invalid")
-    (origin / "ci").mkdir()
-    (origin / "ci/build.yml").write_text(CONFIG)
+    (origin / "build.yml").write_text(CONFIG)
     git(origin, "add", ".")
     git(origin, "commit", "-m", "base")
     base = git(origin, "rev-parse", "HEAD")
@@ -60,7 +59,7 @@ def test_real_shallow_candidate_uses_base_config(tmp_path, change_config):
     (origin / "src").mkdir()
     (origin / "src/example.py").write_text("changed")
     if change_config:
-        (origin / "ci/build.yml").write_text(CONFIG.replace("pull_request_dev: pr", "pull_request_dev: pr-full"))
+        (origin / "build.yml").write_text(CONFIG.replace("pull_request_dev: pr", "pull_request_dev: pr-full"))
     git(origin, "add", ".")
     git(origin, "commit", "-m", "topic")
     source = git(origin, "rev-parse", "HEAD")
@@ -82,8 +81,7 @@ def test_real_shallow_candidate_uses_base_config(tmp_path, change_config):
 
 
 def test_integrated_default(tmp_path):
-    (tmp_path / "ci").mkdir()
-    (tmp_path / "ci/build.yml").write_text(CONFIG)
+    (tmp_path / "build.yml").write_text(CONFIG)
     _, selected, evidence = resolve(tmp_path, "revision", {"GITHUB_EVENT_NAME": "push",
                                   "GITHUB_REF_NAME": "dev"}, "auto")
     assert selected.tasks == tuple(Task)
