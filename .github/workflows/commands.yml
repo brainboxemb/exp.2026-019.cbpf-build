@@ -1,0 +1,63 @@
+# Owner-only remote interface for the repository-local Python commands.
+# A comment on an issue/PR or the manual Actions form carries data, never shell.
+# The workflow always executes trusted MAIN code, not a PR or arbitrary branch.
+name: CI commands
+on:
+  issue_comment:
+    types: [created]
+  workflow_dispatch:
+    inputs:
+      command:
+        description: Exact /ci command (see ci/docs/remote-commands.md)
+        required: true
+        type: string
+
+# Serialize maintenance requests within this repository. Do not cancel a running
+# operation. GitHub may replace a pending run; submit commands one at a time.
+concurrency:
+  group: ci-commands
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  command:
+    # Reject non-owner requests before allocating a privileged runner. Python
+    # repeats the identity check from the native event payload. No rerun writes.
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      github.actor_id == format('{0}', github.event.repository.owner.id) &&
+      github.run_attempt == '1' &&
+      (github.event_name == 'workflow_dispatch' || startsWith(github.event.comment.body, '/ci '))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      actions: write
+    steps:
+      # Pin to the triggering MAIN revision. Never check out PR head code.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      # No pip or candidate code is executed with this token. Build requests
+      # dispatch the separate read-only CI workflow. Token is scoped to this step.
+      - name: Execute authenticated command
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -m ci remote
+      # Keep request, response and logs even if the operation failed.
+      - name: Retain command evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: command-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ci/_output/
+          if-no-files-found: warn
+          retention-days: 30
