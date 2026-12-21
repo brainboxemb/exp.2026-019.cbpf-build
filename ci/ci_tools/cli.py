@@ -24,6 +24,9 @@ def main() -> int:
     if command == ["benchmark"]:
         from .execution.benchmark import benchmark_cli
         return benchmark_cli(sys.argv[2:], build_main)
+    if command == ["release"]:
+        from .adapters.release import release_cli
+        return release_cli(sys.argv[2:])
     if command == ["stage"]:
         from .adapters.stage import stage_cli
         return stage_cli(sys.argv[2:])
