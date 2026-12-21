@@ -71,11 +71,33 @@ def read_json(path: Path) -> dict | None:
         return None
 
 
-def build_summary(output: Path) -> list[str]:
-    """Describe the selected tasks, observed results and test evidence."""
-    root = evidence_root(output, "build")
+def test_evidence(root: Path, report: dict) -> list[dict]:
+    """Summarize test evidence without persisting individual test names or logs."""
     tests = root / "tests" if (root / "tests").is_dir() else root
     bdd = tests / "behave" if tests != root else root / "bdd"
+    selected = report["plan"]["tasks"]
+    results = {r["task"]: r for r in report["results"]}
+    suites = (("CI unit tests", Task.CI_UNIT, [tests / "ci-unit.xml"]),
+              ("Behave scenarios", Task.CI_BDD, sorted(bdd.glob("*.xml"))),
+              ("Library tests", Task.LIBRARY_TEST, [tests / "library-test.xml"]))
+    records = []
+    for name, task, files in suites:
+        status = results.get(task.value, {}).get("status")
+        counts = None
+        if task.value not in selected or status == "blocked":
+            evidence = status or "not selected"
+        else:
+            counts = junit_counts(files)
+            evidence = (status or "missing result") if counts is not None else "report unavailable"
+        records.append({"suite": name, "task": task.value, "evidence": evidence,
+                        "counts": dict(zip(("passed", "failed", "errors", "skipped"), counts))
+                        if counts is not None else None})
+    return records
+
+
+def build_summary(output: Path, records: list[dict] | None = None) -> list[str]:
+    """Describe the selected tasks, observed results and test evidence."""
+    root = evidence_root(output, "build")
     report = read_json(root / "run.json")
     if report is None:
         return ["## ⚠️ Build evidence unavailable",
@@ -102,18 +124,9 @@ def build_summary(output: Path) -> list[str]:
         (name, duration(seconds)) for name, seconds in report["timing_s"].items()
     ]), "Total is the Python invocation, not the complete GitHub job duration. Parallel tasks can overlap.",
         "### Test results"]
-    suites = (("CI unit tests", Task.CI_UNIT, [tests / "ci-unit.xml"]),
-              ("Behave scenarios", Task.CI_BDD, sorted(bdd.glob("*.xml"))),
-              ("Library tests", Task.LIBRARY_TEST, [tests / "library-test.xml"]))
-    rows = []
-    for name, task, files in suites:
-        status = results.get(task.value, {}).get("status")
-        if task.value not in selected or status == "blocked":
-            rows.append((name, "—", "—", "—", "—", status or "not selected"))
-            continue
-        counts = junit_counts(files)
-        rows.append((name, *(counts or ("—",) * 4),
-                     (status or "missing result") if counts is not None else "report unavailable"))
+    rows = [(record["suite"], *((record["counts"][key] for key in ("passed", "failed", "errors", "skipped"))
+              if record["counts"] is not None else ("—",) * 4), record["evidence"])
+            for record in (records if records is not None else test_evidence(root, report))]
     lines.append(table(("Suite", "Passed", "Failed", "Errors", "Skipped", "Evidence"), rows))
     lines += ["### Produced files", table(("Output", "Bytes / status"), [
         *[(name, info["size"]) for name, info in report.get("wheels", {}).items()],
@@ -188,7 +201,17 @@ def report(output: Path, kind: str, *, job_status: str = "local",
         ("Job status before reporting", job_status),
     ])]
     try:
-        lines.extend(build_summary(output) if kind == "build" else command_summary(output))
+        if kind == "build":
+            root = evidence_root(output, "build")
+            run = read_json(root / "run.json")
+            records = test_evidence(root, run) if run is not None else None
+            if records is not None:
+                (output / "reports").mkdir(parents=True, exist_ok=True)
+                (output / "reports/test-counts.json").write_text(
+                    json.dumps({"suites": records}, indent=2) + "\n", encoding="utf-8")
+            lines.extend(build_summary(output, records))
+        else:
+            lines.extend(command_summary(output))
     except (KeyError, TypeError, ValueError) as exc:
         lines.extend(["## ⚠️ Incomplete evidence", table(("Detail",), [(str(exc),)])])
     lines.append("See the Actions artifact upload step for retention status and full evidence.")
