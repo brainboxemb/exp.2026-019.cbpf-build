@@ -63,3 +63,7 @@ After preparing the environment, run `python -m ci benchmark --repeat 3`. The co
 See [development and agent workflow](docs/agent-workflow.md) for normal PRs, verification, merge and cleanup through GitHub or the terminal. See [release procedure](docs/release.md) for the verified MAIN artifact and draft-release contract.
 
 Prepare a release with `python -m ci release --repo OWNER/REPO --run RUN_ID --attempt 1 --revision MAIN_SHA --tag vVERSION --output NEW_DIR`. Use `--draft --notes FILE` only after creating the verified version tag. The default makes no remote changes.
+
+## Remote commands
+
+Use the owner-only [remote command interface](docs/remote-commands.md) through a GitHub comment or Actions manual form. It runs the existing Python functions on MAIN, and dispatches read-only CI separately for builds.

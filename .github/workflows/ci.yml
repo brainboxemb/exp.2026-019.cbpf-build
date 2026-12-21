@@ -24,6 +24,10 @@ on:
         type: choice
         options: ['1', '2']
         default: '2'
+      expected_revision:
+        description: Optional exact commit requested by CI commands
+        type: string
+        default: ''
       benchmark:
         description: Compare sequential and parallel full builds after preparation
         type: boolean
@@ -45,6 +49,13 @@ jobs:
           persist-credentials: false
           # The candidate and its two parents suffice for the PR diff.
           fetch-depth: 2
+
+      # Reject a branch that moved between request and checkout.
+      - name: Verify requested revision
+        if: inputs.expected_revision != ''
+        env:
+          EXPECTED_REVISION: ${{ inputs.expected_revision }}
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED_REVISION"
 
       # Prepare Python; cache downloads, not build outputs.
       - uses: actions/setup-python@v5

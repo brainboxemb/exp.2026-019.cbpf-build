@@ -15,11 +15,11 @@ from .stage import stage
 
 
 def verify_run(repository: str, run_id: int, attempt: int, revision: str) -> dict:
-    """Require the native CI workflow's successful MAIN push for this revision."""
+    """Require the native CI workflow's successful MAIN build for this revision."""
     run = gh_json("api", f"repos/{repository}/actions/runs/{run_id}/attempts/{attempt}")
     if not (run["id"] == run_id and run["run_attempt"] == attempt
             and run["head_sha"] == revision and run["head_branch"] == "main"
-            and run["event"] == "push" and run["status"] == "completed"
+            and run["event"] in ("push", "workflow_dispatch") and run["status"] == "completed"
             and run["conclusion"] == "success" and run["path"] == ".github/workflows/ci.yml"
             and run["repository"]["full_name"] == repository
             and run["head_repository"]["full_name"] == repository):
