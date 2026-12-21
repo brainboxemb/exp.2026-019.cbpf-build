@@ -55,15 +55,22 @@ def build_record(source: Path, producer: dict, repository: str) -> dict | None:
 
 
 def prepare_run(repository: str, run: int, attempt: int,
-                *, prepared_build: dict | None = None) -> dict:
+                *, prepared_publication: dict | None = None) -> dict:
     """Download only the report, or reuse an already validated publication.
 
     Native conclusion is preserved even if report evidence is unavailable.
     A corrupt report fails rather than being recorded as verified.
     """
     producer = read_run(repository, run, attempt)
-    if prepared_build is not None:
-        return native_record(producer, repository, prepared_build)
+    if prepared_publication is not None:
+        public = prepared_publication
+        if (public["repository"] != repository or public["run_id"] != run
+                or public["attempt"] != attempt or public["run_number"] != producer["run_number"]
+                or producer["conclusion"] != "success"
+                or (producer["event"] != "pull_request" and public["revision"] != producer["head_sha"])):
+            raise ValueError("Prepared publication does not identify this attempt")
+        return native_record(producer, repository,
+                             {"revision": public["revision"], **public["build"]})
     with TemporaryDirectory() as directory:
         source = Path(directory)
         artifact = download_group(repository, run, attempt, "report", source, required=False)
