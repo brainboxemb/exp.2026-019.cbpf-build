@@ -24,6 +24,12 @@ def successful_main(**overrides):
             "head_repository": {"full_name": REPO}, **overrides}
 
 
+@pytest.fixture(autouse=True)
+def legacy_artifact_by_default(monkeypatch):
+    """Existing tests exercise the legacy single-artifact path."""
+    monkeypatch.setattr("ci.ci_tools.adapters.release.find_artifact", lambda *args: None)
+
+
 @pytest.fixture
 def artifact(tmp_path):
     recorder = RunRecorder(tmp_path / "artifact")
@@ -114,3 +120,25 @@ def test_full_main_dispatch_is_eligible_for_release():
     with patch("ci.ci_tools.adapters.release.gh_json",
                return_value=successful_main(event="workflow_dispatch")):
         assert verify_run(REPO, 42, 1, REV)["event"] == "workflow_dispatch"
+
+
+def test_split_artifact_preparation_only_fetches_report_and_products(tmp_path, artifact, monkeypatch):
+    from ci.ci_tools.adapters import release as module
+
+    groups = []
+    monkeypatch.setattr(module, "gh_json", lambda *args: successful_main())
+    monkeypatch.setattr(module, "find_artifact", lambda *args: {"id": 1})
+
+    def download(repo, run, attempt, group, destination):
+        groups.append(group)
+        if group == "report":
+            shutil.copyfile(artifact / "run.json", destination / "run.json")
+        elif group == "products":
+            shutil.copytree(artifact / "products", destination / "products")
+        return {"name": f"build-{group}-42-1", "downloaded_bytes": 100}
+
+    monkeypatch.setattr(module, "download_group", download)
+    report = release(REPO, 42, 1, REV, "v0.1.0", tmp_path / "release")
+    assert report["status"] == "prepared"
+    assert groups == ["report", "products"]
+    assert len(report["artifacts"]) == 2
