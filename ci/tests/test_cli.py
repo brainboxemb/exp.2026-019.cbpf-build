@@ -49,3 +49,15 @@ def test_nonempty_plan_prepares_once_then_runs(tmp_path):
     assert [r["status"] for r in report["results"]] == ["passed", "passed"]
     prepare.assert_called_once()
     assert run.call_count == 2
+
+
+def test_docs_only_prepares_documentation_tools(tmp_path):
+    with patch("ci.ci_tools.cli.subprocess.run", return_value=SimpleNamespace(stdout="rev\n")), \
+         patch("ci.ci_tools.cli.prepare", return_value=0) as prepare, \
+         patch("ci.ci_tools.adapters.process.SubprocessRunner.run", return_value=0) as run:
+        code, report = invoke(tmp_path, "docs")
+    assert code == 0
+    assert report["plan"]["tasks"] == ["docs-build"]
+    prepare.assert_called_once_with(tmp_path, tmp_path / "run", software=False, docs=True)
+    assert run.call_args.args[0].value == "docs-build"
+    assert run.call_count == 1

@@ -1,7 +1,7 @@
 """Pure task selection without external processes."""
 
 from ..model import BuildPlan, BuildRequest, Scope, Task
-from ..planning.policy import CI_TASKS, LIBRARY_TASKS, affected_tasks
+from ..planning.policy import CI_TASKS, DOCS_TASKS, LIBRARY_TASKS, affected_tasks
 
 
 def plan(request: BuildRequest) -> BuildPlan:
@@ -12,5 +12,7 @@ def plan(request: BuildRequest) -> BuildPlan:
         return BuildPlan(CI_TASKS)
     if request.scope == Scope.LIBRARY:
         return BuildPlan(LIBRARY_TASKS)
+    if request.scope == Scope.DOCS:
+        return BuildPlan(DOCS_TASKS)
     selected = {task for path in request.changed_paths for task in affected_tasks(path)}
     return BuildPlan(tuple(task for task in Task if task in selected))

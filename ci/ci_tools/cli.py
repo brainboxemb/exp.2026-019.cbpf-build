@@ -13,7 +13,7 @@ from .adapters.changes import select_request
 from .adapters.process import SubprocessRunner
 from .adapters.project import commands, prepare
 from .execution.executor import execute
-from .model import BuildRequest, BuildResult, Scope, Status, TaskResult
+from .model import BuildRequest, BuildResult, Scope, Status, Task, TaskResult
 from .planning.planner import plan
 from .reporting.recorder import RunRecorder
 
@@ -21,6 +21,12 @@ from .reporting.recorder import RunRecorder
 def main() -> int:
     """Dispatch the repository-local build, setup and repository maintenance commands."""
     command = sys.argv[1:2]
+    if command == ["benchmark"]:
+        from .execution.benchmark import benchmark_cli
+        return benchmark_cli(sys.argv[2:], build_main)
+    if command == ["release"]:
+        from .adapters.release import release_cli
+        return release_cli(sys.argv[2:])
     if command == ["stage"]:
         from .adapters.stage import stage_cli
         return stage_cli(sys.argv[2:])
@@ -97,7 +103,8 @@ def build_main(argv: list[str]) -> int:
         setup_start = perf_counter()
         recorder.event("setup_started")
         try:
-            setup_code = prepare(root, output)
+            setup_code = prepare(root, output, software=any(t != Task.DOCS_BUILD for t in selected.tasks),
+                                 docs=Task.DOCS_BUILD in selected.tasks)
         except OSError as exc:
             setup_code = 1
             recorder.event("setup_error", reason=str(exc))

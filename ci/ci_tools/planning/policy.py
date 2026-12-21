@@ -4,6 +4,7 @@ from ..model import Task
 
 CI_TASKS = (Task.CI_BUILD, Task.CI_UNIT, Task.CI_BDD)
 LIBRARY_TASKS = (Task.LIBRARY_BUILD, Task.LIBRARY_TEST)
+DOCS_TASKS = (Task.DOCS_BUILD,)
 
 DEPENDENCIES = {
     Task.CI_BUILD: (),
@@ -11,17 +12,24 @@ DEPENDENCIES = {
     Task.CI_BDD: (Task.CI_BUILD,),
     Task.LIBRARY_BUILD: (Task.CI_UNIT, Task.CI_BDD),
     Task.LIBRARY_TEST: (Task.LIBRARY_BUILD,),
+    Task.DOCS_BUILD: (Task.CI_UNIT, Task.CI_BDD, Task.LIBRARY_TEST),
 }
 
 
 def affected_tasks(path: str) -> tuple[Task, ...]:
-    """Library changes select library work; infrastructure changes select all.
+    """Select software and documentation affected by a repository path.
 
-    Unknown files select all checks. Narrative-only changes skip software.
+    A source change also affects the generated Python reference. Documentation
+    sources and configuration need only the documentation task. Files outside
+    the site (repository README files) do not trigger a build.
     """
-    if path == "README.md" or path.startswith(("docs/", "ci/docs/")):
+    if path.startswith("ci/docs/") or path in ("ci/mkdocs.yml", "ci/requirements-docs.txt"):
+        return DOCS_TASKS
+    if path in ("README.md", "ci/README.md") or path.startswith("docs/"):
         return ()
-    if path.startswith(("src/", "tests/")) or path == "pyproject.toml":
+    if path.startswith("src/") or path == "pyproject.toml":
+        return LIBRARY_TASKS + DOCS_TASKS
+    if path.startswith("tests/"):
         return LIBRARY_TASKS
     return tuple(Task)
 

@@ -9,9 +9,10 @@ python -m ci prepare --output ci/_output
 python -m ci --scope ci
 python -m ci --scope library
 python -m ci --scope all
+python -m ci --scope docs --prepare
 ```
 
-The CI package has no runtime dependencies. The implementation lives in the standard flat Python package `ci/ci_tools/`, grouped into functional subpackages. The two small files `ci/__init__.py` and `ci/__main__.py` retain the repository-root `python -m ci` command without installing the tooling first. The installed wheel exposes `ci-tools`. The consuming library is at the repository root. Both produce actual wheels; tests run against source in this first experiment.
+The CI package has no runtime dependencies. The implementation lives in the standard flat Python package `ci/ci_tools/`, grouped into functional subpackages. The two small files `ci/__init__.py` and `ci/__main__.py` retain the repository-root `python -m ci` command without installing the tooling first. The installed wheel exposes `ci-tools`. The consuming library is at the repository root. Both produce actual wheels; tests run against source in this first experiment. Documentation is generated with MkDocs Material and mkdocstrings, using the existing source docstrings.
 
 `--scope changed --changed src/example.py` exercises explicit selection. The hosted workflow uses `--scope auto --prepare`: a PR targeting DEV selects work from the actual candidate merge tree relative to its verified first parent. A MAIN promotion, push to DEV/MAIN, or unavailable/mismatched comparison runs all checks. Manual scopes remain explicit. Selection reason, compared revisions and changed paths are retained with the run. See [selection](docs/selection.md).
 
@@ -48,3 +49,17 @@ Use `python -m ci cleanup --repo OWNER/REPO` to preview merged topic branches. A
 ## Reuse a completed build
 
 Use `python -m ci stage --source RUN_DIR --revision COMMIT_SHA --output NEW_DIR` to stage the two verified wheels without invoking a build tool. See [artifact reuse](docs/artifact-reuse.md).
+
+## Controlled performance comparison
+
+After preparing the environment, run `python -m ci benchmark --repeat 3`. The command alternates one and two workers on the same prepared checkout, retains each full run, and calculates execution medians only for a complete successful comparison. The optional GitHub manual benchmark input performs the same comparison on one runner. Ordinary PR and push builds do not benchmark. See [performance comparison](docs/benchmark.md).
+
+## Documentation generation
+
+`python -m ci --scope docs --prepare` generates a strict HTML site in the invocation's `site/` directory. Only documentation dependencies are installed. A full build also generates the site; source changes regenerate the API reference. The site is retained with the usual logs and timings, not automatically published. See [documentation build](docs/documentation.md).
+
+## Development and release
+
+See [development and agent workflow](docs/agent-workflow.md) for normal PRs, verification, merge and cleanup through GitHub or the terminal. See [release procedure](docs/release.md) for the verified MAIN artifact and draft-release contract.
+
+Prepare a release with `python -m ci release --repo OWNER/REPO --run RUN_ID --attempt 1 --revision MAIN_SHA --tag vVERSION --output NEW_DIR`. Use `--draft --notes FILE` only after creating the verified version tag. The default makes no remote changes.

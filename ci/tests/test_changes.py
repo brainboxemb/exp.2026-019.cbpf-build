@@ -8,7 +8,7 @@ import pytest
 from ci.ci_tools.adapters.changes import select_request
 from ci.ci_tools.model import Scope, Task
 from ci.ci_tools.planning.planner import plan
-from ci.ci_tools.planning.policy import LIBRARY_TASKS
+from ci.ci_tools.planning.policy import DOCS_TASKS, LIBRARY_TASKS
 
 
 def git(root, *args):
@@ -16,7 +16,8 @@ def git(root, *args):
 
 
 @pytest.mark.parametrize("path, expected", [
-    ("src/demo_library/example.py", LIBRARY_TASKS),
+    ("src/demo_library/example.py", LIBRARY_TASKS + DOCS_TASKS),
+    ("ci/docs/index.md", DOCS_TASKS),
     ("README.md", ()),
     ("ci/ci_tools/model.py", tuple(Task)),
 ])

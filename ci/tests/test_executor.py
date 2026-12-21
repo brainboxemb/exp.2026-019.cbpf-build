@@ -17,7 +17,7 @@ def test_failed_infrastructure_blocks_library(tmp_path):
     result = execute(selected, runner, recorder)
     assert not result.passed
     assert [r.status for r in result.tasks] == [
-        Status.PASSED, Status.FAILED, Status.PASSED, Status.BLOCKED, Status.BLOCKED
+        Status.PASSED, Status.FAILED, Status.PASSED, Status.BLOCKED, Status.BLOCKED, Status.BLOCKED
     ]
     assert runner.run.call_args_list == [
         call(task, recorder.task_log(task)) for task in tuple(Task)[:3]
@@ -25,7 +25,7 @@ def test_failed_infrastructure_blocks_library(tmp_path):
     recorder.finish(BuildRequest(Scope.ALL), selected, result, 0.01, 0.02, 0.03, {})
     report = json.loads((recorder.output / "run.json").read_text())
     assert report["passed"] is False
-    assert len(report["results"]) == 5
+    assert len(report["results"]) == 6
     assert report["results"][1]["exit_code"] == 1
     events = [json.loads(line) for line in (recorder.output / "events.jsonl").read_text().splitlines()]
     assert events[-1]["event"] == "run_finished"
@@ -68,6 +68,8 @@ def test_parallel_independent_tasks_overlap_and_dependencies_wait(tmp_path):
                     assert {Task.CI_UNIT, Task.CI_BDD} <= finished
                 if task == Task.LIBRARY_TEST:
                     assert Task.LIBRARY_BUILD in finished
+                if task == Task.DOCS_BUILD:
+                    assert {Task.CI_UNIT, Task.CI_BDD, Task.LIBRARY_TEST} <= finished
             if task in (Task.CI_UNIT, Task.CI_BDD):
                 rendezvous.wait()
             with lock:
@@ -99,5 +101,5 @@ def test_parallel_failure_still_runs_independent_test(tmp_path):
     result = execute(BuildPlan(tuple(Task)), FailureStub(),
                      RunRecorder(tmp_path / "run"), workers=2)
     assert [r.status for r in result.tasks] == [
-        Status.PASSED, Status.FAILED, Status.PASSED, Status.BLOCKED, Status.BLOCKED
+        Status.PASSED, Status.FAILED, Status.PASSED, Status.BLOCKED, Status.BLOCKED, Status.BLOCKED
     ]
