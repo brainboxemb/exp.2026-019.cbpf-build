@@ -9,6 +9,7 @@ This experiment implements and verifies a small build environment inside its con
 | [Remote commands](remote-commands.md) | Execute Python remotely through GitHub |
 | [Merge policy](merge-policy.md) | Squash to DEV, merge commit to MAIN |
 | [Build and test control](selection.md) | Select and execute only affected tasks |
+| [Reporting](reporting.md) | Human-readable GitHub Actions summaries from recorded evidence |
 | [Logging and timing](reference/reporting.md) | Preserve process output, status and elapsed time |
 | [Branch cleanup](branch-cleanup.md) | Inspect and remove completed topic branches |
 | [Documentation generation](documentation.md) | Generate source-owned API and architecture reference |
