@@ -176,7 +176,49 @@ A manual smaller build must not satisfy the required automatic PR check. The req
 
 The present repository does not yet enforce merge policy through server-side rulesets. This proposal preserves the existing command guard and does not claim that YAML or a workflow alone prevents an administrator from bypassing the required check. The merge adapter must recognize the automatic required check for the exact candidate; manual preview runs are separately identified.
 
-## 5. Build output contract
+## 5. Minimal GitHub checkout and data transfer
+
+Fetch only the source revision, configuration, generated files and metadata that the requested operation consumes. A larger checkout, history fetch, artifact download or dependency installation must have an explicit technical reason. This is a requirement for every target, not a configurable optimization that can silently be disabled.
+
+| Operation | Minimum Git data | Other inputs |
+| --- | --- | --- |
+| Automatic affected PR | Exact candidate merge commit and its immediate parents; checkout depth 2 | Git diff from verified base parent to candidate tree; trusted base build.yml from the already fetched parent |
+| Full promotion PR | Exact candidate commit and immediate parents, depth 2 for source/target verification | Only selected tool dependencies |
+| Full DEV / MAIN build | Exact integrated commit, depth 1 | Selected requirements and current source |
+| Explicit CI / library / docs build on DEV or MAIN | Exact requested commit, depth 1 | Only files and tool groups actually needed by the selected native tools |
+| Explicit PR preview or PR docs | Exact candidate and immediate parents, depth 2 | Candidate identity, trusted base configuration and selected tool dependencies |
+| Remote command | Trusted MAIN revision, depth 1 | Specific PR, branch, run or tag metadata through GitHub API as required |
+| Timing and merge preview | No product-source checkout | Exact run/attempt or PR API response |
+| Cleanup | No product-source checkout | Paginated branch/PR metadata required by cleanup policy |
+| Publish existing result or release | Trusted publisher code, depth 1; no producer-source checkout | Exact successful run/attempt and required named artifacts |
+| Pages snapshot update | Separate checkout of current gh-pages tip, depth 1, no software branches | Existing site tree plus selected new output |
+| TEST directory cleanup | Current gh-pages tip, depth 1 | Exact closed PR identity and existing snapshot |
+
+The depth values describe Git history, not directory selection. Depth 1 still includes the current tree. Use the existing repository-local Python package; metadata-only commands may load trusted CI code but must not clone the producer or another repository just to read GitHub metadata.
+
+### Git and checkout rules
+
+- Pin the requested commit and validate the actual checkout SHA. For a PR, validate both parent identities using the shallow candidate and the event/API data; do not compare against an unrelated current branch tip.
+- Use checkout depth 1 unless a verified comparison needs the immediate parents (depth 2). Never default to fetch-depth: 0. If a necessary parent is missing, fetch only that exact ref/revision with the minimum required depth. If comparison is still unavailable, select the existing conservative full build; reject an unverifiable source identity rather than building another revision.
+- Read trusted base configuration directly from the fetched Git tree; do not check out a second complete base worktree.
+- Do not fetch unrelated branches, tags, submodules, LFS objects or repository history. Enable a specific dependency or tag fetch only when a selected tool actually needs it. Resolve release tag identity via API where possible.
+- Keep checkout credentials disabled by default. Give only the trusted write operation the credentials required for its task.
+- Do not introduce sparse-checkout patterns or partial-clone filters without measured benefit and a known complete input set. A Python package build may need package metadata, source files and README files outside its src directory. Ordinary sparse checkout must not silently omit required inputs.
+- Keep the existing current-tree approach for the small experiment; measure checkout bytes/time before adding further directory-level optimizations.
+
+### Artifact and Pages transfer rules
+
+- Select the target before installing dependencies or downloading additional output. Never prepare documentation tools for a report-only operation, and never install software-build tools merely to publish a report.
+- Use the exact repository, run ID, attempt and artifact identity. Do not list or download every artifact of a run or retrieve all historical builds. Validate producer identity before downloading.
+- Separate a small report/provenance artifact from heavy products or generated documentation when independent consumption justifies it. A TEST report fetches only its report/test summary and provenance; a documentation preview additionally fetches the generated site; a release fetches the verified products and their evidence. Retain the full raw evidence for diagnosis, but do not copy it into Pages by default. Measure packaging and transfer overhead before deciding the final artifact split; do not create an artifact for every individual file.
+- The Pages snapshot must preserve unaffected directories. Fetch the current snapshot tree only, not its accumulated history. Native Pages deploys the complete assembled site, so the complete snapshot upload is a real platform requirement; do not pretend it is a directory-only deployment. Avoid re-downloading old build artifacts to reconstruct unchanged environments.
+- Use GitHub API queries for exact objects and paginated metadata only as necessary. Do not replace a small API lookup with a repository clone.
+
+### Acceptance and measurements
+
+Record the actual checked-out refs and depth, extra fetch reason (if any), checkout duration, downloaded artifact names/count and bytes, installation duration, publication staging time, upload bytes and deployment time. Distinguish observed metrics from unavailable metrics. Test that affected selection works with a real shallow candidate; full builds work at depth 1; metadata-only operations never fetch product source; report-only publication does not fetch wheels or a site; republishing and cleanup do not build. Verify that missing parents fail safely, and that updating one Pages environment does not fetch old build artifacts for other environments. Compare actual GitHub runs, not merely workflow configuration.
+
+## 6. Build output contract
 
 Keep build results separate from the source tree and from Pages. The proposed standard local output root is `build/`, Git-ignored. One invocation has a unique directory. The host retains the complete directory in an Actions artifact; changing the root from ci/_output is a migration, not a second output tree.
 
@@ -210,7 +252,7 @@ The manifest records schema version, repository, target, resolved configuration,
 
 Every publication reads a completed retained result and checks its actual provenance and required files. No output is copied from the current working tree in place of missing verified evidence. A failed or expired source is an error; rebuilding requires a separately requested build. Partial results are not merged into a permanent full site in this initial design.
 
-## 6. Public storage and Pages
+## 7. Public storage and Pages
 
 Proposed initial implementation: retain full internal evidence in Actions artifacts (current 30-day policy); maintain a single persistent, generated website snapshot in a dedicated `gh-pages` branch. This branch is generated storage, not a software-development branch. It is explicitly excluded from ordinary topic cleanup. Use one trusted publication path to assemble and deploy the snapshot. No new build service, database, external artifact server or extra repo.
 
@@ -254,19 +296,19 @@ Closing a PR requests removal of its TEST directory only. Never delete DEV, MAIN
 
 For the first experiment, keep only the latest successful public output per environment and PR. GitHub Releases retain versioned products independently. The snapshot branch history will accumulate; measure actual growth before introducing history pruning or a separate durable store.
 
-## 7. Implementation and acceptance plan
+## 8. Implementation and acceptance plan
 
 | Increment | Actual change | Verification |
 | --- | --- | --- |
-| A | Add build.yml, safe loading and target resolution; retain existing task adapters | Parameterized config validation, event mapping and Behave use cases; automatic PR still works without comments |
-| B | Switch to build/runs layout and manifest | Real build, exact paths, missing outputs, failure evidence, stage/release regression; local and hosted commands match |
-| C | Prepare local publication snapshot from existing outputs | TEST report-only, TEST docs-only and full profiles; DEV/MAIN independent; no build calls; checksum/path validation and stale refusal |
-| D | Native Pages publication from trusted code | Publish MAIN, DEV and two TEST PRs; verify URLs and retained output; concurrent requests and failure/retry preserve existing site |
+| A | Add build.yml, safe loading and target resolution; retain existing task adapters | Parameterized config validation, event mapping, shallow candidate comparison and Behave use cases; automatic PR still works without comments |
+| B | Switch to build/runs layout and manifest | Real shallow build, exact paths, missing outputs, failure evidence, stage/release regression; local and hosted commands match |
+| C | Prepare local publication snapshot from existing outputs | TEST report-only, TEST docs-only and full profiles; minimal artifact selection; DEV/MAIN independent; no build calls; checksum/path validation and stale refusal |
+| D | Native Pages publication from trusted code | Publish MAIN, DEV and two TEST PRs; shallow snapshot checkout; measure transfer and deploy; verify URLs and retained output; concurrent requests and failure/retry preserve existing site |
 | E | Wire remote named targets, recovery and TEST cleanup | Real agent comment, exact candidate checks, separate normal required check, closed PR cleanup, republish without build; update existing release tests |
 
 The acceptance tests are initially in the same experiment repository with dummy packages. Test pure planning and publication functions using fixtures and mocks; exercise actual Git, Actions and Pages where necessary. Record measured run IDs and outcomes in [experiment results](results.md), not in this design.
 
-## 8. Decisions to review
+## 9. Decisions to review
 
 1. Confirm this small YAML schema and the proposed named targets.
 2. Confirm that normal PRs generate documentation only for authored site changes (or uncertain selection), while full DEV/MAIN generate the complete site.
