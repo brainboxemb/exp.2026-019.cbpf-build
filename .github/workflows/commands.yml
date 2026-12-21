@@ -52,6 +52,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python -m ci remote
+      # Render the recorded evidence as native GitHub Job Summary Markdown.
+      # Run after failures too, and retain the same Markdown with the artifact.
+      - name: Generate command report
+        if: always()
+        env:
+          JOB_STATUS: ${{ job.status }}
+        run: python -m ci report --kind command --job-status "$JOB_STATUS"
+
       # Keep request, response and logs even if the operation failed.
       - name: Retain command evidence
         if: always()

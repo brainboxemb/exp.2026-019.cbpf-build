@@ -47,6 +47,7 @@ nav:
   - Branch cleanup: branch-cleanup.md
   - Artifact reuse: artifact-reuse.md
   - Documentation generation: documentation.md
+  - Reporting: reporting.md
   - Performance comparison: benchmark.md
   - Experiment results: results.md
   - Python reference:

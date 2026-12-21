@@ -100,6 +100,14 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && inputs.benchmark
         run: python -m ci benchmark --repeat 3 --output ci/_output/benchmark
 
+      # Render the recorded evidence as native GitHub Job Summary Markdown.
+      # Run after failures too, and retain the same Markdown with the artifact.
+      - name: Generate build report
+        if: always()
+        env:
+          JOB_STATUS: ${{ job.status }}
+        run: python -m ci report --kind build --job-status "$JOB_STATUS"
+
       # Retain evidence even when a build or test fails. Keep attempts distinct.
       - name: Retain logs, timing, tests, wheels and documentation
         if: always()

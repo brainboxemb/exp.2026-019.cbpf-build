@@ -67,3 +67,7 @@ Prepare a release with `python -m ci release --repo OWNER/REPO --run RUN_ID --at
 ## Remote commands
 
 Use the owner-only [remote command interface](docs/remote-commands.md) through a GitHub comment or Actions manual form. It runs the existing Python functions on MAIN, and dispatches read-only CI separately for builds.
+
+## Reports
+
+Each hosted build or command renders a native GitHub Actions Job Summary and retains the identical `summary.md` alongside its JSON, logs and other evidence. Re-render existing local evidence without running any task: `python -m ci report --kind build --output ci/_output`. See [reporting](docs/reporting.md).
