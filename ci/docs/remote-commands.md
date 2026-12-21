@@ -56,3 +56,5 @@ comment links to the run; it does not include arbitrary process output.
 Submit commands one at a time, because GitHub concurrency may replace a
 pending run. Do not rerun mutating command events; submit a new request.
 The workflow must first exist on MAIN before comment triggering works.
+
+The [proposed target and publication architecture](target-publication-design.md) specifies how explicit named-target requests will reuse the automatic CI configuration. The command grammar above is still the implemented interface.

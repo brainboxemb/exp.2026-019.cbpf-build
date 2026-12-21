@@ -40,6 +40,7 @@ markdown_extensions:
 nav:
   - Overview: index.md
   - Build and test control: selection.md
+  - Proposed target and publication architecture: target-publication-design.md
   - Development and agent workflow: agent-workflow.md
   - Remote commands: remote-commands.md
   - Merge policy: merge-policy.md
