@@ -5,6 +5,7 @@ from pathlib import Path
 import subprocess
 
 import pytest
+import yaml
 
 from ci.ci_tools.reporting.context import generate
 
@@ -20,7 +21,7 @@ def write(root, path, content):
 
 
 def read(root, path):
-    return json.loads((root / "build/context" / path).read_text(encoding="utf-8"))
+    return yaml.safe_load((root / "build/context" / path).read_text(encoding="utf-8"))
 
 
 @pytest.fixture
@@ -68,21 +69,23 @@ def test_explicit_and_candidate_links(checkout):
     """Preserve authored references and label convention-only candidates."""
     result = generate(checkout)
     assert result["source_files"] == 4
-    assert read(checkout, "manifest.json")["source_state"] == "clean"
-    source = read(checkout, "tree/src/pkg/shape.py.json")
+    assert (checkout / "build/context/catalog.yml").read_text().startswith("directory:")
+    assert not list((checkout / "build/context").rglob("*.json"))
+    assert read(checkout, "manifest.yml")["source_state"] == "clean"
+    source = read(checkout, "tree/src/pkg/shape.py.yml")
     assert source["summary"] == "Own shape construction."
     assert source["symbols"][0]["name"] == "make_shape"
     assert any(link["role"] == "test_candidate" and link["target"] ==
                "tests/unit/test_shape.py" for link in source["links"])
     assert any(link["role"] == "api_reference" for link in source["backlinks"])
-    requirement = read(checkout, "contracts/REQ_SHAPE.json")["references"]
+    requirement = read(checkout, "contracts/REQ_SHAPE.yml")["references"]
     assert {item["role"] for item in requirement} == {
         "definition", "satisfies", "source_reference", "declared_test"}
     assert any(item.get("case") == "CASE_SHAPE" for item in requirement)
     assert any(link["source"] == "src/pkg/shape.py" for link in
-               read(checkout, "tree/docs/requirements.md.json")["backlinks"])
-    assert any(item.get("catalog") == "tree/src/catalog.json" for item in
-               read(checkout, "catalog.json")["entries"])
+               read(checkout, "tree/docs/requirements.md.yml")["backlinks"])
+    assert any(item.get("catalog") == "tree/src/catalog.yml" for item in
+               read(checkout, "catalog.yml")["entries"])
 
 
 def test_dirty_regeneration_and_deletion(checkout):
@@ -93,12 +96,12 @@ def test_dirty_regeneration_and_deletion(checkout):
     write(checkout, "ignored.py", "not Python!")
     (checkout / "docs/design.md").unlink()
     generate(checkout)
-    assert read(checkout, "manifest.json")["source_state"] == "dirty"
-    assert read(checkout, "tree/src/pkg/shape.py.json")["symbols"][0]["name"] == "revised"
-    assert read(checkout, "tree/src/pkg/new.py.json")["summary"] == "New."
-    assert not (checkout / "build/context/tree/docs/design.md.json").exists()
-    assert not (checkout / "build/context/tree/ignored.py.json").exists()
-    assert {r["role"] for r in read(checkout, "contracts/REQ_SHAPE.json")["references"]} == {
+    assert read(checkout, "manifest.yml")["source_state"] == "dirty"
+    assert read(checkout, "tree/src/pkg/shape.py.yml")["symbols"][0]["name"] == "revised"
+    assert read(checkout, "tree/src/pkg/new.py.yml")["summary"] == "New."
+    assert not (checkout / "build/context/tree/docs/design.md.yml").exists()
+    assert not (checkout / "build/context/tree/ignored.py.yml").exists()
+    assert {r["role"] for r in read(checkout, "contracts/REQ_SHAPE.yml")["references"]} == {
         "definition", "declared_test"}
     output = checkout / "build/context"
     before = {p.relative_to(output): p.read_bytes() for p in output.rglob("*") if p.is_file()}
@@ -109,11 +112,11 @@ def test_dirty_regeneration_and_deletion(checkout):
 def test_invalid_source_preserves_previous_tree(checkout):
     """Reject invalid source before replacing the previous valid output."""
     generate(checkout)
-    before = (checkout / "build/context/manifest.json").read_bytes()
+    before = (checkout / "build/context/manifest.yml").read_bytes()
     write(checkout, "src/pkg/shape.py", "def broken(")
     with pytest.raises(SyntaxError):
         generate(checkout)
-    assert (checkout / "build/context/manifest.json").read_bytes() == before
+    assert (checkout / "build/context/manifest.yml").read_bytes() == before
 
 
 def test_wide_directory_is_paged(checkout):
@@ -121,7 +124,7 @@ def test_wide_directory_is_paged(checkout):
     for index in range(205):
         write(checkout, f"wide/module_{index:03}.py", '"""A module."""\n')
     generate(checkout)
-    catalog = read(checkout, "tree/wide/catalog.json")
+    catalog = read(checkout, "tree/wide/catalog.yml")
     assert len(catalog["pages"]) == 3
     sizes = [len(read(checkout, page["path"])["entries"]) for page in catalog["pages"]]
     assert sizes == [100, 100, 5]
@@ -142,7 +145,7 @@ def test_current_repository_context(tmp_path):
                             cwd=root, check=True, capture_output=True, text=True)
     measured = json.loads(result.stdout)
     assert measured["source_files"] > 30
-    manifest = read(root, "manifest.json")
+    manifest = read(root, "manifest.yml")
     assert manifest["source_revision"]
-    assert read(root, "tree/ci/ci_tools/reporting/context.py.json")["symbols"]
+    assert read(root, "tree/ci/ci_tools/reporting/context.py.yml")["symbols"]
     print("CONTEXT_MEASUREMENT " + json.dumps(measured))

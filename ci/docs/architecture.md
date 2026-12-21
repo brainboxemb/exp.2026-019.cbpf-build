@@ -139,7 +139,7 @@ The graph applies only to tasks in the selected plan. Independent ready tasks ca
 
 ## Engineering context
 
-The independent `context` command uses `reporting.context` to scan the actual Git working tree without importing project code. It generates per-directory catalogs and per-file records from source-owned docstrings and Markdown, with explicit forward/reverse relationships and requirement-ID lookup where declared. Test filename matches are candidates only. The output is ignored, regenerated rather than maintained by hand, and independent of the six selected build tasks. A source change that cannot be parsed leaves the previous valid index in place. See [operations](operations.md#local-engineering-context) for the read path and [verification](verification.md) for the checks.
+The independent `context` command uses `reporting.context` to scan the actual Git working tree without importing project code. It generates YAML per-directory catalogs and per-file records from source-owned docstrings and Markdown, with explicit forward/reverse relationships and requirement-ID lookup where declared. Test filename matches are candidates only. The output is ignored, regenerated rather than maintained by hand, and independent of the six selected build tasks. A source change that cannot be parsed leaves the previous valid index in place. See [operations](operations.md#local-engineering-context) for the read path and [verification](verification.md) for the checks.
 
 ## Hosted boundary
 

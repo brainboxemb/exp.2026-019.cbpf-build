@@ -4,12 +4,14 @@ Implement the first slice of [issue 34](https://github.com/brainboxemb/exp.2026-
 
 ## Intended interface
 
+All generated context records use YAML (`.yml`), consistent with the existing metadata and catalog conventions. The CLI measurement summary remains JSON.
+
 `python -m ci context` writes ignored `build/context/` in the current repository. `--root PATH` selects another Git working tree. This first operation does not change the existing six-task build graph. Use the existing configuration dependency PyYAML and standard Python/Git; no additional package.
 
-- `manifest.json`: base revision, clean/dirty state, schema and entry points.
-- `catalog.json`: root entries; `tree/<directory>/catalog.json`: direct children/files, paged for wide directories.
-- `tree/<source-path>.json`: source hash, purpose, public declarations, existing metadata links, explicit references and reverse links. Source paths remain relative to the source repository.
-- `contracts/<ID>.json`: locations of declared requirement/design IDs and explicit source/test/design references where present. These are navigation relations, not observed test coverage.
+- `manifest.yml`: base revision, clean/dirty state, schema and entry points.
+- `catalog.yml`: root entries; `tree/<directory>/catalog.yml`: direct children/files, paged for wide directories.
+- `tree/<source-path>.yml`: source hash, purpose, public declarations, existing metadata links, explicit references and reverse links. Source paths remain relative to the source repository.
+- `contracts/<ID>.yml`: locations of declared requirement/design IDs and explicit source/test/design references where present. These are navigation relations, not observed test coverage.
 
 Use AST and the already established YAML headers, MyST need IDs, record_case calls and MkDocs source-reference directives. Recognize ordinary relative Markdown links. Same-stem test filenames are only convention-based candidates; never assert verified coverage. Do not copy entire source files into the index. Missing or unsupported relationships remain unknown. Authored documents stay authoritative.
 

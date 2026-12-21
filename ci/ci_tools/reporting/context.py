@@ -32,7 +32,7 @@ def _git(root, *args):
 def _write(root, path, value):
     target = root / path
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    target.write_text(yaml.safe_dump(value, allow_unicode=True, sort_keys=False), encoding="utf-8")
 
 
 def _header(text):
@@ -56,11 +56,11 @@ def _summary(text):
 
 
 def _record(path):
-    return "tree/" + path + ".json"
+    return "tree/" + path + ".yml"
 
 
 def _catalog(path):
-    return "tree/" + path + "/catalog.json" if path else "catalog.json"
+    return "tree/" + path + "/catalog.yml" if path else "catalog.yml"
 
 
 def _relation(record, role, target, *, anchor=""):
@@ -236,7 +236,7 @@ def _build_tree(root, destination, revision, state):
             item["summary"] = item["metadata"]["purpose"]
         for contract in item["contracts"]:
             contracts[contract["id"]].append({"source": path, **contract})
-            contract["record"] = "contracts/" + contract["id"] + ".json"
+            contract["record"] = "contracts/" + contract["id"] + ".yml"
         records[path] = item
     for path, item in records.items():
         for link in item["links"]:
@@ -267,16 +267,16 @@ def _build_tree(root, destination, revision, state):
             pages = []
             for start in range(0, len(items), _PAGE_SIZE):
                 chunk = items[start:start + _PAGE_SIZE]
-                page = catalog.replace("catalog.json", f"catalog-{start // _PAGE_SIZE + 1:04}.json")
+                page = catalog.replace("catalog.yml", f"catalog-{start // _PAGE_SIZE + 1:04}.yml")
                 _write(destination, page, {"directory": directory, "entries": chunk})
                 pages.append({"first": chunk[0]["name"], "last": chunk[-1]["name"], "path": page})
             _write(destination, catalog, {"directory": directory, "pages": pages})
     for identity, references in sorted(contracts.items()):
-        _write(destination, "contracts/" + identity + ".json",
+        _write(destination, "contracts/" + identity + ".yml",
                {"id": identity, "references": references})
-    _write(destination, "manifest.json", {"schema_version": 1, "generator": _GENERATOR,
-           "source_revision": revision, "source_state": state, "entry": "catalog.json",
-           "source_records": "tree/<source-path>.json", "contract_records": "contracts/<ID>.json",
+    _write(destination, "manifest.yml", {"schema_version": 1, "generator": _GENERATOR,
+           "source_revision": revision, "source_state": state, "entry": "catalog.yml",
+           "source_records": "tree/<source-path>.yml", "contract_records": "contracts/<ID>.yml",
            "source_files": len(records), "contract_ids": len(contracts)})
     return len(records)
 
@@ -295,8 +295,8 @@ def generate(root: Path) -> dict:
         raise ValueError("Context output must not be a symlink")
     build.mkdir(exist_ok=True)
     if output.exists():
-        manifest = output / "manifest.json"
-        if not manifest.is_file() or json.loads(manifest.read_text(encoding="utf-8")).get("generator") != _GENERATOR:
+        manifest = output / "manifest.yml"
+        if not manifest.is_file() or yaml.safe_load(manifest.read_text(encoding="utf-8")).get("generator") != _GENERATOR:
             raise ValueError("Refusing to overwrite an unrelated context directory")
     with tempfile.TemporaryDirectory(prefix="context-", dir=build) as temp:
         staging = Path(temp) / "generated"
