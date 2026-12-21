@@ -1,4 +1,4 @@
-# Purpose: build and test this repository's CI package and consuming library.
+# Purpose: build and test this repository's CI package and consuming library, and generate documentation.
 # GitHub owns triggering, runners and artifact retention. Python under ci/
 # owns build selection, route policy, execution, logs and timing.
 # See ci/README.md for the same commands on a developer machine.
@@ -17,7 +17,7 @@ on:
       scope:
         description: Build scope
         type: choice
-        options: [all, ci, library]
+        options: [all, ci, library, docs]
         default: all
       workers:
         description: Concurrent independent tasks (1 = sequential baseline)
@@ -51,7 +51,9 @@ jobs:
         with:
           python-version: '3.12'
           cache: pip
-          cache-dependency-path: ci/requirements-dev.txt
+          cache-dependency-path: |
+            ci/requirements-dev.txt
+            ci/requirements-docs.txt
 
       # Reuse the tested Python route policy. MAIN only accepts same-repo DEV.
       - name: Validate PR route
@@ -63,11 +65,12 @@ jobs:
         run: python -m ci check-route
 
       # Python selects work before installing dependencies. An empty plan
-      # does not invoke pip or any build/test process. Setup evidence is
+      # does not invoke pip or any build/test process. Documentation-only
+      # work installs just the documentation tools. Setup evidence is
       # retained with the selected run, including installation failures.
       - name: Execute repository-local build
         env:
-          SCOPE: ${{ inputs.scope || 'auto' }}
+          SCOPE: ${{ inputs.benchmark && 'all' || inputs.scope || 'auto' }}
           WORKERS: ${{ inputs.workers || '2' }}
           # Python validates these revisions against the actual checkout.
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
@@ -87,7 +90,7 @@ jobs:
         run: python -m ci benchmark --repeat 3 --output ci/_output/benchmark
 
       # Retain evidence even when a build or test fails. Keep attempts distinct.
-      - name: Retain logs, timing, tests and wheels
+      - name: Retain logs, timing, tests, wheels and documentation
         if: always()
         uses: actions/upload-artifact@v4
         with:

@@ -10,6 +10,7 @@ class Task(StrEnum):
     CI_BDD = "ci-bdd"
     LIBRARY_BUILD = "library-build"
     LIBRARY_TEST = "library-test"
+    DOCS_BUILD = "docs-build"
 
 
 class Scope(StrEnum):
@@ -17,6 +18,7 @@ class Scope(StrEnum):
     CI = "ci"
     LIBRARY = "library"
     CHANGED = "changed"
+    DOCS = "docs"
 
 
 class Status(StrEnum):
