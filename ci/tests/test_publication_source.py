@@ -51,7 +51,7 @@ def test_stale_permanent_source(monkeypatch):
 def test_test_candidate_identity(monkeypatch):
     responses(monkeypatch, producer(event="pull_request", head_sha=HEAD,
                                    pull_requests=[{"number": 2}]), pr())
-    assert adapter.verify_source(REPO, 42, 1, Publication("test", "report", 2)) == REV
+    assert adapter.verify_source(REPO, 42, 1, Publication("test", "report", 2)) == (REV, 12)
 
 
 @pytest.mark.parametrize("changes", [{"state": "closed"},
