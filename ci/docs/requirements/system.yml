@@ -32,3 +32,8 @@ requirements:
   - id: sys-10
     text: Compare benchmark timings only for passing runs of the same workload on the same clean revision with the requested worker counts.
     note: "Use case: uc-05."
+  - id: sys-11
+    text: On explicit request, run both CI tool source test suites on GitHub without creating either wheel, building HTML or running the consumer tests.
+    status: not-built
+    cr: CR-045
+    note: "Use cases: uc-03 and uc-04. Local direct source tests already exist."

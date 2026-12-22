@@ -11,6 +11,11 @@ cli:
     - name: build
       arguments: TARGET
       description: Select and run a named build target from build.yml.
+      planned_targets:
+        - name: ci-test
+          result: CI pytest and Behave results without wheels or HTML.
+          status: not-built
+          cr: CR-045
     - name: context
       description: Generate the source navigation index.
     - name: report

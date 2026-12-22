@@ -12,6 +12,47 @@ Run only the work requested by the build target. Record which tasks ran and why 
 
 ## Rules
 
+### Develop the CI tool (UC-01 to UC-05)
+
+| Requested work | Runs | Does not run |
+| --- | --- | --- |
+| Invoke source | Python function or CLI | Packaging |
+| Focused test | Selected pytest test or file | Other suites, packaging |
+| Complete source tests | CI pytest and Behave | Consumer build, consumer tests, packaging |
+| Hosted CI tests [not-built CR-045] | Same CI pytest and Behave, recorded on GitHub | Consumer build, consumer tests, packaging, HTML |
+| CI packaging and tests | Existing `ci` target | Consumer build, consumer tests, HTML |
+
+- Source commands run from the repository root. Tests import `ci.ci_tools`.
+- Use native pytest selection locally; do not introduce a second test selection language.
+- The complete source suites are `ci/tests/` and `ci/features/`. Fixture repositories used by these tests are not builds of the actual consumer project.
+- Source-test commands are in root `CLAUDE.md`.
+
+### Hosted CI test-only target [not-built CR-045]
+
+- Add a named target `ci-test` to root `build.yml`. Use the existing fields: `build: ci-test`, `documentation: none`, `publish: none`.
+- `planning.targets` accepts the new build policy and selects exactly `ci-unit` and `ci-bdd`.
+- `execution.executor` runs both tasks without adding `ci-build`. The existing rule that dependencies apply only to selected tasks is sufficient.
+- `adapters.project` runs the existing pytest and Behave commands from source. Reuse existing tool preparation and the existing JUnit paths.
+- Use the existing CI workflow's manual `target` and `expected_revision` inputs. Verify the SHA before execution. No new workflow or remote command grammar.
+- Keep `ci`, legacy `--scope ci`, full verification, PR defaults and promotion unchanged.
+- Store the report and available diagnostics. Do not produce wheel, HTML or context artifacts. Do not replace permanent build, website or navigation snapshots.
+- An automatic PR check still follows the base policy; a successful explicit test-only request is not a substitute for that required check.
+
+```mermaid
+flowchart TD
+    A[CI tool source] --> B{Requested work}
+    B -->|Focused local test| C[Native pytest]
+    B -->|Complete local source tests| D[Native pytest and Behave]
+    B -->|Hosted ci-test| E[Verify revision]
+    E --> F[Select ci-unit and ci-bdd]
+    F --> G[Prepare tools]
+    G --> H[Run both source suites]
+    H --> I[Report and diagnostics]
+    B -->|Existing ci target| J[Wheel and both source suites]
+```
+
+The hosted path is planned in [CR 045](../changes/CR-045-independent-ci-tests.md). The direct local source paths already exist.
+
 ### Task selection
 
 The root `build.yml` defines named targets. Each selects software, documentation and publication separately.
@@ -26,6 +67,7 @@ The root `build.yml` defines named targets. Each selects software, documentation
 | DEV or MAIN push | Both packages and HTML |
 | DEV-to-MAIN promotion PR | Both packages and HTML; no publication |
 | `ci` | CI wheel, pytest, Behave |
+| `ci-test` [not-built CR-045] | CI pytest and Behave only |
 | `library` | Library wheel and pytest |
 | `docs` | HTML only |
 | `context` | YAML index only |
@@ -94,6 +136,13 @@ Command definitions: `adapters/project.py`. Python interfaces: [API](../api.yml)
 - A local file does not prove artifact upload succeeded. A dispatch report does not prove the dispatched build passed.
 
 Separate commands report merge, cleanup, release, staging, remote dispatch and benchmark results. See [Reports and timing](../operations.md#reports-and-timing) and [artifact groups](publication.md#retained-artifact-groups).
+
+## Performance measurement
+
+- `RunRecorder` retains measured planning, setup, execution and total times in seconds; task results retain elapsed time and exit code.
+- `reporting.hosted` reads actual job and step timestamps for a completed run attempt. Missing timestamps remain unavailable. Overlapping job durations are not added to derive wall-clock time.
+- `execution.benchmark` compares the existing full workload on the same clean revision with one and two workers. Alternate execution order; retain every sample. Do not publish a median for an invalid or failed comparison.
+- The benchmark is a full workload measurement, not a pure measurement of CI-tool overhead. A test-only benchmark is not part of CR-045.
 
 ## Decisions
 

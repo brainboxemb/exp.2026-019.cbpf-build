@@ -39,3 +39,4 @@ nav:
       - CR 042: changes/CR-042-storage-and-docs.md
       - CR 043: changes/CR-043-claude-skills.md
       - CR 044: changes/CR-044-documentation-spec.md
+      - CR 045: changes/CR-045-independent-ci-tests.md
