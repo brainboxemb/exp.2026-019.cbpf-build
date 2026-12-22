@@ -69,8 +69,11 @@ def test_explicit_and_candidate_links(checkout):
     """Preserve authored references and label convention-only candidates."""
     result = generate(checkout)
     assert result["source_files"] == 4
-    document = read(checkout, "tree/docs/requirements.md.yml")["document"]
-    assert (checkout / "build/context" / document).read_bytes() == (checkout / "docs/requirements.md").read_bytes()
+    document = read(checkout, "tree/docs/requirements.md.yml")
+    assert document["source"] == "docs/requirements.md"
+    assert "document" not in document
+    assert not (checkout / "build/context/docs").exists()
+    assert list((checkout / "build/context").rglob("*.md")) == [checkout / "build/context/README.md"]
     assert (checkout / "build/context/catalog.yml").read_text().startswith("directory:")
     assert not list((checkout / "build/context").rglob("*.json"))
     assert read(checkout, "manifest.yml")["source_state"] == "clean"
@@ -185,3 +188,19 @@ def test_navigation_preserves_authored_context(checkout):
     assert api["symbols"][0]["description"] == "Create a shape.\n\nReturn its size."
     assert read(checkout, "tree/docs/guide.md.yml")["description"] == "Explains geometry boundaries."
     assert (checkout / "build/context/README.md").is_file()
+
+
+def test_context_target_without_build_tools(tmp_path):
+    """The named context target runs only the existing generator and records evidence."""
+    root = Path(__file__).resolve().parents[3]
+    output = tmp_path / "context-run"
+    subprocess.run(["python", "-m", "ci", "build", "context", "--prepare",
+                    "--output", str(output)], cwd=root, check=True, capture_output=True, text=True)
+    evidence = json.loads((output / "run.json").read_text())
+    assert evidence["plan"]["tasks"] == []
+    assert evidence["timing_s"]["setup"] == 0
+    assert evidence["metadata"]["publication_policy"] == "none"
+    assert (output / "context/catalog.yml").is_file()
+    assert not (output / "context/docs").exists()
+    assert not (output / "documentation").exists()
+    assert not (output / "products").exists()
