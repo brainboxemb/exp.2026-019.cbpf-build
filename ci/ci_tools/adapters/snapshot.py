@@ -86,7 +86,7 @@ def update_snapshot(remote: str, branch: str,
     runs after staging, immediately before the leased ref update. The optional
     export uses the staged tree, avoiding a second checkout. No deployment.
     """
-    if not is_generated_branch(branch):
+    if not is_generated_branch(branch) or branch == "run":
         raise ValueError(f"Not a generated branch: {branch}")
     ref = f"refs/heads/{branch}"
     with TemporaryDirectory(prefix="ci-snapshot-") as directory:
@@ -97,14 +97,17 @@ def update_snapshot(remote: str, branch: str,
         mutate(root)
         _git(root, "add", "--force", "--all", "--", ".")
         tree = _git(root, "write-tree")
-        if is_run_branch(branch) and expected and tree == _git(root, "rev-parse", "HEAD^{tree}"):
-            return expected
-        commit = _git(root, "commit-tree", tree, "-m", f"Update {branch} snapshot")
+        unchanged = is_run_branch(branch) and expected and tree == _git(root, "rev-parse", "HEAD^{tree}")
         if export_to is not None:
             # Export before pushing; a failed export must not mutate the ref.
             _export(root, export_to)
         if verify is not None:
             verify()
+        if unchanged:
+            if _git(root, "ls-remote", "--refs", "--", remote, ref) != f"{expected}\t{ref}":
+                raise subprocess.CalledProcessError(1, ["git", "ls-remote", ref])
+            return expected
+        commit = _git(root, "commit-tree", tree, "-m", f"Update {branch} snapshot")
         _git(root, "push", "--porcelain", f"--force-with-lease={ref}:{expected}",
              "--", remote, f"{commit}:{ref}")
         return commit

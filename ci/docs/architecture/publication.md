@@ -31,7 +31,7 @@ Keep the latest usable build, run history, navigation and website separate. Publ
 - `build` contains only `main/` and `dev/`, each with `manifest.json`, `products/` and `documentation/`.
 - Failed or incomplete builds must not replace a complete build.
 - PR output stays in Actions artifacts unless the owner publishes it to TEST.
-- Each run branch holds only its own record. Do not fetch other run branches or change `run`. The record includes run ID, attempt, run number, native event, head branch and SHA, timestamps, conclusion, a native Actions link and verified compact job results (workflow names, exit code, observed invocation duration and test counts). No raw parameters, logs, XML or wheels are committed. Missing/invalid report evidence is explicitly marked.
+- Each run branch holds only its own record. Do not fetch other run branches or change `run`. The record includes run ID, attempt, run number, native event, head branch and SHA, timestamps, conclusion, a native Actions link and verified compact job results (workflow names, exit code, observed invocation duration, test counts and, when available, PR number and request file). No raw parameters, logs, XML or wheels are committed. Missing/invalid report evidence is explicitly marked.
 - Raw test XML and logs stay in Actions artifacts.
 - The website contains rendered reports and documentation. Full publication includes two verified wheels in `downloads/`.
 - Report-only and documentation-only publication never download wheels. Release assets are separate.
@@ -85,6 +85,7 @@ The `retain-results` composite action calls `reporting.partition` to assign each
 | Successful full MAIN job | Own run branch, matching doc branch if context exists, build, gh-pages |
 | Successful current DEV/MAIN context-only build | Own run branch and matching doc branch |
 | Explicit TEST report/docs/full publication [partial CR-050] | Own run branch and gh-pages/test/pr-N (directory) |
+| Scheduled/explicit run recovery | Only missing or explicitly requested run branches |
 | Redeploy website | None; export existing gh-pages |
 
 - Record completed same-repository CI attempts, including failures.
@@ -99,7 +100,7 @@ The `retain-results` composite action calls `reporting.partition` to assign each
 2. Fetch only the destination branch at depth 1, without tags; initialize an empty tree if absent.
 3. Replace only the intended directory or run record. Preserve other environments.
 4. Stage files and create a commit without parents.
-5. Check the producer again immediately before the push.
+5. Recheck mutable product/context publication targets immediately before the push. Run records use their already verified completed attempt identity.
 6. Push only if the destination still has the SHA observed at fetch (or is still absent).
 7. If rejected, reload and verify again before retrying.
 
@@ -112,6 +113,7 @@ The `retain-results` composite action calls `reporting.partition` to assign each
 ```mermaid
 flowchart TD
     A[CI workflow finishes] --> B[Publication workflow on MAIN]
+    R[Scheduled or owner-requested run recovery] --> D[run_history: report and native run]
     B --> C[hosted_publication.process_run]
     C --> D[run_history: report and native run]
     D --> E[Own run branch]
@@ -150,7 +152,7 @@ flowchart TD
 - Export the staged website without a second checkout.
 - If Pages is enabled, upload the complete website and deploy it using native Actions.
 - If Pages is disabled, retain the generated branches anyway.
-- Serialize publication jobs. GitHub may replace a waiting job or omit a completion-triggered invocation; the scheduled reconciliation restores missing recent run records. Product publication recovery remains explicit.
+- Serialize product publication jobs separately from run-only reconciliation so a scheduled scan cannot replace pending product publication. A race for the same run ref is resolved with a leased reload of that ref. GitHub may omit or replace a completion-triggered invocation; scheduled reconciliation restores missing recent run records. Product publication recovery remains explicit.
 - Record branch SHAs, write times, artifact bytes and errors in `publication.json`.
 - Native Pages deployment [partial CR-042]: successful storage is not proof of a deployed site.
 

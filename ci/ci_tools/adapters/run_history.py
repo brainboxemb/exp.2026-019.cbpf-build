@@ -125,6 +125,27 @@ def read_attempt_evidence(source: Path, producer: dict, repository: str) -> tupl
         return transfer, native_record(producer, repository, evidence_invalid=True), str(exc)
 
 
+def write_run_record(repository: str, record: dict) -> str:
+    """Write one attempt and reload once on a concurrent leased ref update.
+
+    Implements hosted-publication-01.
+
+    The native identity is immutable. A retry reloads only the same ref and
+    rechecks its record identity before applying the same validated evidence.
+    """
+    branch = run_branch(record["run_id"], record["attempt"])
+    remote = f"https://github.com/{repository}.git"
+    if record["repository"] != repository:
+        raise ValueError("Run record repository mismatch")
+    for retry in range(2):
+        try:
+            return update_snapshot(remote, branch, lambda root: apply_run_attempt(root, record))
+        except subprocess.CalledProcessError:
+            if retry:
+                raise
+    raise AssertionError("Unreachable")
+
+
 def record_attempt(repository: str, run: int, attempt: int, *,
                    cutoff: datetime | None = None) -> dict:
     """Recover one exact native CI attempt without publishing products.
@@ -139,8 +160,7 @@ def record_attempt(repository: str, run: int, attempt: int, *,
         return {**result, "status": "expired"}
     with TemporaryDirectory() as directory:
         transfer, record, error = read_attempt_evidence(Path(directory), producer, repository)
-    sha = update_snapshot(f"https://github.com/{repository}.git", branch,
-                          lambda root: apply_run_attempt(root, record))
+    sha = write_run_record(repository, record)
     result.update(status="failed" if error is not None else "success", sha=sha,
                   conclusion=record["conclusion"], observed_evidence=record["build_evidence"],
                   artifact=transfer)
@@ -152,7 +172,7 @@ def record_attempt(repository: str, run: int, attempt: int, *,
 def _recent_runs(repository: str, cutoff: datetime):
     # The date-filtered native API returns at most 1,000 matches. Do not silently
     # claim a complete reconciliation when that inventory cannot be enumerated.
-    query = quote(">=" + cutoff.isoformat(), safe="")
+    query = quote(">=" + cutoff.astimezone(timezone.utc).isoformat().replace("+00:00", "Z"), safe="")
     endpoint = f"repos/{repository}/actions/workflows/ci.yml/runs?created={query}&per_page=100"
     page = 1
     while True:

@@ -24,6 +24,8 @@ requirements: [sys-02, sys-21, hosted-publication-01, hosted-publication-02, hos
 - Baseline DEV `b9ec9c579c58c7c58d2b897284b618a678e1b02a`. CR-042 implemented per-attempt storage locally but the active MAIN publisher still writes the shared run branch. Recent explicit CI runs exist without publication events; the precise platform trigger cause is not established.
 - The previous CI result is [51152210324](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51152210324): 279 pytest tests and 4 Behave scenarios passed.
 
+- Implemented native record identity, shared report validation, one-ref recovery, idempotent writes and verified-evidence preservation. Scheduled recovery uses a separate lock from product publication; the run ref lease handles collisions. Added focused regression tests and workflow contract tests.
+
 ## Report
 
 Pending verification.

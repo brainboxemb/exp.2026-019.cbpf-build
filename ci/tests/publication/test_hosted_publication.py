@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 
 import pytest
 
-from ci.ci_tools.adapters import hosted_publication as adapter
+from ci.ci_tools.adapters import hosted_publication as adapter, run_history
 from ci.ci_tools.adapters.snapshot import update_snapshot, export_pages
 from ci.ci_tools.planning.run_record import LEGACY_TASKS
 from ci.ci_tools.reporting.artifacts import wheel_manifest
@@ -77,6 +77,7 @@ def test_permanent_storage_uses_one_report_download(monkeypatch, tmp_path, remot
     monkeypatch.setattr(adapter, "gh_json", lambda *args: {"object": {"sha": REV}})
     monkeypatch.setattr(adapter, "update_snapshot",
                         lambda _, branch, mutation, **kw: update_snapshot(str(remote), branch, mutation, **kw))
+    monkeypatch.setattr(run_history, "update_snapshot", adapter.update_snapshot)
     downloads = []
 
     def download(repository, run, attempt, group, destination, **kwargs):
@@ -89,6 +90,7 @@ def test_permanent_storage_uses_one_report_download(monkeypatch, tmp_path, remot
         return {"name": group, "downloaded_bytes": 10}
 
     monkeypatch.setattr(adapter, "download_group", download)
+    monkeypatch.setattr(run_history, "download_group", download)
     output = tmp_path / "publication"
     result = adapter.process_run(REPO, 42, 1, output)
     assert result["status"] == "success", result
@@ -109,9 +111,10 @@ def test_permanent_storage_uses_one_report_download(monkeypatch, tmp_path, remot
 def test_failed_native_run_is_recorded_without_build_products(monkeypatch, tmp_path, remote):
     """hosted-publication-01: retain failed attempt in its own ref without products."""
     monkeypatch.setattr(adapter, "read_run", lambda *args: native(conclusion="failure"))
-    monkeypatch.setattr(adapter, "download_group", lambda *args, **kw: None)
+    monkeypatch.setattr(run_history, "download_group", lambda *args, **kw: None)
     monkeypatch.setattr(adapter, "update_snapshot",
                         lambda _, branch, mutation, **kw: update_snapshot(str(remote), branch, mutation, **kw))
+    monkeypatch.setattr(run_history, "update_snapshot", adapter.update_snapshot)
     result = adapter.process_run(REPO, 42, 1, tmp_path / "output")
     assert result["status"] == "success"
     assert set(result["snapshots"]) == {"runs/42-1"}
@@ -172,6 +175,7 @@ def test_documentation_only_updates_independent_ref(monkeypatch, tmp_path, remot
     monkeypatch.setattr(adapter, "gh_json", lambda *args: {"object": {"sha": REV}})
     monkeypatch.setattr(adapter, "update_snapshot",
                         lambda _, branch, mutation, **kw: update_snapshot(str(remote), branch, mutation, **kw))
+    monkeypatch.setattr(run_history, "update_snapshot", adapter.update_snapshot)
     downloads = []
 
     def download(repository, run, attempt, group, destination, **kwargs):
@@ -184,6 +188,7 @@ def test_documentation_only_updates_independent_ref(monkeypatch, tmp_path, remot
         return {"name": group, "downloaded_bytes": 10}
 
     monkeypatch.setattr(adapter, "download_group", download)
+    monkeypatch.setattr(run_history, "download_group", download)
     update_snapshot(str(remote), "doc/main", lambda root: (root / "keep").write_text("MAIN"))
     first = adapter.process_run(REPO, 42, 1, tmp_path / "publication")
     assert first["status"] == "success", first
@@ -233,6 +238,7 @@ def test_native_job_context_without_products(monkeypatch, tmp_path, remote):
     monkeypatch.setattr(adapter, "gh_json", lambda *args: {"object": {"sha": REV}})
     monkeypatch.setattr(adapter, "update_snapshot",
                         lambda _, branch, mutation, **kw: update_snapshot(str(remote), branch, mutation, **kw))
+    monkeypatch.setattr(run_history, "update_snapshot", adapter.update_snapshot)
     downloads = []
     def download(repository, run, attempt, group, destination, **kwargs):
         downloads.append(group)
@@ -243,9 +249,100 @@ def test_native_job_context_without_products(monkeypatch, tmp_path, remote):
             shutil.copytree(source / group, destination / group)
         return {"name": group, "downloaded_bytes": 10}
     monkeypatch.setattr(adapter, "download_group", download)
+    monkeypatch.setattr(run_history, "download_group", download)
     result = adapter.process_run(REPO, 42, 1, tmp_path / "output")
     assert result["status"] == "success", result
     assert downloads == ["report", "context"]
     assert set(result["snapshots"]) == {"runs/42-1", "doc/dev"}
     record = json.loads(git(remote, "show", "runs/42-1:record.json"))
     assert record["build"]["workflows"] == ["context"]
+
+
+def test_invalid_report_still_records_native_failure(monkeypatch, tmp_path, remote):
+    """hosted-publication-04: Corrupt evidence must not hide a completed attempt."""
+    monkeypatch.setattr(adapter, "read_run", lambda *args: native(conclusion="failure"))
+    def invalid(*args, **kw):
+        raise ValueError("corrupt report")
+    monkeypatch.setattr(run_history, "download_group", invalid)
+    monkeypatch.setattr(run_history, "update_snapshot",
+                        lambda _, branch, mutation, **kw: update_snapshot(str(remote), branch, mutation, **kw))
+    result = adapter.process_run(REPO, 42, 1, tmp_path / "output")
+    assert result["status"] == "failed"
+    assert result["error"] == "corrupt report"
+    assert set(result["snapshots"]) == {"runs/42-1"}
+    record = json.loads(git(remote, "show", "runs/42-1:record.json"))
+    assert record["conclusion"] == "failure"
+    assert record["build_evidence"] == "invalid" and record["build"] is None
+    assert git(remote, "for-each-ref", "--format=%(refname:short)", "refs/heads") == "runs/42-1"
+
+
+def test_recovery_keeps_verified_record_on_missing_report(monkeypatch, tmp_path, remote):
+    """hosted-publication-01: Recovery cannot erase previously verified job results."""
+    producer = native(event="workflow_dispatch", head_branch="feature/example")
+    record = run_history.native_record(producer, REPO, {"revision": REV, "workflows": ["tests"]})
+    monkeypatch.setattr(run_history, "read_run", lambda *args: producer)
+    monkeypatch.setattr(run_history, "download_group", lambda *args, **kw: None)
+    monkeypatch.setattr(run_history, "update_snapshot",
+                        lambda _, branch, mutation, **kw: update_snapshot(str(remote), branch, mutation, **kw))
+    first = run_history.write_run_record(REPO, record)
+    result = run_history.record_attempt(REPO, 42, 1)
+    assert result["status"] == "success"
+    assert result["observed_evidence"] == "unavailable"
+    assert result["sha"] == first
+    assert json.loads(git(remote, "show", "runs/42-1:record.json")) == record
+
+
+def test_recovery_ref_retry_is_idempotent(monkeypatch, tmp_path, remote):
+    """hosted-publication-01: Reload the same ref after a concurrent write."""
+    record = run_history.native_record(native(), REPO)
+    seen = []
+    def write(_, branch, mutation, **kw):
+        seen.append(branch)
+        if len(seen) == 1:
+            update_snapshot(str(remote), branch, mutation, **kw)
+            raise subprocess.CalledProcessError(1, "git push")
+        return update_snapshot(str(remote), branch, mutation, **kw)
+    monkeypatch.setattr(run_history, "update_snapshot", write)
+    sha = run_history.write_run_record(REPO, record)
+    assert seen == ["runs/42-1", "runs/42-1"]
+    assert git(remote, "rev-parse", "runs/42-1") == sha
+    assert git(remote, "rev-list", "--count", "runs/42-1") == "1"
+    assert git(remote, "ls-tree", "-r", "--name-only", "runs/42-1") == "record.json"
+
+
+def test_scheduled_reconciliation_does_not_publish_products(monkeypatch, tmp_path):
+    """hosted-publication-03: Schedule executes only run reconciliation and records its revision."""
+    event = tmp_path / "event.json"
+    event.write_text(json.dumps({"repository": {"full_name": REPO}}))
+    monkeypatch.setenv("GITHUB_EVENT_PATH", str(event))
+    monkeypatch.setenv("GITHUB_EVENT_NAME", "schedule")
+    monkeypatch.setenv("GITHUB_REF", "refs/heads/main")
+    monkeypatch.setenv("PUBLICATION_REVISION", REV)
+    output = tmp_path / "output"
+    native_output = tmp_path / "github-output"
+    monkeypatch.setenv("GITHUB_OUTPUT", str(native_output))
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    monkeypatch.setattr(adapter, "sync_recent", lambda repo: {
+        "repository": repo, "operation": "sync", "status": "success", "remaining": 0,
+        "pages_state": "not requested", "snapshots": {}, "artifacts": [], "records": [], "errors": []})
+    def unexpected(*args, **kwargs):
+        pytest.fail("Scheduled history must not publish")
+    monkeypatch.setattr(adapter, "process_run", unexpected)
+    monkeypatch.setattr(adapter, "redeploy", unexpected)
+    assert adapter.hosted_cli(["--output", str(output)]) == 0
+    assert json.loads((output / "publication.json").read_text())["publisher_revision"] == REV
+    assert native_output.read_text() == "pages_ready=false\n"
+
+
+def test_publication_listener_uses_trusted_ref_and_independent_schedule():
+    """hosted-publication-03: MAIN listener schedules reconciliation without checking out candidate code."""
+    from pathlib import Path
+    import yaml
+    root = Path(__file__).resolve().parents[3]
+    workflow = yaml.load((root / ".github/workflows/publication.yml").read_text(), Loader=yaml.BaseLoader)
+    assert workflow["on"]["schedule"] == [{"cron": "17,47 * * * *"}]
+    assert workflow["on"]["workflow_run"]["workflows"] == ["CI"]
+    assert "run-record-reconciliation" in workflow["concurrency"]["group"]
+    steps = workflow["jobs"]["storage"]["steps"]
+    checkout = next(step for step in steps if step.get("uses", "").startswith("actions/checkout@"))
+    assert checkout["with"] == {"ref": "refs/heads/commands", "fetch-depth": "1", "persist-credentials": "false"}

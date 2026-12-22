@@ -187,7 +187,7 @@ Use /ci timing RUN ATTEMPT for actual hosted job and step durations. The native 
 
 Each completed CI attempt has a separate `runs/<run-id>-<attempt>` branch, containing only `record.json`. For example, attempt 2 of run 123 is `runs/123-2`. Read that file directly; the old `run` branch is read-only. Native Actions artifacts retain the raw report, logs and test XML for 30 days.
 
-The publisher records completed attempts automatically, including failures and cancellations. Scheduled reconciliation every 30 minutes recovers missing records for runs created within the last 30 days; it writes at most 20 per invocation and skips existing branches. A delayed or omitted event does not require rerunning CI. For immediate recovery use `/ci run record RUN ATTEMPT` or `/ci run sync` on the permanent commands issue. Exact recovery can also select an older completed attempt. Cleanup removes verified expired run refs; scheduled reconciliation does not recreate expired attempts.
+The publisher records completed attempts automatically, including failures and cancellations. Scheduled reconciliation every 30 minutes recovers missing records for runs created within the last 30 days; it writes at most 20 per invocation and skips existing branches. A delayed or omitted event does not require rerunning CI. For immediate recovery use `/ci run record RUN ATTEMPT` or `/ci run sync` on the permanent commands issue. Actions → Publication → Run workflow (MAIN), operation `sync`, runs the same reconciliation as the schedule. Exact recovery can also select an older completed attempt. Cleanup removes verified expired run refs; scheduled reconciliation does not recreate expired attempts.
 
 ## Publication and recovery
 
