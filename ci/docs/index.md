@@ -8,9 +8,10 @@ purpose: "Where to find the CI tool requirements, architecture and commands."
 
 This tool selects, runs and verifies Python builds. It also publishes their results.
 
+- [Use cases](use-cases.yml): user goals, actions and expected results.
 - [System requirements](requirements/system.yml): what the tool must do. Module requirements are in the same directory.
 - [Architecture](architecture.md): which modules do the work and how they fit together.
-- [API](api.md): command and Python interfaces.
+- [API](api.yml): command and Python interfaces.
 - [Operations](operations.md): exact commands for working with the tool, testing it and publishing output.
 
-The API page lists the main interfaces; source docstrings define individual functions. Tests own concrete test cases and expected results. Change requests explain individual changes; they are not current rules. The shared documentation specification is at repository root in `docs/documentation-spec.md`.
+The API file lists the main interfaces; source docstrings define individual functions. Tests own concrete test cases and expected results. Change requests explain individual changes; they are not current rules. The shared documentation specification is at repository root in `docs/documentation-spec.md`.

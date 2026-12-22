@@ -79,7 +79,7 @@ flowchart TD
 | library-test | pytest, `tests/` |
 | docs-build | MkDocs strict build, `ci/mkdocs.yml` |
 
-Command definitions: `adapters/project.py`. Python interfaces: [API](../api.md).
+Command definitions: `adapters/project.py`. Python interfaces: [API](../api.yml).
 
 ## Reporting
 

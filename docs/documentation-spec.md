@@ -17,9 +17,12 @@ This file defines how the project is documented. Skills point to its numbered se
 - What is on the main branch is agreed. Drafts live in a change request or pull request. A replaced document is deleted; git keeps the history.
 
 ## 2. Levels
+
+Use cases in `docs/use-cases.yml` describe the results a user or another system wants from the software. They precede system requirements; they are not a list of development tasks. The `write-use-cases` skill defines the YAML format. The API in `docs/api.yml` lists command or Python interfaces, signatures, inputs and results as applicable. Keep behavior in requirements and source contracts; put usage examples in operations.
+
 | Level | Answers | File | Derived from |
 | --- | --- | --- | --- |
-| 1. System requirements | What does the system do, seen from outside? | `docs/requirements/system.yml` | the need |
+| 1. System requirements | What does the system do, seen from outside? | `docs/requirements/system.yml` | the need and use cases |
 | 2. Architecture | Which modules, how do they interact, which rules bind them? | `docs/architecture.md`, `docs/architecture/<topic>.md` | level 1 |
 | 3. Module requirements | What must this module do? | `docs/requirements/<module>.yml` | levels 1 and 2 |
 | 4. Module design | How is this module built inside? Only when needed. | `docs/design/<module>.md` | level 3 |
@@ -48,6 +51,7 @@ purpose: Which modules do the work and how they fit together.
 Write requirements so a developer can tell what must happen and when. Use short sentences, name actual inputs and results, and state limits with numbers and units. List separate conditions when they are easier to read than a long sentence. Use technical terms only when they identify a real interface or rule. For example, say that a branch may be deleted only if its commit SHA has not changed since inspection, rather than describing an exact SHA lease.
 
 ## 4. IDs
+- Use cases: `uc-<nn>`.
 - System requirements: `sys-<nn>`. Module requirements: `<module>-<nn>`.
 - Number per file: the next free number in that file. No global counter.
 - Never reuse an ID. A removed requirement leaves a gap.
@@ -73,7 +77,7 @@ Only for what is not done. No label means built and conforming.
 - Code that differs from a document without a `deviates` label: change neither. Report it in the change request and ask.
 
 ## 7. Order of work
-- New project: top-down. System requirements, architecture, module requirements, code and tests.
+- New project: top-down. Use cases, system requirements, architecture, module requirements, code and tests.
 - Change: start at the level where the behavior changes. Update the documents of every level it touches in the same pull request. Documents change before the code.
 - A CR is needed for a behavior change, a public API change or an architecture change. Not for a small correction without contract change.
 
