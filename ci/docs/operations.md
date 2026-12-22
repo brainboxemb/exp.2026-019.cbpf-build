@@ -6,7 +6,7 @@ purpose: "Commands for building, testing, merging, cleanup, release and recovery
 
 # Operations
 
-Run the commands below from the repository root with Python 3.12 and Git. For why the tool works this way, see [architecture](architecture.md).
+Run the commands below from the repository root with Python 3.12 and Git. For why the tool works this way, see [architecture](architecture.md). For user goals, see [use cases](use-cases.md). The [API](api.yml) lists the available interfaces.
 
 ## Build locally
 
@@ -22,6 +22,32 @@ python -m ci --scope all --prepare --workers 2
 ```
 
 The first four build targets are independent. The last command builds and tests both packages and generates the HTML site. The existing `--scope ci|library|docs|all` and `--scope changed --changed PATH` interfaces also work. Choose one worker for sequential execution or two for parallel execution. Results are in `build/runs/`. A local build does not publish to GitHub.
+
+## Use the Python API
+
+After installing the CI wheel and preparing the build tools, run from the consuming checkout:
+
+```python
+from pathlib import Path
+from ci_tools.adapters.process import SubprocessRunner
+from ci_tools.adapters.project import commands
+from ci_tools.execution.executor import execute
+from ci_tools.model import BuildRequest, Scope
+from ci_tools.planning.planner import plan
+from ci_tools.reporting.recorder import RunRecorder
+
+root = Path.cwd()
+output = root / "build" / "api-example"
+selected = plan(BuildRequest(Scope.CI))
+recorder = RunRecorder(output)
+runner = SubprocessRunner(root, commands(output))
+result = execute(selected, runner, recorder, workers=2)
+print(result.passed)
+```
+
+- The output directory must not exist.
+- Direct execution does not perform the CLI's tool setup, final report, artifact upload or publication.
+- The [API file](api.yml) lists the signatures. The source defines their contracts.
 
 ## Find a requirement, code or test
 

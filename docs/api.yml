@@ -1,0 +1,28 @@
+package: cbpf-build-demo-library
+import: demo_library
+
+python:
+  - module: demo_library
+    name: volume
+    signature: "volume(x: float, y: float, z: float) -> float"
+    description: Calculate the volume of a box in cubic millimetres.
+    parameters:
+      - name: x
+        type: float
+        unit: mm
+        constraint: finite and greater than zero
+      - name: y
+        type: float
+        unit: mm
+        constraint: finite and greater than zero
+      - name: z
+        type: float
+        unit: mm
+        constraint: finite and greater than zero
+    returns:
+      type: float
+      unit: mm³
+      description: Product of x, y and z.
+    errors:
+      - ValueError
+    source: src/demo_library/__init__.py
