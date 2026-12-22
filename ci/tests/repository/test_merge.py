@@ -51,8 +51,8 @@ def test_merge_method(tmp_path, source, target, method):
     {"baseRefName": "main"},
     {"headRefName": "dev", "baseRefName": "main", "isCrossRepository": True},
     {"isDraft": True}, {"state": "CLOSED"}, {"mergeable": "UNKNOWN"},
-    {"statusCheckRollup": []},
-    {"statusCheckRollup": [{"name": "Build and test", "workflowName": "CI",
+    {"headRefName": "dev", "baseRefName": "main", "statusCheckRollup": []},
+    {"headRefName": "dev", "baseRefName": "main", "statusCheckRollup": [{"name": "Build and test", "workflowName": "CI",
                             "status": "COMPLETED", "conclusion": "FAILURE"}]},
 ])
 def test_refused_merge_never_writes(tmp_path, changes):
@@ -75,3 +75,14 @@ def test_expected_head_prevents_stale_merge(tmp_path):
             merge_pr("owner/repo", 1, RunRecorder(tmp_path / "run"), dry_run=False,
                      expected_head="b" * 40)
     assert gh.call_count == 1
+
+
+def test_dev_merge_without_automatic_check(tmp_path):
+    """sys-16: Explicit DEV merge does not require the old automatic build check."""
+    with patch("ci.ci_tools.adapters.github.gh_json", side_effect=[
+        ready_pr(statusCheckRollup=[]), {"merged": True, "sha": "b" * 40},
+    ]) as gh:
+        result = merge_pr("owner/repo", 1, RunRecorder(tmp_path / "run"),
+                          dry_run=False, expected_head="a" * 40)
+    assert result["merge_sha"] == "b" * 40
+    assert gh.call_count == 2

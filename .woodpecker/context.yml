@@ -1,0 +1,7 @@
+skip_clone: true
+steps:
+  - name: context
+    image: bash
+    commands:
+      - python -m ci context
+      - mv build/context "$${JOB_OUTPUT}/context"

@@ -11,7 +11,7 @@ This tool selects, runs and verifies Python builds. It also publishes their resu
 - Use cases by functional group:
     - [UC01 — Standalone CI tool development](use-cases/uc01-standalone-development.yml): local source, unit and integration tests.
     - [UC02 — CI tool in GitHub context](use-cases/uc02-github-context.yml): execute and test in GitHub Actions.
-    - [UC03 — Manual end-to-end flows](use-cases/uc03-manual-flows.yml): scope only; individual flows still to be defined.
+    - [UC03 — Explicit repository operations](use-cases/uc03-manual-flows.yml): run a PR job, merge separately and run an integrated DEV job.
 - [System requirements](requirements/system.yml): what the tool must do. Module requirements are in the same directory.
 - [Architecture](architecture.md): which modules do the work and how they fit together.
 - [API](api.yml): command and Python interfaces.

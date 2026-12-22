@@ -32,6 +32,9 @@ from .reporting.layout import output_directory
 def main() -> int:
     """Dispatch the repository-local build, setup and repository maintenance commands."""
     command = sys.argv[1:2]
+    if command == ["job"]:
+        from .adapters.job import job_cli
+        return job_cli(sys.argv[2:])
     if command == ["build"]:
         if len(sys.argv) < 3:
             print("Usage: python -m ci build TARGET [options]", file=sys.stderr)

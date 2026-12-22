@@ -8,6 +8,8 @@ purpose: "Build selection, task dependencies and results."
 
 ## Purpose
 
+[CR-048](../changes/CR-048-woodpecker-jobs.md) replaces this legacy build-selection path with [explicit Woodpecker jobs](job.md). The rules below describe the current legacy path until cutover; they are not the target architecture.
+
 Run only the work requested by the build target. Record which tasks ran and why others did not.
 
 ## Rules
@@ -63,7 +65,7 @@ The target is implemented; exact hosted dispatch verification remains open in [C
 
 ### Manual flows
 
-[UC03 — Manual end-to-end flows](../use-cases/uc03-manual-flows.yml) defines the scope. Specific sequences are not designed yet. They must not be required for ordinary local test execution.
+[UC03 — Manual end-to-end flows](../use-cases/uc03-manual-flows.yml) defines the explicit PR, merge and integrated DEV operations. See [Explicit jobs](job.md).
 
 ### Task selection
 

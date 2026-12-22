@@ -51,12 +51,13 @@ The [API](api.yml) describes the command entry points and Python interfaces. [Op
 - CI source, tests and documentation belong under `ci/`, separate from the example library.
 - Keep original documentation with its product. Generate an index instead of copying documents.
 - Keep each CI attempt separately from reusable build products.
-- Per-PR `job.yml` [not-built]: separate change request; no arbitrary shell commands or duplicate build policy.
+- Explicit `job.yml` with native Woodpecker definitions [partial CR-048]: see [Explicit jobs](architecture/job.md). The old execution path remains during migration only.
 - CAD tasks [not-built]: outside this experiment.
 
 ## Topics
 
-- [Execution](architecture/execution.md): build selection, task dependencies and results.
+- [Execution](architecture/execution.md): existing build selection and results during migration.
+- [Explicit jobs](architecture/job.md): native Woodpecker execution, explicit PR/DEV jobs and independent merge.
 - [Publication](architecture/publication.md): branches, artifacts, publication rules and recovery.
 - [Use-case groups](index.md): user goals and results.
 - [System requirements](requirements/system.yml): required behavior.

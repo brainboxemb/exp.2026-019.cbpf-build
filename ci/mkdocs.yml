@@ -30,6 +30,7 @@ nav:
   - Architecture:
       - Overview: architecture.md
       - Execution: architecture/execution.md
+      - Explicit jobs: architecture/job.md
       - Publication: architecture/publication.md
   - Operations: operations.md
   - Change requests:
@@ -41,3 +42,5 @@ nav:
       - CR 044: changes/CR-044-documentation-spec.md
       - CR 045: changes/CR-045-independent-ci-tests.md
       - CR 047: changes/CR-047-use-case-context.md
+
+      - CR 048: changes/CR-048-woodpecker-jobs.md
