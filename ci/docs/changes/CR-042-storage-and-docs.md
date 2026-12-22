@@ -1,6 +1,6 @@
 # CR 042 — Source documentation and independent run storage
 
-> Historical request. See the [original at the previous source revision](https://github.com/brainboxemb/exp.2026-019.cbpf-build/blob/b1b01228af94dd54cc85f39aa9889a9823122a60/ci/docs/history/042-storage-and-docs.md). Current rules are in [architecture](../architecture.md) and [requirements](../requirements.md).
+> Historical request. See the [original at the previous source revision](https://github.com/brainboxemb/exp.2026-019.cbpf-build/blob/b1b01228af94dd54cc85f39aa9889a9823122a60/ci/docs/history/042-storage-and-docs.md). The plan to move CI documents to the repository root was reversed in [CR 044](CR-044-documentation-spec.md). Current rules are in [architecture](../architecture.md) and [system requirements](../requirements/system.yml).
 
 ## Purpose
 

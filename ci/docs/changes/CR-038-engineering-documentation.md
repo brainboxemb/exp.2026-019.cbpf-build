@@ -1,6 +1,6 @@
 # CR 038 — Apply the EXP-020 documentation method to EXP-019
 
-> Historical request. See the [original at the previous source revision](https://github.com/brainboxemb/exp.2026-019.cbpf-build/blob/b1b01228af94dd54cc85f39aa9889a9823122a60/ci/docs/history/038-engineering-documentation.md). Current rules are in [architecture](../architecture.md) and [requirements](../requirements.md).
+> Historical request. See the [original at the previous source revision](https://github.com/brainboxemb/exp.2026-019.cbpf-build/blob/b1b01228af94dd54cc85f39aa9889a9823122a60/ci/docs/history/038-engineering-documentation.md). Current rules are in [architecture](../architecture.md) and [system requirements](../requirements/system.yml).
 
 EXP-020 is the conceptual Python reference. EXP-019 is the consuming implementation. Apply its source-owned documentation, stable contract identifiers, explicit test links and task skills, starting with named build targets.
 

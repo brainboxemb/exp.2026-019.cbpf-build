@@ -3,6 +3,7 @@
 This file defines how the project is documented. Skills point to its numbered sections. It is a reference, not required reading for every task.
 
 ## 1. Principles
+- Use plain English. Say what happens, why it is needed and what the reader must do. Name the actual module, file or command; avoid abstract terms when a concrete one is available.
 - Each fact lives in one place. Everything else links to it or is derived from it.
 - A relation is declared in one direction only. The reverse is derived (section 8).
 - The module name is the key. The path tells you where a thing is. Apply the paths relative to the owning product: root for the example library and ci/ for the CI tool. CLAUDE.md binds the actual module and test paths. IDs are local to the owning product.

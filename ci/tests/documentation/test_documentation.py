@@ -1,8 +1,4 @@
-"""Check source-owned interface documentation and the verification inventory.
-
-These structural checks deliberately do not attempt to judge prose quality.
-Strict MkDocs generation exercises the actual reference renderer separately.
-"""
+"""Check that documentation lives with the code and follows the agreed layout."""
 
 import ast
 from pathlib import Path
@@ -37,29 +33,28 @@ def test_public_interfaces_have_source_docstrings():
     assert not missing, "\n".join(missing)
 
 
-def test_verification_describes_every_test_module():
-    """Every tooling test module belongs to the single verification specification."""
-    spec = (DOCS / "verification.md").read_text(encoding="utf-8")
-    missing = [
-        path.relative_to(CI / "tests").as_posix()
-        for path in sorted((CI / "tests").rglob("test_*.py"))
-        if f"`{path.relative_to(CI / 'tests').as_posix()}`" not in spec
-    ]
-    assert not missing, "\n".join(missing)
+def test_documentation_has_no_duplicate_inventories():
+    """The source and tests own their API and case descriptions."""
+    for name in ("history", "reference", "requirements.md", "verification.md",
+                 "storage.md", "architecture-status.md"):
+        assert not (DOCS / name).exists(), name
+    assert (DOCS / "architecture/execution.md").is_file()
+    assert (DOCS / "architecture/publication.md").is_file()
+    assert (DOCS / "operations.md").is_file()
 
 
-def test_reference_covers_all_implementation_modules():
-    """The rendered reference names each implementation module once."""
-    references = "\n".join(p.read_text(encoding="utf-8")
-                           for p in (DOCS / "reference").glob("*.md"))
-    directives = [line.removeprefix("::: ").strip() for line in references.splitlines()
-                  if line.startswith("::: ")]
-    expected = {
-        ".".join(path.relative_to(ROOT).with_suffix("").parts)
-        for path in (CI / "ci_tools").rglob("*.py") if path.name != "__init__.py"
-    } | {"demo_library"}
-    assert set(directives) == expected
-    assert len(directives) == len(expected)
+def test_markdown_starts_with_title():
+    """Markdown has no frontmatter except the change-request workflow metadata."""
+    for folder in (DOCS, ROOT / "docs"):
+        for path in folder.rglob("*.md"):
+            content = path.read_text(encoding="utf-8").lstrip()
+            if path.parent.name == "changes" and path.name.startswith("CR-"):
+                if content.startswith("---\n"):
+                    import yaml
+                    _, header, content = content.split("---", 2)
+                    assert set(yaml.safe_load(header)) <= {"id", "title", "status", "requirements"}
+                    content = content.lstrip()
+            assert content.startswith("# "), str(path.relative_to(ROOT))
 
 
 def test_claude_is_canonical():

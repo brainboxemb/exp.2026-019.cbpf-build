@@ -13,7 +13,6 @@ This experiment builds and tests a small example library at the repository root 
 
 - [Architecture and repository structure](ci/docs/architecture.md)
 - [Run locally and operate the repository](ci/docs/operations.md)
-- [Verification specification](ci/docs/verification.md)
-- [Output and storage](ci/docs/storage.md)
+- [Output and storage](ci/docs/architecture/publication.md)
 
 Root `build.yml` defines permanent build policy. `.github/workflows/ci.yml` is the GitHub integration. A per-PR `job.yml` is not implemented. See [CI package](ci/README.md) for a quick start.

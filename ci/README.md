@@ -11,4 +11,4 @@ python -m ci build docs --prepare
 
 The root `build.yml` defines the named targets. The example library has an independent package and test suite.
 
-Read the [architecture](docs/architecture.md), [operations](docs/operations.md), [verification specification](docs/verification.md) and [storage contract](docs/storage.md) for current behavior. API descriptions come from Python source. Change requests live in [docs/changes/](docs/changes/index.md). Git retains superseded documents.
+Read the [system requirements](docs/requirements/system.yml), [architecture](docs/architecture.md) and [operations](docs/operations.md) for behavior, design and commands. Python source owns API details; tests own test cases. Change requests live in [docs/changes/](docs/changes/). Git retains superseded documents.
