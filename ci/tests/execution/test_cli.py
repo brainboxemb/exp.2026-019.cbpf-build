@@ -1,4 +1,14 @@
-"""Exercise the actual CLI with stubbed external process boundaries."""
+"""Exercise the actual CLI with stubbed external process boundaries.
+
+---
+kind: tests
+component: cli
+purpose: "Exercise the actual CLI with stubbed external process boundaries."
+context:
+  architecture: ci/docs/architecture/execution.md
+  requirements: ci/docs/requirements/cli.yml
+---
+"""
 
 import json
 from types import SimpleNamespace

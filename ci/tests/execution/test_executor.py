@@ -1,3 +1,15 @@
+"""Verify selected task execution, failure propagation and concurrency.
+
+---
+kind: tests
+component: executor
+purpose: "Verify selected task execution, failure propagation and concurrency."
+context:
+  architecture: ci/docs/architecture/execution.md
+  requirements: ci/docs/requirements/executor.yml
+---
+"""
+
 import json
 import sys
 from unittest.mock import Mock, call

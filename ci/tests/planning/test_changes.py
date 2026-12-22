@@ -1,4 +1,13 @@
-"""Check event selection with real Git history and controlled failures."""
+"""Check event selection with real Git history and controlled failures.
+
+---
+kind: tests
+component: changes
+purpose: "Check event selection with real Git history and controlled failures."
+context:
+  architecture: ci/docs/architecture/execution.md
+---
+"""
 
 import subprocess
 from unittest.mock import patch

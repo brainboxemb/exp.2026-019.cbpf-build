@@ -1,4 +1,13 @@
-"""Check that documentation lives with the code and follows the agreed layout."""
+"""Check that documentation lives with the code and follows the agreed layout.
+
+---
+kind: tests
+component: documentation
+purpose: "Check that documentation lives with the code and follows the agreed layout."
+context:
+  architecture: ci/docs/architecture.md
+---
+"""
 
 import ast
 from pathlib import Path

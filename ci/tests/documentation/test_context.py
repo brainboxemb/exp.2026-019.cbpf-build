@@ -1,4 +1,14 @@
-"""Exercise context generation on a working tree without importing its source."""
+"""Exercise context generation on a working tree without importing its source.
+
+---
+kind: tests
+component: context
+purpose: "Exercise context generation on a working tree without importing its source."
+context:
+  architecture: ci/docs/architecture/publication.md
+  requirements: ci/docs/requirements/context.yml
+---
+"""
 
 import json
 from pathlib import Path

@@ -1,4 +1,13 @@
-"""Test selective staging using actual files; no build tools or network."""
+"""Test selective staging using actual files; no build tools or network.
+
+---
+kind: tests
+component: publication
+purpose: "Test selective staging using actual files; no build tools or network."
+context:
+  architecture: ci/docs/architecture/publication.md
+---
+"""
 
 import json
 

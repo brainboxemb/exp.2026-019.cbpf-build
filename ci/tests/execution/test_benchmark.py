@@ -1,4 +1,14 @@
-"""Verify comparison orchestration without recursively running the CI suite."""
+"""Verify comparison orchestration without recursively running the CI suite.
+
+---
+kind: tests
+component: benchmark
+purpose: "Verify comparison orchestration without recursively running the CI suite."
+context:
+  architecture: ci/docs/architecture/execution.md
+  requirements: ci/docs/requirements/benchmark.yml
+---
+"""
 
 import json
 from pathlib import Path
