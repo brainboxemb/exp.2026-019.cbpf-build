@@ -189,6 +189,23 @@ def apply_run(root: Path, record: dict, *, now: datetime, retention_days: int = 
         _write_json(_directory(runs, f"{run}-{attempt}") / "record.json", record)
 
 
+def apply_run_attempt(root: Path, record: dict) -> None:
+    """Write exactly one compact native attempt, refusing a different identity."""
+    from ..planning.storage import run_branch
+
+    run_branch(record["run_id"], record["attempt"])
+    timestamp(record["updated_at"])
+    entries = [p for p in root.iterdir() if p.name != ".git"]
+    target = root / "record.json"
+    if entries:
+        if entries != [target]:
+            raise ValueError("Unexpected run attempt snapshot entries")
+        previous = _read_json(target)
+        if previous != record:
+            raise ValueError("Run attempt snapshot already contains different evidence")
+    _write_json(target, record)
+
+
 def apply_context(root: Path, source: Path, *, repository: str, branch: str,
                   revision: str, run: int, attempt: int, run_number: int) -> None:
     """Replace one documentation ref using verified context bytes, without HTML."""
