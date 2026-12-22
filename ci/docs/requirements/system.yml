@@ -34,10 +34,7 @@ requirements:
     note: "Existing full-workload benchmark contract; independent of the standalone and GitHub-context use cases."
   - id: sys-11
     text: On explicit request, run both CI tool source test suites on GitHub without creating either wheel, building HTML or running the consumer tests.
-    status: partial
-    cr: CR-045
     parent: uc02-02
-    note: "Target implemented and candidate CI passed; exact hosted dispatch verification pending."
   - id: sys-12
     text: Run a selected CI tool integration test, file or scenario locally, including tests using local Git repositories or process boundaries, without requiring live GitHub or building either package.
     parent: uc01-03
@@ -48,28 +45,19 @@ requirements:
   - id: sys-14
     text: Execute only the workflows and parameters declared in the requested revision's job.yml using the permanent native Woodpecker workflow files. No implicit packaging, consumer work or additional workflows.
     parent: [uc03-01, uc03-03]
-    status: not-built
-    cr: CR-048
   - id: sys-15
     text: Accept an explicit owner request for an open same-repository PR or integrated DEV; bind execution to the exact requested source SHA. Refuse a stale PR request or changed checkout.
     parent: [uc03-01, uc03-03]
-    status: not-built
-    cr: CR-048
   - id: sys-16
     text: Merge a DEV PR only on a separate owner request with the exact expected head. Honor GitHub merge restrictions; do not dispatch a job after the merge.
     parent: uc03-02
     status: partial
     cr: CR-048
-    note: "The existing merge operation still requires the automatic CI check and dispatches integrated verification."
+    note: "The independent merge implementation is tested; hosted execution through the command interface remains to be verified."
   - id: sys-17
     text: Do not start a build automatically for a DEV pull request, commit or merge. Start DEV or PR jobs only on explicit request.
     parent: [uc03-01, uc03-02, uc03-03]
-    status: not-built
-    cr: CR-048
 
   - id: sys-18
     text: Develop, test and explicitly activate remote command implementations independently of MAIN product promotion, retaining the exact active implementation revision in command evidence.
     parent: uc03-04
-    status: partial
-    cr: CR-049
-    note: The listener is bootstrapped; verification and activation of the new handler revision remain pending.

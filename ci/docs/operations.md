@@ -17,9 +17,9 @@ python -m pip install -r ci/requirements-config.txt
 python -m ci --help
 ```
 
-For developing and testing the CI tool itself, use the commands in root `CLAUDE.md`. For a recorded source-only test run, use `python -m ci build ci-test --prepare --workers 2`. The same named target can be requested in the existing GitHub CI workflow with an exact expected revision and benchmark disabled. Hosted dispatch verification remains open in CR-045.
+For developing and testing the CI tool itself, use the commands in root `CLAUDE.md`. For a recorded source-only test run, select `ci-pytest` and `ci-behave` in `job.yml` and run `python -m ci job`.
 
-## Execute a job (CR-048 migration)
+## Execute a job
 
 Install Woodpecker CLI v3.21.0 from its official release and put it on PATH. With Python, Git and Bash available, run:
 
@@ -36,11 +36,11 @@ Edit root job.yml to select permanent native workflows and parameters. Workflows
 | `/ci merge PR HEAD_SHA apply` | Merge independently; no automatic DEV job. |
 | `/ci job dev DEV_SHA` | Run integrated DEV's committed job.yml explicitly. |
 
-The stable MAIN listener loads the active commands branch; no full promotion is needed. Existing publication and release operations remain separate. The old build commands below are transitional.
+The stable MAIN listener loads the active commands branch; no full promotion is needed. Existing publication and release operations remain separate.
 
-## Build locally
+## Package builds and MAIN verification
 
-Use a build target when you want the corresponding output. The software build targets create wheels as well as running tests:
+Use the Python build commands only for the existing package-build and MAIN verification interface. Ordinary development uses job.yml. These software build targets create wheels as well as running tests:
 
 ```sh
 python -m pip install -r ci/requirements-config.txt

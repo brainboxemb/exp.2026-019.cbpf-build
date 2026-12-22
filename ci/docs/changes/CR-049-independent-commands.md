@@ -4,7 +4,7 @@ component: ci
 purpose: "Activate command implementation independently of MAIN promotion."
 id: CR-049
 title: Independent command implementation
-status: in-progress
+status: done
 requirements: [sys-18, commands-01, commands-02]
 ---
 
@@ -30,4 +30,8 @@ requirements: [sys-18, commands-01, commands-02]
 
 ## Report
 
-Pending hosted verification.
+- PR 60 candidate d2480882eeace60609335ccd1e6a3a6dbfcc5e9f: [51137606530](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51137606530), 303 pytest tests and 11 Behave scenarios passed.
+- Merged to DEV 5b8af8381ed37a84d8fc651c221c6b5c7bfa2808; no automatic DEV job.
+- Activated commands at the tested candidate SHA independently of MAIN; [51138047062](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51138047062) records that exact handler and dispatches DEV.
+- Explicit DEV job [51138089513](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51138089513): 303 pytest tests and 11 Behave scenarios passed.
+- Deviation: verified the listener with an actual read-only PR job rather than a separate preview. No full MAIN promotion.

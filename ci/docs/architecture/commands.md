@@ -36,6 +36,7 @@ flowchart TD
 
 The write token is scoped to the command execution step. Target PR source executes only in the separate read-only CI workflow. Its native workflow_dispatch event may be attributed to the GitHub Actions bot; that event is not a new privileged command. The original owner request is checked by the listener and Python. No arbitrary shell evaluation or rerun of an old write request.
 
-## Status
+## Decisions
 
-Independent activation [partial CR-049]: implementation and hosted verification are tracked by the change request. Existing publication code continues to run on MAIN.
+- Use a fixed commands branch to activate reviewed handlers without promoting MAIN.
+- Keep privileged commands separate from read-only build jobs.

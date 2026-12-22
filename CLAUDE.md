@@ -14,8 +14,9 @@ EXP-019 is the repository-local Python CI tool. This repository owns its documen
 - Tooling: `ci/ci_tools/` (flat setuptools package); tests: `ci/tests/<responsibility>/`; library: `src/` and `tests/`. Tests are grouped by behavior, not necessarily one module per source file.
 - Shared rules: [docs/documentation-spec.md](docs/documentation-spec.md). Choose owning product first: CI tool docs are `ci/docs/`, code `ci/ci_tools/`, tests `ci/tests/`; root `docs/`, `src/`, `tests/` belong to the consumer. CI [requirements](ci/docs/requirements/), [architecture](ci/docs/architecture.md), [API](ci/docs/api.yml), [use-case groups](ci/docs/index.md), [operations and test commands](ci/docs/operations.md), [publication](ci/docs/architecture/publication.md). Module keys disambiguate duplicate file stems (planning-targets, adapters-targets), using hyphens instead of underscores.
 - Navigation without checkout: read `manifest.yml` and `catalog.yml` on `doc/dev` or `doc/main`. Check the exact source SHA. If absent or stale, read targeted source and docs directly. Locally run `python -m ci context`; open `build/context/catalog.yml`.
+- Architecture and requirements describe the intended design, not migration history, progress or earlier implementations. Put change rationale and verification results in the CR. Mark only actual implementation gaps using the specification's exception labels.
 - Change requests: next unused number in the owning product's docs/changes/ using the software-change template; never reuse existing numbers. For CI, use ci/docs/changes/. No separate approval for explicitly authorized work. Requirement IDs are product-local; use contracts/ci/ for CI in the generated index.
-- CR-048 migration: `job.yml` selects native `.woodpecker/` workflows; `python -m ci job` delegates to Woodpecker. Read [Explicit jobs](ci/docs/architecture/job.md). The existing build.yml path remains only during migration. Do not extend it with new build policies.
+- `job.yml` selects native `.woodpecker/` workflows; `python -m ci job` invokes Woodpecker. See [Explicit jobs](ci/docs/architecture/job.md).
 - Use-case IDs include the group number; system requirements link via parent. For this project this supersedes the older system-parent restriction in the generic write-requirements skill. Integration tests may name a use-case ID as described in the specification.
 
 ## Develop and test the CI tool
@@ -37,7 +38,7 @@ python -m behave ci/features
 - The commands above run from source. They do not require a CI wheel or a consumer wheel.
 - Select the relevant tests first. Run the entire CI suite for cross-module changes.
 - Use `python -m ci build ci --prepare` only when CI packaging and its test suites are needed together.
-- Other build targets and repository commands: [API](ci/docs/api.yml) and [operations](ci/docs/operations.md). Connector-only: use native CI, job Build and test for PRs; Build verification for integrated branches. No local execution claim. No repo_map.py or configured lint/type gate. Find test intent and API details in source; search with git grep or the existing context generator.
+- Other build targets and repository commands: [API](ci/docs/api.yml) and [operations](ci/docs/operations.md). Connector-only: use `/ci job pr PR HEAD_SHA` or `/ci job dev DEV_SHA`. No local execution claim. No repo_map.py or configured lint/type gate. Find test intent and API details in source; search with git grep or the existing context generator.
 
 ## Repository policy
 - Topic PR to DEV: squash; DEV to MAIN: merge commit. For DEV, explicitly select candidate work and merge separately; integrated DEV verification is explicit. Retain the existing MAIN promotion rules until migrated. Use the expected-head guard. Never force-push source branches.

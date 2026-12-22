@@ -6,61 +6,52 @@ purpose: "Module responsibilities, dependencies and interfaces."
 
 # CI tool architecture
 
-The CI tool has two uses: develop and test the CI tool itself, and build and test a consumer project. Both local execution and GitHub Actions run Python from the checkout. GitHub starts jobs; Python selects tasks.
+The CI tool executes explicitly requested jobs, manages repository operations and publishes verified output.
 
 ## Modules
 
-All paths are relative to `ci/ci_tools/`.
+Paths are relative to ci/ci_tools/.
 
 | Module or package | Responsibility |
 | --- | --- |
-| `cli.py` | Read the command, prepare tools and start execution. |
-| `model.py` | Define build requests, task plans and results. |
-| `planning/` | Select tasks and define publication and cleanup rules. |
-| `execution/` | Run tasks in dependency order. |
-| `adapters/` | Access Git, GitHub, files and external commands. |
-| `reporting/` | Write run records, test reports, manifests and the navigation index. |
-| `commands/` | Validate and execute remote CI commands from the owner. |
+| cli.py | Dispatch the requested operation. |
+| adapters/job.py | Read job.yml and invoke Woodpecker. |
+| adapters/ | Perform Git, GitHub, process and file operations. |
+| planning/ | Decide merge, cleanup and publication rules without I/O. |
+| reporting/ | Record results and generate the navigation index. |
+| commands/ | Authorize and dispatch owner commands. |
 
 ## Dependency rules
 
-- Planning uses the model. It does not call Git, GitHub or external processes.
-- Adapters perform external operations and use planning rules.
-- Execution uses the `TaskRunner` interface, so tests can substitute a runner.
-- The CLI connects the modules. The example library does not import the CI tool.
-- GitHub workflows provide events, runners, credentials and artifact transport.
+- The CLI connects the modules.
+- Planning does not call Git, GitHub or external processes.
+- Adapters use planning rules and native tools.
+- Woodpecker owns build execution and step dependencies.
+- The consumer library does not import the CI tool.
 
 ## Public API
 
-The [API](api.yml) describes the command entry points and Python interfaces. [Operations](operations.md) describes how to use them.
+See [API](api.yml) for interfaces and [Operations](operations.md) for commands.
 
 ## Invariants
 
-- Running or testing Python source does not require an installed CI wheel.
-- Keep test-only work separate from packaging. A test-only target must not create wheels [partial CR-045 for hosted verification].
-- Run only selected tasks. Do not silently add prerequisites.
-- Block tasks whose selected prerequisites failed.
-- Distinguish passed, failed, blocked and missing results.
-- CI has read-only repository access. Privileged commands execute the fixed trusted commands ref; publication executes trusted MAIN.
-- Never force-push source branches.
-- Check the source revision and file hashes before publishing.
+- Execute only the work selected in job.yml.
+- Source tests do not require wheels.
+- CI jobs have read-only repository access.
+- Commands use the fixed trusted commands ref; publication uses trusted MAIN.
+- Bind jobs and merges to exact source revisions.
+- Verify source identity and file hashes before publishing.
 
 ## Decisions
 
-- One Python build implementation for local and hosted execution.
-- CI source, tests and documentation belong under `ci/`, separate from the example library.
-- Keep original documentation with its product. Generate an index instead of copying documents.
-- Keep each CI attempt separately from reusable build products.
-- Explicit `job.yml` with native Woodpecker definitions [partial CR-048]: see [Explicit jobs](architecture/job.md). The old execution path remains during migration only.
-- CAD tasks [not-built]: outside this experiment.
+- Use native Woodpecker workflows rather than a Python task scheduler.
+- Keep command activation separate from product promotion.
+- Store run evidence separately from reusable products.
 
 ## Topics
 
-- [Execution](architecture/execution.md): existing build selection and results during migration.
-- [Explicit jobs](architecture/job.md): native Woodpecker execution, explicit PR/DEV jobs and independent merge.
-- [Commands](architecture/commands.md): independent activation and remote command trust boundary.
-- [Publication](architecture/publication.md): branches, artifacts, publication rules and recovery.
-- [Use-case groups](index.md): user goals and results.
+- [Execution](architecture/execution.md): inputs, execution and evidence.
+- [Explicit jobs](architecture/job.md): job.yml format and request rules.
+- [Commands](architecture/commands.md): authorization and activation.
+- [Publication](architecture/publication.md): storage and publication.
 - [System requirements](requirements/system.yml): required behavior.
-
-Module requirements specify the obligations of individual modules from the system requirements and the architecture rules above and in the topic documents.
