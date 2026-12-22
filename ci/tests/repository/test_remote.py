@@ -172,3 +172,13 @@ def test_dev_job_dispatches_exact_revision(tmp_path):
          patch("ci.ci_tools.commands.dispatcher.dispatch_job") as dispatch:
         execute_request(REPO, parse(f"/ci job dev {REV}"), RunRecorder(tmp_path / "run"))
     dispatch.assert_called_once_with(REPO, "dev", REV, None)
+
+
+def test_handler_revision_in_evidence(tmp_path, monkeypatch):
+    """commands-02: Retain the active command implementation SHA."""
+    monkeypatch.setenv("COMMAND_REVISION", REV)
+    recorder = RunRecorder(tmp_path / "run")
+    with patch("ci.ci_tools.commands.dispatcher.execute_request", return_value={"branches": []}):
+        result = handle(event("/ci cleanup preview"), "issue_comment", "1", recorder)
+    assert result["handler_revision"] == REV
+    assert json.loads((recorder.output / "command.json").read_text())["handler_revision"] == REV

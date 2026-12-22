@@ -1,6 +1,13 @@
-# Owner-only remote interface for the repository-local Python commands.
-# A comment on an issue/PR or the manual Actions form carries data, never shell.
-# The workflow always executes trusted MAIN code, not a PR or arbitrary branch.
+# ---
+# kind: workflow
+# component: commands
+# purpose: Receive owner requests and execute the active command implementation.
+# context: ci/docs/architecture/commands.md
+# ---
+# Trigger: owner issue/PR comment or explicit manual request on MAIN.
+# Input: exact /ci command; never a handler ref or executable shell.
+# Output: command evidence, actual handler revision and native job summary.
+# Trust: fixed commands branch; write token only for the command step.
 name: CI commands
 on:
   issue_comment:
@@ -40,11 +47,17 @@ jobs:
       issues: write
       actions: write
     steps:
-      # Pin to the triggering MAIN revision. Never check out PR head code.
+      # Resolve the fixed active ref once; never check out the requested PR.
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }}
+          ref: refs/heads/commands
+          fetch-depth: 1
           persist-credentials: false
+      - name: Record active handler revision
+        run: |
+          revision=$(git rev-parse HEAD)
+          echo "COMMAND_REVISION=$revision" >> "$GITHUB_ENV"
+          printf 'Command implementation: `%s`\n' "$revision" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -61,6 +74,12 @@ jobs:
         env:
           JOB_STATUS: ${{ job.status }}
         run: python -m ci report --kind command --output "$COMMAND_OUTPUT" --job-status "$JOB_STATUS"
+
+      - name: Retain handler identity
+        if: always()
+        run: |
+          mkdir -p "$COMMAND_OUTPUT"
+          printf '%s\n' "${COMMAND_REVISION:-unavailable}" > "$COMMAND_OUTPUT/handler-revision.txt"
 
       # Keep request, response and logs even if the operation failed.
       - name: Retain command evidence

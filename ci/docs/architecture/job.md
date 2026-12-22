@@ -26,7 +26,7 @@ Replace project-specific build selection and execution with the native Woodpecke
 
 ```mermaid
 flowchart TD
-    A[Owner request] --> B[Trusted MAIN commands]
+    A[Owner request] --> B[Stable MAIN listener and active commands ref]
     B --> C[Read-only CI at exact requested revision]
     C --> D[job.yml]
     E[.woodpecker native workflows] --> F[Job adapter]
@@ -42,4 +42,4 @@ Record aggregate invocation timing and exit code, logs, native JUnit files and r
 ## Decisions
 
 - Native workflows replace the old Python build definitions, not the repository maintenance and publication tooling.
-- Migration [partial CR-048]: first verify the adapter and explicit commands while the existing CI path is still available for the migration candidate. Then promote the trusted dispatcher and switch off automatic DEV triggers and obsolete build-selection paths. No new competing public execution model.
+- Migration [partial CR-048]: first verify the adapter and explicit commands while the existing CI path is still available for the migration candidate. Activate the dispatcher independently as specified in [Commands](commands.md), and switch off automatic DEV triggers and obsolete build-selection paths. No new competing public execution model.

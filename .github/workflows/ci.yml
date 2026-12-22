@@ -1,17 +1,21 @@
-# Purpose: execute explicit job.yml requests; retain legacy MAIN verification during CR-048 migration.
-# GitHub owns triggering, runners and artifact retention. Python under ci/
-# owns build selection, route policy, execution, logs and timing.
-# See ci/README.md for the same commands on a developer machine.
+# ---
+# kind: workflow
+# component: ci
+# purpose: Execute an explicit job.yml against the requested source revision.
+# context: ci/docs/architecture/job.md
+# ---
+# Triggers: explicit workflow_dispatch for DEV/PR jobs; legacy MAIN checks.
+# Inputs: target=job, expected_revision, optional PR number; other inputs are transitional.
+# Output: per-attempt report, diagnostics and any requested products/docs/context.
+# Trust: contents and PR metadata read-only; no write token or publication.
 name: CI
 
-# Verify PR candidates and the exact integrated DEV/MAIN revisions.
-# DEV PRs select affected work; promotion and integrated revisions check both.
-# Manual runs can isolate either package.
+# DEV PRs and pushes do not trigger this workflow. MAIN checks remain during migration.
 on:
   push:
     branches: [main]
   pull_request:
-    branches: [dev, main]
+    branches: [main]
   workflow_dispatch:
     inputs:
       scope:
@@ -44,6 +48,7 @@ on:
 # CI cannot merge PRs, push commits or publish anything.
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
   build:
@@ -211,26 +216,25 @@ jobs:
           retention-days: 30
 
   job:
-    # One migration candidate verifies the native path before the trusted
-    # MAIN dispatcher is promoted. Remove the bootstrap PR condition at cutover.
+    # Owner commands dispatch this read-only workflow using GITHUB_TOKEN.
+    # GitHub may identify the dispatcher as its Actions bot, not the owner.
+    # The privileged listener is independently owner-authorized.
     if: >-
-      github.actor_id == format('{0}', github.event.repository.owner.id) &&
-      ((github.event_name == 'workflow_dispatch' && inputs.target == 'job') ||
-       (github.event_name == 'pull_request' && github.base_ref == 'dev' &&
-        github.head_ref == 'design/059-woodpecker-integration' &&
-        github.event.pull_request.head.repo.full_name == github.repository))
+      github.event_name == 'workflow_dispatch' && inputs.target == 'job' &&
+      (github.actor_id == format('{0}', github.event.repository.owner.id) ||
+       github.actor == 'github-actions[bot]')
     name: Build and test
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
       RUN_OUTPUT: build/runs/${{ github.run_id }}-${{ github.run_attempt }}
-      EXPECTED_REVISION: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || inputs.expected_revision }}
-      PR_NUMBER: ${{ github.event_name == 'pull_request' && github.event.pull_request.number || inputs.pr }}
+      EXPECTED_REVISION: ${{ inputs.expected_revision }}
+      PR_NUMBER: ${{ inputs.pr }}
     steps:
       - name: Validate explicit job identity
         env:
           GH_TOKEN: ${{ github.token }}
-          REQUESTED_BRANCH: ${{ github.event_name == 'pull_request' && github.head_ref || github.ref_name }}
+          REQUESTED_BRANCH: ${{ github.ref_name }}
         run: |
           set -euo pipefail
           [[ "$EXPECTED_REVISION" =~ ^[0-9a-f]{40}$ ]]

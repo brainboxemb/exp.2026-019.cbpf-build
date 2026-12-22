@@ -1,11 +1,12 @@
-"""Run authenticated requests using existing adapters on trusted MAIN code.
+"""Run authenticated requests using the active trusted command implementation.
 
 ---
 kind: implementation
 component: dispatcher
 purpose: "Run authenticated requests using existing adapters on trusted MAIN code."
 context:
-  architecture: ci/docs/architecture.md
+  architecture: ci/docs/architecture/commands.md
+  requirements: ci/docs/requirements/commands.yml
 ---
 """
 
@@ -113,7 +114,8 @@ def execute_request(repository: str, request: Request, recorder: RunRecorder) ->
 def handle(event: dict, event_name: str, attempt: str, recorder: RunRecorder) -> dict:
     """Authorize, execute once, and persist the actual result even on failure."""
     start = perf_counter()
-    report = {"event": event_name, "attempt": attempt, "status": "failed"}
+    report = {"event": event_name, "attempt": attempt, "status": "failed",
+              "handler_revision": os.getenv("COMMAND_REVISION")}
     try:
         text = authorize(event, event_name, attempt)
         request = parse(text)
