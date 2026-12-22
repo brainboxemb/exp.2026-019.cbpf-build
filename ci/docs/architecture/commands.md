@@ -34,7 +34,7 @@ flowchart TD
     D --> G[Command evidence with handler revision]
 ```
 
-The write token is scoped to the command execution step. Target PR source executes only in the separate read-only CI workflow. Its native workflow_dispatch event may be attributed to the GitHub Actions bot; that event is not a new privileged command. The original owner request is checked by the listener and Python. No arbitrary shell evaluation or rerun of an old write request.
+The write token is scoped to the command execution step. Target PR source executes only in the separate read-only CI workflow. Its native workflow_dispatch event may be attributed to the GitHub Actions bot; that event is not a new privileged command. The original owner request is checked by the listener and Python. No arbitrary shell evaluation or rerun of an old write request. Targeted cleanup accepts a validated branch name, exact SHA and preview/apply mode; the cleanup planner decides eligibility and the adapter performs the guarded deletion.
 
 ## Decisions
 

@@ -111,11 +111,13 @@ An owner can submit a single-line command in a GitHub issue or PR comment, or us
 | `/ci merge PR HEAD_SHA apply` | Merge with the required method. DEV merge does not dispatch CI. |
 | `/ci cleanup preview` | List branches that can be removed. |
 | `/ci cleanup apply` | Remove eligible branches using exact Git leases. |
+| `/ci cleanup branch NAME HEAD_SHA preview` | Preview removal of one reviewed topic branch. |
+| `/ci cleanup branch NAME HEAD_SHA apply` | Remove only that exact reviewed topic branch, even if unmerged. |
 | `/ci timing RUN ATTEMPT` | Read completed hosted job and step timings. |
 | `/ci release prepare RUN ATTEMPT MAIN_SHA v0.1.0` | Verify and download retained MAIN output. |
 | `/ci release draft RUN ATTEMPT MAIN_SHA v0.1.0` | Create a draft release for an existing verified tag. |
 
-The MAIN listener runs the trusted implementation from the fixed commands branch. See [Commands](architecture/commands.md). The workflow and Python both verify the owner's numeric GitHub ID. Only the fixed command grammar is accepted; no arbitrary shell, paths, flags, repository or branch names. PR and run numbers must be positive integers, SHAs must contain 40 characters. External or edited comments, bots and reruns cannot execute commands.
+The MAIN listener runs the trusted implementation from the fixed commands branch. See [Commands](architecture/commands.md). The workflow and Python both verify the owner's numeric GitHub ID. Only the fixed command grammar is accepted; no arbitrary shell, paths, flags or repository names. Targeted cleanup accepts one validated branch name as data, never as a shell expression. PR and run numbers must be positive integers, SHAs must contain 40 characters. External or edited comments, bots and reruns cannot execute commands.
 
 A successful command reports a request or completed operation, not the result of a separately dispatched build. GitHub may suppress a new push workflow after a token-authenticated merge, so MAIN promotion still dispatches its existing full verification. DEV merge does not dispatch. CI refuses to build if the branch moved. If a separate dispatch fails after merge, request verification of the new SHA; do not merge again.
 
@@ -133,6 +135,15 @@ python -m ci cleanup --repo OWNER/REPO --apply
 A topic branch is eligible only when its current head matches a merged same-repository DEV PR and no open PR uses it. Keep MAIN, DEV, commands, the default branch and protected branches. Generated refs have their own rules in [publication](architecture/publication.md). The explicit cleanup also removes verified run refs older than 30 days; it keeps recent, protected, active and ambiguous refs and the legacy run branch.
 
 The command reads all API pages. A Git lease prevents deletion of a changed head; it does not prevent creation of a new PR. Do not create PRs for branches while cleaning them. Configure Git authentication before applying (for example `gh auth setup-git`). Read the decisions and results under build/commands/. Do not run cleanup as part of every build.
+
+For an obsolete branch not eligible for automatic cleanup, review its commits and PR status first. Targeted cleanup can discard unmerged work. It selects only the named ref at the requested SHA, rejects permanent, generated, protected and open-PR refs, and uses the same Git lease. Preview before applying:
+
+```sh
+python -m ci cleanup --repo OWNER/REPO --branch NAME HEAD_SHA
+python -m ci cleanup --repo OWNER/REPO --branch NAME HEAD_SHA --apply
+```
+
+The remote equivalents are `/ci cleanup branch NAME HEAD_SHA preview` and `/ci cleanup branch NAME HEAD_SHA apply`. A refusal is a failed command; no other branch is selected.
 
 ## Reuse a build
 

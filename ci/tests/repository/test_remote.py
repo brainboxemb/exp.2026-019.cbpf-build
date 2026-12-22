@@ -31,6 +31,8 @@ def event(body, *, user_id=42, user_type="User", action="created"):
 
 @pytest.mark.parametrize("body", [
     "/ci cleanup preview", "/ci cleanup apply",
+    f"/ci cleanup branch feature/a {REV} preview",
+    f"/ci cleanup branch feature/a {REV} apply",
     f"/ci job pr 1 {REV}", f"/ci job dev {REV}",
     f"/ci job main {REV}", "/ci timing 42 1",
     f"/ci merge 1 {REV} preview", f"/ci merge 1 {REV} apply",
@@ -43,6 +45,11 @@ def test_valid_commands(body):
 
 @pytest.mark.parametrize("body", [
     "/ci shell ls", "/ci cleanup apply; rm", "/ci build feature/x all",
+    f"/ci cleanup branch feature/a {REV} apply extra",
+    "/ci cleanup branch feature/a short apply",
+    f"/ci cleanup branch --flag {REV} apply",
+    f"/ci cleanup branch feature/a;rm {REV} apply",
+    f"/ci cleanup branch feature/a {REV} delete",
     "/ci build main all --repo other/repo", "/ci timing -1 1",
     "/ci cleanup preview\n/ci cleanup apply",
     "/ci job pr 1", f"/ci job pr 0 {REV}", f"/ci job other {REV}", "/ci merge 1 apply",
@@ -181,3 +188,28 @@ def test_handler_revision_in_evidence(tmp_path, monkeypatch):
         result = handle(event("/ci cleanup preview"), "issue_comment", "1", recorder)
     assert result["handler_revision"] == REV
     assert json.loads((recorder.output / "command.json").read_text())["handler_revision"] == REV
+
+
+@pytest.mark.parametrize("mode", ["preview", "apply"])
+def test_targeted_cleanup_dispatch(tmp_path, mode):
+    """commands-03: Dispatch a validated named ref; preview never mutates."""
+    from ci.ci_tools.planning.cleanup import BranchDecision
+    decision = BranchDecision("feature/a", REV, True, "explicit discard")
+    with patch("ci.ci_tools.commands.dispatcher.inspect", return_value=(decision,)) as inspect, \
+         patch("ci.ci_tools.commands.dispatcher.delete_branch") as delete, \
+         patch("ci.ci_tools.commands.dispatcher.subprocess.run") as run:
+        result = execute_request(REPO, parse(f"/ci cleanup branch feature/a {REV} {mode}"),
+                                 RunRecorder(tmp_path / "run"))
+    inspect.assert_called_once_with(REPO, target=("feature/a", REV))
+    assert result["branches"][0]["status"] == ("deleted" if mode == "apply" else "eligible")
+    assert delete.call_count == run.call_count == int(mode == "apply")
+
+
+def test_targeted_cleanup_refusal_is_failure(tmp_path):
+    """sys-20: A stale or unsafe target cannot trigger any deletion."""
+    with patch("ci.ci_tools.commands.dispatcher.inspect", side_effect=ValueError("refused")), \
+         patch("ci.ci_tools.commands.dispatcher.delete_branch") as delete:
+        result = handle(event(f"/ci cleanup branch feature/a {REV} apply"),
+                        "issue_comment", "1", RunRecorder(tmp_path / "run"))
+    assert result["status"] == "failed"
+    delete.assert_not_called()

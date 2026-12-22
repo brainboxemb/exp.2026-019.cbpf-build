@@ -21,7 +21,10 @@ class Request:
 
 
 def parse(text: str) -> Request:
-    """Accept an exact single-line /ci request, rejecting extra arguments."""
+    """Accept an exact single-line /ci request, rejecting extra arguments.
+
+    Implements commands-03.
+    """
     if len(text) > 512 or "\n" in text.strip() or "\r" in text.strip():
         raise ValueError("Expected one short command line")
     parts = text.split()
@@ -30,6 +33,10 @@ def parse(text: str) -> Request:
     action, *args = parts[1:]
     positive = lambda value: re.fullmatch(r"[1-9][0-9]{0,18}", value) is not None
     if action == "cleanup" and args in (["preview"], ["apply"]):
+        pass
+    elif (action == "cleanup" and len(args) == 4 and args[0] == "branch"
+          and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._/-]{0,199}", args[1])
+          and re.fullmatch(r"[0-9a-f]{40}", args[2]) and args[3] in ("preview", "apply")):
         pass
     elif action == "merge" and len(args) == 3 and positive(args[0]) and re.fullmatch(
             r"[0-9a-f]{40}", args[1]) and args[2] in ("preview", "apply"):

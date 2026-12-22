@@ -6,3 +6,7 @@ requirements:
   - id: commands-02
     text: Retain the actual command implementation revision with each command result, and keep the active commands branch during cleanup.
     parent: sys-18
+
+  - id: commands-03
+    text: Accept targeted cleanup only through the authenticated owner command with one branch name, an exact 40-character SHA and an explicit preview or apply mode; never evaluate the parameters as shell text.
+    parent: sys-20

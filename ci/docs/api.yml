@@ -23,7 +23,7 @@ cli:
     - name: merge
       description: Check or merge a pull request.
     - name: cleanup
-      description: Preview or remove eligible branches.
+      description: Preview or remove eligible branches automatically, or select a reviewed topic branch with --branch NAME HEAD_SHA.
   remote:
     entry_point: /ci
     description: Owner-authorized GitHub commands.

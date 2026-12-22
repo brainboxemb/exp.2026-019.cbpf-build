@@ -320,5 +320,6 @@ def test_current_use_case_navigation(checkout):
         "uc01-01", "uc01-02", "uc01-03", "uc01-04"]
     assert group["use_cases"][1]["system_requirements"] == ["sys-05"]
     manual = read(root, "tree/ci/docs/use-cases/uc03-manual-flows.yml.yml")["use_cases"]
-    assert [case["id"] for case in manual] == ["uc03-01", "uc03-02", "uc03-03", "uc03-04"]
+    assert [case["id"] for case in manual] == ["uc03-01", "uc03-02", "uc03-03", "uc03-04", "uc03-05"]
     assert manual[1]["system_requirements"] == ["sys-16", "sys-17"]
+    assert manual[4]["system_requirements"] == ["sys-19", "sys-20"]

@@ -1,15 +1,16 @@
-"""Select only branches whose current head was actually merged into DEV.
+"""Select automatic cleanup candidates or one explicitly reviewed topic branch.
 
 ---
 kind: implementation
 component: cleanup
-purpose: "Select only branches whose current head was actually merged into DEV."
+purpose: "Select automatic cleanup candidates or one explicitly reviewed topic branch."
 context:
   architecture: ci/docs/architecture/execution.md
   requirements: ci/docs/requirements/cleanup.yml
 ---
 """
 
+import re
 from dataclasses import dataclass
 
 from .storage import is_generated_branch
@@ -26,12 +27,19 @@ class BranchDecision:
 
 
 def cleanup_plan(repository: str, default_branch: str, branches: list[dict],
-                 pulls: list[dict]) -> tuple[BranchDecision, ...]:
-    """Use exact PR head evidence, not Git ancestry (squash changes ancestry).
+                 pulls: list[dict], *,
+                 target: tuple[str, str] | None = None) -> tuple[BranchDecision, ...]:
+    """Select eligible refs from a complete inventory without side effects.
 
-    Keep permanent/protected branches, open PR sources and targets, and
-    branches without an exact same-repository merged PR to DEV.
+    Implements cleanup-02.
+    Implements cleanup-03.
+
+    Automatic cleanup requires exact merged DEV PR evidence. Explicit targeted
+    cleanup may discard unmerged work, but only at the requested current SHA.
     """
+    if target is not None and not re.fullmatch(r"[0-9a-f]{40}", target[1]):
+        raise ValueError("Expected a 40-character branch SHA")
+
     def local(ref: dict) -> bool:
         return (ref.get("repo") or {}).get("full_name") == repository
 
@@ -43,6 +51,11 @@ def cleanup_plan(repository: str, default_branch: str, branches: list[dict],
     decisions = []
     for branch in sorted(branches, key=lambda b: b["name"]):
         name, sha = branch["name"], branch["commit"]["sha"]
+        if target is not None:
+            if name != target[0]:
+                continue
+            if sha != target[1]:
+                raise ValueError("Branch revision changed since request")
         pr = merged.get((name, sha))
         if is_generated_branch(name):
             reason = "generated storage branch"
@@ -50,10 +63,19 @@ def cleanup_plan(repository: str, default_branch: str, branches: list[dict],
             reason = "permanent or protected"
         elif name in active:
             reason = "open pull request"
+        elif target is not None and pr is None:
+            decisions.append(BranchDecision(name, sha, True,
+                                            "explicit discard; no exact merged DEV PR"))
+            continue
         elif pr is None:
             reason = "no merged DEV PR for current head"
         else:
             decisions.append(BranchDecision(name, sha, True, "exact merged DEV PR", pr))
             continue
         decisions.append(BranchDecision(name, sha, False, reason))
+    if target is not None:
+        if not decisions:
+            raise ValueError("Requested branch does not exist")
+        if not decisions[0].eligible:
+            raise ValueError("Targeted cleanup refused: " + decisions[0].reason)
     return tuple(decisions)
