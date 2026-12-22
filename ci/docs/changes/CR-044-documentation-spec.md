@@ -17,5 +17,7 @@ requirements: [sys-01, sys-02, sys-03]
 ## Progress
 - Baseline DEV 73e429edfe3f63f0062c7153a48746f19e6ba313, run 51008826627 successful.
 
+- Owner correction: CI requirements, architecture, verification and change requests belong to ci/docs/. Root docs/ contains shared specification and consumer documentation. Keep module IDs scoped to the owning product; no duplicate files.
+
 ## Report
 Exact run evidence and unresolved gaps in review.

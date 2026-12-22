@@ -5,7 +5,7 @@ This file defines how the project is documented. Skills point to its numbered se
 ## 1. Principles
 - Each fact lives in one place. Everything else links to it or is derived from it.
 - A relation is declared in one direction only. The reverse is derived (section 8).
-- The module name is the key. The path tells you where a thing is. EXP-019 has two packages and responsibility-based tests: the project binding in CLAUDE.md supplies the actual paths and collision-safe module names.
+- The module name is the key. The path tells you where a thing is. Apply the paths relative to the owning product: root for the example library and ci/ for the CI tool. CLAUDE.md binds the actual module and test paths. IDs are local to the owning product.
 - Status labels mark exceptions only. No label means built and conforming.
 - What is on the main branch is agreed. Drafts live in a change request or pull request. A replaced document is deleted; git keeps the history.
 
@@ -62,7 +62,7 @@ Only for what is not done. No label means built and conforming.
 
 A check in the test suite loads every requirement YAML file and fails on: invalid YAML, duplicate id, unknown field, unknown status, unknown parent.
 
-The repo_map script does not exist. Use the existing `python -m ci context` or `git grep -n "<id>" -- ci src tests docs`. The existing context generator derives YAML requirement records and relationships; the documentation tests check the source contracts. No separate parser or manual reverse mapping.
+The repo_map script does not exist. Use the existing `python -m ci context` or `git grep -n "<id>" -- ci src tests docs`. The existing context generator derives requirement records and relationships separately for each owning product; the documentation tests check the source contracts. No separate parser or manual reverse mapping.
 
 ## 9. Split and merge
 - `docs/architecture.md` over about 100 lines: move a topic to `docs/architecture/<topic>.md`. Keep in `architecture.md` everything that binds other parts: module list, dependency rules, public API, invariants and links.

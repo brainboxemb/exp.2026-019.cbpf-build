@@ -16,8 +16,9 @@ Design goals: a readable repository, one local/hosted execution path, minimal ch
 | `pyproject.toml`, `src/`, `tests/` | Independently packaged example library |
 | `ci/pyproject.toml`, `ci/ci_tools/` | Independently packaged Python build tooling; flat setuptools layout |
 | `ci/tests/`, `ci/features/` | Test suites of the tooling, grouped by responsibility; executable user scenarios |
-| `docs/` | Current architecture, operations, storage, verification and source-owned API reference |
-| `docs/history/` | Retained earlier design and observed experiment results, not current requirements |
+| `docs/` | Example library documentation and shared documentation specification |
+| `ci/docs/` | CI-tool requirements, architecture, operations, verification and API reference |
+| `ci/docs/history/` | Retained earlier design and observed experiment results, not current requirements |
 | `build/` | Ignored generated output, separated by invocation |
 
 The root `build.yml` owns permanent build policy; `.github/workflows/ci.yml` owns hosted execution. Do not copy the existing CBPF or catalog configuration schema into this experiment without a reviewed migration.
@@ -63,7 +64,7 @@ The library public export is `src/demo_library/__init__.py`. Tool invocation con
 ## Invariants
 
 - Exact source revision, run identity and artifact checksum must agree before publication.
-- A context-only request never builds wheels or HTML; authored documentation stays in root docs/.
+- A context-only request never builds wheels or HTML; authored documentation stays in its owning product's docs/ directory.
 - Each run-attempt ref contains its own compact record and does not mutate another run.
 - Source branches are not generated snapshots; never rewrite them by force.
 - An unselected task or missing result is not a successful test.
@@ -80,7 +81,7 @@ The named target contract lives in [planning-targets.yml](requirements/planning-
 
 ### Engineering context
 
-The independent `context` command uses `reporting.context` to scan the actual Git working tree without importing project code. It generates YAML per-directory catalogs and per-file records from source-owned docstrings and Markdown, with explicit forward/reverse relationships and requirement-ID lookup where declared. Test filename matches are candidates only. The output is ignored, regenerated rather than maintained by hand, and independent of the six selected build tasks. A source change that cannot be parsed leaves the previous valid index in place. The integrated CI retains this tree as an independent context artifact. Original Markdown is not copied. The explicit context target runs only the generator and retains context and run evidence; it does not select software or HTML tasks. Trusted MAIN writes parentless `doc/main` and `doc/dev` snapshots; HTML remains in the existing website path. Each CI attempt publishes one independent `runs/<run-id>-<attempt>` ref; it never appends to a shared run tree. [partial CR-042] Trusted MAIN promotion and live verification remain open. The authored documentation belongs only in source `docs/`. See [operations](operations.md#local-engineering-context) for the read path and [verification](verification.md) for the checks.
+The independent `context` command uses `reporting.context` to scan the actual Git working tree without importing project code. It generates YAML per-directory catalogs and per-file records from source-owned docstrings and Markdown, with explicit forward/reverse relationships and requirement-ID lookup where declared. Test filename matches are candidates only. The output is ignored, regenerated rather than maintained by hand, and independent of the six selected build tasks. A source change that cannot be parsed leaves the previous valid index in place. The integrated CI retains this tree as an independent context artifact. Original Markdown is not copied. The explicit context target runs only the generator and retains context and run evidence; it does not select software or HTML tasks. Trusted MAIN writes parentless `doc/main` and `doc/dev` snapshots; HTML remains in the existing website path. Each CI attempt publishes one independent `runs/<run-id>-<attempt>` ref; it never appends to a shared run tree. [partial CR-042] Trusted MAIN promotion and live verification remain open. The CI tool owns `ci/docs/`; consumer documentation belongs under root `docs/`. See [operations](operations.md#local-engineering-context) for the read path and [verification](verification.md) for the checks.
 
 ### Hosted boundary
 
@@ -90,6 +91,6 @@ The independent `context` command uses `reporting.context` to scan the actual Gi
 
 - Keep Python selection and execution as the single local/hosted path, with GitHub responsible for events and runner permissions; see [target design](history/target-publication-design.md).
 - Keep navigation separate from HTML; see [CR 041](history/independent-context-design.md).
-- Use root source docs and independent run-attempt storage; see [CR 042](history/042-storage-and-docs.md).
+- Use independent run-attempt storage; source documentation is separated by product in CR 044; see [CR 042](history/042-storage-and-docs.md).
 - If a PR-specific `job.yml` is introduced, it must select actual work rather than duplicate permanent policy. Its contract requires a separate CR.
 - CAD task execution [not-built]: outside current experiment.
