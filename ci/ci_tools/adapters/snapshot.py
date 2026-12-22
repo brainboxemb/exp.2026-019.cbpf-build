@@ -16,7 +16,7 @@ from collections.abc import Callable
 from pathlib import Path, PurePosixPath
 from tempfile import TemporaryDirectory
 
-from ..planning.storage import is_generated_branch, is_run_branch
+from ..planning.storage import is_build_branch
 
 
 def _git(root: Path, *args: str) -> str:
@@ -86,7 +86,7 @@ def update_snapshot(remote: str, branch: str,
     runs after staging, immediately before the leased ref update. The optional
     export uses the staged tree, avoiding a second checkout. No deployment.
     """
-    if not is_generated_branch(branch) or branch == "run":
+    if not is_build_branch(branch) and branch not in ("gh-pages", "doc/main", "doc/dev"):
         raise ValueError(f"Not a generated branch: {branch}")
     ref = f"refs/heads/{branch}"
     with TemporaryDirectory(prefix="ci-snapshot-") as directory:
@@ -97,7 +97,7 @@ def update_snapshot(remote: str, branch: str,
         mutate(root)
         _git(root, "add", "--force", "--all", "--", ".")
         tree = _git(root, "write-tree")
-        unchanged = is_run_branch(branch) and expected and tree == _git(root, "rev-parse", "HEAD^{tree}")
+        unchanged = is_build_branch(branch) and expected and tree == _git(root, "rev-parse", "HEAD^{tree}")
         if export_to is not None:
             # Export before pushing; a failed export must not mutate the ref.
             _export(root, export_to)

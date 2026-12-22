@@ -1,7 +1,7 @@
 component: cleanup
 requirements:
   - id: cleanup-01
-    text: On explicit cleanup, delete a verified generated build/pr-N snapshot only when PR N is closed and the ref is neither protected, default nor used by an open PR. Use the inspected SHA. Keep build/main, build/dev and migration backups. Retired run refs may be removed only with verified legacy record identity and retention or a separate reviewed migration.
+    text: On explicit cleanup, delete a verified generated build/pr-N snapshot only when PR N is closed and the ref is neither protected, default nor used by an open PR. Use the inspected SHA. Keep build/main, build/dev and migration backups. Retired runs/N-A refs may be removed after the target-storage cutover when the exact parentless commit and native record identity are verified. Preserve the legacy shared run ref until explicitly reviewed.
     parent: sys-02
 
   - id: cleanup-02

@@ -55,6 +55,8 @@ Use the current completion listener and explicit recovery of an exact run/attemp
 
 - Updated current use case, requirements, architecture and operations to define complete replacement with one parentless commit, no scheduled history collection, and exact target recovery.
 
+- Owner requested cleanup of all retired run branches. Remove independently verified legacy attempt refs on explicit cleanup after activating and checking target storage; retain the shared historical backup until separately reviewed. No source refs or Actions artifacts are affected.
+
 ## Report
 
 Design staged. Implementation and verification pending.

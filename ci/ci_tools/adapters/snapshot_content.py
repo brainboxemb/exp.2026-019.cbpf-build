@@ -135,63 +135,46 @@ def remove_preview(root: Path, pr: int) -> bool:
     return True
 
 
-def apply_build(root: Path, staged: Path, request: Publication) -> None:
-    """Keep only verified reusable products and documentation for MAIN/DEV.
+def apply_build_output(root: Path, source: Path, record: dict) -> None:
+    """Replace the entire target with one attempt; refuse older or mixed output.
 
-    The prepared website is already validated. Copy canonical product names
-    and hashes from that isolated directory; do not download artifacts twice.
+    Implements hosted-publication-01.
     """
-    if request.environment not in ("main", "dev") or request.profile != "full":
-        raise ValueError("Only complete permanent output belongs in build")
-    manifest = _assert_public(staged, request)
-    destination = _directory(root, request.environment)
-    if destination.exists():
-        if _current_order(_read_json(destination / "manifest.json")) > _current_order(manifest):
-            raise ValueError("Cannot replace a newer build")
-        shutil.rmtree(destination)
-    destination.mkdir(parents=True)
-    files = {}
-    for group, canonical in (("downloads", "products"), ("documentation", "documentation")):
-        source = staged / group
-        if not source.is_dir():
-            raise ValueError("Missing reusable output")
-        for path in sorted(source.rglob("*")):
-            if path.is_file():
-                relative = path.relative_to(source)
-                name = (Path(canonical) / relative).as_posix()
-                expected = manifest["files"].get((Path(group) / relative).as_posix())
-                target = destination / name
-                target.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(path, target)
-                if expected is None or fingerprint(target) != expected:
-                    raise ValueError("Reusable output checksum mismatch")
-                files[name] = expected
-    expected_names = {name.replace("downloads/", "products/", 1) if name.startswith("downloads/")
-                      else name for name in manifest["files"]}
-    if set(files) != expected_names:
-        raise ValueError("Incomplete reusable output")
-    _write_json(destination / "manifest.json", {**manifest, "files": files})
+    from ..planning.storage import is_build_branch
 
-
-def apply_run_attempt(root: Path, record: dict) -> None:
-    """Write exactly one compact native attempt, refusing a different identity."""
-    from ..planning.storage import run_branch
-
-    run_branch(record["run_id"], record["attempt"])
-    timestamp(record["updated_at"])
-    entries = [p for p in root.iterdir() if p.name != ".git"]
-    target = root / "record.json"
-    if entries:
-        if entries != [target]:
-            raise ValueError("Unexpected run attempt snapshot entries")
-        previous = _read_json(target)
-        identity = ("repository", "run_id", "attempt", "run_number", "head_sha", "conclusion")
-        if any(previous.get(key) != record.get(key) for key in identity):
-            raise ValueError("Run attempt snapshot identity mismatch")
-        if previous.get("build") is not None and record.get("build") is None:
-            # Missing/invalid evidence on recovery must not erase verified results.
-            record = {**record, "build": previous["build"], "build_evidence": "verified"}
-    _write_json(target, record)
+    if not is_build_branch(record["target"]):
+        raise ValueError("Invalid build target")
+    _current_order(record)
+    previous = root / "record.json"
+    if previous.exists():
+        old = _read_json(previous)
+        if any(old.get(k) != record[k] for k in ("repository", "target")):
+            raise ValueError("Build target identity mismatch")
+        if _current_order(old) > _current_order(record):
+            raise ValueError("Cannot replace a newer snapshot")
+        if _current_order(old) == _current_order(record):
+            if any(old.get(k) != record[k] for k in ("run_id", "head_sha", "conclusion")):
+                raise ValueError("Build attempt identity mismatch")
+            if old.get("output_evidence") == "verified" and record["output_evidence"] != "verified":
+                raise ValueError("Cannot erase verified output with incomplete recovery")
+    for path in root.iterdir():
+        if path.name == ".git":
+            continue
+        if path.is_dir() and not path.is_symlink():
+            shutil.rmtree(path)
+        else:
+            path.unlink()
+    for path in sorted(source.rglob("*")):
+        name = path.relative_to(source).as_posix()
+        if path.is_symlink() or any(p.casefold() == ".git" for p in path.relative_to(source).parts):
+            raise ValueError("Unsafe build output")
+        if path.is_file():
+            if name == "record.json":
+                raise ValueError("Reserved build record path")
+            target = root / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(path, target)
+    _write_json(root / "record.json", record)
 
 
 def apply_context(root: Path, source: Path, *, repository: str, branch: str,

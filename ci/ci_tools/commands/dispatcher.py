@@ -21,7 +21,7 @@ from .request import Request, authorize, parse
 from ..adapters.cleanup import inspect, delete_branch
 from ..adapters.github import gh_json, merge_pr
 from ..adapters.release import release
-from ..adapters.run_history import record_attempt, sync_recent
+from ..adapters.hosted_publication import process_run
 from ..reporting.hosted import collect
 from ..reporting.recorder import RunRecorder
 from ..reporting.layout import output_directory
@@ -43,11 +43,9 @@ def execute_request(repository: str, request: Request, recorder: RunRecorder) ->
     Implements commands-04.
     """
     action, args = request.action, request.args
-    if action == "run":
+    if action == "build":
         subprocess.run(["gh", "auth", "setup-git"], check=True, capture_output=True)
-        if args[0] == "sync":
-            return sync_recent(repository)
-        return record_attempt(repository, int(args[1]), int(args[2]))
+        return process_run(repository, int(args[1]), int(args[2]), recorder.output / "storage", store_only=True)
     if action == "timing":
         return collect(repository, int(args[0]), int(args[1]))
     if action == "cleanup":
