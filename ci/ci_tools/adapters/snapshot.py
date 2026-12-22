@@ -16,7 +16,7 @@ from collections.abc import Callable
 from pathlib import Path, PurePosixPath
 from tempfile import TemporaryDirectory
 
-from ..planning.storage import is_generated_branch
+from ..planning.storage import is_generated_branch, is_run_branch
 
 
 def _git(root: Path, *args: str) -> str:
@@ -97,6 +97,8 @@ def update_snapshot(remote: str, branch: str,
         mutate(root)
         _git(root, "add", "--force", "--all", "--", ".")
         tree = _git(root, "write-tree")
+        if is_run_branch(branch) and expected and tree == _git(root, "rev-parse", "HEAD^{tree}"):
+            return expected
         commit = _git(root, "commit-tree", tree, "-m", f"Update {branch} snapshot")
         if export_to is not None:
             # Export before pushing; a failed export must not mutate the ref.

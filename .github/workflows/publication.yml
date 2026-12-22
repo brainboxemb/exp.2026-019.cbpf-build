@@ -4,16 +4,18 @@
 # purpose: Store verified retained output and deploy eligible Pages snapshots.
 # context: ci/docs/architecture/publication.md
 # ---
-# Trigger: completed CI run or explicit owner publication/redeploy request.
+# Trigger: completed CI run, scheduled run-record reconciliation or owner publication/redeploy.
 # Input: exact run/attempt or existing Pages snapshot; never producer source.
 # Output: verified storage refs, publication.json and optional Pages deployment.
-# Trust: MAIN code only; separate storage and deployment permissions.
+# Trust: stable MAIN listener; explicitly activated commands source, never producer code.
 name: Publication
 
 on:
   workflow_run:
     workflows: [CI]
     types: [completed]
+  schedule:
+    - cron: '17,47 * * * *'
   workflow_dispatch:
     inputs:
       operation:
@@ -44,7 +46,8 @@ jobs:
     name: Store verified output
     if: >-
       github.ref == 'refs/heads/main' &&
-      ((github.event_name == 'workflow_run' &&
+      (github.event_name == 'schedule' ||
+       (github.event_name == 'workflow_run' &&
         github.event.workflow_run.head_repository.full_name == github.repository) ||
        (github.event_name == 'workflow_dispatch' &&
         github.actor_id == format('{0}', github.event.repository.owner.id)))
@@ -59,12 +62,16 @@ jobs:
     outputs:
       pages_ready: ${{ steps.store.outputs.pages_ready }}
     steps:
-      # The triggering MAIN SHA is trusted; no producer source checkout.
+      # Resolve the fixed trusted implementation once; never check out producer source.
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }}
+          ref: refs/heads/commands
           fetch-depth: 1
           persist-credentials: false
+      - name: Record active publisher revision
+        run: |
+          revision=$(git rev-parse HEAD)
+          echo "PUBLICATION_REVISION=$revision" >> "$GITHUB_ENV"
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'

@@ -24,11 +24,10 @@ from .artifact_download import download_group
 from .github import gh_json
 from .publication import stage_publication, read_evidence
 from .publication_source import verify_source
-from .run_history import build_record, read_run
+from .run_history import read_attempt_evidence, read_run, sync_recent
 from .snapshot import export_pages, update_snapshot
 from .snapshot_content import apply_build, apply_context, apply_pages, apply_run_attempt
 from ..planning.publication import Publication
-from ..planning.run_record import native_record
 from ..planning.storage import run_branch
 
 
@@ -73,7 +72,7 @@ def process_run(repository: str, run: int, attempt: int, output: Path, *,
     output.mkdir(parents=True, exist_ok=False)
     report = {"repository": repository, "run_id": run, "attempt": attempt,
               "artifacts": [], "snapshots": {}, "pages_state": "not requested",
-              "status": "failed"}
+              "status": "failed", "publisher_revision": os.getenv("PUBLICATION_REVISION")}
     start = perf_counter()
     remote = f"https://github.com/{repository}.git"
 
@@ -87,12 +86,13 @@ def process_run(repository: str, run: int, attempt: int, output: Path, *,
         with TemporaryDirectory() as directory:
             source = Path(directory) / "source"
             source.mkdir()
-            transfer = download_group(repository, run, attempt, "report", source, required=False)
+            transfer, record, evidence_error = read_attempt_evidence(source, producer, repository)
             if transfer is not None:
                 report["artifacts"].append(transfer)
-            build = build_record(source, producer, repository) if transfer else None
-            record = native_record(producer, repository, build)
             update(run_branch(run, attempt), lambda root: apply_run_attempt(root, record))
+            if evidence_error is not None:
+                raise ValueError(evidence_error)
+            build = record["build"]
             metadata = read_evidence(source)[2] if build is not None else {}
             request = select_publication(producer, metadata, explicit=explicit)
             context_ready = (
@@ -193,12 +193,17 @@ def hosted_cli(argv: list[str]) -> int:
     repository = event["repository"]["full_name"]
     kind = os.environ["GITHUB_EVENT_NAME"]
     if os.environ["GITHUB_REF"] != "refs/heads/main":
-        raise ValueError("Publisher must execute trusted MAIN")
+        raise ValueError("Publisher must execute the trusted MAIN listener")
     if kind == "workflow_run":
         producer = event["workflow_run"]
         if event["action"] != "completed" or producer["head_repository"]["full_name"] != repository:
             raise ValueError("Expected completed same-repository CI event")
         report = process_run(repository, producer["id"], producer["run_attempt"], args.output)
+    elif kind == "schedule":
+        args.output.mkdir(parents=True, exist_ok=False)
+        report = sync_recent(repository)
+        report["publisher_revision"] = os.getenv("PUBLICATION_REVISION")
+        (args.output / "publication.json").write_text(json.dumps(report, indent=2) + "\\n", encoding="utf-8")
     elif kind == "workflow_dispatch":
         if event["sender"]["id"] != event["repository"]["owner"]["id"]:
             raise ValueError("Only owner may request publication")
@@ -221,6 +226,9 @@ def hosted_cli(argv: list[str]) -> int:
         with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as file:
             file.write("## Publication storage result\n\n")
             file.write(f"Status: {report['status']} — Pages: {report['pages_state']}\n\n")
+            file.write(f"Publisher revision: {os.getenv('PUBLICATION_REVISION', 'unavailable')}\n\n")
+            if report.get("operation") == "sync":
+                file.write(f"Remaining unexamined candidates: {report['remaining']}\n\n")
             for name, result in report["snapshots"].items():
                 file.write(f"- {name}: `{result['sha']}`\n")
             for artifact in report["artifacts"]:

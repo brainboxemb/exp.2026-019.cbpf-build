@@ -188,6 +188,9 @@ def apply_run_attempt(root: Path, record: dict) -> None:
         identity = ("repository", "run_id", "attempt", "run_number", "head_sha", "conclusion")
         if any(previous.get(key) != record.get(key) for key in identity):
             raise ValueError("Run attempt snapshot identity mismatch")
+        if previous.get("build") is not None and record.get("build") is None:
+            # Missing/invalid evidence on recovery must not erase verified results.
+            record = {**record, "build": previous["build"], "build_evidence": "verified"}
     _write_json(target, record)
 
 

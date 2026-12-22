@@ -97,7 +97,8 @@ def compact_job(evidence: dict) -> dict:
             "tests": counts}
 
 
-def native_record(producer: dict, repository: str, build: dict | None = None) -> dict:
+def native_record(producer: dict, repository: str, build: dict | None = None, *,
+                  evidence_invalid: bool = False) -> dict:
     """Record a completed attempt independently of whether it passed.
 
     Native status remains authoritative. Missing build data is represented by
@@ -113,6 +114,11 @@ def native_record(producer: dict, repository: str, build: dict | None = None) ->
         raise ValueError("Invalid attempt identity")
     if not re.fullmatch(r"[0-9a-f]{40}", producer["head_sha"]):
         raise ValueError("Invalid source SHA")
+    if evidence_invalid and build is not None:
+        raise ValueError("Invalid evidence cannot supply verified build results")
+    created = producer.get("created_at")
+    if created is not None:
+        timestamp(created)
     start = producer.get("run_started_at")
     end = timestamp(producer["updated_at"])
     if start is not None and end < timestamp(start):
@@ -124,5 +130,9 @@ def native_record(producer: dict, repository: str, build: dict | None = None) ->
     return {"schema_version": 1, "repository": repository, "run_id": producer["id"],
             "attempt": producer["run_attempt"], "run_number": producer["run_number"],
             "event": producer["event"], "head_sha": producer["head_sha"],
+            "head_branch": producer.get("head_branch"), "created_at": created,
+            "url": f"https://github.com/{repository}/actions/runs/{producer['id']}/attempts/{producer['run_attempt']}",
             "conclusion": conclusion, "run_started_at": start,
-            "updated_at": producer["updated_at"], "build": build}
+            "updated_at": producer["updated_at"],
+            "build_evidence": "invalid" if evidence_invalid else ("verified" if build is not None else "unavailable"),
+            "build": build}

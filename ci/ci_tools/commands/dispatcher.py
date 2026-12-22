@@ -21,6 +21,7 @@ from .request import Request, authorize, parse
 from ..adapters.cleanup import inspect, delete_branch
 from ..adapters.github import gh_json, merge_pr
 from ..adapters.release import release
+from ..adapters.run_history import record_attempt, sync_recent
 from ..reporting.hosted import collect
 from ..reporting.recorder import RunRecorder
 from ..reporting.layout import output_directory
@@ -37,8 +38,16 @@ def dispatch_job(repository: str, branch: str, revision: str, pr: int | None) ->
 
 
 def execute_request(repository: str, request: Request, recorder: RunRecorder) -> dict:
-    """Use a fixed mapping to existing functions; never execute request text."""
+    """Use a fixed mapping to existing functions; never execute request text.
+
+    Implements commands-04.
+    """
     action, args = request.action, request.args
+    if action == "run":
+        subprocess.run(["gh", "auth", "setup-git"], check=True, capture_output=True)
+        if args[0] == "sync":
+            return sync_recent(repository)
+        return record_attempt(repository, int(args[1]), int(args[2]))
     if action == "timing":
         return collect(repository, int(args[0]), int(args[1]))
     if action == "cleanup":
