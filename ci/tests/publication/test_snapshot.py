@@ -35,7 +35,7 @@ def put(root, path, text):
     file.write_text(text, encoding="utf-8")
 
 
-@pytest.mark.parametrize("branch", ["build", "runs/42-1", "gh-pages"])
+@pytest.mark.parametrize("branch", ["build/dev", "build/pr-42", "gh-pages"])
 def test_snapshot_replaces_history_and_preserves_other_paths(remote, branch):
     def initial(root):
         put(root, "main/index.html", "main")
@@ -60,15 +60,15 @@ def test_snapshot_replaces_history_and_preserves_other_paths(remote, branch):
 @pytest.mark.parametrize("existing", [True, False])
 def test_stale_writer_cannot_overwrite_new_snapshot(remote, existing):
     if existing:
-        update_snapshot(str(remote), "runs/42-1", lambda root: put(root, "value", "initial"))
+        update_snapshot(str(remote), "build/pr-42", lambda root: put(root, "value", "initial"))
 
     def stale(root):
-        update_snapshot(str(remote), "runs/42-1", lambda other: put(other, "value", "new"))
+        update_snapshot(str(remote), "build/pr-42", lambda other: put(other, "value", "new"))
         put(root, "value", "stale")
 
     with pytest.raises(subprocess.CalledProcessError):
-        update_snapshot(str(remote), "runs/42-1", stale)
-    assert git(remote, "show", "runs/42-1:value") == "new"
+        update_snapshot(str(remote), "build/pr-42", stale)
+    assert git(remote, "show", "build/pr-42:value") == "new"
 
 
 def test_failed_mutation_does_not_change_ref(remote):
@@ -83,7 +83,7 @@ def test_failed_mutation_does_not_change_ref(remote):
     assert git(remote, "rev-parse", "gh-pages") == first
 
 
-@pytest.mark.parametrize("branch", ["main", "dev", "run", "feature/test", "runs/invalid", "runs/0-1"])
+@pytest.mark.parametrize("branch", ["main", "dev", "run", "build", "build123", "runs/42-1", "feature/test", "build/pr-0"])
 def test_source_branches_cannot_be_updated(remote, branch):
     with pytest.raises(ValueError):
         update_snapshot(str(remote), branch, lambda root: None)

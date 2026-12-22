@@ -16,7 +16,6 @@ import json
 import re
 import subprocess
 from dataclasses import asdict
-from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from time import perf_counter
 from uuid import uuid4
@@ -25,7 +24,6 @@ from .github import gh_json
 from ..planning.cleanup import BranchDecision, cleanup_plan
 from ..reporting.recorder import RunRecorder
 from ..planning.storage import is_run_branch, run_branch
-from ..planning.run_record import timestamp
 
 
 def pages(endpoint: str) -> list[dict]:
@@ -63,13 +61,13 @@ def inspect(repository: str, *, target: tuple[str, str] | None = None) -> tuple[
     active = {ref["ref"] for p in pulls if p["state"] == "open"
               for ref in (p["head"], p["base"])
               if (ref.get("repo") or {}).get("full_name") == repository}
-    cutoff = datetime.now(timezone.utc) - timedelta(days=30)
-    return tuple(_run_retention(repository, d, cutoff)
-                 if is_run_branch(d.name) and d.name not in protected | active | {metadata["default_branch"]}
+    return tuple(_verify_generated(repository, d)
+                 if (is_run_branch(d.name) or d.reason == "closed PR build; verify snapshot")
+                 and d.name not in protected | active | {metadata["default_branch"]}
                  else d for d in decisions)
 
 
-def _run_retention(repository: str, decision: BranchDecision, cutoff: datetime) -> BranchDecision:
+def _verify_generated(repository: str, decision: BranchDecision) -> BranchDecision:
     # Read only this immutable observed revision; malformed or unavailable
     # evidence must never authorize deletion.
     try:
@@ -82,10 +80,13 @@ def _run_retention(repository: str, decision: BranchDecision, cutoff: datetime) 
         if payload["encoding"] != "base64":
             return decision
         record = json.loads(base64.b64decode(payload["content"]))
-        if (record["schema_version"] == 1 and record["repository"] == repository
-                and run_branch(record["run_id"], record["attempt"]) == decision.name
-                and timestamp(record["updated_at"]) < cutoff):
-            return BranchDecision(decision.name, decision.sha, True, "expired native run snapshot")
+        if record["schema_version"] != 1 or record["repository"] != repository:
+            return decision
+        if is_run_branch(decision.name):
+            if run_branch(record["run_id"], record["attempt"]) == decision.name:
+                return BranchDecision(decision.name, decision.sha, True, "retired native run snapshot")
+        elif record.get("target") == decision.name and decision.reason == "closed PR build; verify snapshot":
+            return BranchDecision(decision.name, decision.sha, True, "closed PR build snapshot", decision.merged_pr)
     except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError):
         pass
     return decision

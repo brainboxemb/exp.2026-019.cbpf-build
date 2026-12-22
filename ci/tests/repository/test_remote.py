@@ -34,7 +34,7 @@ def event(body, *, user_id=42, user_type="User", action="created"):
     f"/ci cleanup branch feature/a {REV} preview",
     f"/ci cleanup branch feature/a {REV} apply",
     f"/ci job pr 1 {REV}", f"/ci job dev {REV}",
-    f"/ci job main {REV}", "/ci timing 42 1", "/ci run record 42 1", "/ci run sync",
+    f"/ci job main {REV}", "/ci timing 42 1", "/ci build store 42 1",
     f"/ci merge 1 {REV} preview", f"/ci merge 1 {REV} apply",
     f"/ci release prepare 42 1 {REV} v0.1.0",
     f"/ci release draft 42 1 {REV} v0.1.0",
@@ -45,7 +45,7 @@ def test_valid_commands(body):
 
 @pytest.mark.parametrize("body", [
     "/ci shell ls", "/ci cleanup apply; rm", "/ci build feature/x all",
-    "/ci run record 0 1", "/ci run record 42 -1", "/ci run sync extra", "/ci run record 42 1 apply",
+    "/ci build store 0 1", "/ci build store 42 -1", "/ci run sync", "/ci build store 42 1 apply",
     f"/ci cleanup branch feature/a {REV} apply extra",
     "/ci cleanup branch feature/a short apply",
     f"/ci cleanup branch --flag {REV} apply",
@@ -216,20 +216,13 @@ def test_targeted_cleanup_refusal_is_failure(tmp_path):
     delete.assert_not_called()
 
 
-@pytest.mark.parametrize("body,expected", [("/ci run record 42 1", "record"), ("/ci run sync", "sync")])
-def test_run_recovery_dispatches_only_requested_operation(tmp_path, body, expected):
-    """commands-04: Record recovery invokes only the selected run-history operation."""
-    with patch("ci.ci_tools.commands.dispatcher.record_attempt", return_value={"status": "success"}) as record, \
-         patch("ci.ci_tools.commands.dispatcher.sync_recent", return_value={"status": "success"}) as sync, \
+def test_build_recovery_dispatches_only_storage(tmp_path):
+    """commands-04: Exact recovery does not start a build or website publication."""
+    with patch("ci.ci_tools.commands.dispatcher.process_run", return_value={"status": "success"}) as store, \
          patch("ci.ci_tools.commands.dispatcher.dispatch_job") as dispatch, \
          patch("ci.ci_tools.commands.dispatcher.subprocess.run") as run:
-        result = execute_request(REPO, parse(body), RunRecorder(tmp_path / "run"))
+        result = execute_request(REPO, parse("/ci build store 42 1"), RunRecorder(tmp_path / "run"))
     assert result["status"] == "success"
     dispatch.assert_not_called()
+    store.assert_called_once_with(REPO, 42, 1, tmp_path / "run/storage", store_only=True)
     run.assert_called_once_with(["gh", "auth", "setup-git"], check=True, capture_output=True)
-    if expected == "record":
-        record.assert_called_once_with(REPO, 42, 1)
-        sync.assert_not_called()
-    else:
-        sync.assert_called_once_with(REPO)
-        record.assert_not_called()
