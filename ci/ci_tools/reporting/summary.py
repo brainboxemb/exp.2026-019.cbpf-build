@@ -126,6 +126,13 @@ def command_summary(output: Path) -> list[str]:
                   for key in ("status", "tag", "revision", "run_id", "artifact", "release_url")]),
                   table(("Wheel", "Bytes", "SHA-256"), [(name, info["size"], info["sha256"])
                   for name, info in result.get("wheels", {}).items()])]
+    elif action == "run":
+        entries = result.get("records", [result] if result else [])
+        lines += ["### Run records", table(("Branch", "Result", "Conclusion", "Evidence", "SHA"), [
+            (r.get("branch"), r.get("status"), r.get("conclusion"), r.get("observed_evidence"), r.get("sha"))
+            for r in entries])]
+        if "remaining" in result:
+            lines.append(f"Remaining unexamined candidates: {result['remaining']}")
     elif action == "timing":
         lines += ["### Observed job durations", table(("Job", "Result", "Duration"),
                   [(job["name"], job.get("conclusion"), duration(job.get("duration_s")))

@@ -24,11 +24,10 @@ from .artifact_download import download_group
 from .github import gh_json
 from .publication import stage_publication, read_evidence
 from .publication_source import verify_source
-from .run_history import build_record, read_run
+from .run_history import read_attempt_evidence, read_run, sync_recent, write_run_record
 from .snapshot import export_pages, update_snapshot
-from .snapshot_content import apply_build, apply_context, apply_pages, apply_run_attempt
+from .snapshot_content import apply_build, apply_context, apply_pages
 from ..planning.publication import Publication
-from ..planning.run_record import native_record
 from ..planning.storage import run_branch
 
 
@@ -73,7 +72,7 @@ def process_run(repository: str, run: int, attempt: int, output: Path, *,
     output.mkdir(parents=True, exist_ok=False)
     report = {"repository": repository, "run_id": run, "attempt": attempt,
               "artifacts": [], "snapshots": {}, "pages_state": "not requested",
-              "status": "failed"}
+              "status": "failed", "publisher_revision": os.getenv("PUBLICATION_REVISION")}
     start = perf_counter()
     remote = f"https://github.com/{repository}.git"
 
@@ -87,12 +86,15 @@ def process_run(repository: str, run: int, attempt: int, output: Path, *,
         with TemporaryDirectory() as directory:
             source = Path(directory) / "source"
             source.mkdir()
-            transfer = download_group(repository, run, attempt, "report", source, required=False)
+            transfer, record, evidence_error = read_attempt_evidence(source, producer, repository)
             if transfer is not None:
                 report["artifacts"].append(transfer)
-            build = build_record(source, producer, repository) if transfer else None
-            record = native_record(producer, repository, build)
-            update(run_branch(run, attempt), lambda root: apply_run_attempt(root, record))
+            begin = perf_counter()
+            sha = write_run_record(repository, record)
+            report["snapshots"][run_branch(run, attempt)] = {"sha": sha, "duration_s": perf_counter() - begin}
+            if evidence_error is not None:
+                raise ValueError(evidence_error)
+            build = record["build"]
             metadata = read_evidence(source)[2] if build is not None else {}
             request = select_publication(producer, metadata, explicit=explicit)
             context_ready = (
@@ -184,8 +186,19 @@ def redeploy(repository: str, output: Path) -> dict:
     return report
 
 
+def _sync_output(repository: str, output: Path) -> dict:
+    output.mkdir(parents=True, exist_ok=False)
+    report = sync_recent(repository)
+    report["publisher_revision"] = os.getenv("PUBLICATION_REVISION")
+    (output / "publication.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    return report
+
+
 def hosted_cli(argv: list[str]) -> int:
-    """Consume only trusted native event identities; no shell or build input."""
+    """Consume only trusted native event identities; no shell or build input.
+
+    Implements hosted-publication-03.
+    """
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n---\n", 1)[0])
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
@@ -193,18 +206,22 @@ def hosted_cli(argv: list[str]) -> int:
     repository = event["repository"]["full_name"]
     kind = os.environ["GITHUB_EVENT_NAME"]
     if os.environ["GITHUB_REF"] != "refs/heads/main":
-        raise ValueError("Publisher must execute trusted MAIN")
+        raise ValueError("Publisher must execute the trusted MAIN listener")
     if kind == "workflow_run":
         producer = event["workflow_run"]
         if event["action"] != "completed" or producer["head_repository"]["full_name"] != repository:
             raise ValueError("Expected completed same-repository CI event")
         report = process_run(repository, producer["id"], producer["run_attempt"], args.output)
+    elif kind == "schedule":
+        report = _sync_output(repository, args.output)
     elif kind == "workflow_dispatch":
         if event["sender"]["id"] != event["repository"]["owner"]["id"]:
             raise ValueError("Only owner may request publication")
         inputs = event["inputs"]
         if inputs["operation"] == "redeploy":
             report = redeploy(repository, args.output)
+        elif inputs["operation"] == "sync":
+            report = _sync_output(repository, args.output)
         elif inputs["operation"] == "publish":
             report = process_run(repository, int(inputs["run"]), int(inputs["attempt"]),
                                  args.output, explicit=True)
@@ -221,6 +238,9 @@ def hosted_cli(argv: list[str]) -> int:
         with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as file:
             file.write("## Publication storage result\n\n")
             file.write(f"Status: {report['status']} — Pages: {report['pages_state']}\n\n")
+            file.write(f"Publisher revision: {os.getenv('PUBLICATION_REVISION', 'unavailable')}\n\n")
+            if report.get("operation") == "sync":
+                file.write(f"Remaining unexamined candidates: {report['remaining']}\n\n")
             for name, result in report["snapshots"].items():
                 file.write(f"- {name}: `{result['sha']}`\n")
             for artifact in report["artifacts"]:

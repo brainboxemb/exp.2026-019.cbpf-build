@@ -2,8 +2,15 @@ component: hosted-publication
 requirements:
   - id: hosted-publication-01
     text: |-
-      For each completed CI attempt, create a separate branch named runs/<run-id>-<attempt>. The branch must contain one record.json file in a commit without parents. Do not fetch or change other run branches.
+      For each completed CI attempt, create a separate branch named runs/<run-id>-<attempt>. The branch must contain one record.json file in a commit without parents. Do not fetch or change other run branches. Preserve verified build evidence if a later read cannot obtain it.
     parent: sys-02
-    status: partial
-    cr: CR-042
-    note: "Local Git and publisher tests pass; live trusted MAIN publication pending."
+  - id: hosted-publication-02
+    text: |-
+      Reconcile missing records for CI runs created in the last 30 days, including completed earlier attempts of a retried run. Skip existing refs, incomplete attempts, external runs and attempts completed more than 30 days ago. Limit one reconciliation to 20 new records and report remaining work. An explicit recovery selects one exact completed same-repository CI attempt. Neither recovery operation downloads product or documentation artifacts or runs a build.
+    parent: sys-21
+  - id: hosted-publication-03
+    text: The trusted default-branch publication workflow must execute the explicitly activated commands revision, record that revision, and schedule run-only reconciliation every 30 minutes as a fallback for missed completion events.
+    parent: sys-21
+  - id: hosted-publication-04
+    text: If the native CI attempt is complete but the report is missing or invalid, retain the native result with build evidence marked unavailable or invalid; never report unverified test results or publish products from invalid evidence.
+    parent: sys-02

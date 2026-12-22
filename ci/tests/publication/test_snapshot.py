@@ -83,7 +83,7 @@ def test_failed_mutation_does_not_change_ref(remote):
     assert git(remote, "rev-parse", "gh-pages") == first
 
 
-@pytest.mark.parametrize("branch", ["main", "dev", "feature/test", "runs/invalid", "runs/0-1"])
+@pytest.mark.parametrize("branch", ["main", "dev", "run", "feature/test", "runs/invalid", "runs/0-1"])
 def test_source_branches_cannot_be_updated(remote, branch):
     with pytest.raises(ValueError):
         update_snapshot(str(remote), branch, lambda root: None)

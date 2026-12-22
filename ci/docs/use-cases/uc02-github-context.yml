@@ -27,3 +27,15 @@ use_cases:
       - The system returns observed invocation, job and step durations and the source revision.
     alternatives:
       - "Incomplete run or missing timestamp: report unavailable timing rather than an invented duration."
+
+  - id: uc02-04
+    title: Retrieve the record of a completed CI attempt
+    actor: Repository owner
+    steps:
+      - CI completes a run or retry, successfully or unsuccessfully.
+      - The trusted publisher stores that attempt on its own run branch.
+      - The owner reads the exact record without checking out other history or downloading raw artifacts.
+      - A missed record can be recovered independently of build or website publication.
+    alternatives:
+      - "Missing or invalid job report: retain the native outcome and mark build evidence unavailable or invalid."
+      - "A completed attempt was missed: scheduled reconciliation or an explicit owner request stores it without rebuilding."

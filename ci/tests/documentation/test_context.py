@@ -319,6 +319,9 @@ def test_current_use_case_navigation(checkout):
     assert [case["id"] for case in group["use_cases"]] == [
         "uc01-01", "uc01-02", "uc01-03", "uc01-04"]
     assert group["use_cases"][1]["system_requirements"] == ["sys-05"]
+    github = read(root, "tree/ci/docs/use-cases/uc02-github-context.yml.yml")["use_cases"]
+    assert github[-1]["id"] == "uc02-04"
+    assert github[-1]["system_requirements"] == ["sys-02", "sys-21"]
     manual = read(root, "tree/ci/docs/use-cases/uc03-manual-flows.yml.yml")["use_cases"]
     assert [case["id"] for case in manual] == ["uc03-01", "uc03-02", "uc03-03", "uc03-04", "uc03-05"]
     assert manual[1]["system_requirements"] == ["sys-16", "sys-17"]

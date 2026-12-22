@@ -4,22 +4,24 @@
 # purpose: Store verified retained output and deploy eligible Pages snapshots.
 # context: ci/docs/architecture/publication.md
 # ---
-# Trigger: completed CI run or explicit owner publication/redeploy request.
-# Input: exact run/attempt or existing Pages snapshot; never producer source.
+# Trigger: completed CI run, scheduled run-record reconciliation or owner publication/redeploy.
+# Input: exact run/attempt, recent run inventory or existing Pages snapshot; never producer source.
 # Output: verified storage refs, publication.json and optional Pages deployment.
-# Trust: MAIN code only; separate storage and deployment permissions.
+# Trust: stable MAIN listener; explicitly activated commands source, never producer code.
 name: Publication
 
 on:
   workflow_run:
     workflows: [CI]
     types: [completed]
+  schedule:
+    - cron: '17,47 * * * *'
   workflow_dispatch:
     inputs:
       operation:
-        description: Publish a retained run, or redeploy the existing Pages snapshot
+        description: Publish a retained run, reconcile run records, or redeploy Pages
         type: choice
-        options: [publish, redeploy]
+        options: [publish, sync, redeploy]
         default: publish
       run:
         description: Exact producer run ID (publish only)
@@ -30,10 +32,10 @@ on:
         type: string
         default: '1'
 
-# All generated branch writes and Pages deployment share one native lock.
-# A replaced pending request can be recovered explicitly from its run.
+# Product publication/Pages and run-only reconciliation have separate locks.
+# Run ref leases protect a collision with explicit recovery or completion events.
 concurrency:
-  group: generated-publication
+  group: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.operation == 'sync')) && 'run-record-reconciliation' || 'generated-publication' }}
   cancel-in-progress: false
 
 permissions:
@@ -44,7 +46,8 @@ jobs:
     name: Store verified output
     if: >-
       github.ref == 'refs/heads/main' &&
-      ((github.event_name == 'workflow_run' &&
+      (github.event_name == 'schedule' ||
+       (github.event_name == 'workflow_run' &&
         github.event.workflow_run.head_repository.full_name == github.repository) ||
        (github.event_name == 'workflow_dispatch' &&
         github.actor_id == format('{0}', github.event.repository.owner.id)))
@@ -59,16 +62,20 @@ jobs:
     outputs:
       pages_ready: ${{ steps.store.outputs.pages_ready }}
     steps:
-      # The triggering MAIN SHA is trusted; no producer source checkout.
+      # Resolve the fixed trusted implementation once; never check out producer source.
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }}
+          ref: refs/heads/commands
           fetch-depth: 1
           persist-credentials: false
+      - name: Record active publisher revision
+        run: |
+          revision=$(git rev-parse HEAD)
+          echo "PUBLICATION_REVISION=$revision" >> "$GITHUB_ENV"
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      # Use only the pinned configuration loader from trusted MAIN.
+      # Use only the pinned configuration loader from the trusted commands checkout.
       - name: Install trusted YAML loader
         run: python -m pip install -r ci/requirements-config.txt
       # No producer source or source-provided commands with the write token.

@@ -48,6 +48,9 @@ def parse(text: str) -> Request:
             and re.fullmatch(r"[0-9a-f]{40}", args[1]))
     ):
         pass
+    elif action == "run" and (args == ["sync"] or
+            (len(args) == 3 and args[0] == "record" and all(map(positive, args[1:])))):
+        pass
     elif action == "timing" and len(args) == 2 and all(map(positive, args)):
         pass
     elif action == "release" and len(args) == 5 and args[0] in ("prepare", "draft") and all(
