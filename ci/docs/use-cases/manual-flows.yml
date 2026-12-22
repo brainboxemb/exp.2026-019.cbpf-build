@@ -1,9 +1,0 @@
-group:
-  id: ucg-03
-  title: Manual end-to-end flows
-  purpose: Manually exercise selected complete CI tool workflows after local and GitHub-context tests.
-  scope: Explicit developer-controlled workflow sequences in a test context.
-  excludes: Routine automated unit and integration tests and automatic permanent publication.
-
-# Individual flows will be defined when their inputs, steps and expected results are agreed.
-use_cases: []

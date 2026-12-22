@@ -1,0 +1,37 @@
+group: Standalone CI tool development
+description: Develop and test the CI tool locally from Python source, without live GitHub or building the consumer project.
+use_cases:
+  - id: uc01-01
+    title: Run modified CI tool source directly
+    actor: CI tool developer
+    steps:
+      - The developer changes the source in a Python environment with the required dependencies.
+      - The developer invokes the function or command from the checkout.
+      - The changed Python code runs without building or installing a CI wheel.
+    alternatives:
+      - "Missing dependency: the developer receives an error identifying it."
+  - id: uc01-02
+    title: Run selected unit tests
+    actor: CI tool developer
+    steps:
+      - The developer selects a single test, parameter case, file or related test directory.
+      - The runner executes only the selected tests against local source.
+      - The developer receives the pass or fail results and diagnostics without packaging or contacting GitHub.
+  - id: uc01-03
+    title: Run selected integration tests
+    actor: CI tool developer
+    steps:
+      - The developer selects one test or scenario, or a related group of integration tests.
+      - The tests exercise cooperating components in a local test environment.
+      - The developer receives the selected results and diagnostics without building either package or requiring live GitHub.
+    alternatives:
+      - "Git or external process required: use a local test repository or process."
+  - id: uc01-04
+    title: Run the complete local CI tool test suite
+    actor: CI tool developer
+    steps:
+      - The developer requests all CI tool pytest tests and Behave scenarios.
+      - The runner executes both suites against local source.
+      - The developer receives the results without building or testing the actual consumer project.
+    alternatives:
+      - "Test failure: verification fails and the failed tests remain identifiable."

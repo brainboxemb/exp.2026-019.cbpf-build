@@ -4,7 +4,7 @@ EXP-019 is the repository-local Python CI tool. This repository owns its documen
 
 ## Task skills
 - [Software change](.claude/skills/software-change/SKILL.md) — behavior changes, defects and refactoring.
-- [Write use cases](.claude/skills/write-use-cases/SKILL.md) — external actor, input, flow and result.
+- [Write use cases](.claude/skills/write-use-cases/SKILL.md) — numbered functional groups, actor and observable steps.
 - [Write requirements](.claude/skills/write-requirements/SKILL.md) — system and module requirements in YAML.
 - [Write test](.claude/skills/write-test/SKILL.md) — behavioral tests.
 - [Write architecture](.claude/skills/write-architecture/SKILL.md) — architecture and inline exception labels.
@@ -16,6 +16,7 @@ EXP-019 is the repository-local Python CI tool. This repository owns its documen
 - Navigation without checkout: read `manifest.yml` and `catalog.yml` on `doc/dev` or `doc/main`. Check the exact source SHA. If absent or stale, read targeted source and docs directly. Locally run `python -m ci context`; open `build/context/catalog.yml`.
 - Change requests: next unused number in the owning product's docs/changes/ using the software-change template; never reuse existing numbers. For CI, use ci/docs/changes/. No separate approval for explicitly authorized work. Requirement IDs are product-local; use contracts/ci/ for CI in the generated index.
 - Root `build.yml` owns permanent build policy; workflows own triggers, runners and permissions. No unreviewed job.yml or second execution path.
+- Use-case IDs include the group number; system requirements link via parent. For this project this supersedes the older system-parent restriction in the generic write-requirements skill. Integration tests may name a use-case ID as described in the specification.
 
 ## Develop and test the CI tool
 
