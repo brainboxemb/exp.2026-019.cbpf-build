@@ -117,3 +117,34 @@ def test_consumer_docs_do_not_build_ci_site():
     target = load(CONFIG).targets["pr"]
     assert select(target, BuildRequest(Scope.CHANGED, ("docs/index.md",))).tasks == ()
     assert select(target, BuildRequest(Scope.CHANGED, ("ci/docs/index.md",))).tasks == DOCS_TASKS
+
+
+def test_ci_test_selects_only_source_suites():
+    """planning-targets-04: Test-only work never selects packaging, consumer work or HTML."""
+    target = load(CONFIG).targets["ci-test"]
+    assert select(target, BuildRequest(Scope.ALL)).tasks == (Task.CI_UNIT, Task.CI_BDD)
+
+
+@pytest.mark.parametrize("old,new", [
+    ("    build: ci-test\n    documentation: none", "    build: ci-test\n    documentation: full"),
+    ("    build: ci-test\n    documentation: none\n    publish: none",
+     "    build: ci-test\n    documentation: none\n    publish: report\n    environment: test"),
+    ("pull_request_dev: pr", "pull_request_dev: ci-test"),
+    ("push_dev: dev", "push_dev: ci-test"),
+])
+def test_ci_test_cannot_publish_or_replace_required_defaults(old, new):
+    """planning-targets-01: Reject test-only targets that publish or weaken required checks."""
+    with pytest.raises(ValueError):
+        load(CONFIG.replace(old, new, 1))
+
+
+def test_ci_test_resolves_without_publication(tmp_path):
+    """adapters-targets-03: Explicit hosted test-only selection records no publication intent."""
+    (tmp_path / "build.yml").write_text(CONFIG)
+    env = {"GITHUB_ACTIONS": "true", "GITHUB_EVENT_NAME": "workflow_dispatch",
+           "GITHUB_REF_NAME": "dev"}
+    _, selected, metadata = resolve(tmp_path, "revision", env, "ci-test")
+    assert selected.tasks == (Task.CI_UNIT, Task.CI_BDD)
+    assert metadata["publication_policy"] == "none"
+    assert metadata["publication_environment"] == ""
+    assert metadata["publication_state"] == "not requested"

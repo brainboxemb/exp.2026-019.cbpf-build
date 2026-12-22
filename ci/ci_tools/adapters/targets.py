@@ -32,6 +32,7 @@ def resolve(root: Path, revision: str, env: Mapping[str, str], name: str) -> tup
 
     Implements adapters-targets-01.
     Implements adapters-targets-02.
+    Implements adapters-targets-03.
     """
     candidate = load((root / "build.yml").read_text(encoding="utf-8"))
     comparison, evidence = select_request(root, revision, env)
