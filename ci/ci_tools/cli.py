@@ -78,7 +78,10 @@ def main() -> int:
 
 
 def build_main(argv: list[str]) -> int:
-    """Execute a selected build scope and retain its observed results."""
+    """Execute a selected build scope and retain its observed results.
+
+    Implements cli-01.
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     selection_group = parser.add_mutually_exclusive_group()
     selection_group.add_argument("--scope", choices=[*Scope, "auto"], default=Scope.ALL)

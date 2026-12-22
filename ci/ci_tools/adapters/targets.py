@@ -30,7 +30,8 @@ def resolve(root: Path, revision: str, env: Mapping[str, str], name: str) -> tup
     against the event before publication intent is recorded. No process runs
     other than the native Git comparison and base-policy read.
 
-    Contract: :need:`REQ_TARGET_RESOLUTION`.
+    Implements adapters-targets-01.
+    Implements adapters-targets-02.
     """
     candidate = load((root / "build.yml").read_text(encoding="utf-8"))
     comparison, evidence = select_request(root, revision, env)

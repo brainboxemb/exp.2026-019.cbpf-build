@@ -61,7 +61,7 @@ class Configuration:
 def load(text: str) -> Configuration:
     """Validate the complete small schema before any task execution.
 
-    Contract: :need:`REQ_TARGET_CONFIGURATION`.
+    Implements planning-targets-01.
     """
     try:
         data = yaml.load(text, Loader=UniqueLoader)
@@ -115,7 +115,8 @@ def load(text: str) -> Configuration:
 def select(target: Target, comparison: BuildRequest) -> BuildPlan:
     """Reuse the existing path policy; select documentation separately.
 
-    Contract: :need:`REQ_TARGET_SELECTION`.
+    Implements planning-targets-02.
+    Implements planning-targets-03.
     """
     if target.build == "affected":
         software = set(plan(comparison).tasks) - {Task.DOCS_BUILD}
