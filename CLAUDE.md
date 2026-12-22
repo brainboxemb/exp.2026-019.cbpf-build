@@ -44,5 +44,6 @@ python -m behave ci/features
 - Keep CI read-only. Privileged commands and publication execute trusted MAIN, never candidate code. Never evaluate user text as shell.
 - Preserve behavior, selected task evidence and existing regressions. Never change expectations just to get green. Keep independent packages and planning separate from I/O.
 - Follow the operating manual for cleanup, release provenance and remote commands. Do not silently rebuild or reuse a tag. Do not report queued or unrelated runs as success.
+- Every Python file has a module docstring with a short YAML header (kind, component, purpose and relevant context links), per documentation-spec.md section 3. Keep links to existing documents only. The documentation tests enforce this.
 - Use Google-style public docstrings, Implements <id>. for module contracts, requirement ID on the first test docstring line, and type hints. No new dependency without approval.
 - Measure before optimizing. No extra service or new tooling without a demonstrated need.
