@@ -1,6 +1,6 @@
 # Operating the repository
 
-This is the practical manual. The [architecture](architecture.md) explains the design, and the [verification specification](verification.md) describes the checks. Commands run from the repository root with Python 3.12.
+Run these commands from the repository root with Python 3.12 and Git. For design decisions, read [architecture](architecture.md).
 
 ## Local build
 
@@ -11,6 +11,7 @@ python -m pip install -r ci/requirements-config.txt
 python -m ci build ci --prepare
 python -m ci build library --prepare
 python -m ci build docs --prepare
+python -m ci build context --prepare
 ```
 
 The existing `--scope ci|library|docs|all` interface remains available, as does `--scope changed --changed PATH`. Use `--workers 1` for a sequential reference or `--workers 2` for parallel execution. A local invocation does not publish to GitHub. All invocation evidence is under `build/runs/`. Root `job.yml` is not implemented; do not create an unused configuration.
@@ -24,7 +25,7 @@ python -m pip install -r ci/requirements-config.txt
 python -m ci context
 ```
 
-Open `build/context/catalog.yml`, then the relevant directory catalog or the direct `tree/<source-path>.yml` record. A known requirement ID can be read directly at `contracts/<ID>.yml`. All paths in these records are relative to the generated context root or the source root as indicated by their field. `source` and `target` refer to source paths; `record`, `catalog` and page `path` refer to generated files. Use the actual source for changes; the index is navigation, not a second specification. Regenerate after edits or deletions. The manifest identifies the base commit and dirty state; a dirty tree is not evidence for the committed revision.
+Open `build/context/catalog.yml`, then the relevant directory catalog or the direct `tree/<source-path>.yml` record. A CI requirement ID can be read at `contracts/ci/<ID>.yml`; consumer requirements use `contracts/<ID>.yml`. All paths in these records are relative to the generated context root or the source root as indicated by their field. `source` and `target` refer to source paths; `record`, `catalog` and page `path` refer to generated files. Use the actual source for changes; the index is navigation, not a second specification. Regenerate after edits or deletions. The manifest identifies the base commit and dirty state; a dirty tree is not evidence for the committed revision.
 
 To index another Git working tree, invoke the same command from this tool's checkout with `--root PATH`. The output is that tree's `build/context/`. Ensure `build/` is ignored in that repository. The generated context is YAML. The command reports files scanned, output count, bytes and duration as a compact JSON summary, not the whole index. Git-tracked and nonignored untracked Python, Markdown and authored requirement YAML files are included; hidden paths and build/dist directories are excluded. Explicit YAML context links, supported MyST need/record_case relationships, MkDocs source directives and simple relative Markdown links are indexed. The requirement index separates `contracts/ci/` for the CI tool from `contracts/` for the consumer. Same-stem test candidates are not verified coverage. Unsupported syntax or absent relationships must not be treated as proof of no dependency.
 
@@ -41,7 +42,7 @@ Use GitHub pull requests as the development boundary. The same procedure applies
 | Step | GitHub website | Terminal / agent |
 | --- | --- | --- |
 | 1. Start | Open DEV and create a topic branch from it | `git switch dev && git pull --ff-only && git switch -c feature/example` |
-| 2. Implement | Edit the topic branch | Read AGENTS.md; modify only relevant files; add tests |
+| 2. Implement | Edit the topic branch | Read CLAUDE.md; modify the relevant files and tests |
 | 3. Test | Inspect candidate CI when available | `python -m ci --scope ci --prepare` or the appropriate scope |
 | 4. Open PR | Pull requests → New pull request; base DEV, compare topic | `gh pr create --base dev --head feature/example --title "Describe change" --body "Purpose, changes and tests"` |
 | 5. Verify | PR Checks → Build and test; inspect run logs and evidence artifact | `gh pr checks PR_NUMBER`; inspect actual run and artifact |
@@ -67,7 +68,7 @@ python -m ci merge PR_NUMBER --repo OWNER/REPO
 
 ### Agent operating contract
 
-Read AGENTS.md, the architecture and the applicable verification case first. Use the existing planner and native test tools. A behavior change requires a matching test and an update to its verification case. Preserve failed run evidence, fix the cause, and repeat only the necessary checks. Do not infer success from a queued run or a successful unrelated commit. Record the PR, head SHA, test counts and permanent branch run before reporting completion. Keep MAIN and DEV; never force-push them. Branch cleanup is a separate operation. A release must have a verified MAIN source and exact build provenance.
+Read CLAUDE.md and the relevant requirement and code. Use the existing planner and test tools. A behavior change requires a matching requirement and test. Read architecture when a change crosses module boundaries. Preserve failed run evidence, fix the cause, and repeat only the necessary checks. Do not infer success from a queued run or a successful unrelated commit. Record the PR, head SHA, test counts and permanent branch run before reporting completion. Keep MAIN and DEV; never force-push them. Branch cleanup is a separate operation. A release must have a verified MAIN source and exact build provenance.
 
 The merge command is the preferred terminal route. Website merges and connector merges must follow the same policy; the command is not server-side enforcement. Do not add a separate merge bot.
 
@@ -288,3 +289,36 @@ The command does not create tags or publish releases.
 No public release is created during ordinary CI. The release command is
 tested using mocked GitHub reads/writes and actual local wheel staging.
 
+
+## Run the tests
+
+Use the relevant target for a normal build and test. For a focused check after preparation:
+
+```bash
+python -m pytest -c ci/pyproject.toml ci/tests/planning/test_targets.py -q --tb=short
+python -m pytest -c ci/pyproject.toml ci/tests
+python -m behave ci/features
+python -m pytest tests
+```
+
+CI tests live in ci/tests/. They are grouped by responsibility. Behave scenarios in ci/features/build.feature exercise the planner and executor. The consumer tests live in tests/. Read the relevant test's docstring and assertions instead of a separate list of tests. Test names and requirement IDs can be found with git grep or the navigation index.
+
+Run the existing full build before promotion. It builds both wheels, runs the selected tests and checks the MkDocs site in strict mode. Inspect the actual JUnit result for a test; a requirement link in the navigation index is not evidence that the test passed. Tests that use mocks or a local Git remote do not prove that hosted publication or Pages deployment works. Record exact candidate and integrated run IDs, source SHAs and results in the PR review.
+
+## Reports and timing
+
+After extracting run evidence:
+
+```bash
+python -m ci report --kind build --output RUN_DIR
+python -m ci report --kind command --output RUN_DIR
+python -m ci benchmark --repeat 3
+```
+
+Prepare tools before benchmarking. Compare one and two workers on the same clean revision and runner, alternate the order and retain all samples. Only calculate the median for a complete passing comparison. This measures warm execution, not runner queue time. Use /ci timing RUN ATTEMPT for actual hosted job and step durations. Normal PRs do not benchmark.
+
+## Publication and recovery
+
+For the branch and artifact layout, read [publication](architecture/publication.md). The publisher runs on trusted MAIN after native CI completes. A repository administrator enables Settings → Pages → Source: GitHub Actions. The publisher does not change this setting.
+
+If a publication was missed or failed, use Actions → Publication → Run workflow (MAIN). Choose publish with the exact successful run ID and attempt. To redeploy the existing website snapshot without downloading producer artifacts or building again, choose redeploy. Verify storage and Pages deployment separately.

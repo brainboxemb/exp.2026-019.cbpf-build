@@ -1,4 +1,4 @@
-# Generate the engineering reference from the existing narrative and Python.
+# Render the authored CI documentation.
 # This config is local to ci/; the executor supplies the per-run site directory.
 site_name: EXP 019 — Repository-local CI
 repo_url: https://github.com/brainboxemb/exp.2026-019.cbpf-build
@@ -15,20 +15,6 @@ theme:
     - content.code.copy
 plugins:
   - search
-  - mkdocstrings:
-      handlers:
-        python:
-          paths: ['..', '../src']
-          options:
-            show_root_heading: true
-            show_root_full_path: false
-            show_source: false
-            members: true
-            show_submodules: false
-            filters: ['!^_']
-            merge_init_into_class: false
-            show_signature_annotations: true
-            docstring_style: google
 
 # Mermaid diagrams remain authored in Markdown, not in generated Python.
 markdown_extensions:
@@ -41,21 +27,12 @@ markdown_extensions:
 
 nav:
   - Overview: index.md
-  - Requirements: requirements.md
-  - Architecture: architecture.md
-  - Build execution: architecture/build-execution.md
+  - Architecture:
+      - Overview: architecture.md
+      - Execution: architecture/execution.md
+      - Publication: architecture/publication.md
   - Operations: operations.md
-  - Verification: verification.md
-  - Storage: storage.md
-  - Python reference:
-      - Build model and selection: reference/build.md
-      - Execution and native tools: reference/execution.md
-      - Evidence and reporting: reference/reporting.md
-      - Repository operations: reference/repository.md
-      - Publication and generated storage: reference/publication.md
-      - Example library: reference/library.md
   - Change requests:
-      - Overview: changes/index.md
       - CR 034: changes/CR-034-context-tree.md
       - CR 038: changes/CR-038-engineering-documentation.md
       - CR 041: changes/CR-041-independent-context.md

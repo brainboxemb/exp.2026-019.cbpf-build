@@ -1,8 +1,8 @@
-# Output, storage and publication
+# Publication
 
 ## Purpose
 
-Avoid accumulating generated content in source branches or Git history. Separate reusable products, run information, the website and temporary diagnostic evidence. The normal CI build remains read-only. No new service or repository.
+Keep reusable products, run evidence, navigation and website output separate. A failed build must never replace good output. The publisher reads existing evidence; it does not build the software.
 
 | Storage | Contents | Lifetime |
 | --- | --- | --- |
@@ -11,13 +11,13 @@ Avoid accumulating generated content in source branches or Git history. Separate
 | doc/main, doc/dev | Latest verified YAML navigation tree, separate from original source, products and HTML | Until replaced |
 | runs/<run-id>-<attempt> | Exactly one compact CI attempt record.json; no wheels, generated site or raw logs | 30 days, expired refs removed by explicit cleanup |
 | run | Legacy shared run history, read-only during transition | Preserved until migration or expiry |
-| gh-pages | Latest website snapshot for MAIN, DEV and explicitly published open TEST PRs | Until replaced or explicitly removed; automatic closure cleanup pending |
+| gh-pages | Latest website snapshot for MAIN, DEV and explicitly published open TEST PRs | Until replaced or explicitly removed; automatic closure cleanup [not-built] |
 | Actions artifacts | Complete per-attempt evidence, including failures and raw logs | Existing 30-day policy |
 | GitHub Releases | Explicit versioned library distribution only | Independent of CI |
 
-All generated branches and the exact run-attempt namespace are reserved, parentless snapshots. No source ancestry, tags, merge or promotion; no ordinary topic cleanup. This bounds reachable history, not immediate GitHub physical storage: unreachable objects can survive server housekeeping.
+Generated refs hold parentless commits, not source history. Do not merge or tag them. Old Git objects may remain until GitHub collects them.
 
-## Data flow
+## How the modules work together
 
 ```mermaid
 flowchart TD
@@ -67,7 +67,7 @@ Each completed invocation is partitioned once, retaining canonical relative path
 
 Absent groups are not uploaded. All retain the existing 30-day policy. Failures still retain available output. The report group contains compact test counts rather than raw test XML. The trusted downloader requests exact artifact names and IDs, verifies current native run/PR/branch identity, checks safe extraction and manifest hashes, and rechecks freshness after staging. It records actual archive bytes. A writer must revalidate at the time of the ref update; preparation does not lock the source revision.
 
-## Update protocol
+## Rules for writing generated refs
 
 1. A trusted writer validates the source run, selected outputs, current revision and destination.
 2. Fetch only the destination branch tip at depth one (or initialize a new empty snapshot); do not fetch software branches or tags.
@@ -78,65 +78,16 @@ Absent groups are not uploaded. All retain the existing 30-day policy. Failures 
 
 Each branch update is independently atomic at the Git ref level, not a transaction across the generated branches. Record resulting refs and deployment result; retry only the failed operation. No automatic release on normal build.
 
-## Independent documentation snapshots
+## Navigation snapshots
 
-The existing read-only CI runs the same context command after a successful integrated build or through the independent context-only target. The report manifest retains the context checksums in `context_files`, separately from the legacy `files` inventory; existing MAIN publishers can still read normal products during migration. The trusted publisher downloads report and context only for context-only runs, validates the exact native revision and inventory, and replaces only the matching `doc/main` or `doc/dev` ref using the existing lease and parentless commit. No source checkout or software execution occurs in the publication job. The root `manifest.yml` adds verified publication identity. Generated records reference original source paths at the exact manifest revision. Original Markdown is not copied. The publisher accepts legacy retained Markdown copies for compatibility. Rendered HTML remains in the existing website storage. Failed or stale producers cannot replace the last valid documentation. Live publication requires the updated publisher on MAIN.
+The read-only CI runs the context command after a successful integrated build or on an explicit context-only request. The generator reads source docstrings, signatures, Markdown introductions and requirement YAML without importing the software. It keeps declared links separate from filename-based test suggestions. Invalid source leaves the previous index intact. The report manifest retains the context checksums in `context_files`, separately from the legacy `files` inventory; existing MAIN publishers can still read normal products during migration. The trusted publisher downloads report and context only for context-only runs, validates the exact native revision and inventory, and replaces only the matching `doc/main` or `doc/dev` ref using the existing lease and parentless commit. No source checkout or software execution occurs in the publication job. The root `manifest.yml` adds verified publication identity. Generated records reference original source paths at the exact manifest revision. Original Markdown is not copied. The publisher can still read older retained artifacts that include Markdown copies. Rendered HTML remains in the existing website storage. Failed or stale producers cannot replace the last valid documentation. Per-attempt run storage [partial CR-042]: the trusted MAIN publisher still needs promotion and live verification.
 
 ## Hosted publication workflow
 
 The trusted MAIN workflow `.github/workflows/publication.yml` reacts to native CI completion and records the exact attempt. Ordinary PRs and unsuccessful builds publish their own run-attempt record only. An eligible successful integrated build updates build and gh-pages from a single set of selected downloads. Explicit TEST publication requires an owner request and an eligible recorded TEST target. Native run metadata and current source identity are checked again before each leased push.
 
-The generated site is exported from the staged Git tree without a second checkout; native Pages upload and deployment are separate from CI. The publisher stores snapshots even if Pages is disabled. A repository administrator must enable Settings → Pages → Source: GitHub Actions once. This workflow does not acquire a personal access token or alter repository settings. To recover, use Actions → Publication → Run workflow (MAIN), operation publish with the exact source run and attempt, or redeploy to export the current gh-pages snapshot without any producer artifacts or rebuild. Expired run refs are removed by explicit cleanup using the observed exact SHA and native record timestamp. Native concurrency serializes publication, but a pending run can be replaced; an explicit request can recover a missed publication.
+Export the generated site from the staged Git tree without checking it out again. Pages upload and deployment are separate from CI. The publisher stores snapshots even if Pages is disabled. The workflow uses repository-scoped permissions; it does not change repository settings. See [operations](../operations.md#publication-and-recovery) for Pages configuration and recovery. Expired run refs are removed by explicit cleanup using the observed exact SHA and native record timestamp. Native concurrency serializes publication, but a pending run can be replaced; an explicit request can recover a missed publication.
 
 ## Verification boundary
 
-The design above is the current storage contract. Verify each environment and exact producer independently; a successful CI or storage job alone is not proof of Pages deployment. Actual hosted results belong in the relevant change review, not the storage contract. Release remains an explicit versioned-library operation.
-
-## Reporting
-
-### Purpose
-
-Give developers and agents a readable report on the GitHub Actions Summary
-page without opening individual task logs. Keep the underlying JSON, JUnit
-and process logs as the source of truth. No new runner or external reporting
-service is required.
-
-```mermaid
-flowchart LR
-    A[Existing JSON and JUnit] --> B[Python Markdown renderer]
-    B --> C[summary.md in artifact]
-    B --> D[GITHUB_STEP_SUMMARY]
-    D --> E[Actions Summary page]
-```
-
-| Report | Contents |
-| --- | --- |
-| Build and test | Scope, selection reason, exact revision, task results, phase durations, JUnit counts, produced files |
-| Documentation | Documentation task, observed duration and generated site availability |
-| Promotion | Staged wheel count and revision |
-| Benchmark | Valid completed comparison medians |
-| Merge | PR, method, target, head and resulting commit |
-| Cleanup | Actual branch decisions, kept/eligible/deleted/failed |
-| Release | Source run, tag, status and wheel hashes |
-| Remote build | Dispatch requested, not proof of CI success |
-| Timing | Actual recorded hosted job intervals |
-
-The report step runs even after earlier failures. Unselected and blocked tasks
-are distinct from successful tasks. Missing or malformed JUnit evidence is
-shown as unavailable, not zero tests. Counts come from leaf suites; aggregate
-JUnit suites are not counted twice. The native job status is a snapshot before
-report generation and upload; the Actions conclusion remains authoritative.
-Produced files are local observations, not proof of successful artifact upload.
-A runner or checkout failure may prevent any report from being produced.
-
-Run locally after extracting evidence:
-
-```bash
-python -m ci report --kind build --output RUN_DIR
-python -m ci report --kind command --output RUN_DIR
-```
-
-The same Markdown is written to summary.md and the native step-summary file.
-Rendering never invokes a build, test, merge, or release.
-
-The build report also retains `reports/test-counts.json`: one compact record per test suite, with passed/failed/error/skipped counts or null when unavailable. The raw JUnit files remain in the diagnostics artifact. See [retained artifact groups](#retained-artifact-groups) for the canonical file partition.
+Check each environment against the exact producer run. Native Pages deployment [partial CR-042]: a successful storage job is not proof of a deployed website. Keep verification results in the relevant PR review. A release remains a separate operation.

@@ -1,15 +1,9 @@
-# Repository-local Python build tooling
+# CI tool documentation
 
-EXP 019 builds two independent Python packages and exercises one native execution path, from selection through recorded results and optional publication. This site documents the CI tool. The example library is a separate consumer; its authored documentation lives in root docs/.
+This tool selects, runs and verifies Python builds. It also publishes their results.
 
-| Read this | To understand |
-| --- | --- |
-| [Requirements](requirements.md) | Observable build, storage and documentation contracts |
-| [Architecture](architecture.md) | Repository structure, configuration, objects, task dependencies and workflow boundaries |
-| [Operations](operations.md) | Commands, PR procedure, remote actions, cleanup and release |
-| [Verification](verification.md) | Test scenarios, expected results and how to run tests |
-| [Storage](storage.md) | Output layout, provenance, artifacts and generated snapshots |
-| [Python reference](reference/build.md) | Source-owned API and links to the functional reference |
-| [Change requests](changes/index.md) | Requested changes and their reviews, not current rules |
+- [System requirements](requirements/system.yml): what the tool must do. Module requirements are in the same directory.
+- [Architecture](architecture.md): which modules do the work and how they fit together.
+- [Operations](operations.md): exact commands for working with the tool, testing it and publishing output.
 
-For changes spanning modules or affecting the public API, start with architecture and the affected inline exception labels. The root `build.yml` holds permanent build policy. The proposed root `job.yml` is intentionally not implemented yet.
+The Python source owns API details. Tests own concrete test cases and expected results. Change requests explain individual changes; they are not current rules. The shared documentation specification is at repository root in `docs/documentation-spec.md`.
