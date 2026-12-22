@@ -6,7 +6,7 @@ purpose: "Commands for building, testing, merging, cleanup, release and recovery
 
 # Operations
 
-Run the commands below from the repository root with Python 3.12 and Git. For why the tool works this way, see [architecture](architecture.md). For user goals, see [use cases](use-cases.md). The [API](api.yml) lists the available interfaces.
+Run the commands below from the repository root with Python 3.12 and Git. For why the tool works this way, see [architecture](architecture.md). For user goals, see [use cases](use-cases.yml). The [API](api.yml) lists the available interfaces.
 
 ## Build locally
 
@@ -25,16 +25,16 @@ The first four build targets are independent. The last command builds and tests 
 
 ## Use the Python API
 
-After installing the CI wheel and preparing the build tools, run from the consuming checkout:
+From the repository root, install the required dependencies. To use the CI tool directly from source, import `ci.ci_tools`. No wheel is required.
 
 ```python
 from pathlib import Path
-from ci_tools.adapters.process import SubprocessRunner
-from ci_tools.adapters.project import commands
-from ci_tools.execution.executor import execute
-from ci_tools.model import BuildRequest, Scope
-from ci_tools.planning.planner import plan
-from ci_tools.reporting.recorder import RunRecorder
+from ci.ci_tools.adapters.process import SubprocessRunner
+from ci.ci_tools.adapters.project import commands
+from ci.ci_tools.execution.executor import execute
+from ci.ci_tools.model import BuildRequest, Scope
+from ci.ci_tools.planning.planner import plan
+from ci.ci_tools.reporting.recorder import RunRecorder
 
 root = Path.cwd()
 output = root / "build" / "api-example"

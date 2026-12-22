@@ -72,7 +72,7 @@ def test_claude_is_canonical():
     instructions = (ROOT / "CLAUDE.md").read_text(encoding="utf-8")
     assert "CLAUDE.md" in (ROOT / "AGENTS.md").read_text(encoding="utf-8")
     for name in ("software-change", "write-requirements", "write-test",
-                 "skill-authoring", "write-architecture"):
+                 "skill-authoring", "write-architecture", "write-use-cases"):
         canonical = f".claude/skills/{name}/SKILL.md"
         adapter = f".agents/skills/{name}/SKILL.md"
         main = (ROOT / canonical).read_text(encoding="utf-8")
