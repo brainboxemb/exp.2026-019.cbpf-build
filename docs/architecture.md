@@ -2,7 +2,7 @@
 
 ## Purpose and scope
 
-EXP 019 is an experiment for a small, repository-local Python build tool. It builds itself and a separate example library with native Python tools, selects necessary work, records evidence and prepares verified outputs for reuse. Its present six tasks are deliberately fixed; it is not yet a general CAD build engine.
+EXP 019 is an experiment for a small, repository-local Python build tool. It builds itself and a separate example library with native Python tools, selects necessary work, records evidence and prepares verified outputs for reuse. The six software/site task identities are deliberately fixed; the context generator is independent. See [implementation status](architecture-status.md) for what exists.
 
 Design goals: a readable repository, one local/hosted execution path, minimal checkout and preparation, reproducible requests, observable failures, and explicit separation of read-only builds from remote writes. No external scheduler, workflow DSL, or implicit build during publication.
 
@@ -12,7 +12,7 @@ Design goals: a readable repository, one local/hosted execution path, minimal ch
 | --- | --- |
 | `.github/workflows/` | GitHub triggers, checkout, runner setup, artifact transport and scoped permissions |
 | `build.yml` | Permanent repository build policy, named targets and event defaults |
-| `job.yml` | Reserved future root file: concrete work request for a PR (not implemented) |
+| `job.yml` | Reserved future root file: concrete work request for a PR |
 | `pyproject.toml`, `src/`, `tests/` | Independently packaged example library |
 | `ci/pyproject.toml`, `ci/ci_tools/` | Independently packaged Python build tooling; flat setuptools layout |
 | `ci/tests/`, `ci/features/` | Test suites of the tooling, grouped by responsibility; executable user scenarios |
@@ -20,9 +20,9 @@ Design goals: a readable repository, one local/hosted execution path, minimal ch
 | `docs/history/` | Retained earlier design and observed experiment results, not current requirements |
 | `build/` | Ignored generated output, separated by invocation |
 
-The root `build.yml` replaces the earlier `ci/build.yml`. It is not the GitHub workflow `.github/workflows/ci.yml`. There is no root `ci.yml` in this experiment. Do not copy the existing CBPF or catalog configuration schema into this experiment without a reviewed migration.
+The root `build.yml` owns permanent build policy; `.github/workflows/ci.yml` owns hosted execution. Do not copy the existing CBPF or catalog configuration schema into this experiment without a reviewed migration.
 
-## Python package design
+## Modules
 
 ```mermaid
 flowchart TD
@@ -52,7 +52,21 @@ flowchart TD
 | `commands` | Owner-only remote request parsing, authorization and dispatch | `parse`, `authorize`, `handle` |
 | `cli` | Composition root: resolve, prepare, execute and record | `main`, `build_main` |
 
-This is a responsibility map, not a claim that every import is layered or that all policies are generic. The project-specific task graph and command vectors are currently Python constants/functions. Detailed API descriptions are generated from the source.
+## Dependency rules
+
+Planning selects tasks and policy without repository I/O. Adapters perform Git, GitHub and process I/O; planning must not depend on adapters. Execution uses the TaskRunner boundary. The CLI composes these responsibilities. Neither library runtime nor planning may depend on the CI runner or generated site. Privileged publication executes trusted MAIN only.
+
+## Public API
+
+The library public export is `src/demo_library/__init__.py`. Tool invocation contracts are the documented `python -m ci` commands and the existing owner command grammar; preserve them unless explicitly changed by a CR. Source docstrings own detailed Python API descriptions.
+
+## Invariants
+
+- Exact source revision, run identity and artifact checksum must agree before publication.
+- A context-only request never builds wheels or HTML; authored documentation stays in root docs/.
+- Each run-attempt ref contains its own compact record and does not mutate another run.
+- Source branches are not generated snapshots; never rewrite them by force.
+- An unselected task or missing result is not a successful test.
 
 ## Object model
 
@@ -150,6 +164,9 @@ The independent `context` command uses `reporting.context` to scan the actual Gi
 
 `.github/workflows/ci.yml` is read-only. It executes the candidate, retains per-attempt artifacts and exposes the stable required check name. The separate `commands.yml` runs owner-authorized operations on trusted MAIN. The trusted `publication.yml` workflow on MAIN validates native producer identity and retained bytes before writing generated refs. The storage job and native website deployment are separate outcomes. The actual hosted verification evidence is recorded in the results history. See [storage](storage.md) for the actual publication contract.
 
-## Remaining scope
+## Decisions
 
-A PR-specific `job.yml` must select actual work (for example test files or CAD models), not duplicate the permanent policy. Its schema, relationship to required merge checks, and behavior after merge need a separate change request. It is not read by the current code. The experiment does not yet include CAD functionality.
+- Keep Python selection and execution as the single local/hosted path, with GitHub responsible for events and runner permissions; see [target design](history/target-publication-design.md).
+- Keep navigation separate from HTML; see [CR 041](history/independent-context-design.md).
+- Use root source docs and independent run-attempt storage; see [CR 042](history/042-storage-and-docs.md).
+- If a PR-specific `job.yml` is introduced, it must select actual work rather than duplicate permanent policy. Its contract requires a separate CR.
