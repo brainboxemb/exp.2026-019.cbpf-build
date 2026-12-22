@@ -13,6 +13,7 @@ This file defines how the project is documented. Skills point to its numbered se
 - Each fact lives in one place. Everything else links to it or is derived from it.
 - A relation is declared in one direction only. The reverse is derived (section 8).
 - The module name is the key. The path tells you where a thing is. Apply the paths relative to the owning product: root for the example library and ci/ for the CI tool. CLAUDE.md binds the actual module and test paths. IDs are local to the owning product.
+- Architecture states the required design and boundaries. Do not put migration narratives, historical implementations, progress, or completed CR references in architecture documents. Keep those in change requests. Use a short exception label only for a remaining implementation gap.
 - Status labels mark exceptions only. No label means built and conforming.
 - What is on the main branch is agreed. Drafts live in a change request or pull request. A replaced document is deleted; git keeps the history.
 

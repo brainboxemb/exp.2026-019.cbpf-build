@@ -42,4 +42,6 @@ Keep cleanup, release provenance, publication, storage, documentation generation
 
 ## Report
 
-Migration in progress. No live PR/DEV job or new merge behavior verified in EXP-019 yet.
+- Native job execution: PR 59, [51133741474](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51133741474), 301 pytest tests and 11 Behave scenarios passed. No wheels.
+- PR job via comment and explicit DEV job verified in CR-049. DEV merges no longer start a job.
+- Remaining: hosted merge through the command interface, MAIN verification, removal of obsolete Python build execution and publication of job evidence.

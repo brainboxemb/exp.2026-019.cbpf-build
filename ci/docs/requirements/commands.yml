@@ -3,12 +3,6 @@ requirements:
   - id: commands-01
     text: Receive commands on the default branch and execute the reviewed implementation from the fixed commands ref, without checking out the requested PR with a write token.
     parent: sys-18
-    status: partial
-    cr: CR-049
-    note: The fixed-ref listener has been bootstrapped; final hosted verification is pending.
   - id: commands-02
     text: Retain the actual command implementation revision with each command result, and keep the active commands branch during cleanup.
     parent: sys-18
-    status: partial
-    cr: CR-049
-    note: Handler evidence and cleanup exclusion are implemented; activation of this revision is pending.

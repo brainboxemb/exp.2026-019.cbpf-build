@@ -11,7 +11,6 @@ use_cases:
     alternatives:
       - "Changed or closed PR: reject the request; do not silently run another revision."
       - "Failed job: retain the available evidence; do not merge or publish."
-    status: not-built
   - id: uc03-02
     title: Merge a pull request to DEV
     actor: Repository owner
@@ -29,7 +28,6 @@ use_cases:
       - The owner requests the job.yml committed on DEV at an exact revision.
       - GitHub executes only the requested workflows and parameters.
       - The owner receives the result and retained outputs without starting another build.
-    status: not-built
   - id: uc03-04
     title: Activate a reviewed command implementation
     actor: Repository owner
@@ -39,4 +37,3 @@ use_cases:
       - The next authorized command uses that implementation and records its SHA without promoting MAIN.
     alternatives:
       - "Changed active ref or unverified revision: refuse activation."
-    status: partial
