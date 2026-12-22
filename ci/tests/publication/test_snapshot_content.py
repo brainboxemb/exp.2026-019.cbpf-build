@@ -109,3 +109,41 @@ def test_older_page_attempt_cannot_replace_newer_attempt(remote, tmp_path):
     with pytest.raises(ValueError, match="newer"):
         update_snapshot(str(remote), "gh-pages", lambda root: apply_pages(root, older, request))
     assert git(remote, "rev-parse", "gh-pages") == first
+
+
+def test_context_readme_publication(tmp_path):
+    """The publisher accepts the generator's root README, but not arbitrary files."""
+    import yaml
+    from ci.ci_tools.adapters.snapshot_content import apply_context
+
+    source = tmp_path / "source"
+    context = source / "context"
+    context.mkdir(parents=True)
+    metadata = {"repository": "owner/repo", "revision": "abc", "source_state": "clean",
+                "run_id": "1", "run_attempt": "1", "ref": "refs/heads/dev", "event": "push"}
+    (source / "run.json").write_text(json.dumps({"metadata": metadata, "passed": True}))
+    (context / "manifest.yml").write_text(yaml.safe_dump({
+        "generator": "ci-context", "schema_version": 1, "source_revision": "abc",
+        "source_state": "clean", "entry": "catalog.yml"}))
+    (context / "catalog.yml").write_text("entries: []")
+    (context / "README.md").write_text("# Navigation")
+
+    def inventory():
+        (source / "manifest.json").write_text(json.dumps({
+            "schema_version": 1, "producer": metadata, "passed": True,
+            "files": {"run.json": fingerprint(source / "run.json")},
+            "context_files": {p.relative_to(source).as_posix(): fingerprint(p)
+                              for p in context.iterdir()}}))
+
+    inventory()
+    root = tmp_path / "published"
+    root.mkdir()
+    args = dict(repository="owner/repo", branch="dev", revision="abc",
+                run=1, attempt=1, run_number=1)
+    apply_context(root, source, **args)
+    assert (root / "README.md").read_text() == "# Navigation"
+    (context / "unexpected.txt").write_text("not allowed")
+    inventory()
+    with pytest.raises(ValueError, match="Unexpected context file"):
+        apply_context(root, source, **args)
+    assert (root / "README.md").read_text() == "# Navigation"
