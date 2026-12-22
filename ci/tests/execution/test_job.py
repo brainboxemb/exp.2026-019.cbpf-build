@@ -1,0 +1,94 @@
+"""Verify the job adapter, not Woodpecker's internal executor.
+
+---
+kind: tests
+component: job
+purpose: "Verify selected workflows, rejected input and recorded invocation evidence."
+context:
+  architecture: ci/docs/architecture/job.md
+  requirements: ci/docs/requirements/job.yml
+---
+"""
+
+import json
+from pathlib import Path
+from unittest.mock import patch
+
+import pytest
+
+from ci.ci_tools.adapters.job import execute_job, load_job
+
+REV = "a" * 40
+
+
+@pytest.fixture
+def checkout(tmp_path):
+    root = tmp_path / "source"
+    workflows = root / ".woodpecker"
+    workflows.mkdir(parents=True)
+    for name in ("selected", "other"):
+        (workflows / f"{name}.yml").write_text("skip_clone: true\nsteps: []\n")
+    (root / "job.yml").write_text("workflows: [selected]\nparameters: {SELECTION: 'tests/test_one.py::test_a'}\n")
+    return root
+
+
+@pytest.mark.parametrize("request", [
+    "workflows: []\nparameters: {}",
+    "workflows: [selected, selected]\nparameters: {}",
+    "workflows: [../selected]\nparameters: {}",
+    "workflows: [missing]\nparameters: {}",
+    "workflows: [selected]\nparameters: {JOB_OUTPUT: override}",
+    "workflows: [selected]\nparameters: {CI_REPO: override}",
+    "workflows: [selected]\nparameters: {SELECTION: 4}",
+    "workflows: [selected]\nparameters: {}\nparameters: {}",
+])
+def test_invalid_request(checkout, request):
+    """job-01: Reject invalid requests before native execution."""
+    (checkout / "job.yml").write_text(request)
+    with pytest.raises(ValueError):
+        load_job(checkout)
+
+
+@pytest.mark.parametrize("exit_code", [0, 7])
+def test_one_native_invocation(checkout, tmp_path, exit_code, monkeypatch):
+    """job-02: Retain the actual exit code, revision and selected workflow."""
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    output = tmp_path / "run"
+    with patch("ci.ci_tools.adapters.job.subprocess.check_output", side_effect=[REV, ""]), \
+         patch("ci.ci_tools.adapters.job.run_process", return_value=exit_code) as run:
+        assert execute_job(checkout, output, expected_revision=REV, pr=1) == exit_code
+    run.assert_called_once()
+    argv = run.call_args.args[1]
+    assert argv[-1] == str(checkout / ".woodpecker/selected.yml")
+    assert "SELECTION=tests/test_one.py::test_a" in argv
+    assert "JOB_OUTPUT=" + output.as_posix() in argv
+    result = json.loads((output / "job.json").read_text())
+    assert result["passed"] == (exit_code == 0)
+    assert result["exit_code"] == exit_code and result["revision"] == REV
+    assert result["workflows"] == ["selected"]
+    assert result["pr"] == 1
+
+
+def test_multiple_native_files(checkout, tmp_path, monkeypatch):
+    """job-01: Pass only selected native definitions, unchanged, in one invocation."""
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    (checkout / "job.yml").write_text("workflows: [selected, other]\nparameters: {}\n")
+    (checkout / ".woodpecker/unselected.yml").write_text("not selected")
+    def native(root, argv, log, *, label):
+        files = sorted(Path(argv[-1]).glob("*.yml"))
+        assert [p.name for p in files] == ["other.yml", "selected.yml"]
+        assert all(p.read_bytes() == (root / ".woodpecker" / p.name).read_bytes() for p in files)
+        return 0
+    with patch("ci.ci_tools.adapters.job.subprocess.check_output", side_effect=[REV, ""]), \
+         patch("ci.ci_tools.adapters.job.run_process", side_effect=native) as run:
+        assert execute_job(checkout, tmp_path / "run") == 0
+    run.assert_called_once()
+
+
+def test_changed_checkout(checkout, tmp_path, monkeypatch):
+    """sys-15: Do not run any native workflow when the checkout differs."""
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    with patch("ci.ci_tools.adapters.job.subprocess.check_output", side_effect=[REV, ""]), \
+         patch("ci.ci_tools.adapters.job.run_process") as run:
+        assert execute_job(checkout, tmp_path / "run", expected_revision="b" * 40) == 1
+    run.assert_not_called()
