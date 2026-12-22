@@ -98,6 +98,8 @@ For the exact steps in the GitHub website, terminal or agent connector, see [dev
 
 ## Remote commands
 
+**Independent command implementation:** the listener remains on MAIN, but the reviewed handler is loaded from the fixed `commands` branch. The listener records its actual checkout SHA and retains `handler-revision.txt`. Activate command changes independently of product promotion by a reviewed fast-forward of `commands`; never select a handler ref in a comment. The handler from CR-048 supports `/ci job pr PR_NUMBER HEAD_SHA`, `/ci job dev DEV_SHA`, and independent DEV merge without dispatching a new build. The active branch is trusted privileged code, not a PR checkout.
+
 ### Purpose
 
 A connector-based agent can create GitHub comments but cannot run Python on a runner or call workflow_dispatch directly. The commands workflow converts an explicit owner request into a call to existing Python functions. Developers can also use Actions → CI commands → Run workflow (MAIN).
@@ -134,12 +136,12 @@ This personal-repository experiment authorizes only the GitHub repository
 owner's numeric user ID. Both the workflow condition and Python check the
 native event; external comments, bot identities, edited comments and reruns
 cannot execute commands. No organization-wide access or extra secret is
-required. Trusted MAIN code executes with a repository-scoped token. Build
+required. The trusted commands implementation executes with a repository-scoped token. Build
 requests dispatch the normal read-only CI workflow on DEV/MAIN; they never
 execute topic or DEV code in the privileged command job.
 
 GitHub suppresses most secondary workflow triggers from GITHUB_TOKEN writes.
-After a remote merge the command explicitly dispatches full CI with the
+After a remote MAIN merge the command explicitly dispatches full CI with the
 resulting commit SHA. CI checks the requested SHA before building; if the
 branch moved, it fails rather than testing another revision. Release accepts
 a full successful MAIN push or dispatch, and verifies the exact run evidence.
@@ -153,7 +155,7 @@ The run retains command.json and operation evidence for 30 days. An issue/PR
 comment links to the run; it does not include arbitrary process output.
 Submit commands one at a time, because GitHub concurrency may replace a
 pending run. Do not rerun mutating command events; submit a new request.
-The workflow must first exist on MAIN before comment triggering works.
+The listener must exist on MAIN before comment triggering works. Handler updates do not need MAIN promotion.
 
 The command grammar above is the implemented interface. A future root job request needs a reviewed contract; it is not interpreted as shell or as an existing remote command.
 

@@ -148,7 +148,7 @@ The independent `context` command uses `reporting.context` to scan the actual Gi
 
 ## Hosted boundary
 
-`.github/workflows/ci.yml` is read-only. It executes the candidate, retains per-attempt artifacts and exposes the stable required check name. The separate `commands.yml` runs owner-authorized operations on trusted MAIN. The trusted `publication.yml` workflow on MAIN validates native producer identity and retained bytes before writing generated refs. Its first hosted MAIN publication created all three generated snapshots; website deployment remains disabled. See [storage](storage.md) for the actual publication contract.
+`.github/workflows/ci.yml` is read-only. It executes the candidate, retains per-attempt artifacts and exposes the stable required check name. The stable MAIN `commands.yml` listener checks out the fixed trusted `commands` branch at depth one and runs its independently activated implementation; it retains the actual handler SHA. No arbitrary PR checkout with the write token. The trusted `publication.yml` workflow on MAIN validates native producer identity and retained bytes before writing generated refs. Its first hosted MAIN publication created all three generated snapshots; website deployment remains disabled. See [storage](storage.md) for the actual publication contract.
 
 ## Remaining scope
 
