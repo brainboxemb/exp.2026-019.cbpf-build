@@ -8,9 +8,20 @@ purpose: "Commands for building, testing, merging, cleanup, release and recovery
 
 Run the commands below from the repository root with Python 3.12 and Git. For why the tool works this way, see [architecture](architecture.md). For user goals, see [use cases](use-cases.yml). The [API](api.yml) lists the available interfaces.
 
+## Run the CI tool from source
+
+No CI wheel is required to invoke the tool. Install its configuration dependency and select a command:
+
+```sh
+python -m pip install -r ci/requirements-config.txt
+python -m ci --help
+```
+
+For developing and testing the CI tool itself, use the commands in root `CLAUDE.md`.
+
 ## Build locally
 
-Install the configuration dependency once. Then choose the work to run:
+Use a build target when you want the corresponding output. The software build targets create wheels as well as running tests:
 
 ```sh
 python -m pip install -r ci/requirements-config.txt
@@ -68,7 +79,7 @@ The index shows declared links. A filename match is only a suggested test; a req
 
 ## Test a change
 
-After preparing the tools, run a focused test or the complete suite:
+To test source code without creating wheels, install `ci/requirements-dev.txt` and run the relevant suite directly:
 
 ```sh
 python -m pytest -c ci/pyproject.toml ci/tests/planning/test_targets.py -q --tb=short

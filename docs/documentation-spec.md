@@ -57,6 +57,7 @@ Write requirements so a developer can tell what must happen and when. Use short 
 - Never reuse an ID. A removed requirement leaves a gap.
 
 ## 5. Links
+- For a system requirement derived from a use case, name the use case ID in the existing `note:` field. Keep the link in the requirement, not in both files.
 - A module requirement names its source in `parent:`: a system requirement id, or `architecture` with a `note` naming the section of `docs/architecture.md`.
 - Code names the requirement it implements in its docstring: `Implements <id>.`
 - A test names the requirement it checks on the first docstring line: `<id>: <what must hold>.`
