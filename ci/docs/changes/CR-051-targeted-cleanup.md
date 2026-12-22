@@ -4,7 +4,7 @@ component: cleanup
 purpose: "Remove a reviewed obsolete topic branch that automatic cleanup cannot remove."
 id: CR-051
 title: Targeted branch cleanup
-status: in-progress
+status: done
 requirements: [sys-19, sys-20, cleanup-02, cleanup-03, cleanup-04, commands-03]
 ---
 
@@ -31,4 +31,10 @@ requirements: [sys-19, sys-20, cleanup-02, cleanup-03, cleanup-04, commands-03]
 
 ## Report
 
-Pending candidate and hosted command verification.
+- Source verification: [51151362243](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51151362243) on `6e166422db56b55bf37d59ff9898c3d423975715`, 279 pytest tests and 4 Behave scenarios passed (28 s elapsed); 31 pytest cases added compared with baseline. No wheels, consumer tests or HTML.
+- Activated the exact passing handler revision by fast-forward from d2480882eeace60609335ccd1e6a3a6dbfcc5e9f. No MAIN promotion, no listener changes. Verified actual handler SHA in all four command logs.
+- fix/047-document-headers: [preview 51151572897](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51151572897) (22 s), [apply 51151689373](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51151689373) (15 s); eligible then deleted.
+- feat/056-focused-ci-tests: [preview 51151803389](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51151803389) (43 s), [apply 51151991458](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51151991458); eligible then deleted.
+- Updated the permanent command entry point [issue 63](https://github.com/brainboxemb/exp.2026-019.cbpf-build/issues/63) with both targeted modes.
+- Deviation: activated and exercised the fully tested candidate before merging to DEV so the actual cleanup results could be recorded in this same CR. The final candidate adds this report only. The handler remains on the tested executable revision.
+- Open risks: the Git lease protects the ref SHA, not concurrent PR creation; do not create PRs against branches during cleanup.
