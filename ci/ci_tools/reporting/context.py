@@ -262,10 +262,6 @@ def _build_tree(root, destination, revision, state):
                     _relation(item, "test_candidate", candidate)
         else:
             _markdown(item, text, modules)
-            item["document"] = "docs/" + path
-            copy = destination / item["document"]
-            copy.parent.mkdir(parents=True, exist_ok=True)
-            copy.write_bytes(raw)
         _metadata_links(item)
         if isinstance(item["metadata"].get("purpose"), str):
             item["summary"] = item["metadata"]["purpose"]
@@ -289,6 +285,8 @@ def _build_tree(root, destination, revision, state):
         directories[parent][posixpath.basename(path)] = {
             "name": posixpath.basename(path), "record": _record(path),
             "summary": item["summary"], "source": path}
+        if path.endswith(".md") and item.get("description"):
+            directories[parent][posixpath.basename(path)]["description"] = item["description"]
         while parent:
             upper = posixpath.dirname(parent)
             directories[upper][posixpath.basename(parent)] = {
@@ -329,7 +327,7 @@ def _build_tree(root, destination, revision, state):
         "an introduction and links. Read the original source for implementation details "
         "or complete documentation. Contract records connect requirements, design, code and tests.\n\n"
         "Use [manifest.yml](manifest.yml) to locate the exact source revision. "
-        "The docs directory contains unchanged Markdown copies for convenience.\n", encoding="utf-8")
+        "All source paths refer to original files at that revision.\n", encoding="utf-8")
     _write(destination, "manifest.yml", {"schema_version": 1, "generator": _GENERATOR,
            "source_revision": revision, "source_state": state, "entry": "catalog.yml",
            "source_records": "tree/<source-path>.yml", "contract_records": "contracts/<ID>.yml",
