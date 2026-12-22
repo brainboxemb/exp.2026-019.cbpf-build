@@ -1,0 +1,8 @@
+skip_clone: true
+steps:
+  - name: pytest
+    image: bash
+    commands:
+      - python -m pip install -r ci/requirements-config.txt pytest==8.4.2
+      - mkdir -p "$${JOB_OUTPUT}/tests"
+      - python -m pytest -q -c ci/pyproject.toml "$${PYTEST_SELECTION}" --junitxml="$${JOB_OUTPUT}/tests/ci-unit.xml"

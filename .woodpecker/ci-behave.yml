@@ -1,0 +1,8 @@
+skip_clone: true
+steps:
+  - name: behave
+    image: bash
+    commands:
+      - python -m pip install -r ci/requirements-config.txt behave==1.3.3
+      - mkdir -p "$${JOB_OUTPUT}/tests/behave"
+      - python -m behave "$${BEHAVE_SELECTION}" --junit --junit-directory "$${JOB_OUTPUT}/tests/behave"

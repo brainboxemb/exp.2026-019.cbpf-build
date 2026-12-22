@@ -8,6 +8,8 @@ cli:
     - python -m ci
     - ci-tools
   commands:
+    - name: job
+      description: Execute the committed job.yml with native Woodpecker workflows.
     - name: build
       arguments: TARGET
       description: Select and run a named build target from build.yml.

@@ -1,0 +1,8 @@
+skip_clone: true
+steps:
+  - name: pytest
+    image: bash
+    commands:
+      - python -m pip install pytest==8.4.2
+      - mkdir -p "$${JOB_OUTPUT}/tests"
+      - python -m pytest -q "$${PYTEST_SELECTION}" --junitxml="$${JOB_OUTPUT}/tests/library-test.xml"

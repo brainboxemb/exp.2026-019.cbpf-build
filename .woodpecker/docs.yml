@@ -1,0 +1,7 @@
+skip_clone: true
+steps:
+  - name: docs
+    image: bash
+    commands:
+      - python -m pip install -r ci/requirements-docs.txt
+      - python -m mkdocs build --strict --config-file ci/mkdocs.yml --site-dir "$${JOB_OUTPUT}/documentation"
