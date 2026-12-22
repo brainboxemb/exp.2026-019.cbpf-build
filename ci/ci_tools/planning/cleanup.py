@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from .storage import GENERATED_BRANCHES
+from .storage import is_generated_branch
 
 
 @dataclass(frozen=True)
@@ -34,7 +34,7 @@ def cleanup_plan(repository: str, default_branch: str, branches: list[dict],
     for branch in sorted(branches, key=lambda b: b["name"]):
         name, sha = branch["name"], branch["commit"]["sha"]
         pr = merged.get((name, sha))
-        if name in GENERATED_BRANCHES:
+        if is_generated_branch(name):
             reason = "generated storage branch"
         elif name in {"main", "dev", default_branch} or branch["protected"]:
             reason = "permanent or protected"

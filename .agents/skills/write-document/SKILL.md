@@ -12,8 +12,8 @@ metadata:
 
 Provisional: not yet evaluated on independent agent runs.
 
-- Requirements belong in `ci/docs/requirements.md`; design and ownership in `ci/docs/architecture.md`; user actions in `ci/docs/operations.md`; test specifications in `ci/docs/verification.md`; storage contracts in `ci/docs/storage.md`. Extend the owning document.
-- Record intended changes in `ci/docs/history/<number>-<name>.md` and add a navigation entry in `ci/mkdocs.yml`. Keep actual run observations in the PR review and results page.
+- Requirements belong in `docs/requirements.md`; design and ownership in `docs/architecture.md`; user actions in `docs/operations.md`; test specifications in `docs/verification.md`; storage contracts in `docs/storage.md`. Extend the owning document.
+- Record intended changes in `docs/history/<number>-<name>.md` and add a navigation entry in `ci/mkdocs.yml`. Keep actual run observations in the PR review and results page.
 - Use a YAML header for a new scoped engineering page. Example:
 
 ```yaml

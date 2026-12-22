@@ -6,10 +6,10 @@ component: build-selection
 purpose: Detect invalid configuration, incorrect task selection and unsafe PR fallback.
 subject: ci/ci_tools/planning/targets.py
 context:
-  requirements: ci/docs/requirements.md
+  requirements: docs/requirements.md
   resolution: ci/ci_tools/adapters/targets.py
-  design: ci/docs/architecture.md#des_target_selection
-  verification: ci/docs/verification.md#test-specification
+  design: docs/architecture.md#des_target_selection
+  verification: docs/verification.md#test-specification
 ---
 """
 
@@ -44,13 +44,13 @@ def test_invalid_config(old, new, record_case):
 
 @pytest.mark.parametrize("name,path,expected", [
     ("pr", "src/demo_library/example.py", LIBRARY_TASKS),
-    ("pr", "ci/docs/index.md", DOCS_TASKS),
+    ("pr", "docs/index.md", DOCS_TASKS),
     ("pr", "README.md", ()),
     ("pr", "ci/ci_tools/model.py", tuple(Task)[:-1]),
     ("pr-full", "README.md", tuple(Task)),
     ("pr-docs", "src/demo_library/example.py", DOCS_TASKS),
-    ("library", "ci/docs/index.md", LIBRARY_TASKS),
-    ("context", "ci/docs/index.md", ()),
+    ("library", "docs/index.md", LIBRARY_TASKS),
+    ("context", "docs/index.md", ()),
     ("context", "src/demo_library/example.py", ()),
 ])
 def test_targets(name, path, expected, record_case):

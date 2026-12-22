@@ -2,7 +2,7 @@
 # This config is local to ci/; the executor supplies the per-run site directory.
 site_name: EXP 019 — Repository-local CI
 repo_url: https://github.com/brainboxemb/exp.2026-019.cbpf-build
-docs_dir: docs
+docs_dir: ../docs
 site_dir: ../build/documentation
 strict: true
 
@@ -59,3 +59,5 @@ nav:
       - Context tree change request: history/context-tree-design.md
       - Documentation snapshot change request: history/context-publication-design.md
       - Engineering documentation change request: history/038-engineering-documentation.md
+      - Independent navigation change request: history/independent-context-design.md
+      - Storage and documentation change request: history/042-storage-and-docs.md

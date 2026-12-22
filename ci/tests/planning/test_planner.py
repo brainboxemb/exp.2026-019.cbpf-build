@@ -12,7 +12,7 @@ from ci.ci_tools.planning.policy import CI_TASKS, DOCS_TASKS, LIBRARY_TASKS, mer
     (Scope.LIBRARY, (), LIBRARY_TASKS),
     (Scope.CHANGED, ("src/demo_library/__init__.py",), LIBRARY_TASKS + DOCS_TASKS),
     (Scope.DOCS, (), DOCS_TASKS),
-    (Scope.CHANGED, ("ci/docs/index.md",), DOCS_TASKS),
+    (Scope.CHANGED, ("docs/index.md",), DOCS_TASKS),
     (Scope.CHANGED, ("ci/mkdocs.yml",), DOCS_TASKS),
     (Scope.CHANGED, ("ci/requirements-docs.txt",), DOCS_TASKS),
     (Scope.CHANGED, ("ci/ci_tools/model.py",), tuple(Task)),

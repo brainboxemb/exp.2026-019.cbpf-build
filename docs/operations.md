@@ -28,7 +28,7 @@ Open `build/context/catalog.yml`, then the relevant directory catalog or the dir
 
 To index another Git working tree, invoke the same command from this tool's checkout with `--root PATH`. The output is that tree's `build/context/`. Ensure `build/` is ignored in that repository. The generated context is YAML. The command reports files scanned, output count, bytes and duration as a compact JSON summary, not the whole index. Git-tracked and nonignored untracked Python and Markdown files are included; hidden paths and build/dist directories are excluded. Explicit YAML context links, supported MyST need/record_case relationships, MkDocs source directives and simple relative Markdown links are indexed. Same-stem test candidates are not verified coverage. Unsupported syntax or absent relationships must not be treated as proof of no dependency.
 
-For a connector-only agent, read `catalog.yml` from `doc/dev` or `doc/main`. Read the relevant child catalog and source/document record. Follow the record's `source` field to the original Markdown at the manifest revision; no Markdown copies are generated. Fetch Python source using the exact `source_revision` from `manifest.yml`, not the moving branch tip. A snapshot can lag source while CI runs; compare source revision to the intended branch before using it. Integrated pushes and successful documentation-only requests produce the context artifact. Trusted MAIN publishes it without a producer checkout. To refresh navigation without building wheels or HTML, use `/ci build dev context` or `/ci build main context`, or run CI with target `context`. The `docs` target builds HTML only. No local checkout is required for reading the published snapshot.
+For a connector-only agent, read `catalog.yml` from `doc/dev` or `doc/main`. Read the relevant child catalog and source/document record. Follow the record's `source` field to the original Markdown at the manifest revision; no Markdown copies are generated. Fetch Python source using the exact `source_revision` from `manifest.yml`, not the moving branch tip. A snapshot can lag source while CI runs; compare source revision to the intended branch before using it. Integrated pushes and successful explicit context-only requests produce the context artifact. Trusted MAIN publishes it without a producer checkout. To refresh navigation without building wheels or HTML, use `/ci build dev context` or `/ci build main context`, or run CI with target `context`. The `docs` target builds HTML only. No local checkout is required for reading the published snapshot.
 
 ## Development workflow
 
@@ -159,6 +159,8 @@ The workflow must first exist on MAIN before comment triggering works.
 The command grammar above is the implemented interface. A future root job request needs a reviewed contract; it is not interpreted as shell or as an existing remote command.
 
 ## Branch cleanup
+
+The explicit cleanup also removes verified parentless `runs/<id>-<attempt>` refs whose native record timestamp is older than 30 days. Recent, protected, active and ambiguous refs are retained. The legacy `run` branch is preserved. Ordinary publication does not scan or prune run history.
 
 ### Purpose
 

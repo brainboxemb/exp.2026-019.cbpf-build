@@ -16,8 +16,8 @@ Design goals: a readable repository, one local/hosted execution path, minimal ch
 | `pyproject.toml`, `src/`, `tests/` | Independently packaged example library |
 | `ci/pyproject.toml`, `ci/ci_tools/` | Independently packaged Python build tooling; flat setuptools layout |
 | `ci/tests/`, `ci/features/` | Test suites of the tooling, grouped by responsibility; executable user scenarios |
-| `ci/docs/` | Current architecture, operations, storage, verification and source-owned API reference |
-| `ci/docs/history/` | Retained earlier design and observed experiment results, not current requirements |
+| `docs/` | Current architecture, operations, storage, verification and source-owned API reference |
+| `docs/history/` | Retained earlier design and observed experiment results, not current requirements |
 | `build/` | Ignored generated output, separated by invocation |
 
 The root `build.yml` replaces the earlier `ci/build.yml`. It is not the GitHub workflow `.github/workflows/ci.yml`. There is no root `ci.yml` in this experiment. Do not copy the existing CBPF or catalog configuration schema into this experiment without a reviewed migration.
@@ -144,12 +144,12 @@ The graph applies only to tasks in the selected plan. Independent ready tasks ca
 
 ## Engineering context
 
-The independent `context` command uses `reporting.context` to scan the actual Git working tree without importing project code. It generates YAML per-directory catalogs and per-file records from source-owned docstrings and Markdown, with explicit forward/reverse relationships and requirement-ID lookup where declared. Test filename matches are candidates only. The output is ignored, regenerated rather than maintained by hand, and independent of the six selected build tasks. A source change that cannot be parsed leaves the previous valid index in place. The integrated CI retains this tree as an independent context artifact. Original Markdown is not copied. The explicit context target runs only the generator and retains context and run evidence; it does not select software or HTML tasks. Trusted MAIN writes parentless `doc/main` and `doc/dev` snapshots; HTML remains in the existing website path. See [operations](operations.md#local-engineering-context) for the read path and [verification](verification.md) for the checks.
+The independent `context` command uses `reporting.context` to scan the actual Git working tree without importing project code. It generates YAML per-directory catalogs and per-file records from source-owned docstrings and Markdown, with explicit forward/reverse relationships and requirement-ID lookup where declared. Test filename matches are candidates only. The output is ignored, regenerated rather than maintained by hand, and independent of the six selected build tasks. A source change that cannot be parsed leaves the previous valid index in place. The integrated CI retains this tree as an independent context artifact. Original Markdown is not copied. The explicit context target runs only the generator and retains context and run evidence; it does not select software or HTML tasks. Trusted MAIN writes parentless `doc/main` and `doc/dev` snapshots; HTML remains in the existing website path. Each CI attempt publishes one independent `runs/<run-id>-<attempt>` ref; it never appends to a shared run tree. The authored documentation belongs only in source `docs/`. See [operations](operations.md#local-engineering-context) for the read path and [verification](verification.md) for the checks.
 
 ## Hosted boundary
 
-`.github/workflows/ci.yml` is read-only. It executes the candidate, retains per-attempt artifacts and exposes the stable required check name. The separate `commands.yml` runs owner-authorized operations on trusted MAIN. The trusted `publication.yml` workflow on MAIN validates native producer identity and retained bytes before writing generated refs. Its first hosted MAIN publication created all three generated snapshots; website deployment remains disabled. See [storage](storage.md) for the actual publication contract.
+`.github/workflows/ci.yml` is read-only. It executes the candidate, retains per-attempt artifacts and exposes the stable required check name. The separate `commands.yml` runs owner-authorized operations on trusted MAIN. The trusted `publication.yml` workflow on MAIN validates native producer identity and retained bytes before writing generated refs. The storage job and native website deployment are separate outcomes. The actual hosted verification evidence is recorded in the results history. See [storage](storage.md) for the actual publication contract.
 
 ## Remaining scope
 
-A PR-specific `job.yml` must select actual work (for example test files or CAD models), not duplicate the permanent policy. Its schema, relationship to required merge checks, and behavior after merge need a separate change request. It is not read by the current code. This foundation change does not add CAD functionality or change the execution graph.
+A PR-specific `job.yml` must select actual work (for example test files or CAD models), not duplicate the permanent policy. Its schema, relationship to required merge checks, and behavior after merge need a separate change request. It is not read by the current code. The experiment does not yet include CAD functionality.

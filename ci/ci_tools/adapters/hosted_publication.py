@@ -5,7 +5,6 @@ import json
 import os
 import re
 import subprocess
-from datetime import datetime, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import perf_counter
@@ -17,9 +16,10 @@ from .publication import stage_publication
 from .publication_source import verify_source
 from .run_history import build_record, read_run
 from .snapshot import export_pages, update_snapshot
-from .snapshot_content import apply_build, apply_context, apply_pages, apply_run
+from .snapshot_content import apply_build, apply_context, apply_pages, apply_run_attempt
 from ..planning.publication import Publication
 from ..planning.run_record import native_record
+from ..planning.storage import run_branch
 
 
 def select_publication(producer: dict, metadata: dict, *, explicit: bool) -> Publication | None:
@@ -80,8 +80,7 @@ def process_run(repository: str, run: int, attempt: int, output: Path, *,
                 report["artifacts"].append(transfer)
             build = build_record(source, producer, repository) if transfer else None
             record = native_record(producer, repository, build)
-            now = datetime.now(timezone.utc)
-            update("run", lambda root: apply_run(root, record, now=now))
+            update(run_branch(run, attempt), lambda root: apply_run_attempt(root, record))
             metadata = (json.loads((source / "run.json").read_text(encoding="utf-8"))["metadata"]
                         if build is not None else {})
             request = select_publication(producer, metadata, explicit=explicit)
