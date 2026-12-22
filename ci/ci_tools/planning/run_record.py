@@ -13,7 +13,8 @@ import math
 from datetime import datetime
 import re
 
-from ..model import Task
+# Names in retained schema-1 build records; not an execution model.
+LEGACY_TASKS = ("ci-build", "ci-unit", "ci-bdd", "library-build", "library-test", "docs-build")
 
 
 def timestamp(value: str) -> datetime:
@@ -59,7 +60,7 @@ def test_counts(value: dict) -> list[dict]:
 
 def compact_build(evidence: dict, counts: dict | None) -> dict:
     """Summarize observed build results without logs or arbitrary metadata."""
-    known = {task.value for task in Task}
+    known = set(LEGACY_TASKS)
     tasks = []
     for row in evidence["results"]:
         task, state = row["task"], row["status"]

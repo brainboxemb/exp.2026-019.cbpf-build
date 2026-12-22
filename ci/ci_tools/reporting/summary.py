@@ -17,7 +17,7 @@ import os
 from pathlib import Path
 from xml.etree import ElementTree
 
-from ..model import Task
+from ..planning.run_record import LEGACY_TASKS
 from .layout import evidence_root
 from .manifest import write_manifest
 
@@ -87,19 +87,19 @@ def test_evidence(root: Path, report: dict) -> list[dict]:
     bdd = tests / "behave" if tests != root else root / "bdd"
     selected = report["plan"]["tasks"]
     results = {r["task"]: r for r in report["results"]}
-    suites = (("CI unit tests", Task.CI_UNIT, [tests / "ci-unit.xml"]),
-              ("Behave scenarios", Task.CI_BDD, sorted(bdd.glob("*.xml"))),
-              ("Library tests", Task.LIBRARY_TEST, [tests / "library-test.xml"]))
+    suites = (("CI unit tests", "ci-unit", [tests / "ci-unit.xml"]),
+              ("Behave scenarios", "ci-bdd", sorted(bdd.glob("*.xml"))),
+              ("Library tests", "library-test", [tests / "library-test.xml"]))
     records = []
     for name, task, files in suites:
-        status = results.get(task.value, {}).get("status")
+        status = results.get(task, {}).get("status")
         counts = None
-        if task.value not in selected or status == "blocked":
+        if task not in selected or status == "blocked":
             evidence = status or "not selected"
         else:
             counts = junit_counts(files)
             evidence = (status or "missing result") if counts is not None else "report unavailable"
-        records.append({"suite": name, "task": task.value, "evidence": evidence,
+        records.append({"suite": name, "task": task, "evidence": evidence,
                         "counts": dict(zip(("passed", "failed", "errors", "skipped"), counts))
                         if counts is not None else None})
     return records
@@ -126,10 +126,10 @@ def build_summary(output: Path, records: list[dict] | None = None) -> list[str]:
         ("Publication policy", metadata.get("publication_policy")), ("Publication state", metadata.get("publication_state")),
         ("Changed paths", len(report["request"].get("changed_paths", []))),
     ]), "### Tasks", table(("Task", "Result", "Duration", "Detail"), [
-        (task.value, results[task.value]["status"], duration(results[task.value]["duration_s"]),
-         results[task.value].get("reason") or "") if task.value in results else
-        (task.value, "missing result" if task.value in selected else "not selected", "—", "")
-        for task in Task
+        (task, results[task]["status"], duration(results[task]["duration_s"]),
+         results[task].get("reason") or "") if task in results else
+        (task, "missing result" if task in selected else "not selected", "—", "")
+        for task in LEGACY_TASKS
     ]), "### Timing", table(("Phase", "Duration"), [
         (name, duration(seconds)) for name, seconds in report["timing_s"].items()
     ]), "Total is the Python invocation, not the complete GitHub job duration. Parallel tasks can overlap.",

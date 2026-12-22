@@ -16,7 +16,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import perf_counter
 
-from ..model import Task
+from ..planning.run_record import LEGACY_TASKS
 from ..reporting.artifacts import wheel_manifest
 
 
@@ -31,7 +31,7 @@ def stage(source: Path, destination: Path, revision: str) -> dict:
     metadata = report["metadata"]
     if metadata["revision"] != revision or metadata.get("source_state") != "clean":
         raise ValueError("Source revision differs or build did not start from a clean checkout")
-    expected = [task.value for task in Task]
+    expected = list(LEGACY_TASKS)
     if report["passed"] is not True or report["plan"]["tasks"] != expected:
         raise ValueError("A successful full build is required")
     if [(r["task"], r["status"], r["exit_code"]) for r in report["results"]] != [

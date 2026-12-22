@@ -24,7 +24,7 @@ from time import perf_counter
 import yaml
 
 from .process import run_process
-from ..planning.targets import UniqueLoader
+from ..planning.yaml_loader import UniqueLoader
 from ..reporting.layout import output_directory
 from ..reporting.recorder import RunRecorder
 from ..reporting.summary import junit_counts, table

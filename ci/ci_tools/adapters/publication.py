@@ -20,9 +20,8 @@ import shutil
 from pathlib import Path, PurePosixPath
 from tempfile import TemporaryDirectory
 
-from ..model import Task
 from ..planning.publication import Publication
-from ..planning.run_record import compact_build
+from ..planning.run_record import LEGACY_TASKS, compact_build
 from ..reporting.artifacts import fingerprint
 from ..reporting.manifest import GROUPS
 
@@ -88,14 +87,14 @@ def stage_publication(source: Path, destination: Path, request: Publication,
 
     planned = evidence["plan"]["tasks"]
     results = evidence["results"]
-    known = {task.value for task in Task}
+    known = set(LEGACY_TASKS)
     if (len(planned) != len(set(planned)) or not set(planned) <= known
             or [(r["task"], r["status"], r["exit_code"]) for r in results]
             != [(task, "passed", 0) for task in planned]):
         raise ValueError("Missing or unsuccessful task evidence")
     if request.profile == "full" and set(planned) != known:
         raise ValueError("Full publication requires every task")
-    if "documentation" in request.groups and Task.DOCS_BUILD not in planned:
+    if "documentation" in request.groups and "docs-build" not in planned:
         raise ValueError("Documentation generation not verified")
 
     selected = {"run.json"}

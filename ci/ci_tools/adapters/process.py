@@ -10,24 +10,8 @@ context:
 """
 
 import subprocess
-from collections.abc import Mapping, Sequence
+from collections.abc import Sequence
 from pathlib import Path
-
-from ..model import Task
-
-
-class SubprocessRunner:
-    """Execute explicit argument vectors in the consuming repository."""
-
-    def __init__(self, root: Path, commands: Mapping[Task, Sequence[str]]) -> None:
-        """Bind immutable argument vectors to a consuming checkout."""
-        self.root = root
-        self.commands = {task: tuple(argv) for task, argv in commands.items()}
-
-    def run(self, task: Task, log: Path) -> int:
-        """Preserve both output streams and the original exit code."""
-        return run_process(self.root, self.commands[task], log, label=task.value)
-
 
 def run_process(root: Path, command: Sequence[str], log: Path, *, label: str = "setup") -> int:
     """Stream a native command to the console and a retained log."""
