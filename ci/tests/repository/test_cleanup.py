@@ -154,7 +154,11 @@ def test_targeted_cleanup_selects_only_reviewed_branch(prs):
     ("commands", REV, False, [], REV),
     ("default", REV, False, [], REV),
     ("build", REV, False, [], REV),
-    ("run", REV, False, [], REV),
+    ("build/dev", REV, False, [], REV),
+    ("build/main", REV, False, [], REV),
+    ("build/pr-1", REV, False, [], REV),
+    ("run", REV, True, [], REV),
+    ("build123", REV, True, [], REV),
     ("doc/main", REV, False, [], REV),
     ("doc/dev", REV, False, [], REV),
     ("gh-pages", REV, False, [], REV),
@@ -206,3 +210,14 @@ def test_closed_pr_build_cleanup(state, eligible):
          patch("ci.ci_tools.adapters.cleanup.gh_json", side_effect=[{"full_name": REPO, "default_branch": "main"}, commit, payload]):
         (decision,) = inspect(REPO)
     assert decision.eligible is eligible
+
+
+@pytest.mark.parametrize("name", ["run", "build123"])
+def test_explicit_legacy_retirement(name):
+    """cleanup-01: Retire only the exact reviewed obsolete ref."""
+    (decision,) = cleanup_plan(REPO, "main", [branch(name, REV)], [], target=(name, REV))
+    assert decision.eligible and decision.sha == REV
+    (decision,) = cleanup_plan(REPO, "main", [branch(name, REV)], [])
+    assert not decision.eligible
+    with pytest.raises(ValueError):
+        cleanup_plan(REPO, "main", [branch(name, REV)], [], target=(name, "b" * 40))

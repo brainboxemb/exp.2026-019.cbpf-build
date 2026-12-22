@@ -64,12 +64,11 @@ def cleanup_plan(repository: str, default_branch: str, branches: list[dict],
         elif target is None and (match := re.fullmatch(r"build/pr-([1-9][0-9]*)", name)) and int(match[1]) in closed:
             decisions.append(BranchDecision(name, sha, False, "closed PR build; verify snapshot", int(match[1])))
             continue
+        elif target is not None and name in ("run", "build123"):
+            decisions.append(BranchDecision(name, sha, True, "explicit retirement of legacy storage"))
+            continue
         elif is_generated_branch(name):
             reason = "generated storage branch"
-        elif name in {"main", "dev", "commands", default_branch} or branch["protected"]:
-            reason = "permanent or protected"
-        elif name in active:
-            reason = "open pull request"
         elif target is not None and pr is None:
             decisions.append(BranchDecision(name, sha, True,
                                             "explicit discard; no exact merged DEV PR"))

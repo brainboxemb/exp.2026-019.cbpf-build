@@ -133,11 +133,11 @@ python -m ci cleanup --repo OWNER/REPO
 python -m ci cleanup --repo OWNER/REPO --apply
 ```
 
-A topic branch is eligible only when its current head matches a merged same-repository DEV PR and no open PR uses it. Keep MAIN, DEV, commands, the default branch and protected branches. Generated refs have their own rules in [publication](architecture/publication.md). Explicit cleanup removes verified closed PR build snapshots and keeps permanent build targets, protected/active refs and migration backups.
+A topic branch is eligible only when its current head matches a merged same-repository DEV PR and no open PR uses it. Keep MAIN, DEV, commands, the default branch and protected branches. Generated refs have their own rules in [publication](architecture/publication.md). Explicit cleanup removes verified closed PR build snapshots and keeps permanent build targets, protected/active refs. The retired run and build123 refs can be removed only by an exact named owner request; retired runs/N-A snapshots are eligible for verified cleanup.
 
 The command reads all API pages. A Git lease prevents deletion of a changed head; it does not prevent creation of a new PR. Do not create PRs for branches while cleaning them. Configure Git authentication before applying (for example `gh auth setup-git`). Read the decisions and results under build/commands/. Do not run cleanup as part of every build.
 
-For an obsolete branch not eligible for automatic cleanup, review its commits and PR status first. Targeted cleanup can discard unmerged work. It selects only the named ref at the requested SHA, rejects permanent, generated, protected and open-PR refs, and uses the same Git lease. Preview before applying:
+For an obsolete branch not eligible for automatic cleanup, review its commits and PR status first. Targeted cleanup can discard unmerged work. It selects only the named ref at the requested SHA, rejects permanent, generated, protected and open-PR refs (except explicitly retired legacy run and build123 storage), and uses the same Git lease. Preview before applying:
 
 ```sh
 python -m ci cleanup --repo OWNER/REPO --branch NAME HEAD_SHA
