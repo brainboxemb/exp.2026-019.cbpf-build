@@ -48,6 +48,8 @@ def cleanup_plan(repository: str, default_branch: str, branches: list[dict],
     merged = {(pr["head"]["ref"], pr["head"]["sha"]): pr["number"]
               for pr in pulls if pr["state"] == "closed" and pr.get("merged_at")
               and local(pr["head"]) and local(pr["base"]) and pr["base"]["ref"] == "dev"}
+    closed = {pr['number'] for pr in pulls if pr['state'] == 'closed'
+              and local(pr['base']) and local(pr['head'])}
     decisions = []
     for branch in sorted(branches, key=lambda b: b["name"]):
         name, sha = branch["name"], branch["commit"]["sha"]
@@ -57,12 +59,16 @@ def cleanup_plan(repository: str, default_branch: str, branches: list[dict],
             if sha != target[1]:
                 raise ValueError("Branch revision changed since request")
         pr = merged.get((name, sha))
-        if is_generated_branch(name):
+        if name in {default_branch, "main", "dev", "commands"} or branch["protected"] or name in active:
+            reason = "permanent, protected or open pull request"
+        elif target is None and (match := re.fullmatch(r"build/pr-([1-9][0-9]*)", name)) and int(match[1]) in closed:
+            decisions.append(BranchDecision(name, sha, False, "closed PR build; verify snapshot", int(match[1])))
+            continue
+        elif target is not None and name in ("run", "build123"):
+            decisions.append(BranchDecision(name, sha, True, "explicit retirement of legacy storage"))
+            continue
+        elif is_generated_branch(name):
             reason = "generated storage branch"
-        elif name in {"main", "dev", "commands", default_branch} or branch["protected"]:
-            reason = "permanent or protected"
-        elif name in active:
-            reason = "open pull request"
         elif target is not None and pr is None:
             decisions.append(BranchDecision(name, sha, True,
                                             "explicit discard; no exact merged DEV PR"))

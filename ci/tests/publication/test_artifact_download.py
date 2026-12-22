@@ -89,3 +89,14 @@ def test_native_job_report_is_allowed(tmp_path):
     output = tmp_path / "report"
     unpack(archive, output, "report")
     assert (output / "job.json").read_text() == "{}"
+
+
+def test_diagnostics_keep_original_paths(tmp_path):
+    """hosted-publication-01: Native diagnostic paths remain directly readable."""
+    archive = tmp_path / "diagnostics.zip"
+    with ZipFile(archive, "w") as file:
+        file.writestr("logs/woodpecker.log", "failed")
+        file.writestr("tests/result.xml", "<testsuites/>")
+    adapter.unpack(archive, tmp_path / "output", "diagnostics")
+    assert (tmp_path / "output/logs/woodpecker.log").read_text() == "failed"
+    assert (tmp_path / "output/tests/result.xml").is_file()

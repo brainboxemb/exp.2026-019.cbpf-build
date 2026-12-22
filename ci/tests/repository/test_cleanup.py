@@ -104,13 +104,13 @@ def test_git_lease_protects_advanced_branch(tmp_path):
 
 @pytest.mark.parametrize("old,protected,active,valid,eligible", [
     (True, False, False, True, True),
-    (False, False, False, True, False),
+    (False, False, False, True, True),
     (True, True, False, True, False),
     (True, False, True, True, False),
     (True, False, False, False, False),
 ])
 def test_explicit_run_retention(old, protected, active, valid, eligible):
-    """cleanup-01: expire only verified old run snapshots using the observed ref SHA."""
+    """cleanup-01: remove verified retired run snapshots using the observed ref SHA."""
     import base64
     import json
     from datetime import datetime, timedelta, timezone
@@ -154,7 +154,11 @@ def test_targeted_cleanup_selects_only_reviewed_branch(prs):
     ("commands", REV, False, [], REV),
     ("default", REV, False, [], REV),
     ("build", REV, False, [], REV),
-    ("run", REV, False, [], REV),
+    ("build/dev", REV, False, [], REV),
+    ("build/main", REV, False, [], REV),
+    ("build/pr-1", REV, False, [], REV),
+    ("run", REV, True, [], REV),
+    ("build123", REV, True, [], REV),
     ("doc/main", REV, False, [], REV),
     ("doc/dev", REV, False, [], REV),
     ("gh-pages", REV, False, [], REV),
@@ -190,3 +194,30 @@ def test_local_targeted_cleanup(tmp_path, monkeypatch, apply):
         assert cleanup_cli(argv + (["--apply"] if apply else [])) == 0
     inspect.assert_called_once_with(REPO, target=("obsolete", REV))
     assert delete.call_count == int(apply)
+
+
+@pytest.mark.parametrize("state,eligible", [("open", False), ("closed", True)])
+def test_closed_pr_build_cleanup(state, eligible):
+    """cleanup-01: Build output for closed PRs is removable only after snapshot verification."""
+    import base64
+    import json
+    from ci.ci_tools.adapters.cleanup import inspect
+    name, sha = "build/pr-1", "a" * 40
+    record = {"schema_version": 1, "repository": REPO, "target": name}
+    commit = {"sha": sha, "parents": [], "commit": {"message": f"Update {name} snapshot"}}
+    payload = {"encoding": "base64", "content": base64.b64encode(json.dumps(record).encode()).decode()}
+    with patch("ci.ci_tools.adapters.cleanup.pages", side_effect=[[branch(name, sha)], [pull("topic", state=state)]]), \
+         patch("ci.ci_tools.adapters.cleanup.gh_json", side_effect=[{"full_name": REPO, "default_branch": "main"}, commit, payload]):
+        (decision,) = inspect(REPO)
+    assert decision.eligible is eligible
+
+
+@pytest.mark.parametrize("name", ["run", "build123"])
+def test_explicit_legacy_retirement(name):
+    """cleanup-01: Retire only the exact reviewed obsolete ref."""
+    (decision,) = cleanup_plan(REPO, "main", [branch(name, REV)], [], target=(name, REV))
+    assert decision.eligible and decision.sha == REV
+    (decision,) = cleanup_plan(REPO, "main", [branch(name, REV)], [])
+    assert not decision.eligible
+    with pytest.raises(ValueError):
+        cleanup_plan(REPO, "main", [branch(name, REV)], [], target=(name, "b" * 40))

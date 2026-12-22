@@ -16,7 +16,7 @@ from datetime import datetime, timezone
 import pytest
 
 from ci.ci_tools.adapters.snapshot import update_snapshot
-from ci.ci_tools.adapters.snapshot_content import apply_build, apply_pages, apply_run_attempt, remove_preview
+from ci.ci_tools.adapters.snapshot_content import apply_build_output, apply_pages, remove_preview
 from ci.ci_tools.planning.publication import Publication
 from ci.ci_tools.reporting.artifacts import fingerprint
 
@@ -68,47 +68,44 @@ def test_independent_pages_and_preview_cleanup(remote, tmp_path):
     assert git(remote, "rev-list", "--count", "gh-pages") == "1"
 
 
-def test_reuse_build_and_refuse_stale_replacement(remote, tmp_path):
-    for name in ("main", "dev"):
-        request = Publication(name, "full")
-        source = staged(tmp_path / name, request, number=2)
-        update_snapshot(str(remote), "build", lambda root: apply_build(root, source, request))
-    request = Publication("dev", "full")
-    old = staged(tmp_path / "old", request, number=1)
-    first = git(remote, "rev-parse", "build")
+def test_build_output_replaces_everything_without_history(remote, tmp_path):
+    """hosted-publication-01: New output entirely replaces one target, including failed builds."""
+    src = tmp_path / "source"
+    src.mkdir()
+    (src / "old.txt").write_text("old")
+    record = {"repository": "owner/repo", "target": "build/dev", "run_number": 2,
+              "attempt": 1, "run_id": 42, "head_sha": "a" * 40,
+              "conclusion": "success", "output_evidence": "verified"}
+    first = update_snapshot(str(remote), "build/dev", lambda root: apply_build_output(root, src, record))
+    other = {**record, "target": "build/main"}
+    other_sha = update_snapshot(str(remote), "build/main", lambda root: apply_build_output(root, src, other))
+    (src / "old.txt").unlink()
+    (src / "failure.log").write_text("failed")
+    newer = {**record, "run_number": 3, "run_id": 43, "conclusion": "failure"}
+    second = update_snapshot(str(remote), "build/dev", lambda root: apply_build_output(root, src, newer))
+    assert first != second
+    assert git(remote, "rev-list", "--count", "build/dev") == "1"
+    assert git(remote, "ls-tree", "-r", "--name-only", "build/dev").splitlines() == ["failure.log", "record.json"]
+    assert git(remote, "rev-parse", "build/main") == other_sha
     with pytest.raises(ValueError, match="newer"):
-        update_snapshot(str(remote), "build", lambda root: apply_build(root, old, request))
-    assert git(remote, "rev-parse", "build") == first
-    assert git(remote, "show", "build:main/products/ci/ci.whl") == "main 2 1"
-    assert git(remote, "show", "build:dev/products/library/lib.whl") == "dev 2 1"
-    assert "dev/reports/" not in git(remote, "ls-tree", "-r", "--name-only", "build")
+        update_snapshot(str(remote), "build/dev", lambda root: apply_build_output(root, src, record))
+    assert git(remote, "rev-parse", "build/dev") == second
+    assert update_snapshot(str(remote), "build/dev", lambda root: apply_build_output(root, src, newer)) == second
 
 
-def test_failed_build_copy_never_replaces_ref(remote, tmp_path):
-    request = Publication("dev", "full")
-    first = staged(tmp_path / "first", request)
-    commit = update_snapshot(str(remote), "build", lambda root: apply_build(root, first, request))
-    changed = staged(tmp_path / "changed", request, number=2)
-    (changed / "downloads/ci/ci.whl").write_text("corrupted")
-    with pytest.raises(ValueError, match="checksum"):
-        update_snapshot(str(remote), "build", lambda root: apply_build(root, changed, request))
-    assert git(remote, "rev-parse", "build") == commit
-
-
-def test_run_snapshots_are_independent(remote):
-    now = datetime(2026, 12, 21, tzinfo=timezone.utc)
-    first = {"repository": "owner/repo", "run_id": 2, "attempt": 1,
-             "updated_at": now.isoformat(), "conclusion": "failure"}
-    second = {**first, "attempt": 2, "conclusion": "success"}
-    first_sha = update_snapshot(str(remote), "runs/2-1", lambda root: apply_run_attempt(root, first))
-    update_snapshot(str(remote), "runs/2-2", lambda root: apply_run_attempt(root, second))
-    assert git(remote, "rev-parse", "runs/2-1") == first_sha
-    assert git(remote, "ls-tree", "-r", "--name-only", "runs/2-1") == "record.json"
-    assert git(remote, "rev-list", "--count", "runs/2-2") == "1"
-    assert json.loads(git(remote, "show", "runs/2-1:record.json")) == first
-    with pytest.raises(ValueError, match="identity"):
-        update_snapshot(str(remote), "runs/2-1", lambda root: apply_run_attempt(root, second))
-    assert git(remote, "rev-parse", "runs/2-1") == first_sha
+def test_incomplete_recovery_does_not_erase_verified_snapshot(remote, tmp_path):
+    """hosted-publication-04: Missing artifacts cannot erase the same verified attempt."""
+    src = tmp_path / "source"
+    src.mkdir()
+    record = {"repository": "owner/repo", "target": "build/dev", "run_number": 2,
+              "attempt": 1, "run_id": 42, "head_sha": "a" * 40,
+              "conclusion": "success", "output_evidence": "verified"}
+    (src / "job.json").write_text("{}")
+    first = update_snapshot(str(remote), "build/dev", lambda root: apply_build_output(root, src, record))
+    with pytest.raises(ValueError, match="erase"):
+        update_snapshot(str(remote), "build/dev", lambda root: apply_build_output(
+            root, src, {**record, "output_evidence": "unavailable"}))
+    assert git(remote, "rev-parse", "build/dev") == first
 
 
 def test_older_page_attempt_cannot_replace_newer_attempt(remote, tmp_path):

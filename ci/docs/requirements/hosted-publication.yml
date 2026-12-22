@@ -1,16 +1,14 @@
 component: hosted-publication
 requirements:
   - id: hosted-publication-01
-    text: |-
-      For each completed CI attempt, create a separate branch named runs/<run-id>-<attempt>. The branch must contain one record.json file in a commit without parents. Do not fetch or change other run branches. Preserve verified build evidence if a later read cannot obtain it.
+    text: Store the latest actual output at the root of build/main, build/dev or build/pr-N. Replace all previous files with one parentless commit using an exact ref lease. Read only the destination ref. Preserve original file paths, exact native identity and available validated output; never combine runs.
     parent: sys-02
   - id: hosted-publication-02
-    text: |-
-      Reconcile missing records for CI runs created in the last 30 days, including completed earlier attempts of a retried run. Skip existing refs, incomplete attempts, external runs and attempts completed more than 30 days ago. Limit one reconciliation to 20 new records and report remaining work. An explicit recovery selects one exact completed same-repository CI attempt. Neither recovery operation downloads product or documentation artifacts or runs a build.
+    text: Resolve the target from native run identity and validated PR information. Refuse closed, changed or ambiguous PRs and changed integrated revisions; recheck before writing. Never replace a newer run number and attempt. Recover only the requested attempt without running CI or publishing other outputs.
     parent: sys-21
   - id: hosted-publication-03
-    text: The trusted default-branch publication workflow must execute the explicitly activated commands revision, record that revision, and schedule run-only reconciliation every 30 minutes as a fallback for missed completion events.
+    text: The trusted default-branch publication workflow must execute the explicitly activated commands revision, record that revision and consume completed CI events or exact owner requests. Do not schedule run-history scans or create run-history branches.
     parent: sys-21
   - id: hosted-publication-04
-    text: If the native CI attempt is complete but the report is missing or invalid, retain the native result with build evidence marked unavailable or invalid; never report unverified test results or publish products from invalid evidence.
+    text: Preserve the native outcome even if job evidence is missing or invalid. Validate safe paths and file hashes against the original manifest; record missing or invalid evidence without claiming complete output. Do not publish products from invalid evidence.
     parent: sys-02

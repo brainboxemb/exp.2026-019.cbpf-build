@@ -46,7 +46,7 @@ See [API](api.yml) for interfaces and [Operations](operations.md) for commands.
 
 - Use native Woodpecker workflows rather than a Python task scheduler.
 - Keep command activation separate from product promotion.
-- Store run evidence separately from reusable products.
+- Store the latest complete available build output per target, with no reachable Git history; keep historical attempts in native artifacts.
 
 ## Topics
 

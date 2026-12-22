@@ -4,8 +4,8 @@
 # purpose: Store verified retained output and deploy eligible Pages snapshots.
 # context: ci/docs/architecture/publication.md
 # ---
-# Trigger: completed CI run, scheduled run-record reconciliation or owner publication/redeploy.
-# Input: exact run/attempt, recent run inventory or existing Pages snapshot; never producer source.
+# Trigger: completed CI run or owner storage/publication/redeploy.
+# Input: exact run/attempt or existing Pages snapshot; never producer source.
 # Output: verified storage refs, publication.json and optional Pages deployment.
 # Trust: stable MAIN listener; explicitly activated commands source, never producer code.
 name: Publication
@@ -14,14 +14,12 @@ on:
   workflow_run:
     workflows: [CI]
     types: [completed]
-  schedule:
-    - cron: '17,47 * * * *'
   workflow_dispatch:
     inputs:
       operation:
-        description: Publish a retained run, reconcile run records, or redeploy Pages
+        description: Publish or store a retained run, or redeploy Pages
         type: choice
-        options: [publish, sync, redeploy]
+        options: [publish, store, redeploy]
         default: publish
       run:
         description: Exact producer run ID (publish only)
@@ -32,10 +30,9 @@ on:
         type: string
         default: '1'
 
-# Product publication/Pages and run-only reconciliation have separate locks.
-# Run ref leases protect a collision with explicit recovery or completion events.
+# Keep Pages publication serialized; each generated ref also has an exact lease.
 concurrency:
-  group: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.operation == 'sync')) && 'run-record-reconciliation' || 'generated-publication' }}
+  group: generated-publication
   cancel-in-progress: false
 
 permissions:
@@ -46,8 +43,7 @@ jobs:
     name: Store verified output
     if: >-
       github.ref == 'refs/heads/main' &&
-      (github.event_name == 'schedule' ||
-       (github.event_name == 'workflow_run' &&
+      ((github.event_name == 'workflow_run' &&
         github.event.workflow_run.head_repository.full_name == github.repository) ||
        (github.event_name == 'workflow_dispatch' &&
         github.actor_id == format('{0}', github.event.repository.owner.id)))

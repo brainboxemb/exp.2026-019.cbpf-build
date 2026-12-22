@@ -45,12 +45,16 @@ def find_artifact(repository: str, run: int, name: str) -> dict | None:
 def _allowed(path: PurePosixPath, group: str) -> bool:
     if group == "report":
         return path.as_posix() in ("manifest.json", "job.json", "run.json") or path.parts[0] == "reports"
+    if group == "diagnostics":
+        return (path.parts[0] not in ("products", "documentation", "context", "reports")
+                and path.parts[0] not in ("job.json", "run.json", "manifest.json", "record.json")
+                and not any(part.startswith(".") for part in path.parts))
     return path.parts[0] == group
 
 
 def unpack(archive: Path, destination: Path, group: str) -> None:
     """Extract regular files only; refuse traversal, symlinks and collisions."""
-    if group not in ("report", "products", "documentation", "context"):
+    if group not in ("report", "products", "documentation", "context", "diagnostics"):
         raise ValueError("Invalid artifact group")
     with ZipFile(archive) as source:
         for entry in source.infolist():
@@ -81,7 +85,7 @@ def download_group(repository: str, run: int, attempt: int, group: str,
 
     A missing optional report is distinct from an invalid or expired artifact.
     """
-    if type(attempt) is not int or attempt < 1 or group not in ("report", "products", "documentation", "context"):
+    if type(attempt) is not int or attempt < 1 or group not in ("report", "products", "documentation", "context", "diagnostics"):
         raise ValueError("Invalid attempt or artifact group")
     name = f"build-{group}-{run}-{attempt}"
     artifact = find_artifact(repository, run, name)

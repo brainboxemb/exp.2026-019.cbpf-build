@@ -41,7 +41,7 @@ use_cases:
     title: Clean up obsolete branches
     actor: Repository owner
     steps:
-      - The owner previews the automatic cleanup of merged topic branches and expired run snapshots.
+      - The owner previews the automatic cleanup of merged topic branches, retired run snapshots and closed PR build snapshots.
       - For a reviewed branch that automatic cleanup keeps, the owner names that branch and its exact current commit SHA and previews its removal.
       - The owner explicitly applies the chosen cleanup and receives the branch decisions and deletion results.
     alternatives:

@@ -118,8 +118,7 @@ An owner can submit a single-line command in a GitHub issue or PR comment, or us
 | `/ci cleanup branch NAME HEAD_SHA preview` | Preview removal of one reviewed topic branch. |
 | `/ci cleanup branch NAME HEAD_SHA apply` | Remove only that exact reviewed topic branch, even if unmerged. |
 | `/ci timing RUN ATTEMPT` | Read completed hosted job and step timings. |
-| `/ci run record RUN ATTEMPT` | Recover exactly one completed CI attempt record. |
-| `/ci run sync` | Reconcile up to 20 missing recent CI attempt records. |
+| `/ci build store RUN ATTEMPT` | Store the available output of exactly one completed CI attempt on its matching build branch. |
 | `/ci release prepare RUN ATTEMPT MAIN_SHA v0.1.0` | Verify and download retained MAIN output. |
 | `/ci release draft RUN ATTEMPT MAIN_SHA v0.1.0` | Create a draft release for an existing verified tag. |
 
@@ -138,11 +137,11 @@ python -m ci cleanup --repo OWNER/REPO
 python -m ci cleanup --repo OWNER/REPO --apply
 ```
 
-A topic branch is eligible only when its current head matches a merged same-repository DEV PR and no open PR uses it. Keep MAIN, DEV, commands, the default branch and protected branches. Generated refs have their own rules in [publication](architecture/publication.md). The explicit cleanup also removes verified run refs older than 30 days; it keeps recent, protected, active and ambiguous refs and the legacy run branch.
+A topic branch is eligible only when its current head matches a merged same-repository DEV PR and no open PR uses it. Keep MAIN, DEV, commands, the default branch and protected branches. Generated refs have their own rules in [publication](architecture/publication.md). Explicit cleanup removes verified closed PR build snapshots and retired per-attempt run refs. The retired run and build123 refs may be removed by exact named owner request only.
 
 The command reads all API pages. A Git lease prevents deletion of a changed head; it does not prevent creation of a new PR. Do not create PRs for branches while cleaning them. Configure Git authentication before applying (for example `gh auth setup-git`). Read the decisions and results under build/commands/. Do not run cleanup as part of every build.
 
-For an obsolete branch not eligible for automatic cleanup, review its commits and PR status first. Targeted cleanup can discard unmerged work. It selects only the named ref at the requested SHA, rejects permanent, generated, protected and open-PR refs, and uses the same Git lease. Preview before applying:
+For an obsolete branch not eligible for automatic cleanup, review its commits and PR status first. Targeted cleanup can discard unmerged work. It selects only the named ref at the requested SHA, rejects permanent, generated, protected and open-PR refs (except explicitly retired legacy run and build123 storage), and uses the same Git lease. Preview before applying:
 
 ```sh
 python -m ci cleanup --repo OWNER/REPO --branch NAME HEAD_SHA
@@ -187,11 +186,11 @@ python -m ci report --kind command --output RUN_DIR
 
 Use /ci timing RUN ATTEMPT for actual hosted job and step durations. The native job record contains measured invocation and total durations.
 
-## Run records
+## Build output
 
-Each completed CI attempt has a separate `runs/<run-id>-<attempt>` branch, containing only `record.json`. For example, attempt 2 of run 123 is `runs/123-2`. Read that file directly; the old `run` branch is read-only. Native Actions artifacts retain the raw report, logs and test XML for 30 days.
+Read the latest output directly on build/main, build/dev or build/pr-N. Open record.json first to confirm the exact revision, run, attempt and outcome; then read the original job.json, tests/, reports/, logs/ or other produced files. No checkout or artifact download is needed for these reads.
 
-The publisher records completed attempts automatically, including failures and cancellations. Scheduled reconciliation every 30 minutes recovers missing records for runs created within the last 30 days; it writes at most 20 per invocation and skips existing branches. A delayed or omitted event does not require rerunning CI. For immediate recovery use `/ci run record RUN ATTEMPT` or `/ci run sync` on the permanent commands issue. Actions → Publication → Run workflow (MAIN), operation `sync`, runs the same reconciliation as the schedule. Exact recovery can also select an older completed attempt. Cleanup removes verified expired run refs; scheduled reconciliation does not recreate expired attempts.
+Each build replaces its entire target branch with one parentless commit, including available output after a failure. No files are carried forward. Historical attempts remain in Actions artifacts. Recover a missed storage operation with /ci build store RUN ATTEMPT. This does not rebuild or publish the website. Closed PR targets are eligible for explicit cleanup.
 
 ## Publication and recovery
 
