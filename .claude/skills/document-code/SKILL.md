@@ -8,4 +8,39 @@ metadata:
   adapted_from: brainboxemb/exp.2026-020.python-project
 ---
 
-Read `.agents/skills/document-code/SKILL.md` from the repository root and follow its procedure. Maintain only the canonical workflow.
+# document-code
+
+Provisional: not yet evaluated on independent agent runs.
+
+- Start the module docstring with its responsibility and a YAML header. Example:
+
+```python
+"""Validate named build policy and select tasks.
+
+---
+kind: implementation
+component: build-selection
+purpose: Validate permanent build policy and select named task sets.
+subject: ci.ci_tools.planning.targets
+context:
+  requirements: docs/requirements.md
+  design: docs/architecture.md#des_target_selection
+  verification: docs/verification.md#test-specification
+---
+"""
+```
+
+Use actual repository-relative links. Do not invent a requirement ID or a catalog field for a generated record.
+- Public functions/classes use Google-style docstrings for arguments, results and raised errors when applicable. Describe boundary behavior and the contract, not the implementation. For an existing requirement add the exact ID:
+
+```python
+def load(text: str) -> Configuration:
+    """Validate the complete small schema before any task execution.
+
+    Contract: :need:`REQ_TARGET_CONFIGURATION`.
+    """
+```
+
+The context generator indexes the requirement role. MkDocs renders the source docstring; the requirements and architecture pages have native Markdown links. Comments explain non-obvious reasons.
+- Register a new implementation module in its owning `docs/reference/*.md` page with a single mkdocstrings directive. Do not duplicate its API text.
+- Run `python -m pytest -c ci/pyproject.toml ci/tests/documentation -q` and the strict documentation build in CLAUDE.md. Check the generated context points to the source, design and tests.

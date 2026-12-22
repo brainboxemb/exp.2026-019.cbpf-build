@@ -43,6 +43,7 @@ nav:
   - Overview: index.md
   - Requirements: requirements.md
   - Architecture: architecture.md
+  - Architecture status: architecture-status.md
   - Operations: operations.md
   - Verification: verification.md
   - Storage: storage.md
@@ -61,3 +62,4 @@ nav:
       - Engineering documentation change request: history/038-engineering-documentation.md
       - Independent navigation change request: history/independent-context-design.md
       - Storage and documentation change request: history/042-storage-and-docs.md
+      - Claude-first skills change request: history/043-claude-architecture-skills.md
