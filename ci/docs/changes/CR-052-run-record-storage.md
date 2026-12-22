@@ -4,7 +4,7 @@ component: publication
 purpose: "Activate independent run-attempt storage and recover missed completion events."
 id: CR-052
 title: Independent run record storage
-status: in-progress
+status: done
 requirements: [sys-02, sys-21, hosted-publication-01, hosted-publication-02, hosted-publication-03, hosted-publication-04, commands-04]
 ---
 
@@ -28,4 +28,13 @@ requirements: [sys-02, sys-21, hosted-publication-01, hosted-publication-02, hos
 
 ## Report
 
-Pending verification.
+- Candidate source job: [51156181525](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51156181525), `8bc950d45748abc64143cb416909c98c387176da`, 298 pytest tests and 4 Behave scenarios passed (28 s GitHub elapsed); 19 additional pytest cases versus baseline. No wheels, consumer tests or HTML in the candidate job.
+- Guarded fast-forward of the active commands ref from 6e166422db56b55bf37d59ff9898c3d423975715 to the passing candidate. MAIN bootstrap `bd772602da16aa5442fd7a411e6a945ff2120864` changes only .github/workflows/publication.yml, not product source. The listener is enabled and checks out the same passing commands revision.
+- Explicit recovery of successful PR 65 attempt [51156385771](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51156385771): created runs/51156181525-1, record SHA cf1a4e5a5fbdd238c4fa2884b8e5d3e4b83905c5; downloaded 1,997 report bytes, 302 combined passing test results.
+- Explicit recovery of failed PR 64 attempt [51156512849](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51156512849): created runs/51151034465-1 with verified exit code 1 and one failed test. The two refs are independent.
+- Live normal completion: MAIN bootstrap triggered the existing normal MAIN CI [51156448953](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51156448953) (32 s, success). Publication [51156574276](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51156574276) used the active candidate and successfully stored runs/51156448953-1 plus the existing eligible build/context/website outputs. The separate Pages deployment job failed; its logs were unavailable from the connector. Storage succeeded; Pages deployment is not claimed.
+- Live recovery batch [51156633694](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51156633694): 20 records created in 50.49 s of reconciliation, no errors, 144 unexamined recent candidates remaining. Some older report artifacts were unavailable; their native outcome was retained without invented build results. Recovery writes only run refs.
+- Repeating the exact successful attempt [51157070822](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51157070822) succeeded and retained the identical ref SHA. Three sampled real run branches each have exactly one record.json and a commit with zero parents; the legacy run ref remained 86cca8cf7b89c0c3d50382d6b3e73ca4ab455c3a. 23 independent run refs verified after the first batch.
+- Updated the permanent command issue [63](https://github.com/brainboxemb/exp.2026-019.cbpf-build/issues/63). Scheduled route and workflow configuration passed source tests; the first native scheduled invocation has not yet been observed. The same reconciliation function has been exercised live.
+- Deviation: activated and exercised the fully tested candidate before DEV merge so that the actual hosted results could be recorded in this CR. Only the report changes after the tested executable revision. The source promotion to MAIN remains separate.
+- Open risks: native scheduled events can be delayed by GitHub; older-created runs outside the reconciliation window can be recovered explicitly. Existing separate Pages deployment failure is outside run-record storage.
