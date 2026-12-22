@@ -1,4 +1,13 @@
-"""Explicit PR merge using the shared route policy and authenticated gh CLI."""
+"""Explicit PR merge using the shared route policy and authenticated gh CLI.
+
+---
+kind: implementation
+component: github
+purpose: "Explicit PR merge using the shared route policy and authenticated gh CLI."
+context:
+  architecture: ci/docs/architecture/execution.md
+---
+"""
 
 import argparse
 import json
@@ -46,7 +55,7 @@ def merge_pr(repository: str, number: int, recorder: RunRecorder, *, dry_run: bo
 
 def merge_cli(argv: list[str]) -> int:
     """Merge a named PR only when explicitly requested; retain local evidence."""
-    parser = argparse.ArgumentParser(description=__doc__, prog="python -m ci merge")
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n---\n", 1)[0], prog="python -m ci merge")
     parser.add_argument("number", type=int)
     parser.add_argument("--repo", required=True, metavar="OWNER/REPO")
     parser.add_argument("--dry-run", action="store_true")

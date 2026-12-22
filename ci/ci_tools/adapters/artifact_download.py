@@ -1,4 +1,13 @@
-"""Download exact retained Actions artifacts into an isolated canonical tree."""
+"""Download exact retained Actions artifacts into an isolated canonical tree.
+
+---
+kind: implementation
+component: artifact-download
+purpose: "Download exact retained Actions artifacts into an isolated canonical tree."
+context:
+  architecture: ci/docs/architecture/publication.md
+---
+"""
 
 import re
 import shutil

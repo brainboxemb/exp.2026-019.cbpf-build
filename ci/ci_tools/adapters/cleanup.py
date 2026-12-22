@@ -1,4 +1,14 @@
-"""Inspect GitHub branch/PR evidence and optionally delete with a Git lease."""
+"""Inspect GitHub branch/PR evidence and optionally delete with a Git lease.
+
+---
+kind: implementation
+component: cleanup
+purpose: "Inspect GitHub branch/PR evidence and optionally delete with a Git lease."
+context:
+  architecture: ci/docs/architecture/execution.md
+  requirements: ci/docs/requirements/cleanup.yml
+---
+"""
 
 import argparse
 import base64
@@ -92,7 +102,7 @@ def delete_branch(remote: str, decision: BranchDecision) -> None:
 
 def cleanup_cli(argv: list[str]) -> int:
     """Preview by default. Apply explicitly, with a fresh inventory and logs."""
-    parser = argparse.ArgumentParser(description=__doc__, prog="python -m ci cleanup")
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n---\n", 1)[0], prog="python -m ci cleanup")
     parser.add_argument("--repo", required=True, metavar="OWNER/REPO")
     parser.add_argument("--apply", action="store_true", help="Delete eligible remote branches.")
     args = parser.parse_args(argv)

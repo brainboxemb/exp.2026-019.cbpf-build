@@ -1,4 +1,13 @@
-"""Read the actual PR candidate's changed paths with native Git."""
+"""Read the actual PR candidate's changed paths with native Git.
+
+---
+kind: implementation
+component: changes
+purpose: "Read the actual PR candidate's changed paths with native Git."
+context:
+  architecture: ci/docs/architecture/execution.md
+---
+"""
 
 import os
 import subprocess
