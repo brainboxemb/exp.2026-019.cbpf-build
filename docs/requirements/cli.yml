@@ -1,0 +1,5 @@
+component: cli
+requirements:
+  - id: cli-01
+    text: "The context-only target generates navigation without building software or HTML."
+    parent: sys-03
