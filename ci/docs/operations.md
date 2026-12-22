@@ -17,7 +17,7 @@ python -m pip install -r ci/requirements-config.txt
 python -m ci --help
 ```
 
-For developing and testing the CI tool itself, use the commands in root `CLAUDE.md`. For a recorded source-only test run, select `ci-pytest` and `ci-behave` in `job.yml` and run `python -m ci job`.
+For developing and testing the CI tool itself, use the commands in root `CLAUDE.md`. For a recorded source-only test run, run `python -m ci job` (standard PR job).
 
 ## Execute a job
 
@@ -28,22 +28,24 @@ python -m pip install -r ci/requirements-config.txt
 python -m ci job
 ```
 
-Edit root job.yml to select permanent native workflows and parameters. Workflows prepare their own tools. The adapter retains the exact request, exit code, logs and native test evidence under build/runs/. See [Explicit jobs](architecture/job.md). The following owner commands use the independently activated commands branch:
+Edit job.pr.yml or job.dev.yml for explicit custom work. Standard files are ci/jobs/pr.yml, ci/jobs/dev.yml and ci/jobs/main.yml. Each file independently selects native workflows and parameters. Workflows prepare their own tools. The adapter retains the exact request, exit code, logs and native test evidence under build/runs/. See [Explicit jobs](architecture/job.md). The following owner commands use the independently activated commands branch:
 
 | Command | Operation |
 | --- | --- |
-| `/ci job pr PR HEAD_SHA` | Run that open DEV PR's committed job.yml at its exact head. |
+| `/ci job pr PR HEAD_SHA` | Standard PR job at its exact head. |
+| `/ci job pr PR HEAD_SHA custom` | PR custom job at its exact head. |
 | `/ci merge PR HEAD_SHA apply` | Merge independently; no automatic DEV job. |
-| `/ci job dev DEV_SHA` | Run integrated DEV's committed job.yml explicitly. |
+| `/ci job dev DEV_SHA` | Standard integrated DEV job. |
+| `/ci job dev DEV_SHA custom` | Explicit custom integrated DEV job. |
 
 The stable MAIN listener loads the active commands branch; no full promotion is needed. Existing publication and release operations remain separate.
 
 ## MAIN verification
 
-The fixed ci/main-job.yml selects full verification, documentation, context and packaging. MAIN promotion and integrated MAIN checks execute this request. To run it locally:
+The fixed ci/jobs/main.yml selects full verification, documentation, context and packaging. MAIN promotion and integrated MAIN checks execute this request. To run it locally:
 
 ```sh
-python -m ci job --request ci/main-job.yml
+python -m ci job --request ci/jobs/main.yml
 ```
 
 For ordinary PR and DEV jobs, use root job.yml instead. Packaging runs only when selected; its native workflow checks its own output. GitHub CI retains the original results without making a second staged copy. Use the separate stage or release command when reusing verified packages. The Python API is documented in [API](api.yml).
@@ -104,8 +106,10 @@ An owner can submit a single-line command in a GitHub issue or PR comment, or us
 
 | Command | What it does |
 | --- | --- |
-| `/ci job pr PR HEAD_SHA` | Execute the committed job.yml on an open DEV PR. |
-| `/ci job dev DEV_SHA` | Execute DEV's committed job.yml. |
+| `/ci job pr PR HEAD_SHA` | Standard PR job. |
+| `/ci job pr PR HEAD_SHA custom` | Execute job.pr.yml. |
+| `/ci job dev DEV_SHA` | Standard DEV job. |
+| `/ci job dev DEV_SHA custom` | Execute job.dev.yml. |
 | `/ci job main MAIN_SHA` | Execute the full MAIN verification request. |
 | `/ci merge PR HEAD_SHA preview` | Check whether the exact PR head can be merged. |
 | `/ci merge PR HEAD_SHA apply` | Merge with the required method. DEV merge does not dispatch CI. |

@@ -5,8 +5,8 @@ use_cases:
     title: Execute a job on a pull request
     actor: Repository owner
     steps:
-      - The owner commits job.yml with the requested Woodpecker workflows and parameters on the PR branch.
-      - The owner requests execution for that PR and its exact head revision.
+      - The owner uses the standard PR job or commits an optional job.pr.yml for specific work.
+      - The owner requests execution for that PR and its exact head revision, explicitly adding custom for the optional job.
       - GitHub runs only that job against the requested checkout and retains the actual result and revision.
     alternatives:
       - "Changed or closed PR: reject the request; do not silently run another revision."
@@ -24,7 +24,7 @@ use_cases:
     title: Execute a job on integrated DEV
     actor: Repository owner
     steps:
-      - The owner requests the job.yml committed on DEV at an exact revision.
+      - The owner requests the standard DEV job at an exact revision, or explicitly selects custom to use job.dev.yml committed on DEV.
       - GitHub executes only the requested workflows and parameters.
       - The owner receives the result and retained outputs without starting another build.
   - id: uc03-04

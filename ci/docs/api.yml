@@ -9,7 +9,7 @@ cli:
     - ci-tools
   commands:
     - name: job
-      description: Execute the committed job.yml with native Woodpecker workflows.
+      description: Execute the selected committed job file with native Woodpecker workflows.
     - name: context
       description: Generate the source navigation index.
     - name: report
@@ -33,7 +33,7 @@ python:
   # No stable third-party Python compatibility contract has been declared.
   - module: adapters.job
     name: execute_job
-    signature: 'execute_job(root: Path, output: Path, *, expected_revision: str | None = None, pr: int | None = None, request_file: str = "job.yml") -> int'
+    signature: 'execute_job(root: Path, output: Path, *, expected_revision: str | None = None, pr: int | None = None, request_file: str = "ci/jobs/pr.yml") -> int'
     description: Run the requested native workflows and retain their observed evidence.
     source: ci/ci_tools/adapters/job.py
   - module: reporting.recorder

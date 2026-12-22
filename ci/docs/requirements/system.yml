@@ -1,7 +1,7 @@
 requirements:
   - id: sys-01
     text: |-
-      Execute only the requested native workflows. MAIN verification runs the dedicated full verification request independently of ordinary job.yml.
+      Execute only the requested native workflows. MAIN verification runs the dedicated full verification request independently of PR and DEV jobs.
   - id: sys-02
     text: |-
       Keep a separate record of each completed same-repository CI attempt, including unsuccessful attempts and retries. The record identifies the native run and source, outcome, timestamps and available verified job results.
@@ -38,7 +38,7 @@ requirements:
     parent: uc02-01
 
   - id: sys-14
-    text: Execute only the workflows and parameters declared in the requested revision's job.yml using the permanent native Woodpecker workflow files. No implicit packaging, consumer work or additional workflows.
+    text: Execute only workflows and parameters from the selected job file at the requested revision. Standard PR and DEV use ci/jobs/pr.yml and ci/jobs/dev.yml; explicit custom PR and DEV use job.pr.yml and job.dev.yml respectively. MAIN always uses ci/jobs/main.yml. A merge never activates custom work. No implicit additional workflows.
     parent: [uc03-01, uc03-03]
   - id: sys-15
     text: Accept an explicit owner request for an open same-repository PR or integrated DEV; bind execution to the exact requested source SHA. Refuse a stale PR request or changed checkout.

@@ -15,7 +15,7 @@ Paths are relative to ci/ci_tools/.
 | Module or package | Responsibility |
 | --- | --- |
 | cli.py | Dispatch the requested operation. |
-| adapters/job.py | Read job.yml and invoke Woodpecker. |
+| adapters/job.py | Read the selected job file and invoke Woodpecker. |
 | adapters/ | Perform Git, GitHub, process and file operations. |
 | planning/ | Decide merge, cleanup and publication rules without I/O. |
 | reporting/ | Record results and generate the navigation index. |
@@ -35,7 +35,7 @@ See [API](api.yml) for interfaces and [Operations](operations.md) for commands.
 
 ## Invariants
 
-- Execute only the work selected in job.yml.
+- Execute only the work selected in the job file.
 - Source tests do not require wheels.
 - CI jobs have read-only repository access.
 - Commands and publication listeners on MAIN use the fixed, explicitly activated trusted commands ref; never execute producer source with a write token.
@@ -51,7 +51,7 @@ See [API](api.yml) for interfaces and [Operations](operations.md) for commands.
 ## Topics
 
 - [Execution](architecture/execution.md): inputs, execution and evidence.
-- [Explicit jobs](architecture/job.md): job.yml format and request rules.
+- [Explicit jobs](architecture/job.md): job file format and request rules.
 - [Commands](architecture/commands.md): authorization and activation.
 - [Publication](architecture/publication.md): storage and publication.
 - [System requirements](requirements/system.yml): required behavior.
