@@ -1,11 +1,6 @@
 ---
 name: software-change
-description: Implement a behavior change, defect fix or refactoring and verify it. Use for executable code changes, not documentation-only changes or adding tests alone.
-metadata:
-  author: brainboxemb
-  version: "0.3.0"
-  source: brainboxemb/exp.2026-020.python-project
+description: Implement a requested behavior change, bug fix or refactoring in this Python project and verify the result. Use when the user asks to change, fix, add or refactor executable code. Do not use for adding a test on its own (use write-test) or for documentation-only changes (use write-requirements or write-architecture).
 ---
-
 
 Read `.claude/skills/software-change/SKILL.md` from the repository root and follow its procedure.

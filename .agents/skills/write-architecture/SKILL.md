@@ -1,11 +1,6 @@
 ---
 name: write-architecture
-description: Create or change architecture, cross-module topics or module design, or check code against them. Do not use for requirements.
-metadata:
-  author: brainboxemb
-  version: "0.3.0"
-  source: brainboxemb/exp.2026-020.python-project
+description: Create or change the architecture (docs/architecture.md, docs/architecture/<topic>.md) or a module design (docs/design/<module>.md), or check code against them. Use when asked to design or change the architecture or a module's internals, when a code change touches several modules or the public API, or before assuming a documented part exists. Do not use for requirements (use write-requirements).
 ---
-
 
 Read `.claude/skills/write-architecture/SKILL.md` from the repository root and follow its procedure.
