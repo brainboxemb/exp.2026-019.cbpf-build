@@ -23,9 +23,9 @@ def affected_tasks(path: str) -> tuple[Task, ...]:
     sources and configuration need only the documentation task. Files outside
     the site (repository README files) do not trigger a build.
     """
-    if path.startswith("ci/docs/") or path in ("ci/mkdocs.yml", "ci/requirements-docs.txt"):
+    if path.startswith("docs/") or path in ("ci/mkdocs.yml", "ci/requirements-docs.txt"):
         return DOCS_TASKS
-    if path in ("README.md", "ci/README.md") or path.startswith("docs/"):
+    if path in ("README.md", "ci/README.md"):
         return ()
     if path.startswith("src/") or path == "pyproject.toml":
         return LIBRARY_TASKS + DOCS_TASKS

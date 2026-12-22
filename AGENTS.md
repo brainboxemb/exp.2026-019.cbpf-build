@@ -11,7 +11,7 @@ EXP-019 is the repository-local Python build tool. It applies the documentation 
 
 ## Project facts
 - Tooling: `ci/ci_tools/` (flat setuptools package); tests: `ci/tests/<responsibility>/`; library: `src/` and `tests/`. Tests are grouped by behavior, not necessarily one module per source file.
-- Requirements: [ci/docs/requirements.md](ci/docs/requirements.md); [architecture](ci/docs/architecture.md); [verification](ci/docs/verification.md); [operations](ci/docs/operations.md); [storage](ci/docs/storage.md).
+- Requirements: [docs/requirements.md](docs/requirements.md); [architecture](docs/architecture.md); [verification](docs/verification.md); [operations](docs/operations.md); [storage](docs/storage.md).
 - Navigation without checkout: read `manifest.yml` and `catalog.yml` on `doc/dev` or `doc/main`. Check the exact source SHA. If absent or stale, read targeted source and docs directly. Locally run `python -m ci context`; open `build/context/catalog.yml`.
 - Root `build.yml` owns permanent build policy; workflows own triggers, runners and permissions. No unreviewed job.yml or second execution path.
 
