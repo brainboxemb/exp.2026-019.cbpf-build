@@ -26,6 +26,8 @@ Run the candidate's committed job via the independent command listener; inspect 
 
 - Baseline DEV 2a09ae10ea854ae52ad018ff0953b67f3966c2d9. Independent job execution and command activation are verified in CR-048 and CR-049.
 
+- Removed the planner, task model, executor, Python project commands, build.yml and scheduler comparison. Replaced legacy selection tests with job request tests. Native job evidence and verified publication/release readers implemented; historical evidence reads preserved.
+
 ## Report
 
 Pending verification.

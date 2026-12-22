@@ -24,6 +24,6 @@ use_cases:
     actor: CI tool developer
     steps:
       - The developer identifies a GitHub Actions run and attempt.
-      - The system returns observed task, job and step durations and the source revision.
+      - The system returns observed invocation, job and step durations and the source revision.
     alternatives:
       - "Incomplete run or missing timestamp: report unavailable timing rather than an invented duration."

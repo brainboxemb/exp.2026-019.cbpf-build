@@ -38,53 +38,22 @@ Edit root job.yml to select permanent native workflows and parameters. Workflows
 
 The stable MAIN listener loads the active commands branch; no full promotion is needed. Existing publication and release operations remain separate.
 
-## Package builds and MAIN verification
+## MAIN verification
 
-Use the Python build commands only for the existing package-build and MAIN verification interface. Ordinary development uses job.yml. These software build targets create wheels as well as running tests:
+The fixed ci/main-job.yml selects full verification, documentation, context and packaging. MAIN promotion and integrated MAIN checks execute this request. To run it locally:
 
 ```sh
-python -m pip install -r ci/requirements-config.txt
-python -m ci build ci --prepare
-python -m ci build library --prepare
-python -m ci build docs --prepare
-python -m ci build context --prepare
-python -m ci --scope all --prepare --workers 2
+python -m ci job --request ci/main-job.yml
 ```
 
-The first four build targets are independent. The last command builds and tests both packages and generates the HTML site. The existing `--scope ci|library|docs|all` and `--scope changed --changed PATH` interfaces also work. Choose one worker for sequential execution or two for parallel execution. Results are in `build/runs/`. A local build does not publish to GitHub.
-
-## Use the Python API
-
-From the repository root, install the required dependencies. To use the CI tool directly from source, import `ci.ci_tools`. No wheel is required.
-
-```python
-from pathlib import Path
-from ci.ci_tools.adapters.process import SubprocessRunner
-from ci.ci_tools.adapters.project import commands
-from ci.ci_tools.execution.executor import execute
-from ci.ci_tools.model import BuildRequest, Scope
-from ci.ci_tools.planning.planner import plan
-from ci.ci_tools.reporting.recorder import RunRecorder
-
-root = Path.cwd()
-output = root / "build" / "api-example"
-selected = plan(BuildRequest(Scope.CI))
-recorder = RunRecorder(output)
-runner = SubprocessRunner(root, commands(output))
-result = execute(selected, runner, recorder, workers=2)
-print(result.passed)
-```
-
-- The output directory must not exist.
-- Direct execution does not perform the CLI's tool setup, final report, artifact upload or publication.
-- The [API file](api.yml) lists the signatures. The source defines their contracts.
+For ordinary PR and DEV jobs, use root job.yml instead. Packaging runs only when selected. The Python API is documented in [API](api.yml).
 
 ## Find a requirement, code or test
 
 For the CI tool, start with `ci/docs/requirements/`, `ci/ci_tools/` or `ci/tests/`. The consumer uses root `docs/`, `src/` and `tests/`.
 
 ```sh
-git grep -n "planning-targets-01" -- ci/docs ci/ci_tools ci/tests
+git grep -n "job-01" -- ci/docs ci/ci_tools ci/tests
 python -m ci context
 ```
 
@@ -101,13 +70,13 @@ The index shows declared links. A filename match is only a suggested test; a req
 To test source code without creating wheels, install `ci/requirements-dev.txt` and run the relevant suite directly:
 
 ```sh
-python -m pytest -c ci/pyproject.toml ci/tests/planning/test_targets.py -q --tb=short
+python -m pytest -c ci/pyproject.toml ci/tests/execution/test_job.py -q --tb=short
 python -m pytest -c ci/pyproject.toml ci/tests
 python -m behave ci/features
 python -m pytest tests
 ```
 
-Tests live with their product. CI tests are grouped by responsibility. Behave scenarios in ci/features/build.feature exercise the planner and executor. Read the actual test docstrings and assertions for inputs and expected results.
+Tests live with their product. CI tests are grouped by responsibility. Behave scenarios in ci/features/jobs.feature exercise the job and command request interface. Read the actual test docstrings and assertions for inputs and expected results.
 
 Use the full build before promotion. It builds both wheels, runs the test suites and checks the MkDocs site in strict mode. Local Git tests and mocked GitHub calls do not prove that hosted publication works. Record the exact revision, run IDs and results in the PR review.
 
@@ -117,9 +86,9 @@ Use the full build before promotion. It builds both wheels, runs the test suites
 2. Make the smallest change. Update affected requirements and tests if behavior changes. For a CR, use the existing template in the software-change skill.
 3. Run focused tests and open a PR to DEV. Check the actual candidate run and its results.
 4. Squash-merge only after the exact candidate has passed.
-5. Check the integrated DEV run at the resulting SHA. Cleanup is separate.
+5. Request an integrated DEV job only when needed. Cleanup is separate.
 
-To promote, open a DEV-to-MAIN PR. Check the successful integrated DEV run and the full promotion candidate, including reuse of its wheel output. Use a merge commit, not a squash merge. Then check the permanent MAIN run. Promotion is not a release.
+To promote, open a DEV-to-MAIN PR. Check the full native MAIN promotion candidate. Use a merge commit, not a squash merge. Then check the permanent MAIN run. Promotion is not a release.
 
 ```sh
 gh pr create --base main --head dev --title "Promote DEV to MAIN"
@@ -135,11 +104,11 @@ An owner can submit a single-line command in a GitHub issue or PR comment, or us
 
 | Command | What it does |
 | --- | --- |
-| `/ci build dev library` | Build and test the library on DEV. |
-| `/ci build main docs` | Generate HTML on MAIN. |
-| `/ci build dev context` or `/ci build main context` | Generate and publish navigation without a software or HTML build. |
+| `/ci job pr PR HEAD_SHA` | Execute the committed job.yml on an open DEV PR. |
+| `/ci job dev DEV_SHA` | Execute DEV's committed job.yml. |
+| `/ci job main MAIN_SHA` | Execute the full MAIN verification request. |
 | `/ci merge PR HEAD_SHA preview` | Check whether the exact PR head can be merged. |
-| `/ci merge PR HEAD_SHA apply` | Merge with the required method; after CR-048 cutover DEV does not dispatch CI. |
+| `/ci merge PR HEAD_SHA apply` | Merge with the required method. DEV merge does not dispatch CI. |
 | `/ci cleanup preview` | List branches that can be removed. |
 | `/ci cleanup apply` | Remove eligible branches using exact Git leases. |
 | `/ci timing RUN ATTEMPT` | Read completed hosted job and step timings. |
@@ -195,12 +164,11 @@ The website alternative is to download the named successful MAIN run's report an
 After extracting run evidence:
 
 ```sh
-python -m ci report --kind build --output RUN_DIR
+python -m ci report --kind job --output RUN_DIR
 python -m ci report --kind command --output RUN_DIR
-python -m ci benchmark --repeat 3
 ```
 
-Prepare tools before benchmarking. Compare one and two workers on the same clean revision and runner, alternate the order and retain all samples. Only calculate the median for a complete passing comparison. This measures warm execution, not runner queue time. Use /ci timing RUN ATTEMPT for actual hosted job and step durations. Normal PRs do not benchmark.
+Use /ci timing RUN ATTEMPT for actual hosted job and step durations. The native job record contains measured invocation and total durations.
 
 ## Publication and recovery
 

@@ -6,7 +6,7 @@ purpose: "Where to find the CI tool requirements, architecture and commands."
 
 # CI tool documentation
 
-This tool selects, runs and verifies Python builds. It also publishes their results.
+This tool executes requested native jobs, manages repository operations and publishes verified outputs.
 
 - Use cases by functional group:
     - [UC01 — Standalone CI tool development](use-cases/uc01-standalone-development.yml): local source, unit and integration tests.

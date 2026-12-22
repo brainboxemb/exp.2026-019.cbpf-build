@@ -1,18 +1,16 @@
-# EXP 019 — Repository-local Python build tooling
+# EXP-019 — Repository-local CI
 
-| Repository status | Details |
+Execute explicit jobs using native Woodpecker workflows, manage repository operations and publish verified outputs.
+
+| File | Responsibility |
 | --- | --- |
-| Lifecycle | Experimental — build tooling; repository foundation reorganized |
-| MAIN | [Verified experimental reference](https://github.com/brainboxemb/exp.2026-019.cbpf-build/tree/main); repository foundation promoted |
-| DEV | Current development reference; root build policy and documentation checks |
-| Verification | [MAIN: 246 checks](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50787426215) · [DEV baseline: 246 checks](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50784263162) · [all runs](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions) |
-| Documentation | [Current architecture](ci/docs/architecture.md); CI documentation under ci/docs/; shared specification and consumer documentation under docs/; generated navigation and HTML are separate outputs |
-| Release | No production release; root job.yml remains open |
+| job.yml | Select requested work and parameters. |
+| .woodpecker/ | Permanent build definitions. |
+| ci/main-job.yml | Full MAIN verification. |
+| .github/workflows/ci.yml | GitHub job orchestration. |
+| .github/workflows/commands.yml | Owner command listener. |
+| .github/workflows/publication.yml | Verified output publication. |
 
-This experiment builds and tests a small example library at the repository root and its own Python tooling under `ci/`. Both have independent `pyproject.toml` files. There is no CAD runtime or external test repository in this experiment.
+The CI tool is under ci/; the example library is under src/ and tests/. Both run from source without installing a CI wheel.
 
-- [Architecture and repository structure](ci/docs/architecture.md)
-- [Run locally and operate the repository](ci/docs/operations.md)
-- [Output and storage](ci/docs/architecture/publication.md)
-
-Root `build.yml` defines permanent build policy. `.github/workflows/ci.yml` is the GitHub integration. A per-PR `job.yml` is not implemented. See [CI package](ci/README.md) for a quick start.
+See [Architecture](ci/docs/architecture.md), [Operations](ci/docs/operations.md) and [CI runs](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions).
