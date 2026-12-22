@@ -49,3 +49,4 @@ nav:
       - CR 050: changes/CR-050-remove-python-build-engine.md
       - CR 051: changes/CR-051-targeted-cleanup.md
       - CR 052: changes/CR-052-run-record-storage.md
+      - CR 053: changes/CR-053-build-target-storage.md
