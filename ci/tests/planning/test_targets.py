@@ -50,6 +50,8 @@ def test_invalid_config(old, new, record_case):
     ("pr-full", "README.md", tuple(Task)),
     ("pr-docs", "src/demo_library/example.py", DOCS_TASKS),
     ("library", "ci/docs/index.md", LIBRARY_TASKS),
+    ("context", "ci/docs/index.md", ()),
+    ("context", "src/demo_library/example.py", ()),
 ])
 def test_targets(name, path, expected, record_case):
     """Select the exact independent task set, without adding unrelated work."""
