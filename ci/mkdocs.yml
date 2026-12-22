@@ -46,3 +46,4 @@ nav:
 
       - CR 048: changes/CR-048-woodpecker-jobs.md
       - CR 049: changes/CR-049-independent-commands.md
+      - CR 050: changes/CR-050-remove-python-build-engine.md

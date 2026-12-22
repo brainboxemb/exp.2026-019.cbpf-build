@@ -1,7 +1,7 @@
 requirements:
   - id: sys-01
     text: |-
-      Run only the tasks selected by the build policy. A pull request must not be able to skip required checks by changing its own build policy.
+      Execute only the requested native workflows. MAIN verification runs the dedicated full verification request independently of ordinary job.yml.
   - id: sys-02
     text: |-
       Keep a separate record of each completed CI attempt in this repository, including failed attempts.
@@ -27,11 +27,8 @@ requirements:
     text: Report the actual result and revision of hosted CI work, including available diagnostics when it fails.
     parent: uc02-02
   - id: sys-09
-    text: Record measured build phase and task durations in seconds with the source revision and selected tasks.
+    text: Record the requested workflows, exact source revision and observed invocation duration. Hosted job and step timings are read from GitHub.
     parent: uc02-03
-  - id: sys-10
-    text: Compare benchmark timings only for passing runs of the same workload on the same clean revision with the requested worker counts.
-    note: "Existing full-workload benchmark contract; independent of the standalone and GitHub-context use cases."
   - id: sys-11
     text: On explicit request, run both CI tool source test suites on GitHub without creating either wheel, building HTML or running the consumer tests.
     parent: uc02-02
@@ -51,9 +48,6 @@ requirements:
   - id: sys-16
     text: Merge a DEV PR only on a separate owner request with the exact expected head. Honor GitHub merge restrictions; do not dispatch a job after the merge.
     parent: uc03-02
-    status: partial
-    cr: CR-048
-    note: "The independent merge implementation is tested; hosted execution through the command interface remains to be verified."
   - id: sys-17
     text: Do not start a build automatically for a DEV pull request, commit or merge. Start DEV or PR jobs only on explicit request.
     parent: [uc03-01, uc03-02, uc03-03]

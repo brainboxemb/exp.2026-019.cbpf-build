@@ -29,7 +29,7 @@ Run Python source directly from the checkout. Select individual tests with pytes
 - Use the Woodpecker local backend without cloning again.
 - Workflows define the commands and dependencies. Python does not select extra work.
 - A DEV merge does not start a job.
-- MAIN promotion verification [partial CR-048]: still uses the Python build path.
+- MAIN promotion and integrated MAIN checks execute the fixed `ci/main-job.yml` request. It defines the full verification and package outputs required for publication and release. Ordinary PR and DEV jobs do not use that request.
 
 See [Explicit jobs](job.md) for request validation and parameters.
 
@@ -59,7 +59,7 @@ flowchart TD
 
 ## Performance measurement
 
-Read actual job and step timestamps through reporting.hosted. Do not add overlapping job durations to obtain wall-clock time. Run benchmarks only on explicit request.
+Read actual job and step timestamps through reporting.hosted. Do not add overlapping job durations to obtain wall-clock time.
 
 ## Decisions
 

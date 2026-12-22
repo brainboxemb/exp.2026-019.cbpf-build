@@ -1,5 +1,5 @@
 component: recorder
 requirements:
   - id: recorder-01
-    text: Retain the source revision, selected tasks, observed results and planning, setup, execution and total durations in run.json.
+    text: Create a fresh run directory and append timestamped events without overwriting existing evidence.
     parent: sys-09
