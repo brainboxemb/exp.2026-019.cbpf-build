@@ -15,7 +15,7 @@ import pytest
 
 from ci.ci_tools.adapters.publication import stage_publication
 from ci.ci_tools.planning.publication import Publication
-from ci.ci_tools.model import Task
+from ci.ci_tools.planning.run_record import LEGACY_TASKS
 from ci.ci_tools.reporting.artifacts import wheel_manifest
 from ci.ci_tools.reporting.manifest import write_manifest
 
@@ -25,7 +25,7 @@ REPO = "owner/repo"
 
 def fixture(root, request):
     root.mkdir()
-    tasks = ([t.value for t in Task] if request.profile == "full"
+    tasks = (list(LEGACY_TASKS) if request.profile == "full"
              else ["docs-build"] if request.profile == "documentation" else ["ci-unit"])
     for name in ("products/ci/ci.whl", "products/library/lib.whl",
                  "documentation/index.html", "logs/private.log"):

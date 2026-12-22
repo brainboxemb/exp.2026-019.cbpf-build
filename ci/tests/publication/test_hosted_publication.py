@@ -19,7 +19,7 @@ import pytest
 
 from ci.ci_tools.adapters import hosted_publication as adapter
 from ci.ci_tools.adapters.snapshot import update_snapshot, export_pages
-from ci.ci_tools.model import Task
+from ci.ci_tools.planning.run_record import LEGACY_TASKS
 from ci.ci_tools.reporting.artifacts import wheel_manifest
 from ci.ci_tools.reporting.manifest import write_manifest
 
@@ -59,9 +59,9 @@ def fixture(root):
                 "source_state": "clean", "publication_policy": "full",
                 "publication_environment": "dev"}
     (root / "run.json").write_text(json.dumps({
-        "metadata": metadata, "passed": True, "plan": {"tasks": [t.value for t in Task]},
-        "results": [{"task": t.value, "status": "passed", "exit_code": 0, "duration_s": 0.1}
-                    for t in Task],
+        "metadata": metadata, "passed": True, "plan": {"tasks": list(LEGACY_TASKS)},
+        "results": [{"task": t, "status": "passed", "exit_code": 0, "duration_s": 0.1}
+                    for t in LEGACY_TASKS],
         "timing_s": {"total": 0.6}, "wheels": wheel_manifest(root),
     }))
     write_manifest(root)

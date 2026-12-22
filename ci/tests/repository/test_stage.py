@@ -15,7 +15,8 @@ from unittest.mock import patch
 import pytest
 
 from ci.ci_tools.adapters.stage import stage
-from ci.ci_tools.model import BuildPlan, BuildRequest, BuildResult, Scope, Status, Task, TaskResult
+from ci.ci_tools.planning.run_record import LEGACY_TASKS
+from ci.ci_tools.reporting.artifacts import wheel_manifest
 from ci.ci_tools.reporting.recorder import RunRecorder
 
 
@@ -26,10 +27,14 @@ def successful_run(tmp_path):
         file = recorder.output / "products" / group / "fixture.whl"
         file.parent.mkdir(parents=True)
         file.write_bytes(content)
-    plan = BuildPlan(tuple(Task))
-    result = BuildResult(tuple(TaskResult(task, Status.PASSED, 0.1, 0) for task in plan.tasks))
-    recorder.finish(BuildRequest(Scope.ALL), plan, result, 0.01, 0.5, 0.51,
-                    {"revision": "rev", "source_state": "clean", "run_id": "42"})
+    # Retained schema-1 evidence must remain readable after removing its executor.
+    (recorder.output / "run.json").write_text(json.dumps({
+        "metadata": {"revision": "rev", "source_state": "clean", "run_id": "42"},
+        "passed": True, "plan": {"tasks": list(LEGACY_TASKS)},
+        "results": [{"task": task, "status": "passed", "exit_code": 0, "duration_s": 0.1}
+                    for task in LEGACY_TASKS],
+        "timing_s": {"total": 0.51}, "wheels": wheel_manifest(recorder.output),
+    }))
     return recorder.output
 
 

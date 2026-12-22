@@ -67,6 +67,11 @@ def test_one_native_invocation(checkout, tmp_path, exit_code, monkeypatch):
     assert result["exit_code"] == exit_code and result["revision"] == REV
     assert result["workflows"] == ["selected"]
     assert result["pr"] == 1
+    from ci.ci_tools.reporting.artifacts import fingerprint
+    manifest = json.loads((output / "manifest.json").read_text())
+    assert manifest["schema_version"] == 2
+    assert manifest["files"]["job.json"] == fingerprint(output / "job.json")
+    assert manifest["producer"] == result
 
 
 def test_multiple_native_files(checkout, tmp_path, monkeypatch):
@@ -92,3 +97,14 @@ def test_changed_checkout(checkout, tmp_path, monkeypatch):
          patch("ci.ci_tools.adapters.job.run_process") as run:
         assert execute_job(checkout, tmp_path / "run", expected_revision="b" * 40) == 1
     run.assert_not_called()
+
+
+def test_main_request_uses_separate_native_selection(checkout, tmp_path, monkeypatch):
+    """job-01: MAIN verification uses the fixed independent request."""
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    (checkout / "ci").mkdir()
+    (checkout / "ci/main-job.yml").write_text("workflows: [other]\nparameters: {}\n")
+    with patch("ci.ci_tools.adapters.job.subprocess.check_output", side_effect=[REV, ""]), \
+         patch("ci.ci_tools.adapters.job.run_process", return_value=0) as run:
+        assert execute_job(checkout, tmp_path / "run", request_file="ci/main-job.yml") == 0
+    assert run.call_args.args[1][-1] == str(checkout / ".woodpecker/other.yml")
