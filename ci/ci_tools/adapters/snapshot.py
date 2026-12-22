@@ -7,7 +7,7 @@ from collections.abc import Callable
 from pathlib import Path, PurePosixPath
 from tempfile import TemporaryDirectory
 
-from ..planning.storage import GENERATED_BRANCHES
+from ..planning.storage import is_generated_branch
 
 
 def _git(root: Path, *args: str) -> str:
@@ -77,7 +77,7 @@ def update_snapshot(remote: str, branch: str,
     runs after staging, immediately before the leased ref update. The optional
     export uses the staged tree, avoiding a second checkout. No deployment.
     """
-    if branch not in GENERATED_BRANCHES:
+    if not is_generated_branch(branch):
         raise ValueError(f"Not a generated branch: {branch}")
     ref = f"refs/heads/{branch}"
     with TemporaryDirectory(prefix="ci-snapshot-") as directory:
