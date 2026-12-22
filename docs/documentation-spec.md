@@ -1,0 +1,76 @@
+# Documentation specification
+
+This file defines how the project is documented. Skills point to its numbered sections. It is a reference, not required reading for every task.
+
+## 1. Principles
+- Each fact lives in one place. Everything else links to it or is derived from it.
+- A relation is declared in one direction only. The reverse is derived (section 8).
+- The module name is the key. The path tells you where a thing is. Apply the paths relative to the owning product: root for the example library and ci/ for the CI tool. CLAUDE.md binds the actual module and test paths. IDs are local to the owning product.
+- Status labels mark exceptions only. No label means built and conforming.
+- What is on the main branch is agreed. Drafts live in a change request or pull request. A replaced document is deleted; git keeps the history.
+
+## 2. Levels
+| Level | Answers | File | Derived from |
+| --- | --- | --- | --- |
+| 1. System requirements | What does the system do, seen from outside? | `docs/requirements/system.yml` | the need |
+| 2. Architecture | Which modules, how do they interact, which rules bind them? | `docs/architecture.md`, `docs/architecture/<topic>.md` | level 1 |
+| 3. Module requirements | What must this module do? | `docs/requirements/<module>.yml` | levels 1 and 2 |
+| 4. Module design | How is this module built inside? Only when needed. | `docs/design/<module>.md` | level 3 |
+| 5. Code and tests | Implementation and verification | `src/<pkg>/<module>.py`, `tests/unit/test_<module>.py`, `tests/integration/test_<topic>.py` | levels 1-4 |
+
+Black-box tests verify system requirements. Unit tests verify module requirements. In EXP-019 the existing responsibility-based tests and Behave scenarios remain in ci/tests/ and ci/features/; do not move executable modules or tests merely to match the reference layout.
+
+## 3. Paths and names
+- The module name is the file stem in `src/<pkg>/`. Use it in `docs/requirements/<module>.yml`, `docs/design/<module>.md` and `tests/unit/test_<module>.py`.
+- A subject that crosses modules (error handling, data flow, configuration) goes in `docs/architecture/<topic>.md`, linked from `docs/architecture.md`.
+- Change requests: `docs/changes/CR-<nr>-<short-name>.md`. A CR records one change. It is not a level.
+- Markdown documents have no header. The first line is the title. CRs retain their workflow metadata.
+- File names: lowercase, hyphens, no spaces.
+
+## 4. IDs
+- System requirements: `sys-<nn>`. Module requirements: `<module>-<nn>`.
+- Number per file: the next free number in that file. No global counter.
+- Never reuse an ID. A removed requirement leaves a gap.
+
+## 5. Links
+- A module requirement names its source in `parent:`: a system requirement id, or `architecture` with a `note` naming the section of `docs/architecture.md`.
+- Code names the requirement it implements in its docstring: `Implements <id>.`
+- A test names the requirement it checks on the first docstring line: `<id>: <what must hold>.`
+- Derived, never written by hand: which modules cover which system requirement, requirements without code or test, ids in code or tests that do not exist.
+
+## 6. Status labels
+Only for what is not done. No label means built and conforming.
+
+| Label | Meaning |
+| --- | --- |
+| `not-built` | Does not exist yet. Do not assume it does. |
+| `partial` | Exists in part. Say what in the note. |
+| `deviates` | Exists but differs from the document. Say how in the note. |
+
+- In YAML: field `status:`, with optional `cr:` and `note:`.
+- In Markdown: after the item, `[not-built]`, `[partial CR-021]` or `[deviates: reason]`.
+- The change that finishes an item removes its label in the same pull request.
+- Code that differs from a document without a `deviates` label: change neither. Report it in the change request and ask.
+
+## 7. Order of work
+- New project: top-down. System requirements, architecture, module requirements, code and tests.
+- Change: start at the level where the behavior changes. Update the documents of every level it touches in the same pull request. Documents change before the code.
+- A CR is needed for a behavior change, a public API change or an architecture change. Not for a small correction without contract change.
+
+## 8. Derived overviews and checks
+`python tools/repo_map.py` should show: modules with their files, requirements per module, system requirements no module requirement points to, requirements without code or test, unknown ids in code, and all labels.
+
+A check in the test suite loads every requirement YAML file and fails on: invalid YAML, duplicate id, unknown field, unknown status, unknown parent.
+
+The repo_map script does not exist. Use the existing `python -m ci context` or `git grep -n "<id>" -- ci src tests docs`. The existing context generator derives requirement records and relationships separately for each owning product; the documentation tests check the source contracts. No separate parser or manual reverse mapping.
+
+## 9. Split and merge
+- `docs/architecture.md` over about 100 lines: move a topic to `docs/architecture/<topic>.md`. Keep in `architecture.md` everything that binds other parts: module list, dependency rules, public API, invariants and links.
+- A module gets its own requirements file only when its system requirements are too coarse. In a small project levels 1 and 2 may be enough.
+- A module design exists only when the internals need explanation.
+
+## 10. Not kept, on purpose
+- No status file.
+- No description of the current state. The code is that.
+- No hand-written table of which module covers which requirement.
+- No status field in documents. Only a CR has a workflow status.

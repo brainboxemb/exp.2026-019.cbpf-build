@@ -4,17 +4,16 @@ EXP-019 is the repository-local Python build tool. It applies the documentation 
 
 ## Task skills
 - [Software change](.claude/skills/software-change/SKILL.md) — behavior changes, defects and refactoring.
-- [Write document](.claude/skills/write-document/SKILL.md) — requirements, design and change requests.
+- [Write requirements](.claude/skills/write-requirements/SKILL.md) — system and module requirements in YAML.
 - [Write test](.claude/skills/write-test/SKILL.md) — behavioral tests.
-- [Document code](.claude/skills/document-code/SKILL.md) — Python docstrings and metadata.
-- [Write architecture](.claude/skills/write-architecture/SKILL.md) — normative design and implementation status.
+- [Write architecture](.claude/skills/write-architecture/SKILL.md) — architecture and inline exception labels.
 - [Skill authoring](.claude/skills/skill-authoring/SKILL.md) — write or revise a skill.
 
 ## Project facts
 - Tooling: `ci/ci_tools/` (flat setuptools package); tests: `ci/tests/<responsibility>/`; library: `src/` and `tests/`. Tests are grouped by behavior, not necessarily one module per source file.
-- Requirements: [docs/requirements.md](docs/requirements.md); [architecture](docs/architecture.md); [verification](docs/verification.md); [operations](docs/operations.md); [storage](docs/storage.md).
+- Shared rules: [docs/documentation-spec.md](docs/documentation-spec.md). Choose owning product first: CI tool docs are `ci/docs/`, code `ci/ci_tools/`, tests `ci/tests/`; root `docs/`, `src/`, `tests/` belong to the consumer. CI [requirements](ci/docs/requirements/), [architecture](ci/docs/architecture.md), [verification](ci/docs/verification.md), [operations](ci/docs/operations.md), [storage](ci/docs/storage.md). Module keys disambiguate duplicate file stems (planning-targets, adapters-targets), using hyphens instead of underscores.
 - Navigation without checkout: read `manifest.yml` and `catalog.yml` on `doc/dev` or `doc/main`. Check the exact source SHA. If absent or stale, read targeted source and docs directly. Locally run `python -m ci context`; open `build/context/catalog.yml`.
-- Architecture status: [docs/architecture-status.md](docs/architecture-status.md). Change requests: next numbered file under docs/history/ using the software-change template; no separate plan approval for explicitly authorized work.
+- Change requests: next unused number in the owning product's docs/changes/ using the software-change template; consider existing history numbers. For CI, use ci/docs/changes/. No separate approval for explicitly authorized work. Requirement IDs are product-local; use contracts/ci/ for CI in the generated index.
 - Root `build.yml` owns permanent build policy; workflows own triggers, runners and permissions. No unreviewed job.yml or second execution path.
 
 ## Commands
@@ -28,12 +27,12 @@ python -m ci build context --prepare
 python -m ci --scope all --prepare --workers 2
 python -m pytest -c ci/pyproject.toml ci/tests/planning/test_targets.py -q --tb=short
 ```
-The last command assumes the development tools have been prepared. Connector-only: use native CI, job Build and test for PRs; Build verification for integrated branches. No local execution claim.
+The last command assumes the development tools have been prepared. Connector-only: use native CI, job Build and test for PRs; Build verification for integrated branches. No local execution claim. No repo_map.py or configured lint/type gate. Search with git grep; use the existing context generator.
 
 ## Repository policy
 - Topic PR to DEV: squash; DEV to MAIN: merge commit. Require green CI for the exact candidate and verify integrated revision. Use the expected-head guard. Never force-push source branches.
 - Keep CI read-only. Privileged commands and publication execute trusted MAIN, never candidate code. Never evaluate user text as shell.
 - Preserve behavior, selected task evidence and existing regressions. Never change expectations just to get green. Keep independent packages and planning separate from I/O.
 - Follow the operating manual for cleanup, release provenance and remote commands. Do not silently rebuild or reuse a tag. Do not report queued or unrelated runs as success.
-- Use Google-style public docstrings and type hints. No new dependency without approval.
+- Use Google-style public docstrings, Implements <id>. for module contracts, requirement ID on the first test docstring line, and type hints. No new dependency without approval.
 - Measure before optimizing. No extra service or new tooling without a demonstrated need.

@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 CI = ROOT / "ci"
-DOCS = ROOT / "docs"
+DOCS = CI / "docs"
 
 
 def public_members(node):
@@ -68,7 +68,7 @@ def test_claude_is_canonical():
 
     instructions = (ROOT / "CLAUDE.md").read_text(encoding="utf-8")
     assert "CLAUDE.md" in (ROOT / "AGENTS.md").read_text(encoding="utf-8")
-    for name in ("software-change", "write-document", "write-test", "document-code",
+    for name in ("software-change", "write-requirements", "write-test",
                  "skill-authoring", "write-architecture"):
         canonical = f".claude/skills/{name}/SKILL.md"
         adapter = f".agents/skills/{name}/SKILL.md"
@@ -79,12 +79,11 @@ def test_claude_is_canonical():
     assert (ROOT / ".claude/skills/software-change/assets/change-request.md").is_file()
 
 
-def test_architecture_has_status_rows():
-    """Every documented package has an explicit implementation status."""
-    status = (DOCS / "architecture-status.md").read_text(encoding="utf-8")
-    rows = {line.split("|")[1].strip(): line.split("|")[2].strip()
-            for line in status.splitlines() if line.startswith("| ") and line.count("|") == 5}
-    for path in (CI / "ci_tools").iterdir():
-        if path.is_dir() and (path / "__init__.py").is_file():
-            assert rows[path.name] in {"not-built", "partial", "built", "deviates"}
-    assert {"model", "cli"} <= rows.keys()
+def test_ci_owns_its_documentation():
+    """CI requirements and design belong to the independently packaged tool."""
+    assert (ROOT / "docs/documentation-spec.md").is_file()
+    assert (DOCS / "requirements/system.yml").is_file()
+    assert not (ROOT / "docs/requirements/planning-targets.yml").exists()
+    assert not (DOCS / "architecture-status.md").exists()
+    assert not (ROOT / "docs/architecture-status.md").exists()
+    assert (DOCS / "architecture.md").is_file()

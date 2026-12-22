@@ -96,7 +96,7 @@ def test_git_lease_protects_advanced_branch(tmp_path):
     (True, False, False, False, False),
 ])
 def test_explicit_run_retention(old, protected, active, valid, eligible):
-    """Expire only verified old run snapshots, using the observed ref SHA."""
+    """cleanup-01: expire only verified old run snapshots using the observed ref SHA."""
     import base64
     import json
     from datetime import datetime, timedelta, timezone

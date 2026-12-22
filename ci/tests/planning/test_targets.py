@@ -6,10 +6,10 @@ component: build-selection
 purpose: Detect invalid configuration, incorrect task selection and unsafe PR fallback.
 subject: ci/ci_tools/planning/targets.py
 context:
-  requirements: docs/requirements.md
+  requirements: ci/docs/requirements/planning-targets.yml
   resolution: ci/ci_tools/adapters/targets.py
-  design: docs/architecture.md#des_target_selection
-  verification: docs/verification.md#test-specification
+  design: ci/docs/architecture.md#des_target_selection
+  verification: ci/docs/verification.md#test-specification
 ---
 """
 
@@ -36,26 +36,26 @@ CONFIG = Path(__file__).resolve().parents[3].joinpath("build.yml").read_text()
     ("publish: none", "publish: !!python/object:builtins.object {}"),
 ])
 def test_invalid_config(old, new, record_case):
-    """Reject malformed or policy-weakening target definitions before selection."""
-    record_case("CASE_TARGET_INVALID_CONFIG", "REQ_TARGET_CONFIGURATION")
+    """planning-targets-01: Reject malformed or policy-weakening target definitions before selection."""
+    record_case("CASE_TARGET_INVALID_CONFIG")
     with pytest.raises(ValueError):
         load(CONFIG.replace(old, new, 1))
 
 
 @pytest.mark.parametrize("name,path,expected", [
     ("pr", "src/demo_library/example.py", LIBRARY_TASKS),
-    ("pr", "docs/index.md", DOCS_TASKS),
+    ("pr", "ci/docs/index.md", DOCS_TASKS),
     ("pr", "README.md", ()),
     ("pr", "ci/ci_tools/model.py", tuple(Task)[:-1]),
     ("pr-full", "README.md", tuple(Task)),
     ("pr-docs", "src/demo_library/example.py", DOCS_TASKS),
-    ("library", "docs/index.md", LIBRARY_TASKS),
-    ("context", "docs/index.md", ()),
+    ("library", "ci/docs/index.md", LIBRARY_TASKS),
+    ("context", "ci/docs/index.md", ()),
     ("context", "src/demo_library/example.py", ()),
 ])
 def test_targets(name, path, expected, record_case):
-    """Select the exact independent task set, without adding unrelated work."""
-    record_case("CASE_TARGET_TASK_SET", "REQ_TARGET_SELECTION")
+    """planning-targets-02: Select the exact independent task set, without adding unrelated work."""
+    record_case("CASE_TARGET_TASK_SET")
     assert select(load(CONFIG).targets[name], BuildRequest(Scope.CHANGED, (path,))).tasks == expected
 
 
@@ -65,8 +65,8 @@ def git(root, *args):
 
 @pytest.mark.parametrize("change_config", [False, True])
 def test_real_shallow_candidate_uses_base_config(tmp_path, change_config, record_case):
-    """Distinguish trusted unchanged base policy from changed or invalid comparisons."""
-    record_case("CASE_TARGET_BASE_POLICY", "REQ_TARGET_RESOLUTION")
+    """adapters-targets-01: Distinguish trusted unchanged base policy from changed or invalid comparisons."""
+    record_case("CASE_TARGET_BASE_POLICY")
     origin = tmp_path / "origin"
     origin.mkdir()
     git(origin, "init", "-b", "dev")
@@ -102,11 +102,18 @@ def test_real_shallow_candidate_uses_base_config(tmp_path, change_config, record
 
 
 def test_integrated_default(tmp_path, record_case):
-    """Select complete verification and planned publication for an integrated DEV push."""
-    record_case("CASE_TARGET_DEV_DEFAULT", "REQ_TARGET_RESOLUTION")
+    """adapters-targets-02: Select complete verification and planned publication for an integrated DEV push."""
+    record_case("CASE_TARGET_DEV_DEFAULT")
     (tmp_path / "build.yml").write_text(CONFIG)
     _, selected, evidence = resolve(tmp_path, "revision", {"GITHUB_EVENT_NAME": "push",
                                   "GITHUB_REF_NAME": "dev"}, "auto")
     assert selected.tasks == tuple(Task)
     assert evidence["target"] == "dev"
     assert evidence["publication_state"] == "planned only"
+
+
+def test_consumer_docs_do_not_build_ci_site():
+    """planning-targets-03: root consumer docs do not trigger CI HTML generation."""
+    target = load(CONFIG).targets["pr"]
+    assert select(target, BuildRequest(Scope.CHANGED, ("docs/index.md",))).tasks == ()
+    assert select(target, BuildRequest(Scope.CHANGED, ("ci/docs/index.md",))).tasks == DOCS_TASKS

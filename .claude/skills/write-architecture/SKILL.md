@@ -1,33 +1,20 @@
 ---
 name: write-architecture
-description: Design or change the architecture and implementation status, or check code against them. Use for cross-module or public API changes. Do not use for one feature requirement.
+description: Create or change architecture, cross-module topics or module design, or check code against them. Do not use for requirements.
 metadata:
   author: brainboxemb
-  version: "0.2.0"
+  version: "0.3.0"
   source: brainboxemb/exp.2026-020.python-project
+  adapted_from: af2b4eeaafe7498704d696663a3059dffdf6c84c
 ---
 
 # Write architecture
 
 Provisional: not yet evaluated on real agent runs.
 
-- `docs/architecture.md`: how the system must be. Write before code; change only by deliberate decision.
-- `docs/architecture-status.md`: what is built. Code is the truth about implementation. No third current-state document.
-
-## Read and decide
-- Cross-module, public API or shared-invariant change: read architecture and affected status rows. For an internal correction within existing boundaries, neither is required.
-- Before assuming a component exists, read its status.
-- Unrecorded conflict: record it in CR Progress and ask whether to correct code or design, unless already explicitly decided. Known deviation: do not widen it.
-- Change architecture only through a CR; record the reason and rejected alternatives in the owning design, not a duplicate document.
-
-## Write architecture
-Use Modules, Dependency rules, Public API, Invariants and Decisions. State checkable rules, stable interfaces and ownership, not implementation progress. Retain the native design IDs and links used by the project.
-
-## Update status
-One row per component or dependency rule. Use Component | Status | CR | Remark.
-- not-built: absent
-- partial: incomplete; name what is missing
-- built: exists and conforms
-- deviates: known mismatch; state it explicitly
-
-Update affected rows in the same PR; add/remove rows with their architectural component. Check built rows against actual source and relevant tests. Use the documented commands in CLAUDE.md; do not invent a mapping script.
+Levels, paths, labels, splitting: docs/documentation-spec.md §§2,3,6,9. Resolve docs/ paths relative to the owning product using CLAUDE.md.
+- Multi-module/public API change: read architecture.md. Cross-module subject: read linked architecture/<topic>.md. Internal change: read design/<module>.md if it exists. Before assuming a documented part exists, check inline exception labels and requirement status.
+- Conflict without deviates label: change neither; record conflict in CR Progress and ask unless explicitly resolved. Known deviation: do not widen it. Architecture changes require a CR; record decision and rejected alternative.
+- Architecture sections in order: Modules, Dependency rules, Public API, Invariants, Decisions, Topics. State checkable desired rules, not a current-state narrative. Label unfinished items in place; no status file.
+- Topic: Purpose, Rules, How modules work together, Decisions. Module design only when needed: Responsibility, Structure, Algorithms and data structures, Decisions.
+- Check module paths or not-built labels, import rules, system parent links, document links and removed finished labels. Use existing checks in CLAUDE.md.

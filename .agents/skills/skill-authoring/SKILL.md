@@ -1,11 +1,12 @@
 ---
 name: skill-authoring
-description: Write or shorten a SKILL.md that teaches one specific task. Use for new or vague skills, not ordinary documents.
+description: Write or shorten a SKILL.md that teaches one specific task. Do not use for ordinary documents.
 metadata:
   author: brainboxemb
-  version: "0.2.0"
+  version: "0.3.0"
   source: brainboxemb/exp.2026-020.python-project
+  adapted_from: af2b4eeaafe7498704d696663a3059dffdf6c84c
 ---
 
 
-Read `.claude/skills/skill-authoring/SKILL.md` from the repository root and follow its procedure. Maintain only the canonical Claude skill.
+Read `.claude/skills/skill-authoring/SKILL.md` from the repository root and follow its procedure.

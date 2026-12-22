@@ -1,0 +1,8 @@
+component: hosted-publication
+requirements:
+  - id: hosted-publication-01
+    text: "Each completed CI attempt is stored in its own parentless runs/<run-id>-<attempt> ref containing exactly one compact record, without fetching or rewriting unrelated run refs."
+    parent: sys-02
+    status: partial
+    cr: CR-042
+    note: "Local Git and publisher tests pass; live trusted MAIN publication pending."

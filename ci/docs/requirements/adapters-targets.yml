@@ -1,0 +1,8 @@
+component: adapters-targets
+requirements:
+  - id: adapters-targets-01
+    text: "Automatic DEV PRs use verified unchanged base policy; unavailable or changed comparison or policy selects full verification without publication."
+    parent: sys-01
+  - id: adapters-targets-02
+    text: "Explicit unknown targets fail; permanent publication intent matches the integrated branch, promotion and integrated defaults require full verification, and local builds record intent without publishing."
+    parent: sys-01

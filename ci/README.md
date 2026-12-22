@@ -11,4 +11,4 @@ python -m ci build docs --prepare
 
 The root `build.yml` defines the named targets. The example library has an independent package and test suite.
 
-Read the [architecture](../docs/architecture.md), [operations](../docs/operations.md), [verification specification](../docs/verification.md) and [storage contract](../docs/storage.md) for current behavior. API descriptions come from Python source. Earlier design and measured results are kept under `docs/history/`.
+Read the [architecture](docs/architecture.md), [operations](docs/operations.md), [verification specification](docs/verification.md) and [storage contract](docs/storage.md) for current behavior. API descriptions come from Python source. Earlier design and measured results are kept under `docs/history/`.

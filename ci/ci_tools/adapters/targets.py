@@ -6,9 +6,9 @@ component: build-selection
 purpose: Resolve event defaults and enforce trusted candidate comparison.
 subject: ci.ci_tools.adapters.targets
 context:
-  requirements: docs/requirements.md#req_target_resolution
-  design: docs/architecture.md#des_target_selection
-  verification: docs/verification.md#test-specification
+  requirements: ci/docs/requirements/adapters-targets.yml
+  design: ci/docs/architecture.md#des_target_selection
+  verification: ci/docs/verification.md#test-specification
 ---
 """
 
@@ -30,7 +30,8 @@ def resolve(root: Path, revision: str, env: Mapping[str, str], name: str) -> tup
     against the event before publication intent is recorded. No process runs
     other than the native Git comparison and base-policy read.
 
-    Contract: :need:`REQ_TARGET_RESOLUTION`.
+    Implements adapters-targets-01.
+    Implements adapters-targets-02.
     """
     candidate = load((root / "build.yml").read_text(encoding="utf-8"))
     comparison, evidence = select_request(root, revision, env)

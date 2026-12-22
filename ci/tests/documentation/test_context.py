@@ -161,17 +161,49 @@ def test_named_target_documentation_links(tmp_path):
     root = Path(__file__).resolve().parents[3]
     generate(root)
     for identity, source_symbol, case in (
-        ("REQ_TARGET_CONFIGURATION", "load", "CASE_TARGET_INVALID_CONFIG"),
-        ("REQ_TARGET_SELECTION", "select", "CASE_TARGET_TASK_SET"),
-        ("REQ_TARGET_RESOLUTION", "resolve", "CASE_TARGET_BASE_POLICY"),
+        ("planning-targets-01", "load", "CASE_TARGET_INVALID_CONFIG"),
+        ("planning-targets-02", "select", "CASE_TARGET_TASK_SET"),
+        ("adapters-targets-01", "resolve", "CASE_TARGET_BASE_POLICY"),
     ):
-        references = read(root, f"contracts/{identity}.yml")["references"]
-        assert sum(r["role"] == "definition" for r in references) == 1
-        assert any(r["role"] == "satisfies" and r["design"] == "DES_TARGET_SELECTION"
-                   for r in references)
+        references = read(root, f"contracts/ci/{identity}.yml")["references"]
+        definitions = [r for r in references if r["role"] == "definition"]
+        assert len(definitions) == 1
+        assert definitions[0]["source"].startswith("ci/docs/requirements/")
+        assert definitions[0]["parent"] == "sys-01"
         assert any(r["role"] == "source_reference" and r["symbol"] == source_symbol
                    for r in references)
         assert any(r["role"] == "declared_test" and r["case"] == case for r in references)
+    assert not (root / "docs/requirements/planning-targets.yml").exists()
+    assert any(r.get("child") == "planning-targets-01"
+               for r in read(root, "contracts/ci/sys-01.yml")["references"])
+
+
+def test_product_requirements_remain_separate(checkout):
+    """context-01: independent products can use identical requirement IDs."""
+    for prefix in ("", "ci/"):
+        write(checkout, prefix + "docs/requirements/system.yml",
+              "requirements:\n  - id: sys-01\n    text: System behavior\n")
+        write(checkout, prefix + "docs/requirements/example.yml",
+              "component: example\nrequirements:\n  - id: example-01\n"
+              "    text: Example behavior\n    parent: sys-01\n")
+        write(checkout, prefix + "src/example.py",
+              '"""Example module."""\ndef run():\n    """Implement behavior.\n\n    Implements example-01.\n    """\n')
+        write(checkout, prefix + "tests/test_example.py",
+              '"""Example tests."""\ndef test_run():\n    """example-01: Check behavior."""\n')
+    generate(checkout)
+    for prefix in ("", "ci/"):
+        record = read(checkout, f"contracts/{prefix}example-01.yml")
+        assert {r["source"] for r in record["references"]} == {
+            prefix + "docs/requirements/example.yml",
+            prefix + "src/example.py", prefix + "tests/test_example.py"}
+        system = read(checkout, f"contracts/{prefix}sys-01.yml")
+        assert any(r.get("child") == "example-01" for r in system["references"])
+    write(checkout, "ci/docs/requirements/example.yml",
+          "component: example\nrequirements:\n  - id: example-01\n"
+          "    text: Example behavior\n    parent: sys-99\n")
+    with pytest.raises(ValueError, match="Unknown or duplicate requirement"):
+        generate(checkout)
+    assert read(checkout, "contracts/ci/example-01.yml")["references"]
 
 
 def test_navigation_preserves_authored_context(checkout):
@@ -191,7 +223,7 @@ def test_navigation_preserves_authored_context(checkout):
 
 
 def test_context_target_without_build_tools(tmp_path):
-    """The named context target runs only the existing generator and records evidence."""
+    """cli-01: the context target runs only the generator and records evidence."""
     root = Path(__file__).resolve().parents[3]
     output = tmp_path / "context-run"
     subprocess.run(["python", "-m", "ci", "build", "context", "--prepare",

@@ -1,0 +1,5 @@
+component: cleanup
+requirements:
+  - id: cleanup-01
+    text: "Explicit cleanup retains protected, active, recent or unverified run refs and expires verified old refs using an exact SHA lease."
+    parent: sys-02

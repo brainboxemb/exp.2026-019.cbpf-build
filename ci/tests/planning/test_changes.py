@@ -17,7 +17,7 @@ def git(root, *args):
 
 @pytest.mark.parametrize("path, expected", [
     ("src/demo_library/example.py", LIBRARY_TASKS + DOCS_TASKS),
-    ("docs/index.md", DOCS_TASKS),
+    ("ci/docs/index.md", DOCS_TASKS),
     ("README.md", ()),
     ("ci/ci_tools/model.py", tuple(Task)),
 ])

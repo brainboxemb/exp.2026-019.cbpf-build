@@ -54,6 +54,8 @@ def process_run(repository: str, run: int, attempt: int, output: Path, *,
                 explicit: bool = False) -> dict:
     """Store one native attempt and publish only its eligible recorded target.
 
+    Implements hosted-publication-01.
+
     A single report download supplies history and publication. Storage writes
     use the same parentless snapshot adapter. A final source check runs before
     each permanent or Pages push. Record partial successes for recovery.

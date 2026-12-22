@@ -2,27 +2,27 @@
 id: CR-<nr>
 title: <short title>
 status: planned
-requirements: [<existing requirement ID>]
+requirements: [<id>]
 ---
 
 ## Plan
-<!-- Fill before implementation. Do not edit afterward. -->
-- Desired behavior:
-- Unchanged contracts:
-- Affected code and symbols:
-- Architecture and status row:
+<!-- Fill before implementation; do not edit afterward. -->
+- Intended behavior:
+- Stays the same:
+- Levels touched:
+- Affected code:
 - Tests:
   - Review:
   - Execute:
   - May change (contract and reason):
-- Verification: exact project commands.
+- Verification:
 
 ## Progress
 <!-- Append one line per milestone or surprise. -->
-- Baseline: test result and SHA (or unavailable).
+- Baseline: result and revision SHA, or unavailable.
 
 ## Report
-- Commands, revision and results:
+- Commands and results:
 - Changed tests:
 - Deviations:
 - Open risks:

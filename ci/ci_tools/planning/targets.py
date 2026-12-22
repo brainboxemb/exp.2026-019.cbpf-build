@@ -6,9 +6,9 @@ component: build-selection
 purpose: Validate permanent build policy and select named task sets.
 subject: ci.ci_tools.planning.targets
 context:
-  requirements: docs/requirements.md
-  design: docs/architecture.md#des_target_selection
-  verification: docs/verification.md#test-specification
+  requirements: ci/docs/requirements/planning-targets.yml
+  design: ci/docs/architecture.md#des_target_selection
+  verification: ci/docs/verification.md#test-specification
 ---
 """
 
@@ -61,7 +61,7 @@ class Configuration:
 def load(text: str) -> Configuration:
     """Validate the complete small schema before any task execution.
 
-    Contract: :need:`REQ_TARGET_CONFIGURATION`.
+    Implements planning-targets-01.
     """
     try:
         data = yaml.load(text, Loader=UniqueLoader)
@@ -115,7 +115,8 @@ def load(text: str) -> Configuration:
 def select(target: Target, comparison: BuildRequest) -> BuildPlan:
     """Reuse the existing path policy; select documentation separately.
 
-    Contract: :need:`REQ_TARGET_SELECTION`.
+    Implements planning-targets-02.
+    Implements planning-targets-03.
     """
     if target.build == "affected":
         software = set(plan(comparison).tasks) - {Task.DOCS_BUILD}
@@ -123,7 +124,7 @@ def select(target: Target, comparison: BuildRequest) -> BuildPlan:
         software = set({"full": CI_TASKS + LIBRARY_TASKS, "ci": CI_TASKS,
                         "library": LIBRARY_TASKS, "none": ()}[target.build])
     docs_changed = comparison.scope != Scope.CHANGED or any(
-        p.startswith("docs/") or p in ("ci/mkdocs.yml", "ci/requirements-docs.txt")
+        p.startswith("ci/docs/") or p in ("ci/mkdocs.yml", "ci/requirements-docs.txt")
         for p in comparison.changed_paths)
     if target.documentation == "full" or (target.documentation == "changed" and docs_changed):
         software.add(Task.DOCS_BUILD)

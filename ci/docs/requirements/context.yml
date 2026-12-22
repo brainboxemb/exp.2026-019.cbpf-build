@@ -1,0 +1,5 @@
+component: context
+requirements:
+  - id: context-01
+    text: "Generated navigation references the exact original source revision without copying complete authored documents."
+    parent: sys-03
