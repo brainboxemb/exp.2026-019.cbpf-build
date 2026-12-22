@@ -1,4 +1,7 @@
 ---
+kind: change_request
+component: ci
+purpose: "Put CI documentation and requirements in the CI directory."
 id: CR-044
 title: Put CI requirements in the right place and simplify documentation
 status: done

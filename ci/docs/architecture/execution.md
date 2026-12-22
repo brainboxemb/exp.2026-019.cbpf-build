@@ -1,3 +1,9 @@
+---
+kind: architecture
+component: execution
+purpose: "How build targets select tasks, how tasks run and how results are reported."
+---
+
 # Execution
 
 ## Purpose

@@ -1,3 +1,9 @@
+---
+kind: architecture
+component: ci
+purpose: "Which modules do the work and how they fit together."
+---
+
 # CI tool architecture
 
 The CI tool builds and tests a Python project locally or on GitHub Actions. Both use the same Python commands. The tool selects the work, runs it, records the result and can publish verified output. It does not own the software it builds.

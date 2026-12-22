@@ -1,4 +1,7 @@
 ---
+kind: change_request
+component: ci
+purpose: "Keep the agent instructions and skills in one place."
 id: CR-043
 title: Use CLAUDE.md and Claude skills as the main instructions
 status: done
