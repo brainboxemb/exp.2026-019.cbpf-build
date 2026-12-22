@@ -35,7 +35,7 @@ Each row names the test module relative to `ci/tests/`, the purpose, the stimulu
 | `reporting/test_partition.py` | Mixed products/reports/logs, early failure | Every retained file in exactly one group; canonical paths; unsafe symlink refused |
 | `reporting/test_summary.py` | JUnit leaf suites, malformed/absent evidence, command outcomes | Correct counts, no double count, unknown distinct from zero, escaped readable reports |
 | `reporting/test_hosted_timing.py` | Completed attempts and reversed/missing intervals | Native job/step intervals, invalid chronology refused |
-| `repository/test_cleanup.py` | Protected/generated/open/merged branches; pagination and advanced ref | Only exact eligible heads may be deleted; preview read-only; lease rejects changed head |
+| `repository/test_cleanup.py` | Protected/generated/open/merged branches; pagination, advanced ref and run expiry | Only exact eligible topic heads or expired verified run refs may be deleted; preview read-only; lease rejects changed head |
 | `repository/test_merge.py` | Route, failed checks, dry run and mismatched head | Correct merge method; no mutation on refusal or preview |
 | `repository/test_remote.py` | Owner and unauthorized requests, build/merge/cleanup/release commands | Fixed grammar; unauthorized input never executes; exact revision dispatch; partial failure recorded |
 | `repository/test_stage.py` | Complete, partial, corrupt, stale or existing output | Copy verified wheels without processes; reject invalid evidence or overwrite |
@@ -45,8 +45,8 @@ Each row names the test module relative to `ci/tests/`, the purpose, the stimulu
 | `publication/test_publication_source.py` | Native run/PR/branch identity, source changes during transfer | Stale or wrong producer refused; only required groups downloaded |
 | `publication/test_run_record.py` | Failed attempt, absent report, compact metadata and invalid counts | Preserve native conclusion and null evidence; no duplicate download or raw private metadata |
 | `publication/test_snapshot.py` | Real Git ref update, stale writer, failed mutation, source branch | Parentless snapshot preserves unrelated paths; lease and failure protect ref; source refs refused |
-| `publication/test_snapshot_content.py` | Independent MAIN/DEV/TEST, old attempt, damaged product, aged run history | Target-only replacement; hashes checked; stale overwrite refused; expired run records pruned |
-| `publication/test_hosted_publication.py` | Completed run, disabled/enabled Pages, failed build, final validation | Run/build/Pages/doc refs updated selectively on local Git remote; docs-only downloads report/context only; stale files removed; corrupted context rejected; no push after final check fails |
+| `publication/test_snapshot_content.py` | Independent MAIN/DEV/TEST, old attempt, damaged product, independent native run attempts | Target-only replacement; hashes checked; stale overwrite refused; one record per ref, unrelated refs untouched |
+| `publication/test_hosted_publication.py` | Completed run, disabled/enabled Pages, failed build, final validation | Per-attempt run/build/Pages/doc refs updated selectively on local Git remote; docs-only downloads report/context only; stale files removed; corrupted context rejected; no push after final check fails |
 | `documentation/test_context.py` | Real Git checkout, explicit source/document/contract relations, dirty edits, deletion, ignored files, wide directories and invalid input | Scoped catalogs and bidirectional references; candidates distinguished from evidence; deterministic regeneration; old output preserved on invalid source; actual CLI generation measured; no authored Markdown copies; source paths preserved; independent context target creates no software or HTML output |
 | `documentation/test_documentation.py` | Python source and documentation inventory | Public source interfaces documented; every test module described; every authored reference module exists |
 

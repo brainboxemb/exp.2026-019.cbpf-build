@@ -160,6 +160,8 @@ The command grammar above is the implemented interface. A future root job reques
 
 ## Branch cleanup
 
+The explicit cleanup also removes verified parentless `runs/<id>-<attempt>` refs whose native record timestamp is older than 30 days. Recent, protected, active and ambiguous refs are retained. The legacy `run` branch is preserved. Ordinary publication does not scan or prune run history.
+
 ### Purpose
 
 Remove completed topic branches without losing unmerged commits. Squash merges
