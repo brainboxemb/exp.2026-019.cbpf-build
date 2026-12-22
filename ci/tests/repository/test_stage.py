@@ -1,4 +1,13 @@
-"""Verify artifact reuse with actual filesystem operations and no build processes."""
+"""Verify artifact reuse with actual filesystem operations and no build processes.
+
+---
+kind: tests
+component: stage
+purpose: "Verify artifact reuse with actual filesystem operations and no build processes."
+context:
+  architecture: ci/docs/architecture/publication.md
+---
+"""
 
 import json
 from unittest.mock import patch

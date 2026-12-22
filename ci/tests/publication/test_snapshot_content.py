@@ -1,4 +1,13 @@
-"""Exercise partial updates and bounded run history with actual Git snapshots."""
+"""Exercise partial updates and bounded run history with actual Git snapshots.
+
+---
+kind: tests
+component: snapshot-content
+purpose: "Exercise partial updates and bounded run history with actual Git snapshots."
+context:
+  architecture: ci/docs/architecture/publication.md
+---
+"""
 
 import json
 import subprocess

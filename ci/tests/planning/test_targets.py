@@ -8,8 +8,8 @@ subject: ci/ci_tools/planning/targets.py
 context:
   requirements: ci/docs/requirements/planning-targets.yml
   resolution: ci/ci_tools/adapters/targets.py
-  design: ci/docs/architecture/execution.md#rules-for-task-selection
-  verification: ci/docs/operations.md#run-the-tests
+  design: ci/docs/architecture/execution.md#task-selection
+  verification: ci/docs/operations.md#test-a-change
 ---
 """
 

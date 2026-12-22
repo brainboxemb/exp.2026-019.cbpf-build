@@ -1,4 +1,13 @@
-"""Exercise release preparation with mocked GitHub reads and actual wheel staging."""
+"""Exercise release preparation with mocked GitHub reads and actual wheel staging.
+
+---
+kind: tests
+component: release
+purpose: "Exercise release preparation with mocked GitHub reads and actual wheel staging."
+context:
+  architecture: ci/docs/architecture/publication.md
+---
+"""
 
 import json
 import shutil

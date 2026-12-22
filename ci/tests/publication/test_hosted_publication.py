@@ -1,4 +1,14 @@
-"""Exercise trusted publication orchestration with real generated Git refs."""
+"""Exercise trusted publication orchestration with real generated Git refs.
+
+---
+kind: tests
+component: hosted-publication
+purpose: "Exercise trusted publication orchestration with real generated Git refs."
+context:
+  architecture: ci/docs/architecture/publication.md
+  requirements: ci/docs/requirements/hosted-publication.yml
+---
+"""
 
 import json
 import shutil

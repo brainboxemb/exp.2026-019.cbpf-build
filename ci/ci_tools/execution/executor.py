@@ -1,4 +1,14 @@
-"""Execute selected tasks with a real or mocked process runner."""
+"""Execute selected tasks with a real or mocked process runner.
+
+---
+kind: implementation
+component: executor
+purpose: "Execute selected tasks with a real or mocked process runner."
+context:
+  architecture: ci/docs/architecture/execution.md
+  requirements: ci/docs/requirements/executor.yml
+---
+"""
 
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict

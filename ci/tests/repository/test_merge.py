@@ -1,4 +1,13 @@
-"""Verify the real merge entry point without writing to GitHub."""
+"""Verify the real merge entry point without writing to GitHub.
+
+---
+kind: tests
+component: merge
+purpose: "Verify the real merge entry point without writing to GitHub."
+context:
+  architecture: ci/docs/architecture/execution.md
+---
+"""
 
 from unittest.mock import patch
 

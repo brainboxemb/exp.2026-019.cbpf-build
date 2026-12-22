@@ -1,4 +1,13 @@
-"""Real subprocess adapter, streaming stdout and stderr to console and disk."""
+"""Real subprocess adapter, streaming stdout and stderr to console and disk.
+
+---
+kind: implementation
+component: process
+purpose: "Real subprocess adapter, streaming stdout and stderr to console and disk."
+context:
+  architecture: ci/docs/architecture/execution.md
+---
+"""
 
 import subprocess
 from collections.abc import Mapping, Sequence

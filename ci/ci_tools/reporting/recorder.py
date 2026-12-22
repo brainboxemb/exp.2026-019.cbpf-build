@@ -1,4 +1,14 @@
-"""Persist structured events, individual process logs and a final summary."""
+"""Persist structured events, individual process logs and a final summary.
+
+---
+kind: implementation
+component: recorder
+purpose: "Persist structured events, individual process logs and a final summary."
+context:
+  architecture: ci/docs/architecture/execution.md
+  requirements: ci/docs/requirements/recorder.yml
+---
+"""
 
 import json
 import logging

@@ -1,4 +1,14 @@
-"""Generate scoped navigation from source and requirement YAML without imports."""
+"""Generate scoped navigation from source and requirement YAML without imports.
+
+---
+kind: implementation
+component: context
+purpose: "Generate scoped navigation from source and requirement YAML without imports."
+context:
+  architecture: ci/docs/architecture/publication.md
+  requirements: ci/docs/requirements/context.yml
+---
+"""
 
 import argparse
 import ast
@@ -529,7 +539,7 @@ def generate(root: Path) -> dict:
 
 def context_cli(argv: list[str]) -> int:
     """Generate the local navigation tree and print only compact measurements."""
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n---\n", 1)[0])
     parser.add_argument("--root", type=Path, default=Path.cwd())
     args = parser.parse_args(argv)
     print(json.dumps(generate(args.root), indent=2))

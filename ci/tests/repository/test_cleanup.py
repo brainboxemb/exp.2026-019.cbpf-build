@@ -1,4 +1,14 @@
-"""Test branch cleanup policy and actual Git deletion against a local remote."""
+"""Test branch cleanup policy and actual Git deletion against a local remote.
+
+---
+kind: tests
+component: cleanup
+purpose: "Test branch cleanup policy and actual Git deletion against a local remote."
+context:
+  architecture: ci/docs/architecture/execution.md
+  requirements: ci/docs/requirements/cleanup.yml
+---
+"""
 
 import subprocess
 from unittest.mock import patch

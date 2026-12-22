@@ -1,4 +1,13 @@
-"""Verify the explicit scopes, affected-path rules and allowed merge routes."""
+"""Verify the explicit scopes, affected-path rules and allowed merge routes.
+
+---
+kind: tests
+component: planner
+purpose: "Verify the explicit scopes, affected-path rules and allowed merge routes."
+context:
+  architecture: ci/docs/architecture/execution.md
+---
+"""
 
 import pytest
 from ci.ci_tools.model import BuildRequest, Scope, Task

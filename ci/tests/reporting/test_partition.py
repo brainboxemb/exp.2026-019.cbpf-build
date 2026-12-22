@@ -1,4 +1,13 @@
-"""Partition every file exactly once, including failed invocation evidence."""
+"""Partition every file exactly once, including failed invocation evidence.
+
+---
+kind: tests
+component: partition
+purpose: "Partition every file exactly once, including failed invocation evidence."
+context:
+  architecture: ci/docs/architecture/publication.md
+---
+"""
 
 from pathlib import Path
 

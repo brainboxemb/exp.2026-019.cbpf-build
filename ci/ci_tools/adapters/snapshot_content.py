@@ -1,4 +1,13 @@
-"""Assemble bounded generated snapshot content, independently of transport."""
+"""Assemble bounded generated snapshot content, independently of transport.
+
+---
+kind: implementation
+component: snapshot-content
+purpose: "Assemble bounded generated snapshot content, independently of transport."
+context:
+  architecture: ci/docs/architecture/publication.md
+---
+"""
 
 import html
 import json

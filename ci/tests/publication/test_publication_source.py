@@ -1,4 +1,13 @@
-"""Verify native identity and freshness before and after selective preparation."""
+"""Verify native identity and freshness before and after selective preparation.
+
+---
+kind: tests
+component: publication-source
+purpose: "Verify native identity and freshness before and after selective preparation."
+context:
+  architecture: ci/docs/architecture/publication.md
+---
+"""
 
 import pytest
 

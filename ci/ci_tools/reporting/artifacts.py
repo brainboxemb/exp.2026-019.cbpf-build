@@ -1,4 +1,13 @@
-"""Describe and verify the actual wheel files produced by a build."""
+"""Describe and verify the actual wheel files produced by a build.
+
+---
+kind: implementation
+component: artifacts
+purpose: "Describe and verify the actual wheel files produced by a build."
+context:
+  architecture: ci/docs/architecture/publication.md
+---
+"""
 
 import hashlib
 from pathlib import Path

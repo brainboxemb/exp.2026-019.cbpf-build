@@ -1,4 +1,13 @@
-"""Verify compact run metadata and preservation of failed native attempts."""
+"""Verify compact run metadata and preservation of failed native attempts.
+
+---
+kind: tests
+component: run-record
+purpose: "Verify compact run metadata and preservation of failed native attempts."
+context:
+  architecture: ci/docs/architecture/publication.md
+---
+"""
 
 import pytest
 

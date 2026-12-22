@@ -1,4 +1,14 @@
-"""Trusted hosted publication: consume evidence, update snapshots, never rebuild."""
+"""Trusted hosted publication: consume evidence, update snapshots, never rebuild.
+
+---
+kind: implementation
+component: hosted-publication
+purpose: "Trusted hosted publication: consume evidence, update snapshots, never rebuild."
+context:
+  architecture: ci/docs/architecture/publication.md
+  requirements: ci/docs/requirements/hosted-publication.yml
+---
+"""
 
 import argparse
 import json
@@ -177,7 +187,7 @@ def redeploy(repository: str, output: Path) -> dict:
 
 def hosted_cli(argv: list[str]) -> int:
     """Consume only trusted native event identities; no shell or build input."""
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n---\n", 1)[0])
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
     event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))

@@ -1,4 +1,13 @@
-"""Shared build requests, plans and observed results."""
+"""Shared build requests, plans and observed results.
+
+---
+kind: implementation
+component: model
+purpose: "Shared build requests, plans and observed results."
+context:
+  architecture: ci/docs/architecture.md
+---
+"""
 
 from dataclasses import dataclass
 from enum import StrEnum

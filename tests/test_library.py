@@ -1,3 +1,14 @@
+"""Verify the example library's public behavior.
+
+---
+kind: tests
+component: demo-library
+purpose: "Verify the example library's public behavior."
+context:
+  api: docs/api.yml
+---
+"""
+
 import pytest
 from demo_library import volume
 

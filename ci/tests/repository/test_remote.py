@@ -1,4 +1,13 @@
-"""Exercise the actual remote request boundary without GitHub writes."""
+"""Exercise the actual remote request boundary without GitHub writes.
+
+---
+kind: tests
+component: remote
+purpose: "Exercise the actual remote request boundary without GitHub writes."
+context:
+  architecture: ci/docs/architecture/execution.md
+---
+"""
 
 import json
 from unittest.mock import patch

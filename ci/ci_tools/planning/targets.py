@@ -7,8 +7,8 @@ purpose: Validate permanent build policy and select named task sets.
 subject: ci.ci_tools.planning.targets
 context:
   requirements: ci/docs/requirements/planning-targets.yml
-  design: ci/docs/architecture/execution.md#rules-for-task-selection
-  verification: ci/docs/operations.md#run-the-tests
+  design: ci/docs/architecture/execution.md#task-selection
+  verification: ci/docs/operations.md#test-a-change
 ---
 """
 

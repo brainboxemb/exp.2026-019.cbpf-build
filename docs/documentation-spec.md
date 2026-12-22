@@ -48,6 +48,7 @@ purpose: Which modules do the work and how they fit together.
 ---
 ```
 
+- Every authored Python file starts with a module docstring containing a short YAML header between `---` lines: `kind`, `component`, `purpose`. Use `implementation` for source, `tests` (or an existing more specific test kind) for test modules, and `test_support` for fixtures and steps. Keep the existing module description above the header. Add `context` links to the relevant architecture and existing requirements, using repository-relative paths. Only link documents that exist; do not invent requirements or coverage. When a module is used as a CLI help description, display only the descriptive text above the header.
 - File names: lowercase, hyphens, no spaces.
 
 Write requirements so a developer can tell what must happen and when. Use short sentences, name actual inputs and results, and state limits with numbers and units. List separate conditions when they are easier to read than a long sentence. Use technical terms only when they identify a real interface or rule. For example, say that a branch may be deleted only if its commit SHA has not changed since inspection, rather than describing an exact SHA lease.

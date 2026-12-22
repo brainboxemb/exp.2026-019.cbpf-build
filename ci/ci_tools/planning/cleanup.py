@@ -1,4 +1,14 @@
-"""Select only branches whose current head was actually merged into DEV."""
+"""Select only branches whose current head was actually merged into DEV.
+
+---
+kind: implementation
+component: cleanup
+purpose: "Select only branches whose current head was actually merged into DEV."
+context:
+  architecture: ci/docs/architecture/execution.md
+  requirements: ci/docs/requirements/cleanup.yml
+---
+"""
 
 from dataclasses import dataclass
 

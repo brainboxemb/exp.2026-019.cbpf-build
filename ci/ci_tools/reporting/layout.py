@@ -1,4 +1,13 @@
-"""Canonical per-invocation output paths."""
+"""Canonical per-invocation output paths.
+
+---
+kind: implementation
+component: layout
+purpose: "Canonical per-invocation output paths."
+context:
+  architecture: ci/docs/architecture/publication.md
+---
+"""
 
 import os
 from pathlib import Path
