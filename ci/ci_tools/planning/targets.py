@@ -1,4 +1,16 @@
-"""Small, validated repository target configuration; no workflow DSL."""
+"""Small, validated repository target configuration; no workflow DSL.
+
+---
+kind: implementation
+component: build-selection
+purpose: Validate permanent build policy and select named task sets.
+subject: ci.ci_tools.planning.targets
+context:
+  requirements: ci/docs/requirements.md
+  design: ci/docs/architecture.md#des_target_selection
+  verification: ci/docs/verification.md#test-specification
+---
+"""
 
 from dataclasses import dataclass
 import re
@@ -47,7 +59,10 @@ class Configuration:
 
 
 def load(text: str) -> Configuration:
-    """Validate the complete small schema before any task execution."""
+    """Validate the complete small schema before any task execution.
+
+    Contract: :need:`REQ_TARGET_CONFIGURATION`.
+    """
     try:
         data = yaml.load(text, Loader=UniqueLoader)
     except yaml.YAMLError as exc:
@@ -98,7 +113,10 @@ def load(text: str) -> Configuration:
 
 
 def select(target: Target, comparison: BuildRequest) -> BuildPlan:
-    """Reuse the existing path policy; select documentation separately."""
+    """Reuse the existing path policy; select documentation separately.
+
+    Contract: :need:`REQ_TARGET_SELECTION`.
+    """
     if target.build == "affected":
         software = set(plan(comparison).tasks) - {Task.DOCS_BUILD}
     else:

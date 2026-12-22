@@ -217,7 +217,7 @@ def apply_context(root: Path, source: Path, *, repository: str, branch: str,
         if path.is_file():
             name = path.relative_to(source).as_posix()
             relative = path.relative_to(source / "context")
-            if not (relative.as_posix() in ("manifest.yml", "catalog.yml")
+            if not (relative.as_posix() in ("manifest.yml", "catalog.yml", "README.md")
                     or (relative.parts[0] in ("tree", "contracts") and path.suffix == ".yml")
                     or (relative.parts[0] == "docs" and path.suffix == ".md")):
                 raise ValueError("Unexpected context file")

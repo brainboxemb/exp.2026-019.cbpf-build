@@ -27,7 +27,7 @@ Each row names the test module relative to `ci/tests/`, the purpose, the stimulu
 | --- | --- | --- |
 | `planning/test_planner.py` | Explicit scopes, known or unknown changes, merge routes | Correct task set/order; unsupported merge route rejected |
 | `planning/test_changes.py` | Real shallow merge candidate, invalid parents or Git failure | Exact changed paths or conservative full fallback |
-| `planning/test_targets.py` | Valid/invalid YAML, target selection, changed or absent base policy, integrated build | Unknown/duplicate/unsafe fields refused; correct tasks and event evidence; full fallback |
+| `planning/test_targets.py` | [REQ_TARGET_CONFIGURATION](requirements.md#req_target_configuration), [REQ_TARGET_SELECTION](requirements.md#req_target_selection), [REQ_TARGET_RESOLUTION](requirements.md#req_target_resolution) | Unknown/duplicate/unsafe fields refused; correct tasks and event evidence; full fallback |
 | `execution/test_cli.py` | Empty, failed setup, normal and docs-only plans | No preparation when empty; blocked tasks after setup failure; correct tool group and call count |
 | `execution/test_executor.py` | Native process failure, independent tasks, failing prerequisites | Exit/log preservation; overlap where allowed; dependency blocking without losing independent results |
 | `execution/test_benchmark.py` | Paired one/two-worker samples, failed sample | Alternating order and valid medians; incomplete comparison invalidated |
@@ -51,6 +51,8 @@ Each row names the test module relative to `ci/tests/`, the purpose, the stimulu
 | `documentation/test_documentation.py` | Python source and documentation inventory | Public source interfaces documented; every test module described; every authored reference module exists |
 
 The root library uses `tests/test_library.py` to verify its example API independently. See source for the assertions and concrete parameters. Test filenames remain independent so pytest can run a single responsibility or test node.
+
+The named-target tests attach their authored case ID, requirement ID and test intent to native JUnit using `record_case` in `ci/tests/conftest.py`. Parameterized invocations retain separate outcomes. The generated context links declarations, not executed results; read the actual JUnit artifact for pass/fail.
 
 ## Executable use cases
 

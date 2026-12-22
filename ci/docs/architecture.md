@@ -107,6 +107,11 @@ A request describes desired work; a plan contains selected task identities; resu
 
 ## Selection
 
+### DES_TARGET_SELECTION
+
+The selection design satisfies [REQ_TARGET_CONFIGURATION](requirements.md#req_target_configuration), [REQ_TARGET_SELECTION](requirements.md#req_target_selection) and [REQ_TARGET_RESOLUTION](requirements.md#req_target_resolution). `planning.targets` owns validation and pure task selection; `adapters.targets` reads the configuration and verified Git comparison and delegates the decision. The adapter depends on planning, not the reverse. The candidate must not weaken its own required verification. This boundary allows policy tests without running build tools.
+
+
 `build.yml` contains `defaults` (event to named target) and `targets` (build, documentation and publish policy plus optional environment). YAML is parsed safely, rejects duplicate and unknown fields and validates publication constraints. The normal PR default comes from the verified base configuration, not from an unverified candidate change.
 
 | Event or explicit request | Work |

@@ -1,4 +1,16 @@
-"""Resolve named targets against the checked-out revision and trusted PR base."""
+"""Resolve named targets against the checked-out revision and trusted PR base.
+
+---
+kind: implementation
+component: build-selection
+purpose: Resolve event defaults and enforce trusted candidate comparison.
+subject: ci.ci_tools.adapters.targets
+context:
+  requirements: ci/docs/requirements.md#req_target_resolution
+  design: ci/docs/architecture.md#des_target_selection
+  verification: ci/docs/verification.md#test-specification
+---
+"""
 
 from dataclasses import asdict
 import subprocess
@@ -17,6 +29,8 @@ def resolve(root: Path, revision: str, env: Mapping[str, str], name: str) -> tup
     or changed policy requires full verification. Explicit targets are checked
     against the event before publication intent is recorded. No process runs
     other than the native Git comparison and base-policy read.
+
+    Contract: :need:`REQ_TARGET_RESOLUTION`.
     """
     candidate = load((root / "build.yml").read_text(encoding="utf-8"))
     comparison, evidence = select_request(root, revision, env)

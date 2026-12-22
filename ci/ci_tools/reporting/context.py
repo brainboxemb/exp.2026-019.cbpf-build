@@ -112,6 +112,7 @@ def _python(record, text):
     doc = ast.get_docstring(tree) or ""
     record["metadata"] = _header(doc)
     record["summary"] = _summary(doc)
+    record["description"] = doc.split("\n---\n", 1)[0].strip()
 
     def visit(node, prefix=""):
         for member in node.body:
@@ -122,7 +123,11 @@ def _python(record, text):
                 description = ast.get_docstring(member) or ""
                 record["symbols"].append({"name": name, "line": member.lineno,
                     "kind": "class" if isinstance(member, ast.ClassDef) else "function",
-                    "summary": _summary(description)})
+                    "summary": _summary(description), "description": description,
+                    "signature": (member.name + "(" + ast.unparse(member.args) + ")" +
+                                  (" -> " + ast.unparse(member.returns) if member.returns else "")
+                                  if not isinstance(member, ast.ClassDef) else
+                                  member.name + "(" + ", ".join(ast.unparse(base) for base in member.bases) + ")")})
                 if isinstance(member, ast.ClassDef):
                     visit(member, name + ".")
 
@@ -145,9 +150,24 @@ def _markdown(record, text, modules):
     record["metadata"] = _header(text) if text.startswith("---\n") else {}
     record["summary"] = next((line[2:].strip()[:240] for line in text.splitlines()
                               if line.startswith("# ")), "")
+    body = text.splitlines()
+    if body and body[0] == "---":
+        body = body[body.index("---", 1) + 1:]
+    intro = []
+    for line in body:
+        if line.startswith("# "):
+            continue
+        if line.startswith("##") or _FENCE.match(line):
+            break
+        if line.strip():
+            intro.append(line)
+        elif intro:
+            break
+    record["description"] = "\n".join(intro)
     fence = None
     directive = ""
     definition = ""
+    native_design = ""
     for line_no, line in enumerate(text.splitlines(), 1):
         marker = _FENCE.match(line)
         if marker:
@@ -170,6 +190,15 @@ def _markdown(record, text, modules):
                     for identity in line.split(":", 2)[2].split(","):
                         _contract(record, identity.strip(), "satisfies", line_no, design=definition)
             continue
+        heading = re.fullmatch(r"#{2,6}\s+((?:REQ|DES)_[A-Z0-9_]+)\s*", line)
+        if line.startswith("#"):
+            native_design = ""
+        if heading:
+            identity = heading.group(1)
+            kind = "requirement" if identity.startswith("REQ_") else "design"
+            _contract(record, identity, "definition", line_no, kind=kind)
+            if kind == "design":
+                native_design = identity
         if line.startswith("::: "):
             name = line[4:].strip()
             for target in modules.get(name, ()):
@@ -178,6 +207,8 @@ def _markdown(record, text, modules):
             target = _relative(record["source"], value)
             if target:
                 _relation(record, "markdown_link", target[0], anchor=target[1])
+                if native_design and re.fullmatch(r"req_[a-z0-9_]+", target[1]):
+                    _contract(record, target[1].upper(), "satisfies", line_no, design=native_design)
 
 
 def _module_names(path):
@@ -246,6 +277,7 @@ def _build_tree(root, destination, revision, state):
         for link in item["links"]:
             if link["target"] in records:
                 link["record"] = _record(link["target"])
+                link["summary"] = records[link["target"]]["summary"]
                 records[link["target"]]["backlinks"].append({
                     "source": path, "record": _record(path), "role": link["role"],
                     "anchor": link["anchor"]})
@@ -256,12 +288,22 @@ def _build_tree(root, destination, revision, state):
         parent = posixpath.dirname(path)
         directories[parent][posixpath.basename(path)] = {
             "name": posixpath.basename(path), "record": _record(path),
-            "summary": item["summary"][:160]}
+            "summary": item["summary"], "source": path}
         while parent:
             upper = posixpath.dirname(parent)
             directories[upper][posixpath.basename(parent)] = {
                 "name": posixpath.basename(parent) + "/", "catalog": _catalog(parent)}
             parent = upper
+    for directory in sorted(directories, key=lambda value: value.count("/") + bool(value), reverse=True):
+        if not directory:
+            continue
+        package = records.get(directory + "/__init__.py") or records.get(directory + "/README.md")
+        parent = directories[posixpath.dirname(directory)][posixpath.basename(directory)]
+        if package and (package.get("description") or package["summary"]):
+            parent["summary"] = package.get("description") or package["summary"]
+        else:
+            parent["contents"] = [entry["name"] + (": " + entry["summary"] if entry.get("summary") else "")
+                                  for entry in list(directories[directory].values())[:12]]
     for directory, entries in sorted(directories.items()):
         catalog = _catalog(directory)
         items = [entries[name] for name in sorted(entries)]
@@ -278,6 +320,16 @@ def _build_tree(root, destination, revision, state):
     for identity, references in sorted(contracts.items()):
         _write(destination, "contracts/" + identity + ".yml",
                {"id": identity, "references": references})
+    (destination / "README.md").write_text(
+        "# Repository navigation\n\n"
+        "This generated branch is an index, not a replacement for source documentation.\n\n"
+        "Start with [catalog.yml](catalog.yml): choose an entry by its authored description "
+        "or listed contents. Each catalog links to narrower catalogs and source records. "
+        "Python records contain authored docstrings and signatures; Markdown records contain "
+        "an introduction and links. Read the original source for implementation details "
+        "or complete documentation. Contract records connect requirements, design, code and tests.\n\n"
+        "Use [manifest.yml](manifest.yml) to locate the exact source revision. "
+        "The docs directory contains unchanged Markdown copies for convenience.\n", encoding="utf-8")
     _write(destination, "manifest.yml", {"schema_version": 1, "generator": _GENERATOR,
            "source_revision": revision, "source_state": state, "entry": "catalog.yml",
            "source_records": "tree/<source-path>.yml", "contract_records": "contracts/<ID>.yml",
