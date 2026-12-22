@@ -56,7 +56,7 @@ Only produced files exist. A failed or empty run does not imply a built wheel or
 
 ## Retained artifact groups
 
-Each completed invocation is partitioned once, retaining canonical relative paths. No full duplicate artifact is uploaded.
+After each run, put the output files into the groups below. Keep their original relative paths. Upload each file only once.
 
 | Group | Contents | Consumers |
 | --- | --- | --- |
@@ -72,12 +72,12 @@ Absent groups are not uploaded. All retain the existing 30-day policy. Failures 
 
 1. A trusted writer validates the source run, selected outputs, current revision and destination.
 2. Fetch only the destination branch tip at depth one (or initialize a new empty snapshot); do not fetch software branches or tags.
-3. Apply only the relevant directory mutation; preserve unrelated environments and records. Run retention is evaluated by explicit cleanup, not each publication. The TEST removal adapter exists; automatic closed-PR cleanup is not yet wired.
+3. Change only the files for the selected environment or run. Leave other files untouched. Run retention is evaluated by explicit cleanup, not each publication. The TEST removal adapter exists; automatic closed-PR cleanup is not yet wired.
 4. Stage the resulting tree and create a commit without parents. Push with an exact force-with-lease (including an absent-ref lease on initial creation). Never rewrite MAIN, DEV or topic branches.
 5. On rejection, reload the current snapshot and revalidate the producer before retrying. No stale full-tree overwrite.
 6. For Pages only, upload/deploy the complete assembled snapshot using native Actions; a branch push alone is not the deployment mechanism. Serialize writers and deployment. Keep the last served site on failure and allow recovery without rebuilding.
 
-Each branch update is independently atomic at the Git ref level, not a transaction across the generated branches. Record resulting refs and deployment result; retry only the failed operation. No automatic release on normal build.
+A branch update either succeeds or leaves that branch unchanged. Updating several branches is not one transaction. Record which updates and deployments succeeded; retry only what failed. No automatic release on normal build.
 
 ## Navigation snapshots
 
@@ -85,9 +85,9 @@ The read-only CI runs the context command after a successful integrated build or
 
 ## Hosted publication workflow
 
-The trusted MAIN workflow `.github/workflows/publication.yml` reacts to native CI completion and records the exact attempt. Ordinary PRs and unsuccessful builds publish their own run-attempt record only. An eligible successful integrated build updates build and gh-pages from a single set of selected downloads. Explicit TEST publication requires an owner request and an eligible recorded TEST target. Native run metadata and current source identity are checked again before each leased push.
+When CI finishes, `.github/workflows/publication.yml` runs trusted MAIN code and records that run ID and attempt. Ordinary PRs and unsuccessful builds publish their own run-attempt record only. After a successful DEV or MAIN build that requests full publication, download the required artifacts once and update build and gh-pages. Explicit TEST publication requires an owner request and an eligible recorded TEST target. Native run metadata and current source identity are checked again before each leased push.
 
-Export the generated site from the staged Git tree without checking it out again. Pages upload and deployment are separate from CI. The publisher stores snapshots even if Pages is disabled. The workflow uses repository-scoped permissions; it does not change repository settings. See [operations](../operations.md#publication-and-recovery) for Pages configuration and recovery. Expired run refs are removed by explicit cleanup using the observed exact SHA and native record timestamp. Native concurrency serializes publication, but a pending run can be replaced; an explicit request can recover a missed publication.
+Export the generated site from the staged Git tree without checking it out again. Pages upload and deployment are separate from CI. The publisher stores snapshots even if Pages is disabled. The workflow uses repository-scoped permissions; it does not change repository settings. See [operations](../operations.md#publication-and-recovery) for Pages configuration and recovery. Expired run refs are removed by explicit cleanup using the observed exact SHA and native record timestamp. GitHub runs publication jobs one at a time, but may replace a waiting job. Use the recovery command if a run was missed.
 
 ## Verification boundary
 
