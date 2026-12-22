@@ -4,7 +4,7 @@ EXP 019 builds two independent Python packages and exercises one native executio
 
 | Read this | To understand |
 | --- | --- |
-| [Requirements](requirements.md) | Observable named-target contracts (first documented component) |
+| [Requirements](requirements.md) | Observable build, storage and documentation contracts |
 | [Architecture](architecture.md) | Repository structure, configuration, objects, task dependencies and workflow boundaries |
 | [Operations](operations.md) | Commands, PR procedure, remote actions, cleanup and release |
 | [Verification](verification.md) | Test scenarios, expected results and how to run tests |

@@ -148,8 +148,8 @@ The independent `context` command uses `reporting.context` to scan the actual Gi
 
 ## Hosted boundary
 
-`.github/workflows/ci.yml` is read-only. It executes the candidate, retains per-attempt artifacts and exposes the stable required check name. The separate `commands.yml` runs owner-authorized operations on trusted MAIN. The trusted `publication.yml` workflow on MAIN validates native producer identity and retained bytes before writing generated refs. Its first hosted MAIN publication created all three generated snapshots; website deployment remains disabled. See [storage](storage.md) for the actual publication contract.
+`.github/workflows/ci.yml` is read-only. It executes the candidate, retains per-attempt artifacts and exposes the stable required check name. The separate `commands.yml` runs owner-authorized operations on trusted MAIN. The trusted `publication.yml` workflow on MAIN validates native producer identity and retained bytes before writing generated refs. The storage job and native website deployment are separate outcomes. The actual hosted verification evidence is recorded in the results history. See [storage](storage.md) for the actual publication contract.
 
 ## Remaining scope
 
-A PR-specific `job.yml` must select actual work (for example test files or CAD models), not duplicate the permanent policy. Its schema, relationship to required merge checks, and behavior after merge need a separate change request. It is not read by the current code. This foundation change does not add CAD functionality or change the execution graph.
+A PR-specific `job.yml` must select actual work (for example test files or CAD models), not duplicate the permanent policy. Its schema, relationship to required merge checks, and behavior after merge need a separate change request. It is not read by the current code. The experiment does not yet include CAD functionality.

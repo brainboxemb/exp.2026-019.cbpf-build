@@ -88,9 +88,9 @@ The trusted MAIN workflow `.github/workflows/publication.yml` reacts to native C
 
 The generated site is exported from the staged Git tree without a second checkout; native Pages upload and deployment are separate from CI. The publisher stores snapshots even if Pages is disabled. A repository administrator must enable Settings → Pages → Source: GitHub Actions once. This workflow does not acquire a personal access token or alter repository settings. To recover, use Actions → Publication → Run workflow (MAIN), operation publish with the exact source run and attempt, or redeploy to export the current gh-pages snapshot without any producer artifacts or rebuild. Expired run refs are removed by explicit cleanup using the observed exact SHA and native record timestamp. Native concurrency serializes publication, but a pending run can be replaced; an explicit request can recover a missed publication.
 
-## Implementation status
+## Verification boundary
 
-The existing snapshot adapters and publication workflow are active on MAIN; the per-attempt run layout is the CR 042 target and requires verified promotion. [The first hosted publication](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50787536628) created build, run and gh-pages snapshots for the verified MAIN revision. Native Pages deployment was skipped because Pages is disabled. Hosted TEST publication and recovery are not yet verified. Automatic TEST cleanup and extended remote named-target commands are not implemented. See [actual results](history/results.md). Release remains an explicit versioned-library operation.
+The design above is the current storage contract. Verify each environment and exact producer independently; a successful CI or storage job alone is not proof of Pages deployment. Historical implementations and actual hosted results belong in [experiment results](history/results.md), not the storage contract. Release remains an explicit versioned-library operation.
 
 ## Reporting
 
