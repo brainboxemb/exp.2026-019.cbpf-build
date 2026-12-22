@@ -35,9 +35,9 @@ Run only the work requested by the build target. Record which tasks ran and why 
 
 GitHub runs the source checkout. An actual workflow run is needed to verify GitHub event and revision handling; local integration tests do not establish that a live workflow works.
 
-### Hosted CI test-only target [not-built CR-045]
+### Hosted CI test-only target [partial CR-045]
 
-- Add a named target `ci-test` to root `build.yml`. Use the existing fields: `build: ci-test`, `documentation: none`, `publish: none`.
+- The named target `ci-test` in root `build.yml` uses the existing fields: `build: ci-test`, `documentation: none`, `publish: none`.
 - `planning.targets` accepts the new build policy and selects exactly `ci-unit` and `ci-bdd`.
 - `execution.executor` runs both tasks without adding `ci-build`. The existing rule that dependencies apply only to selected tasks is sufficient.
 - `adapters.project` runs the existing pytest and Behave commands from source. Reuse existing tool preparation and the existing JUnit paths.
@@ -59,7 +59,7 @@ flowchart TD
     B -->|Existing ci target| J[Wheel and both source suites]
 ```
 
-The hosted path is planned in [CR 045](../changes/CR-045-independent-ci-tests.md). The direct local source paths already exist.
+The target is implemented; exact hosted dispatch verification remains open in [CR 045](../changes/CR-045-independent-ci-tests.md). The direct local source paths already exist.
 
 ### Manual flows
 
@@ -79,7 +79,7 @@ The root `build.yml` defines named targets. Each selects software, documentation
 | DEV or MAIN push | Both packages and HTML |
 | DEV-to-MAIN promotion PR | Both packages and HTML; no publication |
 | `ci` | CI wheel, pytest, Behave |
-| `ci-test` [not-built CR-045] | CI pytest and Behave only |
+| `ci-test` [partial CR-045] | CI pytest and Behave only |
 | `library` | Library wheel and pytest |
 | `docs` | HTML only |
 | `context` | YAML index only |

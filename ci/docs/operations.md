@@ -17,7 +17,7 @@ python -m pip install -r ci/requirements-config.txt
 python -m ci --help
 ```
 
-For developing and testing the CI tool itself, use the commands in root `CLAUDE.md`.
+For developing and testing the CI tool itself, use the commands in root `CLAUDE.md`. For a recorded source-only test run, use `python -m ci build ci-test --prepare --workers 2`. The same named target can be requested in the existing GitHub CI workflow with an exact expected revision and benchmark disabled. Hosted dispatch verification remains open in CR-045.
 
 ## Build locally
 

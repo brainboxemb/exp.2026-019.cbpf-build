@@ -24,12 +24,15 @@ Python 3.12 and Git. Run from the repository root.
 ```sh
 python -m pip install -r ci/requirements-dev.txt
 python -m ci --help
-python -m pytest -c ci/pyproject.toml ci/tests/planning/test_targets.py -q --tb=short
+python -m pytest -c ci/pyproject.toml ci/tests/planning/test_targets.py::test_consumer_docs_do_not_build_ci_site -q
+python -m pytest -c ci/pyproject.toml ci/tests/execution/test_executor.py::test_process_adapter_records_real_failure -q
+python -m behave ci/features --name 'Ordinary library PR does not generate a site'
 python -m pytest -c ci/pyproject.toml ci/tests
 python -m behave ci/features
 ```
 
 - Use `ci.ci_tools` for direct Python imports from this checkout.
+- The first pytest example selects a single unit test; the second runs a single integration test using a real subprocess. The first Behave command selects one scenario.
 - The commands above run from source. They do not require a CI wheel or a consumer wheel.
 - Select the relevant tests first. Run the entire CI suite for cross-module changes.
 - Use `python -m ci build ci --prepare` only when CI packaging and its test suites are needed together.

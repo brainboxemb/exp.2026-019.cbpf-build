@@ -37,7 +37,7 @@ The [API](api.yml) describes the command entry points and Python interfaces. [Op
 ## Invariants
 
 - Running or testing Python source does not require an installed CI wheel.
-- Keep test-only work separate from packaging. A test-only target must not create wheels [not-built CR-045 for hosted CI].
+- Keep test-only work separate from packaging. A test-only target must not create wheels [partial CR-045 for hosted verification].
 - Run only selected tasks. Do not silently add prerequisites.
 - Block tasks whose selected prerequisites failed.
 - Distinguish passed, failed, blocked and missing results.

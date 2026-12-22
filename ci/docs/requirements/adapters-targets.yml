@@ -11,5 +11,3 @@ requirements:
   - id: adapters-targets-03
     text: Resolve an explicit ci-test target without permanent or TEST publication intent; do not change the required automatic PR and integrated build targets.
     parent: sys-11
-    status: not-built
-    cr: CR-045

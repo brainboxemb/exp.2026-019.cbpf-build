@@ -4,7 +4,7 @@ component: ci
 purpose: "Run both CI tool source test suites on GitHub without packaging."
 id: CR-045
 title: Independent CI tool source tests
-status: planned
+status: in-progress
 requirements: [sys-06, sys-07, sys-08, sys-11, planning-targets-04, adapters-targets-03]
 ---
 
@@ -58,8 +58,12 @@ On GitHub Actions dispatch CI with `target=ci-test`, `expected_revision=<exact c
 ## Progress
 
 - Baseline candidate [51043638372](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51043638372) passed at PR 54 head `5bbb9740babdfc5665c0412a13f2f3e6a9d9c9eb`. Integrated DEV baseline is `1ba4ae77db1c0476971bd626d2122588e4ecf460`; its verification is separate.
-- Architecture and module requirements proposed. No implementation change.
+- Architecture and module requirements proposed.
+- Design candidate [51044652220](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51044652220) passed.
+- Implemented the named target and added selection, invalid configuration, hosted resolution and executor regression tests. No workflow or existing test expectations changed.
+- Candidate [51046946034](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51046946034) passed on `6dfab65a9bd1a8f4507c58da08fc9ae0b2646fe9`.
+- Separated standalone development, GitHub context and manual flows into three use-case groups.
 
 ## Report
 
-Not yet implemented. Record actual test commands, exact revisions, results, deviations and remaining risks here after implementation.
+The target implementation passed candidate CI. A separate exact hosted test-only dispatch and integrated DEV verification are still required. No manual local execution is claimed.

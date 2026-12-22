@@ -15,5 +15,3 @@ requirements:
   - id: planning-targets-04
     text: Select exactly ci-unit and ci-bdd for the ci-test build policy.
     parent: sys-11
-    status: not-built
-    cr: CR-045

@@ -34,9 +34,9 @@ requirements:
     note: "Existing full-workload benchmark contract; independent of the standalone and GitHub-context use cases."
   - id: sys-11
     text: On explicit request, run both CI tool source test suites on GitHub without creating either wheel, building HTML or running the consumer tests.
-    status: not-built
+    status: partial
     cr: CR-045
-    note: "Use case: uc-04. Local direct source tests already exist."
+    note: "Use case: uc-04. Target implemented and candidate CI passed; exact hosted dispatch verification pending."
   - id: sys-12
     text: Run a single selected CI tool integration test locally, including tests using local Git repositories or process boundaries, without requiring live GitHub or building either package.
     note: "Use case: uc-06."
