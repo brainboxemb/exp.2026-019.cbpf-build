@@ -22,7 +22,7 @@ def event(body, *, user_id=42, user_type="User", action="created"):
 
 @pytest.mark.parametrize("body", [
     "/ci cleanup preview", "/ci cleanup apply", "/ci build dev library",
-    "/ci build main docs", "/ci timing 42 1",
+    "/ci build main docs", "/ci build dev context", "/ci timing 42 1",
     f"/ci merge 1 {REV} preview", f"/ci merge 1 {REV} apply",
     f"/ci release prepare 42 1 {REV} v0.1.0",
     f"/ci release draft 42 1 {REV} v0.1.0",
@@ -68,14 +68,15 @@ def test_manual_request(tmp_path):
     assert execute.call_args.args[1] == parse("/ci cleanup preview")
 
 
-def test_build_dispatches_exact_revision(tmp_path):
+@pytest.mark.parametrize("scope", ["docs", "context"])
+def test_build_dispatches_exact_revision(tmp_path, scope):
     with patch("ci.ci_tools.commands.dispatcher.gh_json", return_value={"object": {"sha": REV}}), \
          patch("ci.ci_tools.commands.dispatcher.subprocess.run") as run:
-        result = execute_request(REPO, parse("/ci build dev docs"), RunRecorder(tmp_path / "run"))
+        result = execute_request(REPO, parse(f"/ci build dev {scope}"), RunRecorder(tmp_path / "run"))
     assert result["state"] == "requested"
     assert run.call_args.args[0] == [
         "gh", "workflow", "run", "ci.yml", "--repo", REPO, "--ref", "dev",
-        "-f", "scope=docs", "-f", "expected_revision=" + REV,
+        "-f", "scope=" + scope, "-f", "expected_revision=" + REV,
     ]
 
 
