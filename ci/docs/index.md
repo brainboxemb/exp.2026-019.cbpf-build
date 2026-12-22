@@ -11,7 +11,7 @@ This tool executes requested native jobs, manages repository operations and publ
 - Use cases by functional group:
     - [UC01 — Standalone CI tool development](use-cases/uc01-standalone-development.yml): local source, unit and integration tests.
     - [UC02 — CI tool in GitHub context](use-cases/uc02-github-context.yml): execute and test in GitHub Actions.
-    - [UC03 — Explicit repository operations](use-cases/uc03-manual-flows.yml): run a PR job, merge separately and run an integrated DEV job.
+    - [UC03 — Explicit repository operations](use-cases/uc03-manual-flows.yml): run a PR job, merge separately, run an integrated DEV job and clean up obsolete branches.
 - [System requirements](requirements/system.yml): what the tool must do. Module requirements are in the same directory.
 - [Architecture](architecture.md): which modules do the work and how they fit together.
 - [API](api.yml): command and Python interfaces.

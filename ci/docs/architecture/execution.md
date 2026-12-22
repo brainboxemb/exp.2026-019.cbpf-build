@@ -59,6 +59,10 @@ flowchart TD
 - A dispatch request is not a passed job.
 - Artifact retention is separate from publication.
 
+## Branch cleanup
+
+The cleanup adapter reads all branch and PR pages. The planning module selects eligible refs without side effects. Automatic cleanup uses exact merged DEV PR evidence and verified run retention; it never discards unmerged topic work. An explicit targeted request selects one reviewed topic branch by name and exact SHA and may discard unmerged work. Both modes keep permanent, protected and open-PR refs; targeted cleanup also refuses all generated storage refs. Preview never deletes. Apply uses a Git lease on the inspected SHA and records each actual result. The authenticated remote dispatcher and local CLI share this policy.
+
 ## Performance measurement
 
 Read actual job and step timestamps through reporting.hosted. Do not add overlapping job durations to obtain wall-clock time.

@@ -55,3 +55,10 @@ requirements:
   - id: sys-18
     text: Develop, test and explicitly activate remote command implementations independently of MAIN product promotion, retaining the exact active implementation revision in command evidence.
     parent: uc03-04
+
+  - id: sys-19
+    text: Preview branch cleanup without deleting anything; apply only when explicitly requested, retaining the decision and actual result for each selected branch.
+    parent: uc03-05
+  - id: sys-20
+    text: Allow the owner to discard one reviewed obsolete topic branch by name and exact current commit SHA, including a branch without a merged pull request. Never remove an active, protected, permanent or generated branch through this targeted operation.
+    parent: uc03-05
