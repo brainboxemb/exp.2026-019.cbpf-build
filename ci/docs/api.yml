@@ -14,8 +14,9 @@ cli:
         - name: --test
           value: Native pytest node/path or Behave feature location
           applies_to: ci-test
-          status: not-built
+          status: partial
           cr: CR-046
+          note: Candidate and hosted dispatch verification pending.
       description: Select and run a named build target from build.yml.
       targets:
         - name: ci-test

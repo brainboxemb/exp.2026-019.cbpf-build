@@ -7,5 +7,6 @@ requirements:
   - id: cli-02
     text: Accept one native test selector for the explicit ci-test target only; select only the corresponding pytest or Behave task, and retain the selector in run evidence.
     parent: sys-14
-    status: not-built
+    status: partial
     cr: CR-046
+    note: Implemented; candidate verification pending.

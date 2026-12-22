@@ -45,6 +45,6 @@ requirements:
     note: "Use case: uc-07."
   - id: sys-14
     text: Run an explicitly selected CI tool test, parametrized case, test file or directory, feature or scenario on the requested GitHub revision without running unrelated tests, building packages or publishing products.
-    status: not-built
+    status: partial
     cr: CR-046
-    note: "Use case: uc-04."
+    note: "Use case: uc-04. Implemented; candidate and actual hosted dispatch verification pending."

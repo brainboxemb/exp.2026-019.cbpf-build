@@ -54,7 +54,7 @@ def selected_test(root: Path, selector: str) -> Task:
     if ".." in relative.parts or relative.is_absolute():
         raise ValueError("Test selector must stay inside its test directory")
     actual = (root / path).resolve()
-    if not actual.is_relative_to((root / directory).resolve()):
+    if not actual.is_relative_to(root.resolve()) or not actual.is_relative_to((root / directory).resolve()):
         raise ValueError("Test selector escapes its test directory")
     if not ((actual.is_dir() and not separator)
             or (actual.is_file() and actual.suffix == suffix)):

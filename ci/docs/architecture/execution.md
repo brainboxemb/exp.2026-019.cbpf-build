@@ -61,13 +61,13 @@ flowchart TD
 
 The target is implemented; exact hosted dispatch verification remains open in [CR 045](../changes/CR-045-independent-ci-tests.md). The direct local source paths already exist.
 
-### Focused test execution [not-built CR-046]
+### Focused test execution [partial CR-046]
 
 - Discover tests locally with pytest `--collect-only`. Select a node ID (including one parameter case), test file or directory. For Behave, select a feature or scenario by its source location.
 - Use native runners directly for the shortest local edit-test loop. Do not start a build for test discovery.
-- For recorded local or hosted execution, add an optional `--test SELECTOR` to the existing explicit `ci-test` target. A pytest selector under `ci/tests/` runs only `ci-unit`; a feature selector under `ci/features/` runs only `ci-bdd`.
+- For recorded local or hosted execution, use the optional `--test SELECTOR` to the existing explicit `ci-test` target. A pytest selector under `ci/tests/` runs only `ci-unit`; a feature selector under `ci/features/` runs only `ci-bdd`.
 - The selector is a native path/node ID or feature location, not shell text or a new selection language. Validate the path against the checkout and pass it as one argument. Do not allow arbitrary runner flags.
-- In the existing manual CI dispatch, expose the optional selector, require the exact expected revision and reject benchmark mode when selecting a test. Keep automatic PR, push and promotion checks unchanged.
+- In the existing manual CI dispatch, use the optional `test_selection` input, require the exact expected revision and reject benchmark mode when selecting a test. Keep automatic PR, push and promotion checks unchanged.
 - Retain the requested selector, actual revision, task result and test evidence. A focused run is not evidence that the full suite passed.
 - A focused run must not publish products or create wheels, HTML or context output.
 

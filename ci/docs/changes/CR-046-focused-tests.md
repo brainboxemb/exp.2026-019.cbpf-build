@@ -4,7 +4,7 @@ component: ci
 purpose: "Run only the CI tool tests needed for the current development change."
 id: CR-046
 title: Focused CI tool tests
-status: planned
+status: in-progress
 requirements: [sys-05, sys-12, sys-14, cli-02, project-02]
 ---
 
@@ -25,8 +25,9 @@ requirements: [sys-05, sys-12, sys-14, cli-02, project-02]
 ## Progress
 
 - Baseline DEV `d818352546836f62de2bef4205c57c1c673d58b2`: [51053143593](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51053143593) passed.
-- Design proposed before implementation.
+- Design proposed before implementation in `b6e0bdec6c4e4e36b1be6aa57ab598c5c410b113`.
+- Added native selection and the existing workflow's optional dispatch input. Regression tests exercise actual pytest and Behave subprocesses with a deliberately failing unselected neighbor.
 
 ## Report
 
-Not yet implemented.
+Implemented; candidate CI and exact hosted dispatch verification pending. No local execution claimed.

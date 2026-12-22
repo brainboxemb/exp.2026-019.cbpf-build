@@ -6,5 +6,6 @@ requirements:
   - id: project-02
     text: Pass a valid repository-relative pytest or Behave selector as one native subprocess argument, restricted to the CI tool test trees.
     parent: sys-14
-    status: not-built
+    status: partial
     cr: CR-046
+    note: Implemented; candidate verification pending.
