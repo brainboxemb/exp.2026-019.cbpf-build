@@ -46,7 +46,7 @@ The fixed ci/main-job.yml selects full verification, documentation, context and 
 python -m ci job --request ci/main-job.yml
 ```
 
-For ordinary PR and DEV jobs, use root job.yml instead. Packaging runs only when selected. The Python API is documented in [API](api.yml).
+For ordinary PR and DEV jobs, use root job.yml instead. Packaging runs only when selected; its native workflow checks its own output. GitHub CI retains the original results without making a second staged copy. Use the separate stage or release command when reusing verified packages. The Python API is documented in [API](api.yml).
 
 ## Find a requirement, code or test
 

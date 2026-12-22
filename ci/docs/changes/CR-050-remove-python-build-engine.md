@@ -31,4 +31,5 @@ Run the candidate's committed job via the independent command listener; inspect 
 ## Report
 
 - Initial candidate `130b3aac2aefdecc808ee9c8eb5b1b6c77bd818e`: [51142139197](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51142139197), 244 pytest tests and 4 Behave scenarios passed; no wheels or HTML. Report and diagnostics uploaded.
-- Added native report extraction, MAIN staging and release checks. Final candidate verification pending.
+- Candidate `e52ed57c18eccf2d7f16393e8d3ac113a0cd1a47`: [51142722139](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51142722139), 248 pytest tests and 4 Behave scenarios passed.
+- Simplify ci.yml: install Woodpecker with one local composite action, retain native artifacts with another, and remove the promotion-only duplicate staging operation. The native packaging workflow checks its own output; explicit stage, release and publication validation remain. Final candidate verification pending.

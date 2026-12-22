@@ -22,12 +22,14 @@ Run Python source directly from the checkout. Select individual tests with pytes
 | --- | --- |
 | job.yml | Select workflows and supply parameters. |
 | .woodpecker/*.yml | Define commands, dependencies and tool installation. |
-| .github/workflows/ci.yml | Start GitHub jobs, check out source, install Woodpecker and retain artifacts. |
+| .github/workflows/ci.yml | Authorize and route jobs, verify the revision, check out source and invoke the job. |
+| .github/actions/setup-woodpecker/action.yml | Install the pinned, checksum-verified CLI on the Linux x64 runner. |
+| .github/actions/retain-results/action.yml | Retain actual job output as independent native artifacts. |
 
 - A PR job or DEV job starts only on an explicit request.
 - Check out the exact requested revision once, at depth one.
 - Use the Woodpecker local backend without cloning again.
-- Workflows define the commands and dependencies. Python does not select extra work.
+- Workflows define the commands, dependencies and product-specific output checks. Python does not select extra work. The GitHub CI workflow does not inspect product formats or stage release output.
 - A DEV merge does not start a job.
 - MAIN promotion and integrated MAIN checks execute the fixed `ci/main-job.yml` request. It defines the full verification and package outputs required for publication and release. Ordinary PR and DEV jobs do not use that request.
 

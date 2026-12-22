@@ -62,7 +62,7 @@ build/
 
 ### Retained artifact groups
 
-`reporting.partition` assigns each file to exactly one artifact. All groups use the name `build-<group>-<run-id>-<attempt>`.
+The `retain-results` composite action calls `reporting.partition` to assign each file to exactly one artifact, then uses native GitHub uploads. It does not interpret product formats. All groups use the name `build-<group>-<run-id>-<attempt>`.
 
 | Group | Files | Used for |
 | --- | --- | --- |
