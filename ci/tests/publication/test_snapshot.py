@@ -1,4 +1,13 @@
-"""Verify snapshot updates and leases against a real local bare Git remote."""
+"""Verify snapshot updates and leases against a real local bare Git remote.
+
+---
+kind: tests
+component: snapshot
+purpose: "Verify snapshot updates and leases against a real local bare Git remote."
+context:
+  architecture: ci/docs/architecture/publication.md
+---
+"""
 
 import subprocess
 
