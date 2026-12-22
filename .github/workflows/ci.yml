@@ -5,7 +5,7 @@
 # context: ci/docs/architecture/execution.md
 # ---
 # Triggers: explicit DEV/PR jobs; full MAIN verification on MAIN push/promotion.
-# Inputs: target, expected_revision and optional PR number.
+# Inputs: standard/custom selection, expected_revision and optional PR number.
 # Outputs: job evidence, diagnostics and requested products/docs/context.
 # Trust: read-only repository access; no privileged command execution.
 name: CI
@@ -17,9 +17,9 @@ on:
   workflow_dispatch:
     inputs:
       target:
-        description: Explicit job.yml or fixed full MAIN verification
+        description: Standard or explicit custom PR/DEV, or fixed MAIN verification
         type: choice
-        options: [job, main]
+        options: [job, custom, main]
         default: job
       expected_revision:
         description: Exact source SHA
@@ -49,18 +49,23 @@ jobs:
       RUN_OUTPUT: build/runs/${{ github.run_id }}-${{ github.run_attempt }}
       EXPECTED_REVISION: ${{ github.event_name == 'workflow_dispatch' && inputs.expected_revision || github.sha }}
       PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-      JOB_REQUEST: ${{ (github.event_name != 'workflow_dispatch' || inputs.target == 'main') && 'ci/main-job.yml' || 'job.yml' }}
+      JOB_REQUEST: ${{ (github.event_name != 'workflow_dispatch' || inputs.target == 'main') && 'ci/jobs/main.yml' || (inputs.pr != '' && (inputs.target == 'custom' && 'job.pr.yml' || 'ci/jobs/pr.yml') || (inputs.target == 'custom' && 'job.dev.yml' || 'ci/jobs/dev.yml')) }}
       PR_NUMBER: ${{ inputs.pr }}
     steps:
       - name: Validate explicit job identity
         env:
           GH_TOKEN: ${{ github.token }}
+          REQUESTED_TARGET: ${{ inputs.target }}
           REQUESTED_BRANCH: ${{ github.ref_name }}
           SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
         run: |
           set -euo pipefail
           [[ "$EXPECTED_REVISION" =~ ^[0-9a-f]{40}$ ]]
-          if [[ "$JOB_REQUEST" == ci/main-job.yml ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            case "$REQUESTED_TARGET" in job|custom|main) ;; *) exit 1 ;; esac
+            if [[ "$REQUESTED_TARGET" == main ]]; then test -z "$PR_NUMBER"; fi
+          fi
+          if [[ "$JOB_REQUEST" == ci/jobs/main.yml ]]; then
             if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
               test "$GITHUB_BASE_REF" = main
               test "$GITHUB_HEAD_REF" = dev
@@ -94,7 +99,7 @@ jobs:
       - uses: ./.github/actions/setup-woodpecker
       - name: Install job configuration loader
         run: python -m pip install -r ci/requirements-config.txt
-      - name: Execute job.yml
+      - name: Execute selected job
         run: |
           args=(--output "$RUN_OUTPUT" --expected-revision "$EXPECTED_REVISION" --request "$JOB_REQUEST")
           if [[ -n "$PR_NUMBER" ]]; then args+=(--pr "$PR_NUMBER"); fi

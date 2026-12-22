@@ -1,0 +1,7 @@
+# Optional explicit custom request; edit only for this target.
+workflows:
+  - ci-pytest
+  - ci-behave
+parameters:
+  PYTEST_SELECTION: ci/tests
+  BEHAVE_SELECTION: ci/features

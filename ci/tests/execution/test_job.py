@@ -28,7 +28,8 @@ def checkout(tmp_path):
     workflows.mkdir(parents=True)
     for name in ("selected", "other"):
         (workflows / f"{name}.yml").write_text("skip_clone: true\nsteps: []\n")
-    (root / "job.yml").write_text("workflows: [selected]\nparameters: {SELECTION: 'tests/test_one.py::test_a'}\n")
+    (root / "ci/jobs").mkdir(parents=True)
+    (root / "ci/jobs/pr.yml").write_text("workflows: [selected]\nparameters: {SELECTION: 'tests/test_one.py::test_a'}\n")
     return root
 
 
@@ -44,7 +45,7 @@ def checkout(tmp_path):
 ])
 def test_invalid_request(checkout, raw_request):
     """job-01: Reject invalid requests before native execution."""
-    (checkout / "job.yml").write_text(raw_request)
+    (checkout / "ci/jobs/pr.yml").write_text(raw_request)
     with pytest.raises(ValueError):
         load_job(checkout)
 
@@ -77,7 +78,7 @@ def test_one_native_invocation(checkout, tmp_path, exit_code, monkeypatch):
 def test_multiple_native_files(checkout, tmp_path, monkeypatch):
     """job-01: Pass only selected native definitions, unchanged, in one invocation."""
     monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
-    (checkout / "job.yml").write_text("workflows: [selected, other]\nparameters: {}\n")
+    (checkout / "ci/jobs/pr.yml").write_text("workflows: [selected, other]\nparameters: {}\n")
     (checkout / ".woodpecker/unselected.yml").write_text("not selected")
     def native(root, argv, log, *, label):
         files = sorted(Path(argv[-1]).glob("*.yml"))
@@ -102,9 +103,49 @@ def test_changed_checkout(checkout, tmp_path, monkeypatch):
 def test_main_request_uses_separate_native_selection(checkout, tmp_path, monkeypatch):
     """job-01: MAIN verification uses the fixed independent request."""
     monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
-    (checkout / "ci").mkdir()
-    (checkout / "ci/main-job.yml").write_text("workflows: [other]\nparameters: {}\n")
+    (checkout / "ci/jobs/main.yml").write_text("workflows: [other]\nparameters: {}\n")
     with patch("ci.ci_tools.adapters.job.subprocess.check_output", side_effect=[REV, ""]), \
          patch("ci.ci_tools.adapters.job.run_process", return_value=0) as run:
-        assert execute_job(checkout, tmp_path / "run", request_file="ci/main-job.yml") == 0
+        assert execute_job(checkout, tmp_path / "run", request_file="ci/jobs/main.yml") == 0
     assert run.call_args.args[1][-1] == str(checkout / ".woodpecker/other.yml")
+
+
+@pytest.mark.parametrize("request_file,workflow", [
+    ("ci/jobs/pr.yml", "selected"),
+    ("ci/jobs/dev.yml", "other"),
+    ("ci/jobs/main.yml", "other"),
+    ("job.pr.yml", "other"),
+    ("job.dev.yml", "selected"),
+])
+def test_target_request_is_independent(checkout, tmp_path, monkeypatch, request_file, workflow):
+    """job-03: Execute exactly the selected independent request, not another target."""
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    for name, selected in (("ci/jobs/dev.yml", "other"), ("ci/jobs/main.yml", "other"),
+                           ("job.pr.yml", "other"), ("job.dev.yml", "selected")):
+        (checkout / name).write_text(f"workflows: [{selected}]\nparameters: {{}}\n")
+    with patch("ci.ci_tools.adapters.job.subprocess.check_output", side_effect=[REV, ""]), \
+         patch("ci.ci_tools.adapters.job.run_process", return_value=0) as run:
+        assert execute_job(checkout, tmp_path / "run", request_file=request_file) == 0
+    assert run.call_args.args[1][-1] == str(checkout / f".woodpecker/{workflow}.yml")
+    record = json.loads((tmp_path / "run/job.json").read_text())
+    assert record["request_file"] == request_file
+    import hashlib
+    assert record["job_sha256"] == hashlib.sha256((checkout / request_file).read_bytes()).hexdigest()
+
+
+def test_missing_custom_does_not_fall_back(checkout, tmp_path, monkeypatch):
+    """job-03: A missing explicit custom request fails without executing the standard job."""
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    with patch("ci.ci_tools.adapters.job.subprocess.check_output", side_effect=[REV, ""]), \
+         patch("ci.ci_tools.adapters.job.run_process") as run:
+        assert execute_job(checkout, tmp_path / "run", request_file="job.pr.yml") == 1
+    run.assert_not_called()
+
+
+@pytest.mark.parametrize("request_file", ["ci/jobs/pr.yml", "ci/jobs/dev.yml", "ci/jobs/main.yml", "job.pr.yml", "job.dev.yml"])
+def test_cli_accepts_fixed_request_paths(tmp_path, request_file):
+    """job-03: CLI exposes the same five request files as the hosted workflow."""
+    from ci.ci_tools.adapters.job import job_cli
+    with patch("ci.ci_tools.adapters.job.execute_job", return_value=0) as execute:
+        assert job_cli(["--root", str(tmp_path), "--output", str(tmp_path / "out"), "--request", request_file]) == 0
+    assert execute.call_args.kwargs["request_file"] == request_file
