@@ -1,0 +1,1245 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+      
+        <link rel="prev" href="../verification/">
+      
+      
+        <link rel="next" href="../reference/build/">
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.6.23">
+    
+    
+      
+        <title>Storage - EXP 019 — Repository-local CI</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.84d31ad4.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/_mkdocstrings.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#output-storage-and-publication" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="EXP 019 — Repository-local CI" class="md-header__button md-logo" aria-label="EXP 019 — Repository-local CI" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            EXP 019 — Repository-local CI
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Storage
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/brainboxemb/exp.2026-019.cbpf-build" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="EXP 019 — Repository-local CI" class="md-nav__button md-logo" aria-label="EXP 019 — Repository-local CI" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    EXP 019 — Repository-local CI
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/brainboxemb/exp.2026-019.cbpf-build" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Overview
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../requirements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Requirements
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Architecture
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../operations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Operations
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../verification/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Verification
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    Storage
+    
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    Storage
+    
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#purpose" class="md-nav__link">
+    <span class="md-ellipsis">
+      Purpose
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#data-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      Data flow
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#local-output-contract" class="md-nav__link">
+    <span class="md-ellipsis">
+      Local output contract
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#retained-artifact-groups" class="md-nav__link">
+    <span class="md-ellipsis">
+      Retained artifact groups
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#update-protocol" class="md-nav__link">
+    <span class="md-ellipsis">
+      Update protocol
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#independent-documentation-snapshots" class="md-nav__link">
+    <span class="md-ellipsis">
+      Independent documentation snapshots
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#hosted-publication-workflow" class="md-nav__link">
+    <span class="md-ellipsis">
+      Hosted publication workflow
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#implementation-status" class="md-nav__link">
+    <span class="md-ellipsis">
+      Implementation status
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reporting" class="md-nav__link">
+    <span class="md-ellipsis">
+      Reporting
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Reporting">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#purpose_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      Purpose
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    Python reference
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            Python reference
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Build model and selection
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/execution/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Execution and native tools
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/reporting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Evidence and reporting
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/repository/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Repository operations
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/publication/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Publication and generated storage
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/library/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Example library
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    History
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            History
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../history/results/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Measured results
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../history/target-publication-design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Earlier design
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../history/context-tree-design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Context tree change request
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../history/context-publication-design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Documentation snapshot change request
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../history/038-engineering-documentation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Engineering documentation change request
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#purpose" class="md-nav__link">
+    <span class="md-ellipsis">
+      Purpose
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#data-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      Data flow
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#local-output-contract" class="md-nav__link">
+    <span class="md-ellipsis">
+      Local output contract
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#retained-artifact-groups" class="md-nav__link">
+    <span class="md-ellipsis">
+      Retained artifact groups
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#update-protocol" class="md-nav__link">
+    <span class="md-ellipsis">
+      Update protocol
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#independent-documentation-snapshots" class="md-nav__link">
+    <span class="md-ellipsis">
+      Independent documentation snapshots
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#hosted-publication-workflow" class="md-nav__link">
+    <span class="md-ellipsis">
+      Hosted publication workflow
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#implementation-status" class="md-nav__link">
+    <span class="md-ellipsis">
+      Implementation status
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reporting" class="md-nav__link">
+    <span class="md-ellipsis">
+      Reporting
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Reporting">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#purpose_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      Purpose
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="output-storage-and-publication">Output, storage and publication</h1>
+<h2 id="purpose">Purpose</h2>
+<p>Avoid accumulating generated content in source branches or Git history. Separate reusable products, run information, the website and temporary diagnostic evidence. The normal CI build remains read-only. No new service or repository.</p>
+<table>
+<thead>
+<tr>
+<th>Storage</th>
+<th>Contents</th>
+<th>Lifetime</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>main / dev</td>
+<td>Source, configuration and authored documentation</td>
+<td>Normal Git history</td>
+</tr>
+<tr>
+<td>build</td>
+<td>Latest verified complete MAIN and DEV reusable products and generated documentation, with provenance</td>
+<td>Until replaced</td>
+</tr>
+<tr>
+<td>doc/main, doc/dev</td>
+<td>Latest verified YAML navigation tree and authored Markdown, separate from products and HTML</td>
+<td>Until replaced</td>
+</tr>
+<tr>
+<td>run</td>
+<td>Compact CI run/test/timing summaries; no wheels, generated site or raw logs</td>
+<td>30 days for individual records, pruned on updates; no aggregate policy implemented</td>
+</tr>
+<tr>
+<td>gh-pages</td>
+<td>Latest website snapshot for MAIN, DEV and explicitly published open TEST PRs</td>
+<td>Until replaced or explicitly removed; automatic closure cleanup pending</td>
+</tr>
+<tr>
+<td>Actions artifacts</td>
+<td>Complete per-attempt evidence, including failures and raw logs</td>
+<td>Existing 30-day policy</td>
+</tr>
+<tr>
+<td>GitHub Releases</td>
+<td>Explicit versioned library distribution only</td>
+<td>Independent of CI</td>
+</tr>
+</tbody>
+</table>
+<p>All five generated branches are reserved, parentless snapshots. No source ancestry, tags, merge or promotion; no ordinary topic cleanup. This bounds reachable history, not immediate GitHub physical storage: unreachable objects can survive server housekeeping.</p>
+<h2 id="data-flow">Data flow</h2>
+<pre class="mermaid"><code>flowchart TD
+    S[Source revision] --&gt; B[Read-only CI build]
+    B --&gt; A[Actions evidence]
+    A --&gt; V[Trusted validation and selection]
+    V --&gt; R[run snapshot: compact evidence]
+    V --&gt; P[build snapshot: verified permanent products]
+    V --&gt; W[gh-pages snapshot: selected presentation]
+    W --&gt; D[Native Pages Actions deployment]
+    P --&gt; L[Optional explicit library release]</code></pre>
+<p>The build snapshot contains only main/ and dev/ with manifest, products and generated documentation. Failed or partial runs never replace complete permanent products. Candidate output remains in Actions artifacts unless explicitly published to TEST. The run snapshot keeps records by run ID and attempt, not a copy of the complete artifact. Keep raw diagnostic logs in Actions. The website contains rendered reports and documentation; avoid duplicating release assets in it. Full publication includes the verified non-release wheels as downloads, as specified by the full profile; report-only and documentation-only never fetch or publish wheels. Release assets remain separate.</p>
+<h2 id="local-output-contract">Local output contract</h2>
+<div class="highlight"><pre><span></span><code>build/
+  runs/&lt;run-id&gt;-&lt;attempt&gt;/
+    run.json                 # request, plan, actual results
+    manifest.json            # exact source and hashes
+    products/{ci,library}/   # wheels
+    documentation/           # generated site
+    tests/                   # raw JUnit
+    reports/                 # readable summary and compact counts
+    logs/                    # event and per-task logs
+    timing/                  # setup evidence
+  commands/                  # command evidence
+  timing/                    # explicitly collected native timings
+  publication/               # publication evidence and staged site
+</code></pre></div>
+<p>Only produced files exist. A failed or empty run does not imply a built wheel or passing test. Generated local output is ignored by Git.</p>
+<h2 id="retained-artifact-groups">Retained artifact groups</h2>
+<p>Each completed invocation is partitioned once, retaining canonical relative paths. No full duplicate artifact is uploaded.</p>
+<table>
+<thead>
+<tr>
+<th>Group</th>
+<th>Contents</th>
+<th>Consumers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>build-report-RUN-ATTEMPT</td>
+<td>manifest.json, run.json, reports/ (Markdown and compact test counts)</td>
+<td>All publication profiles; run history; release preparation</td>
+</tr>
+<tr>
+<td>build-products-RUN-ATTEMPT</td>
+<td>products/</td>
+<td>Full publication and explicit library release</td>
+</tr>
+<tr>
+<td>build-documentation-RUN-ATTEMPT</td>
+<td>documentation/</td>
+<td>Documentation and full publication</td>
+</tr>
+<tr>
+<td>build-context-RUN-ATTEMPT</td>
+<td>context/ (YAML records and Markdown copies)</td>
+<td>Independent documentation snapshots</td>
+</tr>
+<tr>
+<td>build-diagnostics-RUN-ATTEMPT</td>
+<td>logs, raw test XML, timing setup, benchmark/stage and other invocation evidence</td>
+<td>Diagnosis only</td>
+</tr>
+</tbody>
+</table>
+<p>Absent groups are not uploaded. All retain the existing 30-day policy. Failures still retain available output. The report group contains compact test counts rather than raw test XML. The trusted downloader requests exact artifact names and IDs, verifies current native run/PR/branch identity, checks safe extraction and manifest hashes, and rechecks freshness after staging. It records actual archive bytes. A writer must revalidate at the time of the ref update; preparation does not lock the source revision.</p>
+<h2 id="update-protocol">Update protocol</h2>
+<ol>
+<li>A trusted writer validates the source run, selected outputs, current revision and destination.</li>
+<li>Fetch only the destination branch tip at depth one (or initialize a new empty snapshot); do not fetch software branches or tags.</li>
+<li>Apply only the relevant directory mutation; preserve unrelated environments and records. Expired run records are pruned on updates. The TEST removal adapter exists; automatic closed-PR cleanup is not yet wired.</li>
+<li>Stage the resulting tree and create a commit without parents. Push with an exact force-with-lease (including an absent-ref lease on initial creation). Never rewrite MAIN, DEV or topic branches.</li>
+<li>On rejection, reload the current snapshot and revalidate the producer before retrying. No stale full-tree overwrite.</li>
+<li>For Pages only, upload/deploy the complete assembled snapshot using native Actions; a branch push alone is not the deployment mechanism. Serialize writers and deployment. Keep the last served site on failure and allow recovery without rebuilding.</li>
+</ol>
+<p>Each branch update is independently atomic at the Git ref level, not a transaction across the generated branches. Record resulting refs and deployment result; retry only the failed operation. No automatic release on normal build.</p>
+<h2 id="independent-documentation-snapshots">Independent documentation snapshots</h2>
+<p>The existing read-only CI runs the same context command after a successful integrated build or documentation-only request. The report manifest retains the context checksums in <code>context_files</code>, separately from the legacy <code>files</code> inventory; existing MAIN publishers can still read normal products during migration. The trusted publisher downloads report and context only for documentation-only runs, validates the exact native revision and inventory, and replaces only the matching <code>doc/main</code> or <code>doc/dev</code> ref using the existing lease and parentless commit. No source checkout or software execution occurs in the publication job. The root <code>manifest.yml</code> adds verified publication identity. Authored Markdown is copied under <code>docs/&lt;source-path&gt;</code>; generated records reference it. Rendered HTML remains in the existing website storage. Failed or stale producers cannot replace the last valid documentation. Live publication requires the updated publisher on MAIN.</p>
+<h2 id="hosted-publication-workflow">Hosted publication workflow</h2>
+<p>The trusted MAIN workflow <code>.github/workflows/publication.yml</code> reacts to native CI completion and records the exact attempt. Ordinary PRs and unsuccessful builds update run history only. An eligible successful integrated build updates build and gh-pages from a single set of selected downloads. Explicit TEST publication requires an owner request and an eligible recorded TEST target. Native run metadata and current source identity are checked again before each leased push.</p>
+<p>The generated site is exported from the staged Git tree without a second checkout; native Pages upload and deployment are separate from CI. The publisher stores snapshots even if Pages is disabled. A repository administrator must enable Settings → Pages → Source: GitHub Actions once. This workflow does not acquire a personal access token or alter repository settings. To recover, use Actions → Publication → Run workflow (MAIN), operation publish with the exact source run and attempt, or redeploy to export the current gh-pages snapshot without any producer artifacts or rebuild. Run history is pruned on updates. Native concurrency serializes publication, but a pending run can be replaced; an explicit request can recover a missed publication.</p>
+<h2 id="implementation-status">Implementation status</h2>
+<p>The snapshot adapters, artifact partitioning and trusted publication workflow are active on MAIN. <a href="https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50787536628">The first hosted publication</a> created build, run and gh-pages snapshots for the verified MAIN revision. Native Pages deployment was skipped because Pages is disabled. Hosted TEST publication and recovery are not yet verified. Automatic TEST cleanup and extended remote named-target commands are not implemented. See <a href="../history/results/">actual results</a>. Release remains an explicit versioned-library operation.</p>
+<h2 id="reporting">Reporting</h2>
+<h3 id="purpose_1">Purpose</h3>
+<p>Give developers and agents a readable report on the GitHub Actions Summary
+page without opening individual task logs. Keep the underlying JSON, JUnit
+and process logs as the source of truth. No new runner or external reporting
+service is required.</p>
+<pre class="mermaid"><code>flowchart LR
+    A[Existing JSON and JUnit] --&gt; B[Python Markdown renderer]
+    B --&gt; C[summary.md in artifact]
+    B --&gt; D[GITHUB_STEP_SUMMARY]
+    D --&gt; E[Actions Summary page]</code></pre>
+<table>
+<thead>
+<tr>
+<th>Report</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Build and test</td>
+<td>Scope, selection reason, exact revision, task results, phase durations, JUnit counts, produced files</td>
+</tr>
+<tr>
+<td>Documentation</td>
+<td>Documentation task, observed duration and generated site availability</td>
+</tr>
+<tr>
+<td>Promotion</td>
+<td>Staged wheel count and revision</td>
+</tr>
+<tr>
+<td>Benchmark</td>
+<td>Valid completed comparison medians</td>
+</tr>
+<tr>
+<td>Merge</td>
+<td>PR, method, target, head and resulting commit</td>
+</tr>
+<tr>
+<td>Cleanup</td>
+<td>Actual branch decisions, kept/eligible/deleted/failed</td>
+</tr>
+<tr>
+<td>Release</td>
+<td>Source run, tag, status and wheel hashes</td>
+</tr>
+<tr>
+<td>Remote build</td>
+<td>Dispatch requested, not proof of CI success</td>
+</tr>
+<tr>
+<td>Timing</td>
+<td>Actual recorded hosted job intervals</td>
+</tr>
+</tbody>
+</table>
+<p>The report step runs even after earlier failures. Unselected and blocked tasks
+are distinct from successful tasks. Missing or malformed JUnit evidence is
+shown as unavailable, not zero tests. Counts come from leaf suites; aggregate
+JUnit suites are not counted twice. The native job status is a snapshot before
+report generation and upload; the Actions conclusion remains authoritative.
+Produced files are local observations, not proof of successful artifact upload.
+A runner or checkout failure may prevent any report from being produced.</p>
+<p>Run locally after extracting evidence:</p>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>ci<span class="w"> </span>report<span class="w"> </span>--kind<span class="w"> </span>build<span class="w"> </span>--output<span class="w"> </span>RUN_DIR
+python<span class="w"> </span>-m<span class="w"> </span>ci<span class="w"> </span>report<span class="w"> </span>--kind<span class="w"> </span><span class="nb">command</span><span class="w"> </span>--output<span class="w"> </span>RUN_DIR
+</code></pre></div>
+<p>The same Markdown is written to summary.md and the native step-summary file.
+Rendering never invokes a build, test, merge, or release.</p>
+<p>The build report also retains <code>reports/test-counts.json</code>: one compact record per test suite, with passed/failed/error/skipped counts or null when unavailable. The raw JUnit files remain in the diagnostics artifact. See <a href="#retained-artifact-groups">retained artifact groups</a> for the canonical file partition.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      <script id="__config" type="application/json">{"base": "..", "features": ["navigation.sections", "navigation.top", "content.code.copy"], "search": "../assets/javascripts/workers/search.973d3a69.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.f55a23d4.min.js"></script>
+      
+    
+  </body>
+</html>

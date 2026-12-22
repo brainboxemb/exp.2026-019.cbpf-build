@@ -1,0 +1,46 @@
+requirements:
+  - id: sys-01
+    text: |-
+      Run only the tasks selected by the build policy. A pull request must not be able to skip required checks by changing its own build policy.
+  - id: sys-02
+    text: |-
+      Keep a separate record of each completed CI attempt in this repository, including failed attempts.
+    status: partial
+    cr: CR-042
+    note: "Per-attempt storage implemented on DEV; trusted MAIN publication still requires promotion and live verification."
+  - id: sys-03
+    text: |-
+      Keep the original documentation in each product's docs/ directory. Make it possible to generate the navigation index without building software or HTML.
+  - id: sys-04
+    text: Run the CI tool's commands and Python interfaces directly from a source checkout with its required dependencies installed, without building or installing its wheel.
+    parent: uc01-01
+  - id: sys-05
+    text: Run a selected CI tool unit test, parameter case, file or directory from source without building either package or requiring live GitHub.
+    parent: uc01-02
+  - id: sys-06
+    text: Run the complete CI tool pytest suite and Behave scenarios from source without building or testing the actual consumer project.
+    parent: uc01-04
+  - id: sys-07
+    text: A hosted verification request for an exact Git revision must reject a checkout of a different revision.
+    parent: uc02-02
+  - id: sys-08
+    text: Report the actual result and revision of hosted CI work, including available diagnostics when it fails.
+    parent: uc02-02
+  - id: sys-09
+    text: Record measured build phase and task durations in seconds with the source revision and selected tasks.
+    parent: uc02-03
+  - id: sys-10
+    text: Compare benchmark timings only for passing runs of the same workload on the same clean revision with the requested worker counts.
+    note: "Existing full-workload benchmark contract; independent of the standalone and GitHub-context use cases."
+  - id: sys-11
+    text: On explicit request, run both CI tool source test suites on GitHub without creating either wheel, building HTML or running the consumer tests.
+    status: partial
+    cr: CR-045
+    parent: uc02-02
+    note: "Target implemented and candidate CI passed; exact hosted dispatch verification pending."
+  - id: sys-12
+    text: Run a selected CI tool integration test, file or scenario locally, including tests using local Git repositories or process boundaries, without requiring live GitHub or building either package.
+    parent: uc01-03
+  - id: sys-13
+    text: Execute the CI tool from the checked-out Python source in GitHub Actions without installing its wheel.
+    parent: uc02-01
