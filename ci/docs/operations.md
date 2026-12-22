@@ -114,6 +114,8 @@ An owner can submit a single-line command in a GitHub issue or PR comment, or us
 | `/ci cleanup branch NAME HEAD_SHA preview` | Preview removal of one reviewed topic branch. |
 | `/ci cleanup branch NAME HEAD_SHA apply` | Remove only that exact reviewed topic branch, even if unmerged. |
 | `/ci timing RUN ATTEMPT` | Read completed hosted job and step timings. |
+| `/ci run record RUN ATTEMPT` | Recover exactly one completed CI attempt record. |
+| `/ci run sync` | Reconcile up to 20 missing recent CI attempt records. |
 | `/ci release prepare RUN ATTEMPT MAIN_SHA v0.1.0` | Verify and download retained MAIN output. |
 | `/ci release draft RUN ATTEMPT MAIN_SHA v0.1.0` | Create a draft release for an existing verified tag. |
 
@@ -180,6 +182,12 @@ python -m ci report --kind command --output RUN_DIR
 ```
 
 Use /ci timing RUN ATTEMPT for actual hosted job and step durations. The native job record contains measured invocation and total durations.
+
+## Run records
+
+Each completed CI attempt has a separate `runs/<run-id>-<attempt>` branch, containing only `record.json`. For example, attempt 2 of run 123 is `runs/123-2`. Read that file directly; the old `run` branch is read-only. Native Actions artifacts retain the raw report, logs and test XML for 30 days.
+
+The publisher records completed attempts automatically, including failures and cancellations. Scheduled reconciliation every 30 minutes recovers missing records for runs created within the last 30 days; it writes at most 20 per invocation and skips existing branches. A delayed or omitted event does not require rerunning CI. For immediate recovery use `/ci run record RUN ATTEMPT` or `/ci run sync` on the permanent commands issue. Exact recovery can also select an older completed attempt. Cleanup removes verified expired run refs; scheduled reconciliation does not recreate expired attempts.
 
 ## Publication and recovery
 

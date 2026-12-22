@@ -13,7 +13,7 @@ Keep the latest usable build, run history, navigation and website separate. Publ
 ## Rules
 
 - Publish only verified outputs.
-- Read the job record and verify its file inventory. Live job publication on MAIN [partial CR-050].
+- Read the job record and verify its file inventory. Product publication on MAIN is verified separately from run history.
 
 ### Storage
 
@@ -22,8 +22,8 @@ Keep the latest usable build, run history, navigation and website separate. Publ
 | `main`, `dev` | Source, configuration and original documentation |
 | `build` | Latest complete MAIN and DEV wheels, HTML and manifests |
 | `doc/main`, `doc/dev` | Latest YAML navigation index for each branch |
-| `runs/<run-id>-<attempt>` | One `record.json` for that CI attempt |
-| `run` | Retained read-only run records |
+| `runs/<run-id>-<attempt>` | One `record.json` for that completed CI attempt, independent of other attempts |
+| `run` | Legacy history, read-only; never append new records |
 | `gh-pages` | Website for MAIN, DEV and explicitly published TEST PRs |
 | Actions artifacts | Run output, logs, raw test XML; retained 30 days |
 | GitHub Releases | Explicit versioned library releases |
@@ -31,7 +31,7 @@ Keep the latest usable build, run history, navigation and website separate. Publ
 - `build` contains only `main/` and `dev/`, each with `manifest.json`, `products/` and `documentation/`.
 - Failed or incomplete builds must not replace a complete build.
 - PR output stays in Actions artifacts unless the owner publishes it to TEST.
-- Each run branch holds only its own record. Do not fetch other run branches or change `run`.
+- Each run branch holds only its own record. Do not fetch other run branches or change `run`. The record includes run ID, attempt, run number, native event, head branch and SHA, timestamps, conclusion, a native Actions link and verified compact job results (workflow names, exit code, observed invocation duration and test counts). No raw parameters, logs, XML or wheels are committed. Missing/invalid report evidence is explicitly marked.
 - Raw test XML and logs stay in Actions artifacts.
 - The website contains rendered reports and documentation. Full publication includes two verified wheels in `downloads/`.
 - Report-only and documentation-only publication never download wheels. Release assets are separate.
@@ -91,7 +91,7 @@ The `retain-results` composite action calls `reporting.partition` to assign each
 - Refuse stale permanent output and closed or changed TEST PRs.
 - TEST publication requires an owner request and a recorded TEST target.
 - Keep newer snapshots. Never replace them with an older run.
-- Per-attempt storage [partial CR-042]: live verification on trusted MAIN is pending.
+- A repeated write with identical record content is a no-op. A later missing or invalid report cannot erase previously verified job evidence.
 
 ### Rules for writing generated refs
 
@@ -143,13 +143,14 @@ flowchart TD
 
 ### Hosted workflow
 
-- `.github/workflows/publication.yml` starts after CI completes or on owner dispatch.
-- Check out trusted MAIN at depth 1, not the producer's code.
+- `.github/workflows/publication.yml` on MAIN starts after CI completes, on owner dispatch or on a 30-minute schedule.
+- Check out the fixed, explicitly activated `commands` ref at depth 1, never the producer's code. Record its resolved SHA. The default-branch listener and reviewed implementation are independent of MAIN product promotion.
+- A scheduled invocation reconciles missing run records only. Read the native CI inventory for runs created within 30 days, and existing branch names (not their trees). Consider completed attempts individually, skip already present refs and attempts outside retention, and create at most 20 records per invocation. Manual `/ci run record RUN ATTEMPT` and `/ci run sync` use the same record writer. Older runs can be recovered by exact owner request if native metadata still exists. Do not rebuild or touch product snapshots during reconciliation.
 - Download the report once for run history and publication.
 - Export the staged website without a second checkout.
 - If Pages is enabled, upload the complete website and deploy it using native Actions.
 - If Pages is disabled, retain the generated branches anyway.
-- Serialize publication jobs. GitHub may replace a waiting job; recover missed runs explicitly.
+- Serialize publication jobs. GitHub may replace a waiting job or omit a completion-triggered invocation; the scheduled reconciliation restores missing recent run records. Product publication recovery remains explicit.
 - Record branch SHAs, write times, artifact bytes and errors in `publication.json`.
 - Native Pages deployment [partial CR-042]: successful storage is not proof of a deployed site.
 
