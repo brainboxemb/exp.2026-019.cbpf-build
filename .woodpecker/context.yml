@@ -1,3 +1,12 @@
+# ---
+# kind: workflow
+# component: context
+# purpose: Generate the source navigation index independently.
+# context: ci/docs/architecture/job.md
+# ---
+# Trigger: selected in job.yml; reuse the current checkout.
+# Input: JOB_OUTPUT.
+# Output: context/ YAML index under JOB_OUTPUT.
 skip_clone: true
 steps:
   - name: context

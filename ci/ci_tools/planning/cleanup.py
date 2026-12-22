@@ -46,7 +46,7 @@ def cleanup_plan(repository: str, default_branch: str, branches: list[dict],
         pr = merged.get((name, sha))
         if is_generated_branch(name):
             reason = "generated storage branch"
-        elif name in {"main", "dev", default_branch} or branch["protected"]:
+        elif name in {"main", "dev", "commands", default_branch} or branch["protected"]:
             reason = "permanent or protected"
         elif name in active:
             reason = "open pull request"

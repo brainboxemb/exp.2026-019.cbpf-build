@@ -42,6 +42,7 @@ def pull(name, sha="a", state="closed", merged=True, target="dev", repo=REPO):
     ("topic", "a", True, [pull("topic")], False),
     ("dev", "a", False, [pull("dev")], False),
     ("main", "a", False, [pull("main")], False),
+    ("commands", "a", False, [pull("commands")], False),
     ("build", "a", False, [pull("build")], False),
     ("run", "a", False, [pull("run")], False),
     ("runs/42-1", "a", False, [pull("runs/42-1")], False),

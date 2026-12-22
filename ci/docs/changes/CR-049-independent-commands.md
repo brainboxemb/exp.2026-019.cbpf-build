@@ -24,6 +24,8 @@ requirements: [sys-18, commands-01, commands-02]
 - Baseline: DEV 5d2b22e5ce70a812d2c15db8aebd62b469cafce7; CR-048 candidate passed [51133741474](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51133741474) with 301 pytest tests and 11 Behave scenarios.
 - Created commands at the verified integrated DEV revision and a separate change branch.
 
+- Implemented fixed-ref listener, handler identity, cleanup exclusion and read-only job dispatch acceptance; documented GitHub and Woodpecker workflow YAML headers.
+
 ## Report
 
 Pending hosted verification.

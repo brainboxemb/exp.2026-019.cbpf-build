@@ -1,3 +1,12 @@
+# ---
+# kind: workflow
+# component: docs
+# purpose: Render authored CI documentation using strict MkDocs.
+# context: ci/docs/architecture/job.md
+# ---
+# Trigger: selected in job.yml; reuse the current checkout.
+# Input: JOB_OUTPUT.
+# Output: documentation/ HTML site under JOB_OUTPUT.
 skip_clone: true
 steps:
   - name: docs

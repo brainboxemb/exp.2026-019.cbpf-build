@@ -1,3 +1,12 @@
+# ---
+# kind: workflow
+# component: ci-pytest
+# purpose: Run the selected CI source pytest tests.
+# context: ci/docs/architecture/job.md
+# ---
+# Trigger: selected in job.yml; reuse the current checkout.
+# Input: PYTEST_SELECTION, JOB_OUTPUT.
+# Output: tests/ci-unit.xml and native logs under JOB_OUTPUT.
 skip_clone: true
 steps:
   - name: pytest

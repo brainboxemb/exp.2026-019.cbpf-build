@@ -168,6 +168,7 @@ def command_summary(output: Path) -> list[str]:
              table(("Property", "Value"), [
                  ("Action", action), ("Arguments", " ".join(request.get("args", []))),
                  ("Actor", report.get("actor")), ("Status", report["status"]),
+                 ("Handler revision", report.get("handler_revision")),
                  ("Duration", duration(report.get("duration_s"))),
              ])]
     if action == "cleanup":
@@ -179,6 +180,9 @@ def command_summary(output: Path) -> list[str]:
                   for key in ("number", "target", "method", "head_sha", "merge_sha")])]
         if result.get("verification"):
             lines.append("Verification build requested separately; its result is not yet known.")
+    elif action == "job" and result.get("state") == "requested":
+        lines += ["### Job requested — not yet verified", table(("Property", "Value"),
+                  [(key, result.get(key)) for key in ("branch", "pr", "revision")])]
     elif action == "build" and result.get("state") == "requested":
         lines += ["### Build requested — not yet verified", table(("Property", "Value"),
                   [(key, result.get(key)) for key in ("branch", "scope", "revision")])]

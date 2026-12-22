@@ -1,3 +1,12 @@
+# ---
+# kind: workflow
+# component: ci-behave
+# purpose: Run selected CI source Behave features.
+# context: ci/docs/architecture/job.md
+# ---
+# Trigger: selected in job.yml; reuse the current checkout.
+# Input: BEHAVE_SELECTION, JOB_OUTPUT.
+# Output: tests/behave/*.xml and native logs under JOB_OUTPUT.
 skip_clone: true
 steps:
   - name: behave

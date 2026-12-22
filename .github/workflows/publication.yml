@@ -1,5 +1,13 @@
-# Trusted post-CI storage and deployment. Never checks out producer/PR code.
-# Native CI remains read-only. This workflow consumes its completed evidence.
+# ---
+# kind: workflow
+# component: publication
+# purpose: Store verified retained output and deploy eligible Pages snapshots.
+# context: ci/docs/architecture/publication.md
+# ---
+# Trigger: completed CI run or explicit owner publication/redeploy request.
+# Input: exact run/attempt or existing Pages snapshot; never producer source.
+# Output: verified storage refs, publication.json and optional Pages deployment.
+# Trust: MAIN code only; separate storage and deployment permissions.
 name: Publication
 
 on:
