@@ -43,7 +43,7 @@ def pages(endpoint: str) -> list[dict]:
         page += 1
 
 
-def inspect(repository: str) -> tuple[BranchDecision, ...]:
+def inspect(repository: str, *, target: tuple[str, str] | None = None) -> tuple[BranchDecision, ...]:
     """Read branch and PR snapshots from the explicitly requested repository.
 
     Implements cleanup-01.
@@ -56,7 +56,9 @@ def inspect(repository: str) -> tuple[BranchDecision, ...]:
         raise ValueError("Repository identity mismatch")
     branches = pages(base + "/branches")
     pulls = pages(base + "/pulls?state=all")
-    decisions = cleanup_plan(repository, metadata["default_branch"], branches, pulls)
+    decisions = cleanup_plan(repository, metadata["default_branch"], branches, pulls, target=target)
+    if target is not None:
+        return decisions
     protected = {b["name"] for b in branches if b["protected"]}
     active = {ref["ref"] for p in pulls if p["state"] == "open"
               for ref in (p["head"], p["base"])
@@ -90,7 +92,10 @@ def _run_retention(repository: str, decision: BranchDecision, cutoff: datetime) 
 
 
 def delete_branch(remote: str, decision: BranchDecision) -> None:
-    """Delete only the inspected ref; Git rejects a concurrently changed head."""
+    """Delete only the inspected ref; Git rejects a concurrently changed head.
+
+    Implements cleanup-04.
+    """
     if not decision.eligible:
         raise ValueError("Branch is not eligible")
     ref = "refs/heads/" + decision.name
@@ -105,13 +110,15 @@ def cleanup_cli(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n---\n", 1)[0], prog="python -m ci cleanup")
     parser.add_argument("--repo", required=True, metavar="OWNER/REPO")
     parser.add_argument("--apply", action="store_true", help="Delete eligible remote branches.")
+    parser.add_argument("--branch", nargs=2, metavar=("NAME", "HEAD_SHA"),
+                        help="Select one reviewed topic branch, even if unmerged.")
     args = parser.parse_args(argv)
     recorder = RunRecorder(Path("build/commands") / ("cleanup-" + uuid4().hex))
     start = perf_counter()
     report = {"repository": args.repo, "apply": args.apply, "branches": [], "errors": []}
     recorder.event("cleanup_started", repository=args.repo, apply=args.apply)
     try:
-        decisions = inspect(args.repo)
+        decisions = inspect(args.repo, target=tuple(args.branch)) if args.branch else inspect(args.repo)
         for decision in decisions:
             item = {**asdict(decision), "status": "eligible" if decision.eligible else "kept"}
             report["branches"].append(item)

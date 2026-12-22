@@ -42,14 +42,16 @@ def execute_request(repository: str, request: Request, recorder: RunRecorder) ->
     if action == "timing":
         return collect(repository, int(args[0]), int(args[1]))
     if action == "cleanup":
-        decisions = inspect(repository)
+        target = (args[1], args[2]) if args[0] == "branch" else None
+        mode = args[-1]
+        decisions = inspect(repository, target=target) if target else inspect(repository)
         result = {"branches": [], "errors": []}
-        if args[0] == "apply":
+        if mode == "apply":
             subprocess.run(["gh", "auth", "setup-git"], check=True, capture_output=True)
         for decision in decisions:
             item = asdict(decision)
             item["status"] = "eligible" if decision.eligible else "kept"
-            if decision.eligible and args[0] == "apply":
+            if decision.eligible and mode == "apply":
                 try:
                     delete_branch(f"https://github.com/{repository}.git", decision)
                     item["status"] = "deleted"

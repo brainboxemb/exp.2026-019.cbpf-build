@@ -24,6 +24,8 @@ requirements: [sys-19, sys-20, cleanup-02, cleanup-03, cleanup-04, commands-03]
 - Baseline DEV `f77c722be63fe4d62be01e77f77e64e6da0f01a6`: [51148086182](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51148086182), explicit source job successful.
 - Reviewed obsolete refs: fix/047-document-headers at df185aada1aa310b0788d3697d0ecbd4ad3cef57 is the squash merge commit of PR 46, already in DEV; feat/056-focused-ci-tests at cc8fad61ab6e23330f3846363d07d5a14a46c639 belongs to closed PR 56, superseded by the native Woodpecker test selection.
 
+- Implemented shared targeted selection and local/remote command paths; added regression cases for safety, selection, preview and apply.
+
 ## Report
 
 Pending candidate and hosted command verification.
