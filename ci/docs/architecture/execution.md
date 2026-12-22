@@ -20,7 +20,8 @@ Run Python source directly from the checkout. Select individual tests with pytes
 
 | File | Responsibility |
 | --- | --- |
-| job.yml | Select workflows and supply parameters. |
+| ci/jobs/{pr,dev,main}.yml | Standard job requests. |
+| job.pr.yml, job.dev.yml | Optional explicit custom requests for PR and DEV. |
 | .woodpecker/*.yml | Define commands, dependencies and tool installation. |
 | .github/workflows/ci.yml | Authorize and route jobs, verify the revision, check out source and invoke the job. |
 | .github/actions/setup-woodpecker/action.yml | Install the pinned, checksum-verified CLI on the Linux x64 runner. |
@@ -31,7 +32,7 @@ Run Python source directly from the checkout. Select individual tests with pytes
 - Use the Woodpecker local backend without cloning again.
 - Workflows define the commands, dependencies and product-specific output checks. Python does not select extra work. The GitHub CI workflow does not inspect product formats or stage release output.
 - A DEV merge does not start a job.
-- MAIN promotion and integrated MAIN checks execute the fixed `ci/main-job.yml` request. It defines the full verification and package outputs required for publication and release. Ordinary PR and DEV jobs do not use that request.
+- MAIN promotion and integrated MAIN checks execute the fixed `ci/jobs/main.yml` request. It defines the full verification and package outputs required for publication and release. Ordinary PR and DEV jobs use their own standard requests. Custom work requires the explicit custom mode; merges do not select it.
 
 See [Explicit jobs](job.md) for request validation and parameters.
 
@@ -39,7 +40,7 @@ See [Explicit jobs](job.md) for request validation and parameters.
 
 ```mermaid
 flowchart TD
-    A[job.yml] --> B[adapters.job]
+    A[Selected job file] --> B[adapters.job]
     C[.woodpecker workflows] --> B
     B --> D[Woodpecker CLI]
     D --> E[Native tools]
