@@ -12,22 +12,28 @@ Run only the work requested by the build target. Record which tasks ran and why 
 
 ## Rules
 
-### Develop the CI tool
+### Standalone development
 
-[UCG-01 — CI tool development and testing](../use-cases/ci-tool-development.yml).
+[UCG-01 — Standalone CI tool development](../use-cases/ci-tool-development.yml).
 
 | Requested work | Runs | Does not run |
 | --- | --- | --- |
 | Invoke source | Python function or CLI | Packaging |
-| Focused test | Selected pytest test or file | Other suites, packaging |
+| Single unit test | Selected pytest test | Other tests, packaging, live GitHub |
+| Single integration test | Selected pytest integration test or Behave scenario | Other tests, packaging, live GitHub |
 | Complete source tests | CI pytest and Behave | Consumer build, consumer tests, packaging |
-| Hosted CI tests [not-built CR-045] | Same CI pytest and Behave, recorded on GitHub | Consumer build, consumer tests, packaging, HTML |
-| CI packaging and tests | Existing `ci` target | Consumer build, consumer tests, HTML |
 
 - Source commands run from the repository root. Tests import `ci.ci_tools`.
-- Use native pytest selection locally; do not introduce a second test selection language.
+- Use native pytest node selection for a single test and Behave scenario selection for a single behavioral scenario. Integration tests may use real local Git or process boundaries, or substituted external services. Do not equate every pytest test with a unit test.
+- There is no separate unit/integration directory partition today. Choose existing tests by behavior; do not move tests or introduce another selection language merely to match the use cases.
 - The complete source suites are `ci/tests/` and `ci/features/`. Fixture repositories used by these tests are not builds of the actual consumer project.
 - Source-test commands are in root `CLAUDE.md`.
+
+### GitHub context
+
+[UCG-02 — CI tool in GitHub context](../use-cases/github-context.yml).
+
+GitHub runs the source checkout. An actual workflow run is needed to verify GitHub event and revision handling; local integration tests do not establish that a live workflow works.
 
 ### Hosted CI test-only target [not-built CR-045]
 
@@ -54,6 +60,10 @@ flowchart TD
 ```
 
 The hosted path is planned in [CR 045](../changes/CR-045-independent-ci-tests.md). The direct local source paths already exist.
+
+### Manual flows
+
+[UCG-03 — Manual end-to-end flows](../use-cases/manual-flows.yml) defines the scope. Specific sequences are not designed yet. They must not be required for ordinary local test execution.
 
 ### Task selection
 

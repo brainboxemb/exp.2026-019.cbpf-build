@@ -9,7 +9,9 @@ purpose: "Where to find the CI tool requirements, architecture and commands."
 This tool selects, runs and verifies Python builds. It also publishes their results.
 
 - Use cases by functional group:
-    - [UCG-01 — CI tool development and testing](use-cases/ci-tool-development.yml): develop, test and measure the CI tool itself.
+    - [UCG-01 — Standalone CI tool development](use-cases/ci-tool-development.yml): local source, unit and integration tests.
+    - [UCG-02 — CI tool in GitHub context](use-cases/github-context.yml): execute and test in GitHub Actions.
+    - [UCG-03 — Manual end-to-end flows](use-cases/manual-flows.yml): scope only; individual flows still to be defined.
 - [System requirements](requirements/system.yml): what the tool must do. Module requirements are in the same directory.
 - [Architecture](architecture.md): which modules do the work and how they fit together.
 - [API](api.yml): command and Python interfaces.

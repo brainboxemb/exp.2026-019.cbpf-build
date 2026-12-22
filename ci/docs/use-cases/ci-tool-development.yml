@@ -1,9 +1,9 @@
 group:
   id: ucg-01
-  title: CI tool development and testing
-  purpose: Develop, test and measure the CI tool itself from Python source.
-  scope: CI tool source, its tests and its execution on GitHub.
-  excludes: Building, testing or publishing the actual consumer project.
+  title: Standalone CI tool development
+  purpose: Develop and test the CI tool locally from Python source.
+  scope: Local source execution, unit tests and integration tests.
+  excludes: Live GitHub Actions, remote repository mutations and consumer project builds.
 
 use_cases:
   - id: uc-01
@@ -19,51 +19,34 @@ use_cases:
         result: The developer receives an error identifying the missing dependency.
 
   - id: uc-02
-    title: Test a selected part of the CI tool
+    title: Run a single unit test
     actor: CI tool developer
-    input: A selected CI tool function, module or test.
+    input: One selected unit test of a CI tool function or module.
     flow:
-      - The developer requests the relevant existing tests.
-      - The test runner executes the selection.
-    result: The developer obtains the pass or fail result of the selected tests without building either package.
+      - The developer selects the test.
+      - The test runner executes that test against the local source.
+    result: The developer receives the selected test's pass or fail result and diagnostics without building either package or contacting GitHub.
+
+  - id: uc-06
+    title: Run a single integration test
+    actor: CI tool developer
+    input: One selected test or scenario involving cooperating CI tool components.
+    flow:
+      - The developer selects the integration test.
+      - The test exercises the components together in a local test environment.
+    result: The developer receives the selected integration test's result and diagnostics without building either package or requiring live GitHub.
     alternatives:
-      - when: A selected test fails.
-        result: The developer can identify the failed test and its diagnostic output.
+      - when: The test requires Git or an external process.
+        result: Use a local test repository or process; live GitHub belongs to UCG-02.
 
   - id: uc-03
-    title: Test the complete CI tool independently
+    title: Run the complete local CI tool test suite
     actor: CI tool developer
     input: A CI tool source revision and its test suite.
     flow:
-      - The developer requests all CI tool unit tests and behavioral scenarios.
+      - The developer requests all CI tool pytest tests and Behave scenarios.
       - The test runner executes both suites.
     result: The developer obtains the test results for the CI tool without building or testing the actual consumer project.
     alternatives:
       - when: One or more tests fail.
         result: The verification fails and the failed tests remain identifiable.
-
-  - id: uc-04
-    title: Verify the CI tool on GitHub Actions
-    actor: CI tool developer
-    input: A committed CI tool revision and a GitHub Actions verification request.
-    flow:
-      - The developer requests verification of the revision on GitHub.
-      - The developer inspects the actual workflow result and retained output.
-    result: The developer can determine whether the requested CI tool work ran on GitHub and passed for the intended revision.
-    alternatives:
-      - when: A workflow or task fails.
-        result: The failed step and available diagnostics identify the failure.
-      - when: The expected revision is no longer current.
-        result: The developer does not accept a run of a different revision as verification.
-
-  - id: uc-05
-    title: Measure CI tool execution performance
-    actor: CI tool developer
-    input: An identified revision and a selected workload.
-    flow:
-      - The developer requests execution or a controlled benchmark.
-      - The developer compares observed timings for the same workload.
-    result: The developer obtains measured task and phase durations, with enough revision and execution information to compare results.
-    alternatives:
-      - when: A benchmark sample fails or runs a different workload.
-        result: The comparison is invalid rather than reported as a performance improvement.
