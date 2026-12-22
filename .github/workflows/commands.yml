@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       command:
-        description: Exact /ci command (see docs/operations.md#remote-commands)
+        description: Exact /ci command (see ci/docs/operations.md#remote-commands)
         required: true
         type: string
 
