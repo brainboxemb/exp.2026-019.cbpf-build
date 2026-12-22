@@ -1,0 +1,41 @@
+---
+kind: architecture
+component: commands
+purpose: "Stable remote command listener, independently activated implementation and trust boundary."
+---
+
+# Commands
+
+## Responsibilities
+
+| Location | Responsibility |
+| --- | --- |
+| `.github/workflows/commands.yml` on MAIN | Receive owner comments/manual requests, enforce authorization, check out the active command implementation and retain evidence. |
+| `commands` branch | Active reviewed Python command implementation and its source dependencies. |
+| `ci/ci_tools/commands/` | Parse, authorize and dispatch repository operations. |
+| `.github/workflows/ci.yml` | Read-only job execution at the requested revision. |
+| `.github/workflows/publication.yml` on MAIN | Separate trusted publication of retained evidence. |
+
+GitHub requires the issue_comment listener on its default branch. It does not require the implementation to live there. The listener always checks out refs/heads/commands, once, at depth one, without persisted Git credentials. The resulting immutable SHA identifies the implementation used by that invocation. Do not select the handler branch from a comment, PR or user-supplied path.
+
+## Development and activation
+
+Develop command changes on a topic branch, run the relevant source tests and an explicit job. Activate a reviewed, tested commit on commands separately by a fast-forward with an expected-head guard. MAIN product promotion is not required. Do not automatically advance commands after a DEV merge. Record the active handler SHA; retain commands during branch cleanup. Branch write access to commands is trusted privileged code access. Restrict changes to reviewed owner operations.
+
+## Execution
+
+```mermaid
+flowchart TD
+    A[Owner comment or manual request] --> B[Stable MAIN listener]
+    B --> C[Checkout fixed commands ref]
+    C --> D[Authorize and dispatch]
+    D --> E[Read-only CI job at requested SHA]
+    D --> F[Separate explicit merge or maintenance operation]
+    D --> G[Command evidence with handler revision]
+```
+
+The write token is scoped to the command execution step. Target PR source executes only in the separate read-only CI workflow. Its native workflow_dispatch event may be attributed to the GitHub Actions bot; that event is not a new privileged command. The original owner request is checked by the listener and Python. No arbitrary shell evaluation or rerun of an old write request.
+
+## Status
+
+Independent activation [partial CR-049]: implementation and hosted verification are tracked by the change request. Existing publication code continues to run on MAIN.

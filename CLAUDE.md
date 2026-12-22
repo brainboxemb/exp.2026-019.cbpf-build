@@ -40,8 +40,8 @@ python -m behave ci/features
 - Other build targets and repository commands: [API](ci/docs/api.yml) and [operations](ci/docs/operations.md). Connector-only: use native CI, job Build and test for PRs; Build verification for integrated branches. No local execution claim. No repo_map.py or configured lint/type gate. Find test intent and API details in source; search with git grep or the existing context generator.
 
 ## Repository policy
-- Topic PR to DEV: squash; DEV to MAIN: merge commit. Require green CI for the exact candidate and verify integrated revision. Use the expected-head guard. Never force-push source branches.
-- Keep CI read-only. Privileged commands and publication execute trusted MAIN, never candidate code. Never evaluate user text as shell.
+- Topic PR to DEV: squash; DEV to MAIN: merge commit. For DEV, explicitly select candidate work and merge separately; integrated DEV verification is explicit. Retain the existing MAIN promotion rules until migrated. Use the expected-head guard. Never force-push source branches.
+- Keep CI read-only. Privileged commands use the fixed trusted commands branch; publication uses trusted MAIN, never candidate code. Activate reviewed commands independently, not automatically on DEV merge. See ci/docs/architecture/commands.md. Never evaluate user text as shell.
 - Preserve behavior, selected task evidence and existing regressions. Never change expectations just to get green. Keep independent packages and planning separate from I/O.
 - Follow the operating manual for cleanup, release provenance and remote commands. Do not silently rebuild or reuse a tag. Do not report queued or unrelated runs as success.
 - Every Python file has a module docstring with a short YAML header (kind, component, purpose and relevant context links), per documentation-spec.md section 3. Keep links to existing documents only. The documentation tests enforce this.

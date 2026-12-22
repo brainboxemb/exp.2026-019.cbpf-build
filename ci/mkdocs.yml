@@ -31,6 +31,7 @@ nav:
       - Overview: architecture.md
       - Execution: architecture/execution.md
       - Explicit jobs: architecture/job.md
+      - Commands: architecture/commands.md
       - Publication: architecture/publication.md
   - Operations: operations.md
   - Change requests:
@@ -44,3 +45,4 @@ nav:
       - CR 047: changes/CR-047-use-case-context.md
 
       - CR 048: changes/CR-048-woodpecker-jobs.md
+      - CR 049: changes/CR-049-independent-commands.md

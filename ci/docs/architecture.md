@@ -41,7 +41,7 @@ The [API](api.yml) describes the command entry points and Python interfaces. [Op
 - Run only selected tasks. Do not silently add prerequisites.
 - Block tasks whose selected prerequisites failed.
 - Distinguish passed, failed, blocked and missing results.
-- CI has read-only repository access. Privileged commands and publication execute trusted MAIN code.
+- CI has read-only repository access. Privileged commands execute the fixed trusted commands ref; publication executes trusted MAIN.
 - Never force-push source branches.
 - Check the source revision and file hashes before publishing.
 
@@ -58,6 +58,7 @@ The [API](api.yml) describes the command entry points and Python interfaces. [Op
 
 - [Execution](architecture/execution.md): existing build selection and results during migration.
 - [Explicit jobs](architecture/job.md): native Woodpecker execution, explicit PR/DEV jobs and independent merge.
+- [Commands](architecture/commands.md): independent activation and remote command trust boundary.
 - [Publication](architecture/publication.md): branches, artifacts, publication rules and recovery.
 - [Use-case groups](index.md): user goals and results.
 - [System requirements](requirements/system.yml): required behavior.

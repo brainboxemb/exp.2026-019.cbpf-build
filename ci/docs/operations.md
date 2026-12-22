@@ -28,7 +28,7 @@ python -m pip install -r ci/requirements-config.txt
 python -m ci job
 ```
 
-Edit root job.yml to select permanent native workflows and parameters. Workflows prepare their own tools. The adapter retains the exact request, exit code, logs and native test evidence under build/runs/. See [Explicit jobs](architecture/job.md). The following owner commands become available once the trusted MAIN dispatcher is promoted:
+Edit root job.yml to select permanent native workflows and parameters. Workflows prepare their own tools. The adapter retains the exact request, exit code, logs and native test evidence under build/runs/. See [Explicit jobs](architecture/job.md). The following owner commands use the independently activated commands branch:
 
 | Command | Operation |
 | --- | --- |
@@ -36,7 +36,7 @@ Edit root job.yml to select permanent native workflows and parameters. Workflows
 | `/ci merge PR HEAD_SHA apply` | Merge independently; no automatic DEV job. |
 | `/ci job dev DEV_SHA` | Run integrated DEV's committed job.yml explicitly. |
 
-These are staged migration changes; the previous MAIN command handler remains active until promotion. Existing publication and release operations remain separate. The old build commands below are transitional.
+The stable MAIN listener loads the active commands branch; no full promotion is needed. Existing publication and release operations remain separate. The old build commands below are transitional.
 
 ## Build locally
 
@@ -146,9 +146,9 @@ An owner can submit a single-line command in a GitHub issue or PR comment, or us
 | `/ci release prepare RUN ATTEMPT MAIN_SHA v0.1.0` | Verify and download retained MAIN output. |
 | `/ci release draft RUN ATTEMPT MAIN_SHA v0.1.0` | Create a draft release for an existing verified tag. |
 
-The command job runs trusted MAIN code. The workflow and Python both verify the owner's numeric GitHub ID. Only the fixed command grammar is accepted; no arbitrary shell, paths, flags, repository or branch names. PR and run numbers must be positive integers, SHAs must contain 40 characters. External or edited comments, bots and reruns cannot execute commands.
+The MAIN listener runs the trusted implementation from the fixed commands branch. See [Commands](architecture/commands.md). The workflow and Python both verify the owner's numeric GitHub ID. Only the fixed command grammar is accepted; no arbitrary shell, paths, flags, repository or branch names. PR and run numbers must be positive integers, SHAs must contain 40 characters. External or edited comments, bots and reruns cannot execute commands.
 
-A successful command reports a request or completed operation, not the result of a separately dispatched build. GitHub may suppress a new push workflow after a token-authenticated merge, so the merge command dispatches full CI with the resulting SHA. CI refuses to build if the branch moved. If dispatch fails after merge, request verification of the new SHA; do not merge again.
+A successful command reports a request or completed operation, not the result of a separately dispatched build. GitHub may suppress a new push workflow after a token-authenticated merge, so MAIN promotion still dispatches its existing full verification. DEV merge does not dispatch. CI refuses to build if the branch moved. If a separate dispatch fails after merge, request verification of the new SHA; do not merge again.
 
 Submit one command at a time: GitHub concurrency may replace a pending run. The issue/PR reply links to the Actions run, which retains command.json and operation evidence for 30 days.
 
@@ -161,7 +161,7 @@ python -m ci cleanup --repo OWNER/REPO
 python -m ci cleanup --repo OWNER/REPO --apply
 ```
 
-A topic branch is eligible only when its current head matches a merged same-repository DEV PR and no open PR uses it. Keep MAIN, DEV, the default branch and protected branches. Generated refs have their own rules in [publication](architecture/publication.md). The explicit cleanup also removes verified run refs older than 30 days; it keeps recent, protected, active and ambiguous refs and the legacy run branch.
+A topic branch is eligible only when its current head matches a merged same-repository DEV PR and no open PR uses it. Keep MAIN, DEV, commands, the default branch and protected branches. Generated refs have their own rules in [publication](architecture/publication.md). The explicit cleanup also removes verified run refs older than 30 days; it keeps recent, protected, active and ambiguous refs and the legacy run branch.
 
 The command reads all API pages. A Git lease prevents deletion of a changed head; it does not prevent creation of a new PR. Do not create PRs for branches while cleaning them. Configure Git authentication before applying (for example `gh auth setup-git`). Read the decisions and results under build/commands/. Do not run cleanup as part of every build.
 

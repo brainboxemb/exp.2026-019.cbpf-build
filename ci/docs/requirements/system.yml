@@ -66,3 +66,9 @@ requirements:
     parent: [uc03-01, uc03-02, uc03-03]
     status: not-built
     cr: CR-048
+
+  - id: sys-18
+    text: Develop, test and explicitly activate remote command implementations independently of MAIN product promotion, retaining the exact active implementation revision in command evidence.
+    parent: uc03-04
+    status: partial
+    cr: CR-049
