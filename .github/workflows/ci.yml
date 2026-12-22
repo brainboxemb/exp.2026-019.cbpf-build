@@ -1,4 +1,4 @@
-# Purpose: build and test this repository's CI package and consuming library, and generate documentation.
+# Purpose: execute explicit job.yml requests; retain legacy MAIN verification during CR-048 migration.
 # GitHub owns triggering, runners and artifact retention. Python under ci/
 # owns build selection, route policy, execution, logs and timing.
 # See ci/README.md for the same commands on a developer machine.
@@ -9,7 +9,7 @@ name: CI
 # Manual runs can isolate either package.
 on:
   push:
-    branches: [dev, main]
+    branches: [main]
   pull_request:
     branches: [dev, main]
   workflow_dispatch:
@@ -17,10 +17,14 @@ on:
       scope:
         description: Build scope
         type: choice
-        options: [all, ci, library, docs]
+        options: [all, ci, library, docs, context]
         default: all
       target:
-        description: Optional named target from build.yml (empty uses legacy scope)
+        description: job executes job.yml; other named targets are legacy during migration
+        type: string
+        default: ''
+      pr:
+        description: PR number for an explicit PR job (empty for integrated DEV)
         type: string
         default: ''
       workers:
@@ -43,8 +47,12 @@ permissions:
 
 jobs:
   build:
-    # Stable check name consumed by the explicit merge command.
-    name: ${{ github.event_name == 'pull_request' && 'Build and test' || 'Build verification' }}
+    # Legacy MAIN checks and explicitly requested legacy operations only.
+    if: >-
+      (github.event_name == 'pull_request' && github.base_ref == 'main') ||
+      (github.event_name == 'push' && github.ref_name == 'main') ||
+      (github.event_name == 'workflow_dispatch' && inputs.target != 'job')
+    name: ${{ github.event_name == 'pull_request' && github.base_ref == 'main' && 'Build and test' || 'Legacy build verification' }}
     runs-on: ubuntu-latest
     env:
       RUN_OUTPUT: build/runs/${{ github.run_id }}-${{ github.run_attempt }}
@@ -107,6 +115,9 @@ jobs:
           if [ "$SCOPE" = auto ] || { [ "$SCOPE" = all ] && [ -n "$EXPECTED_REVISION" ] && [ -z "$TARGET" ]; }; then
             TARGET=auto
           fi
+          if [ "$SCOPE" = context ] && [ -z "$TARGET" ]; then
+            TARGET=context
+          fi
           if [ -n "$TARGET" ]; then
             python -m ci build "$TARGET" --prepare --workers "$WORKERS" --output "$RUN_OUTPUT"
           else
@@ -121,9 +132,9 @@ jobs:
           (github.ref_name == 'main' || github.ref_name == 'dev') &&
           (github.event_name == 'push' ||
            (github.event_name == 'workflow_dispatch' &&
-            (inputs.target == 'docs' || inputs.target == 'auto' ||
+            (inputs.target == 'auto' ||
              inputs.target == 'main' || inputs.target == 'dev' ||
-             (inputs.target == '' && (inputs.scope == 'docs' || inputs.scope == 'all')))))
+             (inputs.target == '' && inputs.scope == 'all'))))
         run: |
           python -m ci context
           mv build/context "$RUN_OUTPUT/context"
@@ -147,6 +158,122 @@ jobs:
         env:
           JOB_STATUS: ${{ job.status }}
         run: python -m ci report --kind build --output "$RUN_OUTPUT" --job-status "$JOB_STATUS"
+
+      # Partition all existing output once. Keep raw diagnostics separate
+      # from the compact report, wheel products and generated documentation.
+      - name: Prepare independent artifact groups
+        if: always()
+        run: python -m ci partition --source "$RUN_OUTPUT" --output build/artifacts
+
+      - name: Retain report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-report-${{ github.run_id }}-${{ github.run_attempt }}
+          path: build/artifacts/report/
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Retain products artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-products-${{ github.run_id }}-${{ github.run_attempt }}
+          path: build/artifacts/products/
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Retain documentation artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-documentation-${{ github.run_id }}-${{ github.run_attempt }}
+          path: build/artifacts/documentation/
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Retain context artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-context-${{ github.run_id }}-${{ github.run_attempt }}
+          path: build/artifacts/context/
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Retain diagnostics artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
+          path: build/artifacts/diagnostics/
+          if-no-files-found: ignore
+          retention-days: 30
+
+  job:
+    # One migration candidate verifies the native path before the trusted
+    # MAIN dispatcher is promoted. Remove the bootstrap PR condition at cutover.
+    if: >-
+      github.actor_id == format('{0}', github.event.repository.owner.id) &&
+      ((github.event_name == 'workflow_dispatch' && inputs.target == 'job') ||
+       (github.event_name == 'pull_request' && github.base_ref == 'dev' &&
+        github.head_ref == 'design/059-woodpecker-integration' &&
+        github.event.pull_request.head.repo.full_name == github.repository))
+    name: Build and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      RUN_OUTPUT: build/runs/${{ github.run_id }}-${{ github.run_attempt }}
+      EXPECTED_REVISION: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || inputs.expected_revision }}
+      PR_NUMBER: ${{ github.event_name == 'pull_request' && github.event.pull_request.number || inputs.pr }}
+    steps:
+      - name: Validate explicit job identity
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUESTED_BRANCH: ${{ github.event_name == 'pull_request' && github.head_ref || github.ref_name }}
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED_REVISION" =~ ^[0-9a-f]{40}$ ]]
+          if [[ -n "$PR_NUMBER" ]]; then
+            [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]]
+            gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" |
+              jq -e --arg repo "$GITHUB_REPOSITORY" --arg revision "$EXPECTED_REVISION" \
+                --arg branch "$REQUESTED_BRANCH" \
+                '.state == "open" and .base.ref == "dev" and .base.repo.full_name == $repo and
+                 .head.repo.full_name == $repo and .head.ref == $branch and .head.sha == $revision'
+          else
+            test "$REQUESTED_BRANCH" = dev
+            test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/dev" --jq .object.sha)" = "$EXPECTED_REVISION"
+          fi
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.EXPECTED_REVISION }}
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Verify requested revision
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED_REVISION"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned Woodpecker CLI
+        run: |
+          set -euo pipefail
+          version=v3.21.0
+          asset=woodpecker-cli_linux_amd64.tar.gz
+          directory="$RUNNER_TEMP/woodpecker"
+          mkdir -p "$directory"
+          curl -fsSL --retry 2 "https://github.com/woodpecker-ci/woodpecker/releases/download/$version/$asset" -o "$directory/$asset"
+          echo "47b14c4fe14ade8555519c7b4b8948922d89e4baeb7b23ae7c504e520094f239  $directory/$asset" | sha256sum --check
+          tar -xzf "$directory/$asset" -C "$directory"
+          echo "$directory" >> "$GITHUB_PATH"
+          "$directory/woodpecker-cli" --version
+      - name: Install job configuration loader
+        run: python -m pip install -r ci/requirements-config.txt
+      - name: Execute job.yml
+        run: |
+          args=(--output "$RUN_OUTPUT" --expected-revision "$EXPECTED_REVISION")
+          if [[ -n "$PR_NUMBER" ]]; then args+=(--pr "$PR_NUMBER"); fi
+          python -m ci job "${args[@]}"
 
       # Partition all existing output once. Keep raw diagnostics separate
       # from the compact report, wheel products and generated documentation.

@@ -1,287 +1,209 @@
-# Operating the repository
+---
+kind: operations
+component: ci
+purpose: "Commands for building, testing, merging, cleanup, release and recovery."
+---
 
-This is the practical manual. The [architecture](architecture.md) explains the design, and the [verification specification](verification.md) describes the checks. Commands run from the repository root with Python 3.12.
+# Operations
 
-## Local build
+Run the commands below from the repository root with Python 3.12 and Git. For why the tool works this way, see [architecture](architecture.md). For user goals, see [use-case groups](index.md). The [API](api.yml) lists the available interfaces.
 
-Install the configuration dependency, then select an existing named target from root `build.yml`:
+## Run the CI tool from source
 
-```bash
+No CI wheel is required to invoke the tool. Install its configuration dependency and select a command:
+
+```sh
+python -m pip install -r ci/requirements-config.txt
+python -m ci --help
+```
+
+For developing and testing the CI tool itself, use the commands in root `CLAUDE.md`. For a recorded source-only test run, use `python -m ci build ci-test --prepare --workers 2`. The same named target can be requested in the existing GitHub CI workflow with an exact expected revision and benchmark disabled. Hosted dispatch verification remains open in CR-045.
+
+## Execute a job (CR-048 migration)
+
+Install Woodpecker CLI v3.21.0 from its official release and put it on PATH. With Python, Git and Bash available, run:
+
+```sh
+python -m pip install -r ci/requirements-config.txt
+python -m ci job
+```
+
+Edit root job.yml to select permanent native workflows and parameters. Workflows prepare their own tools. The adapter retains the exact request, exit code, logs and native test evidence under build/runs/. See [Explicit jobs](architecture/job.md). The following owner commands become available once the trusted MAIN dispatcher is promoted:
+
+| Command | Operation |
+| --- | --- |
+| `/ci job pr PR HEAD_SHA` | Run that open DEV PR's committed job.yml at its exact head. |
+| `/ci merge PR HEAD_SHA apply` | Merge independently; no automatic DEV job. |
+| `/ci job dev DEV_SHA` | Run integrated DEV's committed job.yml explicitly. |
+
+These are staged migration changes; the previous MAIN command handler remains active until promotion. Existing publication and release operations remain separate. The old build commands below are transitional.
+
+## Build locally
+
+Use a build target when you want the corresponding output. The software build targets create wheels as well as running tests:
+
+```sh
 python -m pip install -r ci/requirements-config.txt
 python -m ci build ci --prepare
 python -m ci build library --prepare
 python -m ci build docs --prepare
+python -m ci build context --prepare
+python -m ci --scope all --prepare --workers 2
 ```
 
-The existing `--scope ci|library|docs|all` interface remains available, as does `--scope changed --changed PATH`. Use `--workers 1` for a sequential reference or `--workers 2` for parallel execution. A local invocation does not publish to GitHub. All invocation evidence is under `build/runs/`. Root `job.yml` is not implemented; do not create an unused configuration.
+The first four build targets are independent. The last command builds and tests both packages and generates the HTML site. The existing `--scope ci|library|docs|all` and `--scope changed --changed PATH` interfaces also work. Choose one worker for sequential execution or two for parallel execution. Results are in `build/runs/`. A local build does not publish to GitHub.
 
-## Local engineering context
+## Use the Python API
 
-After checkout, generate the compact navigation tree without building software, running tests or rendering the site:
+From the repository root, install the required dependencies. To use the CI tool directly from source, import `ci.ci_tools`. No wheel is required.
 
-```bash
-python -m pip install -r ci/requirements-config.txt
+```python
+from pathlib import Path
+from ci.ci_tools.adapters.process import SubprocessRunner
+from ci.ci_tools.adapters.project import commands
+from ci.ci_tools.execution.executor import execute
+from ci.ci_tools.model import BuildRequest, Scope
+from ci.ci_tools.planning.planner import plan
+from ci.ci_tools.reporting.recorder import RunRecorder
+
+root = Path.cwd()
+output = root / "build" / "api-example"
+selected = plan(BuildRequest(Scope.CI))
+recorder = RunRecorder(output)
+runner = SubprocessRunner(root, commands(output))
+result = execute(selected, runner, recorder, workers=2)
+print(result.passed)
+```
+
+- The output directory must not exist.
+- Direct execution does not perform the CLI's tool setup, final report, artifact upload or publication.
+- The [API file](api.yml) lists the signatures. The source defines their contracts.
+
+## Find a requirement, code or test
+
+For the CI tool, start with `ci/docs/requirements/`, `ci/ci_tools/` or `ci/tests/`. The consumer uses root `docs/`, `src/` and `tests/`.
+
+```sh
+git grep -n "planning-targets-01" -- ci/docs ci/ci_tools ci/tests
 python -m ci context
 ```
 
-Open `build/context/catalog.yml`, then the relevant directory catalog or the direct `tree/<source-path>.yml` record. A known requirement ID can be read directly at `contracts/<ID>.yml`. All paths in these records are relative to the generated context root or the source root as indicated by their field. `source` and `target` refer to source paths; `record`, `catalog` and page `path` refer to generated files. Use the actual source for changes; the index is navigation, not a second specification. Regenerate after edits or deletions. The manifest identifies the base commit and dirty state; a dirty tree is not evidence for the committed revision.
+The context command creates `build/context/catalog.yml` and smaller indexes for each directory. It does not import the source, run tests or build HTML. To look up a CI requirement directly, open `build/context/contracts/ci/<ID>.yml`. Consumer requirements use `contracts/<ID>.yml`. Source records are under `tree/<source-path>.yml`.
 
-To index another Git working tree, invoke the same command from this tool's checkout with `--root PATH`. The output is that tree's `build/context/`. Ensure `build/` is ignored in that repository. The generated context is YAML. The command reports files scanned, output count, bytes and duration as a compact JSON summary, not the whole index. Git-tracked and nonignored untracked Python and Markdown files are included; hidden paths and build/dist directories are excluded. Explicit YAML context links, supported MyST need/record_case relationships, MkDocs source directives and simple relative Markdown links are indexed. Same-stem test candidates are not verified coverage. Unsupported syntax or absent relationships must not be treated as proof of no dependency.
+To index another checkout, use `python -m ci context --root PATH`. Keep its build/ directory ignored by Git. The command includes tracked and nonignored untracked Python, Markdown and requirement YAML files. Hidden paths and generated build/dist files are excluded. It reports the file count, size and duration.
 
-For a connector-only agent, read `catalog.yml` from `doc/dev` or `doc/main`. Read the relevant child catalog and source/document record. Markdown is copied to `docs/<original-source-path>`; follow the record's `document` field. Fetch Python source using the exact `source_revision` from `manifest.yml`, not the moving branch tip. A snapshot can lag source while CI runs; compare source revision to the intended branch before using it. Integrated pushes and successful documentation-only requests produce the context artifact. Trusted MAIN publishes it without a producer checkout. To refresh documentation without building wheels, use the existing `/ci build dev docs` or `/ci build main docs` command, or run CI with target `docs`. No local checkout is required for reading the published snapshot.
+Without a checkout, read `manifest.yml` and `catalog.yml` on doc/dev or doc/main. Compare the manifest's source SHA to the branch you intend to change. Follow the relevant catalog entry, then fetch the original source at that SHA. If the index is stale or missing, read the source directly. Regenerate after edits or deletions. A dirty checkout's index is not evidence for a committed revision.
 
-## Development workflow
+The index shows declared links. A filename match is only a suggested test; a requirement link does not prove that the test passed. Read the actual JUnit result.
 
-### Purpose
+## Test a change
 
-Use GitHub pull requests as the development boundary. The same procedure applies to a human using the GitHub website, a terminal agent with GitHub CLI, or an agent with a GitHub connector. GitHub hosts the branches, PRs and CI results; repository-local Python owns the build, selection, merge policy and cleanup decisions.
+To test source code without creating wheels, install `ci/requirements-dev.txt` and run the relevant suite directly:
 
-### Normal change: topic branch to DEV
+```sh
+python -m pytest -c ci/pyproject.toml ci/tests/planning/test_targets.py -q --tb=short
+python -m pytest -c ci/pyproject.toml ci/tests
+python -m behave ci/features
+python -m pytest tests
+```
 
-| Step | GitHub website | Terminal / agent |
-| --- | --- | --- |
-| 1. Start | Open DEV and create a topic branch from it | `git switch dev && git pull --ff-only && git switch -c feature/example` |
-| 2. Implement | Edit the topic branch | Read AGENTS.md; modify only relevant files; add tests |
-| 3. Test | Inspect candidate CI when available | `python -m ci --scope ci --prepare` or the appropriate scope |
-| 4. Open PR | Pull requests → New pull request; base DEV, compare topic | `gh pr create --base dev --head feature/example --title "Describe change" --body "Purpose, changes and tests"` |
-| 5. Verify | PR Checks → Build and test; inspect run logs and evidence artifact | `gh pr checks PR_NUMBER`; inspect actual run and artifact |
-| 6. Merge | Select **Squash and merge** | `python -m ci merge PR_NUMBER --repo OWNER/REPO` |
-| 7. Confirm | Actions → successful DEV push build | Confirm the integrated SHA and its successful push run |
-| 8. Cleanup | Delete merged topic branch if unchanged and no open PR uses it | `python -m ci cleanup --repo OWNER/REPO`; then `--apply` |
+Tests live with their product. CI tests are grouped by responsibility. Behave scenarios in ci/features/build.feature exercise the planner and executor. Read the actual test docstrings and assertions for inputs and expected results.
 
-For a connector-based agent, use the native repository operations to read DEV, create the topic branch, commit changes, create the PR, inspect its exact head and check results, and squash-merge with an expected-head guard. Do not claim that a local shell command ran if the connector performed the equivalent operation. If a capability is unavailable, state that rather than bypassing safeguards.
+Use the full build before promotion. It builds both wheels, runs the test suites and checks the MkDocs site in strict mode. Local Git tests and mocked GitHub calls do not prove that hosted publication works. Record the exact revision, run IDs and results in the PR review.
 
-### Promotion: DEV to MAIN
+## Make a pull request
 
-1. Confirm the latest DEV push build passed.
-2. Open a PR with base MAIN and compare DEV; do not make a separate promotion topic branch.
-3. Check the full candidate build, including artifact staging, and record its run.
-4. Choose **Create a merge commit** in GitHub or use the same local merge command. Never squash DEV into MAIN.
-5. Check the permanent MAIN push build and record its exact commit. Release is a separate operation; see [release procedure](operations.md#release-preparation).
+1. Create a topic branch from the latest DEV. Read CLAUDE.md and the relevant requirements and source. Read architecture if the change crosses module boundaries.
+2. Make the smallest change. Update affected requirements and tests if behavior changes. For a CR, use the existing template in the software-change skill.
+3. Run focused tests and open a PR to DEV. Check the actual candidate run and its results.
+4. Squash-merge only after the exact candidate has passed.
+5. Check the integrated DEV run at the resulting SHA. Cleanup is separate.
 
-```bash
-gh pr create --base main --head dev --title "Promote DEV to MAIN" --body "Verified DEV revision and evidence"
+To promote, open a DEV-to-MAIN PR. Check the successful integrated DEV run and the full promotion candidate, including reuse of its wheel output. Use a merge commit, not a squash merge. Then check the permanent MAIN run. Promotion is not a release.
+
+```sh
+gh pr create --base main --head dev --title "Promote DEV to MAIN"
 python -m ci merge PR_NUMBER --repo OWNER/REPO --dry-run
 python -m ci merge PR_NUMBER --repo OWNER/REPO
 ```
 
-### Agent operating contract
-
-Read AGENTS.md, the architecture and the applicable verification case first. Use the existing planner and native test tools. A behavior change requires a matching test and an update to its verification case. Preserve failed run evidence, fix the cause, and repeat only the necessary checks. Do not infer success from a queued run or a successful unrelated commit. Record the PR, head SHA, test counts and permanent branch run before reporting completion. Keep MAIN and DEV; never force-push them. Branch cleanup is a separate operation. A release must have a verified MAIN source and exact build provenance.
-
-The merge command is the preferred terminal route. Website merges and connector merges must follow the same policy; the command is not server-side enforcement. Do not add a separate merge bot.
-
-### Remote agent invocation
-
-An agent without shell access uses [remote commands](operations.md#remote-commands) by placing an owner-authored `/ci ...` comment. Read the resulting Actions run and command evidence. A build or post-merge verification request is asynchronous in GitHub; its command success does not prove that the separately dispatched CI run passed. Verify the exact target revision before reporting success.
-
-## Merge policy
-
-| Source | Target | Method |
-| --- | --- | --- |
-| Topic branch | DEV | Squash merge |
-| DEV (same repository) | MAIN | Merge commit |
-
-Use the same tested Python route policy in CI and the explicit merge command.
-From the repository root, with authenticated GitHub CLI:
-
-```bash
-python -m ci merge 1 --repo brainboxemb/exp.2026-019.cbpf-build --dry-run
-python -m ci merge 1 --repo brainboxemb/exp.2026-019.cbpf-build
-```
-
-The command selects the method, checks PR state and the named CI job, binds the API merge to the observed head SHA, and retains a decision/result log. Dry-run performs no write. It never uses admin bypass or deletes branches. Branch deletion is a separate [cleanup command](operations.md#branch-cleanup).
-
-This is a repository-local command, not server-side enforcement: other GitHub clients can bypass it without rulesets. The expected head guard does not lock the target branch. Native GitHub protections, if configured later, remain authoritative. There is no automatic promotion.
-
-For the exact steps in the GitHub website, terminal or agent connector, see [development workflow](operations.md#development-workflow). Promotion is not a release; see [release procedure](operations.md#release-preparation).
+The merge command checks the PR route, candidate result and exact head SHA. Dry-run makes no changes. The command cannot lock the target branch or replace GitHub branch protection. Never force-push MAIN or DEV.
 
 ## Remote commands
 
-### Purpose
+An owner can submit a single-line command in a GitHub issue or PR comment, or use Actions → CI commands → Run workflow (MAIN).
 
-A connector-based agent can create GitHub comments but cannot run Python on a runner or call workflow_dispatch directly. The commands workflow converts an explicit owner request into a call to existing Python functions. Developers can also use Actions → CI commands → Run workflow (MAIN).
-
-```mermaid
-flowchart TD
-    A[Owner comment or manual input] --> B[Trusted MAIN workflow]
-    B --> C[Identity and command validation]
-    C --> D[Existing Python adapter]
-    D --> E[JSON evidence and result comment]
-    D --> F[Read-only CI dispatch if required]
-```
-
-| Comment | Operation |
+| Command | What it does |
 | --- | --- |
-| `/ci cleanup preview` | Inspect eligible remote branches, no deletion |
-| `/ci cleanup apply` | Apply existing exact-head cleanup policy |
-| `/ci merge PR HEAD_SHA preview` | Check route, candidate status and exact head |
-| `/ci merge PR HEAD_SHA apply` | Merge with the required method, then request full CI |
-| `/ci build dev library` | Request library-only CI on current DEV |
-| `/ci build main docs` | Request documentation-only CI on current MAIN |
-| `/ci timing RUN ATTEMPT` | Collect completed hosted timing |
-| `/ci release prepare RUN ATTEMPT MAIN_SHA v0.1.0` | Download and verify retained MAIN output |
-| `/ci release draft RUN ATTEMPT MAIN_SHA v0.1.0` | Create draft for an existing verified tag, with provenance notes |
+| `/ci build dev library` | Build and test the library on DEV. |
+| `/ci build main docs` | Generate HTML on MAIN. |
+| `/ci build dev context` or `/ci build main context` | Generate and publish navigation without a software or HTML build. |
+| `/ci merge PR HEAD_SHA preview` | Check whether the exact PR head can be merged. |
+| `/ci merge PR HEAD_SHA apply` | Merge with the required method; after CR-048 cutover DEV does not dispatch CI. |
+| `/ci cleanup preview` | List branches that can be removed. |
+| `/ci cleanup apply` | Remove eligible branches using exact Git leases. |
+| `/ci timing RUN ATTEMPT` | Read completed hosted job and step timings. |
+| `/ci release prepare RUN ATTEMPT MAIN_SHA v0.1.0` | Verify and download retained MAIN output. |
+| `/ci release draft RUN ATTEMPT MAIN_SHA v0.1.0` | Create a draft release for an existing verified tag. |
 
-The command must be a single line. PR and run numbers are positive integers;
-SHAs are full 40-character hashes. No arbitrary shell, flags, paths, branch
-names, repository names or user-supplied scripts. The repository is taken
-from the actual GitHub event. Draft creation does not publish or create tags.
+The command job runs trusted MAIN code. The workflow and Python both verify the owner's numeric GitHub ID. Only the fixed command grammar is accepted; no arbitrary shell, paths, flags, repository or branch names. PR and run numbers must be positive integers, SHAs must contain 40 characters. External or edited comments, bots and reruns cannot execute commands.
 
-### Authentication and execution boundary
+A successful command reports a request or completed operation, not the result of a separately dispatched build. GitHub may suppress a new push workflow after a token-authenticated merge, so the merge command dispatches full CI with the resulting SHA. CI refuses to build if the branch moved. If dispatch fails after merge, request verification of the new SHA; do not merge again.
 
-This personal-repository experiment authorizes only the GitHub repository
-owner's numeric user ID. Both the workflow condition and Python check the
-native event; external comments, bot identities, edited comments and reruns
-cannot execute commands. No organization-wide access or extra secret is
-required. Trusted MAIN code executes with a repository-scoped token. Build
-requests dispatch the normal read-only CI workflow on DEV/MAIN; they never
-execute topic or DEV code in the privileged command job.
+Submit one command at a time: GitHub concurrency may replace a pending run. The issue/PR reply links to the Actions run, which retains command.json and operation evidence for 30 days.
 
-GitHub suppresses most secondary workflow triggers from GITHUB_TOKEN writes.
-After a remote merge the command explicitly dispatches full CI with the
-resulting commit SHA. CI checks the requested SHA before building; if the
-branch moved, it fails rather than testing another revision. Release accepts
-a full successful MAIN push or dispatch, and verifies the exact run evidence.
-A successful dispatch only means requested, not passed. If dispatch fails
-after a successful merge, the report records the merge SHA and error; request
-a fresh full build, do not repeat the merge.
+## Clean up branches
 
-### Results
+Preview first, then apply when the result is correct:
 
-The run retains command.json and operation evidence for 30 days. An issue/PR
-comment links to the run; it does not include arbitrary process output.
-Submit commands one at a time, because GitHub concurrency may replace a
-pending run. Do not rerun mutating command events; submit a new request.
-The workflow must first exist on MAIN before comment triggering works.
-
-The command grammar above is the implemented interface. A future root job request needs a reviewed contract; it is not interpreted as shell or as an existing remote command.
-
-## Branch cleanup
-
-### Purpose
-
-Remove completed topic branches without losing unmerged commits. Squash merges
-do not preserve the source commit as an ancestor of DEV; use GitHub PR merge
-evidence for the exact current branch head instead.
-
-| Situation | Decision |
-| --- | --- |
-| MAIN, DEV, default or protected branch | Keep |
-| Generated build, run and gh-pages branches | Keep; content has separate retention |
-| Branch used by an open PR as source or target | Keep |
-| No merged same-repository DEV PR for current head | Keep |
-| Current head matches a merged DEV PR | Eligible |
-
-The inventory includes all API pages. Preview is the default, with no mutation.
-Apply is a separate explicit command, using an exact Git push lease so a branch
-that moved after inspection cannot be deleted. Git authentication must already
-be configured (for example via `gh auth setup-git`). Native server protections
-remain authoritative. Do not run automatic cleanup on every build.
-
-```bash
-python -m ci cleanup --repo brainboxemb/exp.2026-019.cbpf-build
-python -m ci cleanup --repo brainboxemb/exp.2026-019.cbpf-build --apply
+```sh
+python -m ci cleanup --repo OWNER/REPO
+python -m ci cleanup --repo OWNER/REPO --apply
 ```
 
-The report and events under build/commands/ record each branch, SHA, PR, decision,
-actual deletion status and duration. An open PR created after the inventory
-is not locked by a Git lease; do not run cleanup concurrently with creating
-PRs for completed branches. The policy assumes DEV is not rewritten.
+A topic branch is eligible only when its current head matches a merged same-repository DEV PR and no open PR uses it. Keep MAIN, DEV, the default branch and protected branches. Generated refs have their own rules in [publication](architecture/publication.md). The explicit cleanup also removes verified run refs older than 30 days; it keeps recent, protected, active and ambiguous refs and the legacy run branch.
 
-Tests exercise mocked GitHub records and a local bare Git remote, including
-an attempted deletion of an advanced branch. There is no separate hosted job.
+The command reads all API pages. A Git lease prevents deletion of a changed head; it does not prevent creation of a new PR. Do not create PRs for branches while cleaning them. Configure Git authentication before applying (for example `gh auth setup-git`). Read the decisions and results under build/commands/. Do not run cleanup as part of every build.
 
-## Reusing build output
+## Reuse a build
 
-A build and a later distribution action are different operations. The
-distribution action should consume already built and tested wheel files,
-not start another build.
+Copy existing verified wheels rather than building them again:
 
-```mermaid
-flowchart LR
-    A[Full build and tests] --> B[Wheels + run.json + hashes]
-    B --> C[Check source revision, clean checkout and full success]
-    C --> D[Copy existing wheels and verify hashes]
-    D --> E[Staged output + stage.json]
-```
-
-The build recorder inventories actual wheels with SHA-256 and size.
-The explicit stage command takes a trusted run directory, checks the exact
-expected revision, clean initial source checkout, complete passing task
-results and wheel manifest. It stages one wheel per package and the original
-run report. An existing output directory is not overwritten. A failed
-verification leaves no staged directory.
-
-```bash
+```sh
 python -m ci stage --source build/runs/RUN_ID-ATTEMPT --revision COMMIT_SHA --output build/staged
 ```
 
-The same command works on extracted retained artifacts. It does not invoke
-pip, build or tests, and does not publish to PyPI or GitHub Releases. The
-promotion PR runs it as a small real-output smoke test. No test result is
-reused to waive required CI checks; the required permanent MAIN build still
-runs. Hashes detect accidental damage, not authenticity. Use only a trusted
-producer and isolated checkout; the initial cleanliness check is not a
-concurrent working-tree lock. This is the first local staging slice, not a
-distributed cache or release service.
+The command also accepts an extracted retained artifact. It checks the source SHA, clean initial checkout, full passing result and wheel hashes. It copies one wheel per package and the original report. It refuses to overwrite an existing destination; a failed check leaves no staged directory. Hashes detect damage, not authenticity. Use a trusted producer. Staging never waives the required permanent MAIN build.
 
-## Release preparation
+## Prepare a release
 
-### Purpose
+Use the successful full MAIN push or dispatch run for the exact version commit, not a feature PR artifact.
 
-A release makes an already verified product version available to users. It is not the same operation as a pull request, promotion or documentation build. Never start a new software build just to distribute a verified artifact.
-
-```mermaid
-flowchart TD
-    A[DEV verified] --> B[Promotion PR]
-    B --> C[MAIN merge commit]
-    C --> D[Permanent MAIN build]
-    D --> E[Retained wheels and evidence]
-    E --> F[Validate exact revision and hashes]
-    F --> G[Draft GitHub release]
-    G --> H[Review and publish]
-```
-
-### Intended release contract
-
-- Source: a successful full MAIN CI run (push or explicitly dispatched after a remote merge), not a feature PR artifact.
-- Identity: an explicit version tag tied to the exact MAIN commit. A tag must not be moved or reused for a different commit.
-- Inputs: both versioned wheels, successful full-build evidence, hashes and release notes.
-- Distribution: create a draft GitHub Release from the verified retained files; publish explicitly after checking the version, commit and assets.
-- Evidence: keep the producer run ID and attempt, commit SHA, artifact names, checksums and release URL.
-- Failure: refuse stale, partial, failed or mismatched evidence. Do not rebuild silently if the retained artifact is missing or expired.
-
-### Repository-local release command
-
-The command downloads the report and product groups from the named successful
-permanent MAIN CI run (or the legacy single artifact), using GitHub CLI, verifies its source run, attempt and revision, stages the existing
-wheels and checks that the tag matches the library wheel's actual version.
-It records the source and checksums in `release.json`. Preparation is local:
-no tag, release or GitHub mutation is created.
-
-```bash
+```sh
 python -m ci release --repo OWNER/REPO --run RUN_ID --attempt 1 \
   --revision MAIN_SHA --tag v0.1.0 --output build/release-v0.1.0
 ```
 
-For a draft, first create the version tag at the exact verified commit
-(GitHub or Git CLI). Never move an existing tag. With a reviewed notes file,
-use a new output directory and add `--draft --notes RELEASE_NOTES.md`.
-The command checks the existing tag's target, then uses native
-`gh release create --verify-tag --draft` with the two wheels and provenance
-reports. Publish the draft explicitly in GitHub Releases after review.
-The command does not create tags or publish releases.
+The command verifies the run, revision, wheel hashes and version tag, and records the source in release.json. It reads the report and product groups (or the older single artifact). Preparation is local; it does not create a tag or release.
 
-### Website alternative
+For a draft, first create the version tag at the exact verified commit. Never move or reuse a tag. Use a new output directory and add `--draft --notes RELEASE_NOTES.md`. The command creates a draft with the existing wheels and provenance reports. Review the version, commit, assets and notes before publishing it explicitly on GitHub.
 
-1. Select the successful full **push** or **workflow_dispatch** run for the exact MAIN revision in GitHub Actions.
-2. Download its build-report and build-products artifacts into the same empty directory (or its older build-evidence artifact) and extract them. Verify the run and attempt identity.
-3. Run `python -m ci stage --source EXTRACTED --revision MAIN_SHA --output build/release-stage`.
-4. Review the staged wheel versions, checksums and original run report.
-5. In GitHub Releases, use **Draft a new release**, choose the verified existing version tag, add notes and upload the verified wheel files and evidence.
-6. Review before publishing. Do not use the mutable current branch as an unverified substitute for the intended commit.
+The website alternative is to download the named successful MAIN run's report and products, extract them together and run stage as above. Create the draft from those verified files. If evidence is missing, expired, failed or mismatched, stop; do not silently rebuild.
 
-No public release is created during ordinary CI. The release command is
-tested using mocked GitHub reads/writes and actual local wheel staging.
+## Reports and timing
 
+After extracting run evidence:
+
+```sh
+python -m ci report --kind build --output RUN_DIR
+python -m ci report --kind command --output RUN_DIR
+python -m ci benchmark --repeat 3
+```
+
+Prepare tools before benchmarking. Compare one and two workers on the same clean revision and runner, alternate the order and retain all samples. Only calculate the median for a complete passing comparison. This measures warm execution, not runner queue time. Use /ci timing RUN ATTEMPT for actual hosted job and step durations. Normal PRs do not benchmark.
+
+## Publication and recovery
+
+For the branch and artifact layout, read [publication](architecture/publication.md). The publisher runs on trusted MAIN after native CI completes. A repository administrator enables Settings → Pages → Source: GitHub Actions. The publisher does not change this setting.
+
+If publication was missed or failed, use Actions → Publication → Run workflow (MAIN). Choose publish with the exact source run ID and attempt. To redeploy the existing website snapshot without downloading producer artifacts or building again, choose redeploy. Verify storage and Pages deployment separately.

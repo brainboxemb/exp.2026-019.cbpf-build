@@ -1,4 +1,13 @@
-"""Prepare compact history from one completed native CI attempt."""
+"""Prepare compact history from one completed native CI attempt.
+
+---
+kind: implementation
+component: run-history
+purpose: "Prepare compact history from one completed native CI attempt."
+context:
+  architecture: ci/docs/architecture/publication.md
+---
+"""
 
 import re
 from pathlib import Path

@@ -1,4 +1,14 @@
-"""Render recorded build and command evidence as Markdown for GitHub Actions."""
+"""Render recorded build and command evidence as Markdown for GitHub Actions.
+
+---
+kind: implementation
+component: summary
+purpose: "Render recorded build and command evidence as Markdown for GitHub Actions."
+context:
+  architecture: ci/docs/architecture/execution.md
+  requirements: ci/docs/requirements/summary.yml
+---
+"""
 
 import argparse
 import html
@@ -228,7 +238,7 @@ def report(output: Path, kind: str, *, job_status: str = "local",
 
 def report_cli(argv: list[str]) -> int:
     """Render existing evidence without running any build or external command."""
-    parser = argparse.ArgumentParser(description=__doc__, prog="python -m ci report")
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n---\n", 1)[0], prog="python -m ci report")
     parser.add_argument("--kind", choices=("build", "command"), default="build")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--job-status", default="local")

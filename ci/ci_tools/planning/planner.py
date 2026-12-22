@@ -1,4 +1,13 @@
-"""Pure task selection without external processes."""
+"""Pure task selection without external processes.
+
+---
+kind: implementation
+component: planner
+purpose: "Pure task selection without external processes."
+context:
+  architecture: ci/docs/architecture/execution.md
+---
+"""
 
 from ..model import BuildPlan, BuildRequest, Scope, Task
 from ..planning.policy import CI_TASKS, DOCS_TASKS, LIBRARY_TASKS, affected_tasks

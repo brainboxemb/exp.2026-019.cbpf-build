@@ -1,0 +1,9 @@
+component: hosted-publication
+requirements:
+  - id: hosted-publication-01
+    text: |-
+      For each completed CI attempt, create a separate branch named runs/<run-id>-<attempt>. The branch must contain one record.json file in a commit without parents. Do not fetch or change other run branches.
+    parent: sys-02
+    status: partial
+    cr: CR-042
+    note: "Local Git and publisher tests pass; live trusted MAIN publication pending."

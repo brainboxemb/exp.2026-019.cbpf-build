@@ -1,4 +1,14 @@
-"""Test branch cleanup policy and actual Git deletion against a local remote."""
+"""Test branch cleanup policy and actual Git deletion against a local remote.
+
+---
+kind: tests
+component: cleanup
+purpose: "Test branch cleanup policy and actual Git deletion against a local remote."
+context:
+  architecture: ci/docs/architecture/execution.md
+  requirements: ci/docs/requirements/cleanup.yml
+---
+"""
 
 import subprocess
 from unittest.mock import patch
@@ -34,6 +44,7 @@ def pull(name, sha="a", state="closed", merged=True, target="dev", repo=REPO):
     ("main", "a", False, [pull("main")], False),
     ("build", "a", False, [pull("build")], False),
     ("run", "a", False, [pull("run")], False),
+    ("runs/42-1", "a", False, [pull("runs/42-1")], False),
     ("gh-pages", "a", False, [pull("gh-pages")], False),
     ("doc/main", "a", False, [pull("doc/main")], False),
     ("doc/dev", "a", False, [pull("doc/dev")], False),
@@ -85,3 +96,34 @@ def test_git_lease_protects_advanced_branch(tmp_path):
     assert git(work, "ls-remote", str(remote), "refs/heads/topic").split()[0] == second
     delete_branch(str(remote), BranchDecision("topic", second, True, "merged", 2))
     assert git(work, "ls-remote", str(remote), "refs/heads/topic") == ""
+
+
+@pytest.mark.parametrize("old,protected,active,valid,eligible", [
+    (True, False, False, True, True),
+    (False, False, False, True, False),
+    (True, True, False, True, False),
+    (True, False, True, True, False),
+    (True, False, False, False, False),
+])
+def test_explicit_run_retention(old, protected, active, valid, eligible):
+    """cleanup-01: expire only verified old run snapshots using the observed ref SHA."""
+    import base64
+    import json
+    from datetime import datetime, timedelta, timezone
+    from ci.ci_tools.adapters.cleanup import inspect
+
+    name, sha = "runs/42-1", "a" * 40
+    record = {"schema_version": 1, "repository": REPO, "run_id": 42 if valid else 7,
+              "attempt": 1, "updated_at": (datetime.now(timezone.utc) -
+                                         timedelta(days=31 if old else 1)).isoformat()}
+    content = base64.b64encode(json.dumps(record).encode()).decode()
+    commit = {"sha": sha, "parents": [], "commit": {"message": f"Update {name} snapshot"}}
+    pulls = [pull(name, state="open", merged=False)] if active else []
+    with patch("ci.ci_tools.adapters.cleanup.pages",
+               side_effect=[[branch(name, sha, protected)], pulls]), \
+         patch("ci.ci_tools.adapters.cleanup.gh_json", side_effect=[
+             {"full_name": REPO, "default_branch": "main"}, commit,
+             {"encoding": "base64", "content": content}]):
+        (decision,) = inspect(REPO)
+    assert decision.eligible is eligible
+    assert decision.sha == sha

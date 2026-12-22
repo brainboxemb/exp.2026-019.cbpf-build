@@ -1,10 +1,18 @@
-"""Assemble bounded generated snapshot content, independently of transport."""
+"""Assemble bounded generated snapshot content, independently of transport.
+
+---
+kind: implementation
+component: snapshot-content
+purpose: "Assemble bounded generated snapshot content, independently of transport."
+context:
+  architecture: ci/docs/architecture/publication.md
+---
+"""
 
 import html
 import json
 import re
 import shutil
-from datetime import datetime, timedelta
 from pathlib import Path, PurePosixPath
 
 from .publication import _safe_file
@@ -165,28 +173,22 @@ def apply_build(root: Path, staged: Path, request: Publication) -> None:
     _write_json(destination / "manifest.json", {**manifest, "files": files})
 
 
-def apply_run(root: Path, record: dict, *, now: datetime, retention_days: int = 30) -> None:
-    """Upsert one compact attempt and prune old records by native timestamp.
+def apply_run_attempt(root: Path, record: dict) -> None:
+    """Write exactly one compact native attempt, refusing a different identity."""
+    from ..planning.storage import run_branch
 
-    Git history remains one commit; historical records are explicit files.
-    The trusted writer supplies the current UTC time and native run record.
-    """
-    if now.tzinfo is None or type(retention_days) is not int or retention_days < 1:
-        raise ValueError("Invalid retention policy")
-    cutoff = now - timedelta(days=retention_days)
-    runs = _directory(root, "runs")
-    runs.mkdir(exist_ok=True)
-    run, attempt = record["run_id"], record["attempt"]
-    if any(type(n) is not int or n < 1 for n in (run, attempt)):
-        raise ValueError("Invalid run identity")
-    for path in runs.iterdir():
-        if path.is_symlink() or not path.is_dir() or not re.fullmatch(r"[1-9][0-9]*-[1-9][0-9]*", path.name):
-            raise ValueError("Unexpected run snapshot entry")
-        existing = _read_json(path / "record.json")
-        if timestamp(existing["updated_at"]) < cutoff:
-            shutil.rmtree(path)
-    if timestamp(record["updated_at"]) >= cutoff:
-        _write_json(_directory(runs, f"{run}-{attempt}") / "record.json", record)
+    run_branch(record["run_id"], record["attempt"])
+    timestamp(record["updated_at"])
+    entries = [p for p in root.iterdir() if p.name != ".git"]
+    target = root / "record.json"
+    if entries:
+        if entries != [target]:
+            raise ValueError("Unexpected run attempt snapshot entries")
+        previous = _read_json(target)
+        identity = ("repository", "run_id", "attempt", "run_number", "head_sha", "conclusion")
+        if any(previous.get(key) != record.get(key) for key in identity):
+            raise ValueError("Run attempt snapshot identity mismatch")
+    _write_json(target, record)
 
 
 def apply_context(root: Path, source: Path, *, repository: str, branch: str,

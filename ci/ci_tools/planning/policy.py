@@ -1,4 +1,13 @@
-"""Small explicit project policy, not a generic build configuration language."""
+"""Small explicit project policy, not a generic build configuration language.
+
+---
+kind: implementation
+component: policy
+purpose: "Small explicit project policy, not a generic build configuration language."
+context:
+  architecture: ci/docs/architecture/execution.md
+---
+"""
 
 from ..model import Task
 
@@ -25,7 +34,7 @@ def affected_tasks(path: str) -> tuple[Task, ...]:
     """
     if path.startswith("ci/docs/") or path in ("ci/mkdocs.yml", "ci/requirements-docs.txt"):
         return DOCS_TASKS
-    if path in ("README.md", "ci/README.md") or path.startswith("docs/"):
+    if path.startswith("docs/") or path in ("README.md", "ci/README.md"):
         return ()
     if path.startswith("src/") or path == "pyproject.toml":
         return LIBRARY_TASKS + DOCS_TASKS

@@ -1,4 +1,13 @@
-"""Stage already built wheels from a trusted, successful build result."""
+"""Stage already built wheels from a trusted, successful build result.
+
+---
+kind: implementation
+component: stage
+purpose: "Stage already built wheels from a trusted, successful build result."
+context:
+  architecture: ci/docs/architecture/publication.md
+---
+"""
 
 import argparse
 import json
@@ -63,7 +72,7 @@ def stage(source: Path, destination: Path, revision: str) -> dict:
 
 def stage_cli(argv: list[str]) -> int:
     """Stage retained output for a named revision without running a rebuild."""
-    parser = argparse.ArgumentParser(description=__doc__, prog="python -m ci stage")
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n---\n", 1)[0], prog="python -m ci stage")
     parser.add_argument("--source", type=Path, required=True, help="Directory containing run.json")
     parser.add_argument("--output", type=Path, required=True, help="New staging directory")
     parser.add_argument("--revision", required=True, help="Exact expected source commit")

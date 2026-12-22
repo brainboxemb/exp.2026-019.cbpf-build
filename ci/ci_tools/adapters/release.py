@@ -1,4 +1,13 @@
-"""Prepare or draft a release from an exact successful MAIN build artifact."""
+"""Prepare or draft a release from an exact successful MAIN build artifact.
+
+---
+kind: implementation
+component: release
+purpose: "Prepare or draft a release from an exact successful MAIN build artifact."
+context:
+  architecture: ci/docs/architecture/publication.md
+---
+"""
 
 import argparse
 import json
@@ -125,7 +134,7 @@ def release(repository: str, run_id: int, attempt: int, revision: str,
 
 def release_cli(argv: list[str]) -> int:
     """Prepare a named version from retained MAIN evidence; draft only on request."""
-    parser = argparse.ArgumentParser(description=__doc__, prog="python -m ci release")
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n---\n", 1)[0], prog="python -m ci release")
     parser.add_argument("--repo", required=True)
     parser.add_argument("--run", type=int, required=True)
     parser.add_argument("--attempt", type=int, required=True)

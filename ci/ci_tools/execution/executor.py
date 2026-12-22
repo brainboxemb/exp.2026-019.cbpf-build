@@ -1,4 +1,14 @@
-"""Execute selected tasks with a real or mocked process runner."""
+"""Execute selected tasks with a real or mocked process runner.
+
+---
+kind: implementation
+component: executor
+purpose: "Execute selected tasks with a real or mocked process runner."
+context:
+  architecture: ci/docs/architecture/execution.md
+  requirements: ci/docs/requirements/executor.yml
+---
+"""
 
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict
@@ -32,6 +42,8 @@ def execute(plan: BuildPlan, runner: TaskRunner, recorder: RunRecorder,
     Failure blocks dependent tasks, not independent ones. Results retain plan
     order, while events record actual execution order. The small fixed graph
     needs no separate scheduler service.
+
+    Implements executor-01.
     """
     if workers < 1:
         raise ValueError("workers must be positive")

@@ -1,10 +1,22 @@
-"""Inspect GitHub branch/PR evidence and optionally delete with a Git lease."""
+"""Inspect GitHub branch/PR evidence and optionally delete with a Git lease.
+
+---
+kind: implementation
+component: cleanup
+purpose: "Inspect GitHub branch/PR evidence and optionally delete with a Git lease."
+context:
+  architecture: ci/docs/architecture/execution.md
+  requirements: ci/docs/requirements/cleanup.yml
+---
+"""
 
 import argparse
+import base64
 import json
 import re
 import subprocess
 from dataclasses import asdict
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from time import perf_counter
 from uuid import uuid4
@@ -12,6 +24,8 @@ from uuid import uuid4
 from .github import gh_json
 from ..planning.cleanup import BranchDecision, cleanup_plan
 from ..reporting.recorder import RunRecorder
+from ..planning.storage import is_run_branch, run_branch
+from ..planning.run_record import timestamp
 
 
 def pages(endpoint: str) -> list[dict]:
@@ -30,15 +44,49 @@ def pages(endpoint: str) -> list[dict]:
 
 
 def inspect(repository: str) -> tuple[BranchDecision, ...]:
-    """Read branch and PR snapshots from the explicitly requested repository."""
+    """Read branch and PR snapshots from the explicitly requested repository.
+
+    Implements cleanup-01.
+    """
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository):
         raise ValueError("Expected OWNER/REPO")
     base = f"repos/{repository}"
     metadata = gh_json("api", base)
     if metadata["full_name"] != repository:
         raise ValueError("Repository identity mismatch")
-    return cleanup_plan(repository, metadata["default_branch"], pages(base + "/branches"),
-                        pages(base + "/pulls?state=all"))
+    branches = pages(base + "/branches")
+    pulls = pages(base + "/pulls?state=all")
+    decisions = cleanup_plan(repository, metadata["default_branch"], branches, pulls)
+    protected = {b["name"] for b in branches if b["protected"]}
+    active = {ref["ref"] for p in pulls if p["state"] == "open"
+              for ref in (p["head"], p["base"])
+              if (ref.get("repo") or {}).get("full_name") == repository}
+    cutoff = datetime.now(timezone.utc) - timedelta(days=30)
+    return tuple(_run_retention(repository, d, cutoff)
+                 if is_run_branch(d.name) and d.name not in protected | active | {metadata["default_branch"]}
+                 else d for d in decisions)
+
+
+def _run_retention(repository: str, decision: BranchDecision, cutoff: datetime) -> BranchDecision:
+    # Read only this immutable observed revision; malformed or unavailable
+    # evidence must never authorize deletion.
+    try:
+        base = f"repos/{repository}"
+        commit = gh_json("api", f"{base}/commits/{decision.sha}")
+        if (commit["sha"] != decision.sha or commit["parents"] != []
+                or commit["commit"]["message"] != f"Update {decision.name} snapshot"):
+            return decision
+        payload = gh_json("api", f"{base}/contents/record.json?ref={decision.sha}")
+        if payload["encoding"] != "base64":
+            return decision
+        record = json.loads(base64.b64decode(payload["content"]))
+        if (record["schema_version"] == 1 and record["repository"] == repository
+                and run_branch(record["run_id"], record["attempt"]) == decision.name
+                and timestamp(record["updated_at"]) < cutoff):
+            return BranchDecision(decision.name, decision.sha, True, "expired native run snapshot")
+    except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError):
+        pass
+    return decision
 
 
 def delete_branch(remote: str, decision: BranchDecision) -> None:
@@ -54,7 +102,7 @@ def delete_branch(remote: str, decision: BranchDecision) -> None:
 
 def cleanup_cli(argv: list[str]) -> int:
     """Preview by default. Apply explicitly, with a fresh inventory and logs."""
-    parser = argparse.ArgumentParser(description=__doc__, prog="python -m ci cleanup")
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n---\n", 1)[0], prog="python -m ci cleanup")
     parser.add_argument("--repo", required=True, metavar="OWNER/REPO")
     parser.add_argument("--apply", action="store_true", help="Delete eligible remote branches.")
     args = parser.parse_args(argv)

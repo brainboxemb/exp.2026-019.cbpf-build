@@ -1,4 +1,13 @@
-"""Run authenticated requests using existing adapters on trusted MAIN code."""
+"""Run authenticated requests using existing adapters on trusted MAIN code.
+
+---
+kind: implementation
+component: dispatcher
+purpose: "Run authenticated requests using existing adapters on trusted MAIN code."
+context:
+  architecture: ci/docs/architecture.md
+---
+"""
 
 import json
 import os
@@ -25,6 +34,15 @@ def dispatch_build(repository: str, branch: str, scope: str, revision: str) -> d
     return {"branch": branch, "scope": scope, "revision": revision, "state": "requested"}
 
 
+def dispatch_job(repository: str, branch: str, revision: str, pr: int | None) -> dict:
+    """Request read-only native job execution at the exact reviewed revision."""
+    subprocess.run(["gh", "workflow", "run", "ci.yml", "--repo", repository,
+                    "--ref", branch, "-f", "target=job",
+                    "-f", f"expected_revision={revision}", "-f", f"pr={pr or ''}"],
+                   check=True, capture_output=True, text=True)
+    return {"branch": branch, "revision": revision, "pr": pr, "state": "requested"}
+
+
 def execute_request(repository: str, request: Request, recorder: RunRecorder) -> dict:
     """Use a fixed mapping to existing functions; never execute request text."""
     action, args = request.action, request.args
@@ -48,6 +66,22 @@ def execute_request(repository: str, request: Request, recorder: RunRecorder) ->
             result["branches"].append(item)
             recorder.event("branch_decision", **item)
         return result
+    if action == "job":
+        if args[0] == "pr":
+            number, revision = int(args[1]), args[2]
+            pr = gh_json("api", f"repos/{repository}/pulls/{number}")
+            if (pr["number"] != number or pr["state"] != "open"
+                    or pr["base"]["ref"] != "dev"
+                    or pr["base"]["repo"]["full_name"] != repository
+                    or pr["head"]["repo"]["full_name"] != repository
+                    or pr["head"]["sha"] != revision):
+                raise ValueError("Expected current same-repository DEV PR head")
+            return dispatch_job(repository, pr["head"]["ref"], revision, number)
+        revision = args[1]
+        current = gh_json("api", f"repos/{repository}/git/ref/heads/dev")["object"]["sha"]
+        if current != revision:
+            raise ValueError("DEV revision changed since request")
+        return dispatch_job(repository, "dev", revision, None)
     if action == "build":
         branch, scope = args
         revision = gh_json("api", f"repos/{repository}/git/ref/heads/{branch}")["object"]["sha"]
@@ -56,7 +90,7 @@ def execute_request(repository: str, request: Request, recorder: RunRecorder) ->
         number, expected, mode = args
         decision = merge_pr(repository, int(number), recorder, dry_run=mode == "preview",
                             expected_head=expected)
-        if mode == "apply":
+        if mode == "apply" and decision["target"] == "main":
             # GITHUB_TOKEN merges do not reliably create push-triggered runs.
             # Explicitly dispatch the normal CI workflow for the resulting SHA.
             try:

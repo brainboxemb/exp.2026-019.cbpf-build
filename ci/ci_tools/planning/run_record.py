@@ -1,4 +1,13 @@
-"""Compact, allowlisted run information for generated history and reports."""
+"""Compact, allowlisted run information for generated history and reports.
+
+---
+kind: implementation
+component: run-record
+purpose: "Compact, allowlisted run information for generated history and reports."
+context:
+  architecture: ci/docs/architecture/publication.md
+---
+"""
 
 import math
 from datetime import datetime

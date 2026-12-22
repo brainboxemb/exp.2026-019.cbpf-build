@@ -1,4 +1,14 @@
-"""Single local/hosted build entry point."""
+"""Single local/hosted build entry point.
+
+---
+kind: implementation
+component: cli
+purpose: "Single local/hosted build entry point."
+context:
+  architecture: ci/docs/architecture/execution.md
+  requirements: ci/docs/requirements/cli.yml
+---
+"""
 
 import argparse
 import logging
@@ -22,6 +32,9 @@ from .reporting.layout import output_directory
 def main() -> int:
     """Dispatch the repository-local build, setup and repository maintenance commands."""
     command = sys.argv[1:2]
+    if command == ["job"]:
+        from .adapters.job import job_cli
+        return job_cli(sys.argv[2:])
     if command == ["build"]:
         if len(sys.argv) < 3:
             print("Usage: python -m ci build TARGET [options]", file=sys.stderr)
@@ -78,8 +91,11 @@ def main() -> int:
 
 
 def build_main(argv: list[str]) -> int:
-    """Execute a selected build scope and retain its observed results."""
-    parser = argparse.ArgumentParser(description=__doc__)
+    """Execute a selected build scope and retain its observed results.
+
+    Implements cli-01.
+    """
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n---\n", 1)[0])
     selection_group = parser.add_mutually_exclusive_group()
     selection_group.add_argument("--scope", choices=[*Scope, "auto"], default=Scope.ALL)
     selection_group.add_argument("--target", help="Named target from ci/build.yml, or auto")
@@ -157,6 +173,12 @@ def build_main(argv: list[str]) -> int:
     else:
         result = execute(selected, SubprocessRunner(root, commands(output)), recorder,
                          workers=args.workers)
+    if metadata.get("target") == "context":
+        from .reporting.context import generate
+        from shutil import move
+        generated = generate(root)
+        move(generated["output"], output / "context")
+        recorder.event("context_generated", **generated)
     execution_s = perf_counter() - execution_start
     recorder.finish(request, selected, result, planning_s, execution_s,
                     perf_counter() - start, metadata, setup_s=setup_s)

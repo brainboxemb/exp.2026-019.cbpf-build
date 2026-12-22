@@ -1,4 +1,4 @@
-# Generate the engineering reference from the existing narrative and Python.
+# Render the authored CI documentation.
 # This config is local to ci/; the executor supplies the per-run site directory.
 site_name: EXP 019 — Repository-local CI
 repo_url: https://github.com/brainboxemb/exp.2026-019.cbpf-build
@@ -6,7 +6,7 @@ docs_dir: docs
 site_dir: ../build/documentation
 strict: true
 
-# Use the presentation and source-documentation tools verified in EXP 018.
+# The website renders authored pages; the navigation index reads source docstrings.
 theme:
   name: material
   features:
@@ -15,20 +15,6 @@ theme:
     - content.code.copy
 plugins:
   - search
-  - mkdocstrings:
-      handlers:
-        python:
-          paths: ['..', '../src']
-          options:
-            show_root_heading: true
-            show_root_full_path: false
-            show_source: false
-            members: true
-            show_submodules: false
-            filters: ['!^_']
-            merge_init_into_class: false
-            show_signature_annotations: true
-            docstring_style: google
 
 # Mermaid diagrams remain authored in Markdown, not in generated Python.
 markdown_extensions:
@@ -41,21 +27,20 @@ markdown_extensions:
 
 nav:
   - Overview: index.md
-  - Requirements: requirements.md
-  - Architecture: architecture.md
+  - Architecture:
+      - Overview: architecture.md
+      - Execution: architecture/execution.md
+      - Explicit jobs: architecture/job.md
+      - Publication: architecture/publication.md
   - Operations: operations.md
-  - Verification: verification.md
-  - Storage: storage.md
-  - Python reference:
-      - Build model and selection: reference/build.md
-      - Execution and native tools: reference/execution.md
-      - Evidence and reporting: reference/reporting.md
-      - Repository operations: reference/repository.md
-      - Publication and generated storage: reference/publication.md
-      - Example library: reference/library.md
-  - History:
-      - Measured results: history/results.md
-      - Earlier design: history/target-publication-design.md
-      - Context tree change request: history/context-tree-design.md
-      - Documentation snapshot change request: history/context-publication-design.md
-      - Engineering documentation change request: history/038-engineering-documentation.md
+  - Change requests:
+      - CR 034: changes/CR-034-context-tree.md
+      - CR 038: changes/CR-038-engineering-documentation.md
+      - CR 041: changes/CR-041-independent-context.md
+      - CR 042: changes/CR-042-storage-and-docs.md
+      - CR 043: changes/CR-043-claude-skills.md
+      - CR 044: changes/CR-044-documentation-spec.md
+      - CR 045: changes/CR-045-independent-ci-tests.md
+      - CR 047: changes/CR-047-use-case-context.md
+
+      - CR 048: changes/CR-048-woodpecker-jobs.md

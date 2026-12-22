@@ -1,0 +1,104 @@
+---
+kind: specification
+component: shared
+purpose: "Rules for writing and linking requirements, architecture, code, tests and change requests."
+---
+
+# Documentation specification
+
+This file defines how the project is documented. Skills point to its numbered sections. It is a reference, not required reading for every task.
+
+## 1. Principles
+- Use plain English. Say what happens, why it is needed and what the reader must do. Name the actual module, file or command; avoid abstract terms when a concrete one is available.
+- Each fact lives in one place. Everything else links to it or is derived from it.
+- A relation is declared in one direction only. The reverse is derived (section 8).
+- The module name is the key. The path tells you where a thing is. Apply the paths relative to the owning product: root for the example library and ci/ for the CI tool. CLAUDE.md binds the actual module and test paths. IDs are local to the owning product.
+- Status labels mark exceptions only. No label means built and conforming.
+- What is on the main branch is agreed. Drafts live in a change request or pull request. A replaced document is deleted; git keeps the history.
+
+## 2. Levels
+
+Use cases in `docs/use-cases/uc<nn>-<name>.yml` describe the results a user or another system wants from the software. They precede system requirements; they are not a list of development tasks. Each file has one functional group with a title and description. Aim for no more than about ten cases per group. Link group files from the product's documentation index. The `write-use-cases` skill defines the YAML format. The API in `docs/api.yml` lists command or Python interfaces, signatures, inputs and results as applicable. Keep behavior in requirements and source contracts; put usage examples in operations.
+
+| Level | Answers | File | Derived from |
+| --- | --- | --- | --- |
+| 0. Use cases | What does the actor want to accomplish? | `docs/use-cases/uc<nn>-<name>.yml` | the need |
+| 1. System requirements | What does the system do, seen from outside? | `docs/requirements/system.yml` | level 0 |
+| 2. Architecture | Which modules, how do they interact, which rules bind them? | `docs/architecture.md`, `docs/architecture/<topic>.md` | level 1 |
+| 3. Module requirements | What must this module do? | `docs/requirements/<module>.yml` | levels 1 and 2 |
+| 4. Module design | How is this module built inside? Only when needed. | `docs/design/<module>.md` | level 3 |
+| 5. Code and tests | Implementation and verification | `src/<pkg>/<module>.py`, `tests/unit/test_<module>.py`, `tests/integration/test_<topic>.py` | levels 1-4 |
+
+Black-box tests verify system requirements. Unit tests verify module requirements. In EXP-019 the existing responsibility-based tests and Behave scenarios remain in ci/tests/ and ci/features/; do not move executable modules or tests merely to match the reference layout.
+
+## 3. Paths and names
+- Use-case files: `docs/use-cases/uc<group>-<name>.yml`, e.g. `uc02-export.yml`. The numeric prefix defines ordering and stays fixed when the descriptive name changes.
+- The module name is the file stem in `src/<pkg>/`. Use it in `docs/requirements/<module>.yml`, `docs/design/<module>.md` and `tests/unit/test_<module>.py`.
+- A subject that crosses modules (error handling, data flow, configuration) goes in `docs/architecture/<topic>.md`, linked from `docs/architecture.md`.
+- Change requests: `docs/changes/CR-<nr>-<short-name>.md`. A CR records one change. It is not a level.
+- Every Markdown document in `docs/` starts with a YAML header, followed by its Markdown title. Use `kind` for the type of document, `component` for the part of the project it describes, and `purpose` for what the reader will find there. Keep the header short. Use the same header in change requests, with their existing workflow fields (`id`, `title`, `status`, and optional `requirements`). Do not repeat requirements, test lists or implementation status in the header.
+
+Example:
+
+```yaml
+---
+kind: architecture
+component: ci
+purpose: Which modules do the work and how they fit together.
+---
+```
+
+- Every authored Python file starts with a module docstring containing a short YAML header between `---` lines: `kind`, `component`, `purpose`. Use `implementation` for source, `tests` (or an existing more specific test kind) for test modules, and `test_support` for fixtures and steps. Keep the existing module description above the header. Add `context` links to the relevant architecture and existing requirements, using repository-relative paths. Only link documents that exist; do not invent requirements or coverage. When a module is used as a CLI help description, display only the descriptive text above the header.
+- File names: lowercase, hyphens, no spaces.
+
+Write requirements so a developer can tell what must happen and when. Use short sentences, name actual inputs and results, and state limits with numbers and units. List separate conditions when they are easier to read than a long sentence. Use technical terms only when they identify a real interface or rule. For example, say that a branch may be deleted only if its commit SHA has not changed since inspection, rather than describing an exact SHA lease.
+
+## 4. IDs
+- Use cases: `uc<group>-<nn>`, e.g. `uc02-03`. The group prefix matches the filename; locate the group with `ls docs/use-cases/uc02-*`. IDs are unique within the owning product.
+- System requirements: `sys-<nn>`. Module requirements: `<module>-<nn>`.
+- Number per file for requirements: the next free number in that file. For a new group use the next unused group number in the product; for a case use the next unused number within its group. Never reuse either number. No repository-wide counter.
+- Never reuse an ID. A removed requirement leaves a gap.
+
+## 5. Links
+- A system requirement derived from a use case names it in `parent: uc02-01`. If several use cases are its source, use a YAML list in `parent`. Existing system requirements without a defined use case may remain unlinked until their use cases are specified.
+- A module requirement names its source in `parent:`: a system requirement id, or `architecture` with a `note` naming the section of `docs/architecture.md`.
+- Code names the requirement it implements in its docstring: `Implements <id>.`
+- A test names the requirement it checks on the first docstring line: `<id>: <what must hold>.`
+- Derived, never written by hand: which modules cover which system requirement, requirements without code or test, ids in code or tests that do not exist, use cases without system requirements, and use cases without integration tests.
+
+## 6. Status labels
+Only for what is not done. No label means built and conforming.
+
+| Label | Meaning |
+| --- | --- |
+| `not-built` | Does not exist yet. Do not assume it does. |
+| `partial` | Exists in part. Say what in the note. |
+| `deviates` | Exists but differs from the document. Say how in the note. |
+
+- In YAML: field `status:`, with optional `cr:` and `note:`.
+- In Markdown: after the item, `[not-built]`, `[partial CR-021]` or `[deviates: reason]`.
+- The change that finishes an item removes its label in the same pull request.
+- Code that differs from a document without a `deviates` label: change neither. Report it in the change request and ask.
+
+## 7. Order of work
+- New project: top-down. Use cases, system requirements, architecture, module requirements, code and tests.
+- Change: start at the level where the behavior changes. Update the documents of every level it touches in the same pull request. Documents change before the code.
+- A CR is needed for a behavior change, a public API change or an architecture change. Not for a small correction without contract change.
+
+## 8. Derived overviews and checks
+The existing context generator should show: modules with their files, requirements per module, system requirements no module requirement points to, requirements without code or test, unknown ids in code, and all labels.
+
+The existing context generator loads use-case and requirement YAML files and rejects: invalid YAML, duplicate id, unknown field, unknown status, unknown parent.
+
+Use the existing `python -m ci context` or `git grep -n "<id>" -- ci src tests docs`. The existing context generator derives requirement records and relationships separately for each owning product; the documentation tests check the source contracts. Each generated use-case group record lists the cases, their derived system requirement IDs and explicitly declared test locations. Empty lists identify missing links; they do not prove that no indirect test coverage exists. No separate parser or manual reverse mapping.
+
+## 9. Split and merge
+- `docs/architecture.md` over about 100 lines: move a topic to `docs/architecture/<topic>.md`. Keep in `architecture.md` everything that binds other parts: module list, dependency rules, public API, invariants and links.
+- A module gets its own requirements file only when its system requirements are too coarse. In a small project levels 1 and 2 may be enough.
+- A module design exists only when the internals need explanation.
+
+## 10. Not kept, on purpose
+- No status file.
+- No description of the current state. The code is that.
+- No hand-written table of which module covers which requirement.
+- No status field in documents. Only a CR has a workflow status.

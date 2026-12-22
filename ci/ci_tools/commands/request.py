@@ -1,4 +1,13 @@
-"""Validate the small command vocabulary; never interpret shell text."""
+"""Validate the small command vocabulary; never interpret shell text.
+
+---
+kind: implementation
+component: request
+purpose: "Validate the small command vocabulary; never interpret shell text."
+context:
+  architecture: ci/docs/architecture.md
+---
+"""
 
 import re
 from dataclasses import dataclass
@@ -25,8 +34,15 @@ def parse(text: str) -> Request:
     elif action == "merge" and len(args) == 3 and positive(args[0]) and re.fullmatch(
             r"[0-9a-f]{40}", args[1]) and args[2] in ("preview", "apply"):
         pass
+    elif action == "job" and (
+        (len(args) == 3 and args[0] == "pr" and positive(args[1])
+         and re.fullmatch(r"[0-9a-f]{40}", args[2]))
+        or (len(args) == 2 and args[0] == "dev"
+            and re.fullmatch(r"[0-9a-f]{40}", args[1]))
+    ):
+        pass
     elif action == "build" and len(args) == 2 and args[0] in ("dev", "main") and args[1] in (
-            "all", "ci", "library", "docs"):
+            "all", "ci", "library", "docs", "context"):
         pass
     elif action == "timing" and len(args) == 2 and all(map(positive, args)):
         pass

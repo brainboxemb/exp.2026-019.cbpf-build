@@ -1,11 +1,20 @@
-"""Trusted hosted publication: consume evidence, update snapshots, never rebuild."""
+"""Trusted hosted publication: consume evidence, update snapshots, never rebuild.
+
+---
+kind: implementation
+component: hosted-publication
+purpose: "Trusted hosted publication: consume evidence, update snapshots, never rebuild."
+context:
+  architecture: ci/docs/architecture/publication.md
+  requirements: ci/docs/requirements/hosted-publication.yml
+---
+"""
 
 import argparse
 import json
 import os
 import re
 import subprocess
-from datetime import datetime, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import perf_counter
@@ -17,9 +26,10 @@ from .publication import stage_publication
 from .publication_source import verify_source
 from .run_history import build_record, read_run
 from .snapshot import export_pages, update_snapshot
-from .snapshot_content import apply_build, apply_context, apply_pages, apply_run
+from .snapshot_content import apply_build, apply_context, apply_pages, apply_run_attempt
 from ..planning.publication import Publication
 from ..planning.run_record import native_record
+from ..planning.storage import run_branch
 
 
 def select_publication(producer: dict, metadata: dict, *, explicit: bool) -> Publication | None:
@@ -54,6 +64,8 @@ def process_run(repository: str, run: int, attempt: int, output: Path, *,
                 explicit: bool = False) -> dict:
     """Store one native attempt and publish only its eligible recorded target.
 
+    Implements hosted-publication-01.
+
     A single report download supplies history and publication. Storage writes
     use the same parentless snapshot adapter. A final source check runs before
     each permanent or Pages push. Record partial successes for recovery.
@@ -80,8 +92,7 @@ def process_run(repository: str, run: int, attempt: int, output: Path, *,
                 report["artifacts"].append(transfer)
             build = build_record(source, producer, repository) if transfer else None
             record = native_record(producer, repository, build)
-            now = datetime.now(timezone.utc)
-            update("run", lambda root: apply_run(root, record, now=now))
+            update(run_branch(run, attempt), lambda root: apply_run_attempt(root, record))
             metadata = (json.loads((source / "run.json").read_text(encoding="utf-8"))["metadata"]
                         if build is not None else {})
             request = select_publication(producer, metadata, explicit=explicit)
@@ -176,7 +187,7 @@ def redeploy(repository: str, output: Path) -> dict:
 
 def hosted_cli(argv: list[str]) -> int:
     """Consume only trusted native event identities; no shell or build input."""
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n---\n", 1)[0])
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
     event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))

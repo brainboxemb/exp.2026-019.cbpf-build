@@ -1,15 +1,20 @@
-# Repository-local Python build tooling
+---
+kind: index
+component: ci
+purpose: "Where to find the CI tool requirements, architecture and commands."
+---
 
-EXP 019 builds two independent Python packages and exercises one native execution path, from selection through recorded results and optional publication. The root is a small example library; the tooling lives under `ci/`.
+# CI tool documentation
 
-| Read this | To understand |
-| --- | --- |
-| [Requirements](requirements.md) | Observable named-target contracts (first documented component) |
-| [Architecture](architecture.md) | Repository structure, configuration, objects, task dependencies and workflow boundaries |
-| [Operations](operations.md) | Commands, PR procedure, remote actions, cleanup and release |
-| [Verification](verification.md) | Test scenarios, expected results and how to run tests |
-| [Storage](storage.md) | Output layout, provenance, artifacts and generated snapshots |
-| [Python reference](reference/build.md) | Source-owned API and links to the functional reference |
-| [Experiment history](history/results.md) | Actual run results and earlier design, not current policy |
+This tool selects, runs and verifies Python builds. It also publishes their results.
 
-Start with the architecture before changing behavior. The root `build.yml` holds permanent build policy. The proposed root `job.yml` is intentionally not implemented yet.
+- Use cases by functional group:
+    - [UC01 — Standalone CI tool development](use-cases/uc01-standalone-development.yml): local source, unit and integration tests.
+    - [UC02 — CI tool in GitHub context](use-cases/uc02-github-context.yml): execute and test in GitHub Actions.
+    - [UC03 — Explicit repository operations](use-cases/uc03-manual-flows.yml): run a PR job, merge separately and run an integrated DEV job.
+- [System requirements](requirements/system.yml): what the tool must do. Module requirements are in the same directory.
+- [Architecture](architecture.md): which modules do the work and how they fit together.
+- [API](api.yml): command and Python interfaces.
+- [Operations](operations.md): exact commands for working with the tool, testing it and publishing output.
+
+The API file lists the main interfaces; source docstrings define individual functions. Tests own concrete test cases and expected results. Change requests explain individual changes; they are not current rules. The shared documentation specification is at repository root in `docs/documentation-spec.md`.

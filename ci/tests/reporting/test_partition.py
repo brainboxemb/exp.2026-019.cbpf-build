@@ -1,4 +1,13 @@
-"""Partition every file exactly once, including failed invocation evidence."""
+"""Partition every file exactly once, including failed invocation evidence.
+
+---
+kind: tests
+component: partition
+purpose: "Partition every file exactly once, including failed invocation evidence."
+context:
+  architecture: ci/docs/architecture/publication.md
+---
+"""
 
 from pathlib import Path
 
@@ -10,7 +19,7 @@ from ci.ci_tools.reporting.partition import partition
 def test_partition_disjoint_and_canonical(tmp_path):
     source, output = tmp_path / "source", tmp_path / "output"
     groups = {
-        "report": ["run.json", "manifest.json", "reports/summary.md"],
+        "report": ["run.json", "job.json", "manifest.json", "reports/summary.md"],
         "products": ["products/ci/a.whl", "products/library/b.whl"],
         "documentation": ["documentation/index.html", "documentation/assets/app.js"],
         "context": ["context/manifest.yml", "context/catalog.yml", "context/docs/README.md"],

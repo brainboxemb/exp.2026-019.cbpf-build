@@ -1,0 +1,17 @@
+component: planning-targets
+requirements:
+  - id: planning-targets-01
+    text: |-
+      Check build.yml before selecting tasks. Reject unknown or duplicate fields, invalid build policies, event defaults that name a nonexistent target, and invalid publication destinations.
+    parent: sys-01
+  - id: planning-targets-02
+    text: |-
+      For a named build target, select only the software and documentation tasks it requests. List each task once, in the defined task order.
+    parent: sys-01
+  - id: planning-targets-03
+    text: |-
+      For an affected build, select software tasks based on the changed files. When the documentation policy is changed, build HTML only if the CI documentation or its configuration changed, or if full verification is needed.
+    parent: sys-01
+  - id: planning-targets-04
+    text: Select exactly ci-unit and ci-bdd for the ci-test build policy.
+    parent: sys-11

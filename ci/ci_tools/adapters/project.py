@@ -1,4 +1,14 @@
-"""Real native commands for this repository's two Python packages."""
+"""Real native commands for this repository's two Python packages.
+
+---
+kind: implementation
+component: project
+purpose: "Real native commands for this repository's two Python packages."
+context:
+  architecture: ci/docs/architecture/execution.md
+  requirements: ci/docs/requirements/project.yml
+---
+"""
 
 import json
 import sys

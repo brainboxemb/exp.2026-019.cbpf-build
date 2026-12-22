@@ -1,4 +1,14 @@
-"""Generate scoped navigation from authored Python and Markdown without imports."""
+"""Generate scoped navigation from source and requirement YAML without imports.
+
+---
+kind: implementation
+component: context
+purpose: "Generate scoped navigation from source and requirement YAML without imports."
+context:
+  architecture: ci/docs/architecture/publication.md
+  requirements: ci/docs/requirements/context.yml
+---
+"""
 
 import argparse
 import ast
@@ -20,6 +30,11 @@ import yaml
 _PAGE_SIZE = 100
 _ID = r"[A-Za-z][A-Za-z0-9_-]*"
 _NEED = re.compile(r":need:" + chr(96) + "(" + _ID + ")" + chr(96))
+_REQ_ID = r"[a-z][a-z0-9-]*-[0-9]{2,}"
+_UC_ID = r"uc[0-9]{2,}-[0-9]{2,}"
+_UC_GROUP = r"(uc[0-9]{2,})-[a-z0-9]+(?:-[a-z0-9]+)*"
+_IMPLEMENTS = re.compile(r"^Implements (" + _REQ_ID + r")\.$", re.M)
+_TEST_ID = re.compile(r"^(" + _REQ_ID + r"): ")
 _LINK = re.compile(r"\[[^\]]+\]\(([^)\s]+)\)")
 _FENCE = re.compile(r"^\s*(" + chr(96) + r"{3,}|~{3,})(.*)$")
 _GENERATOR = "ci-context"
@@ -136,9 +151,21 @@ def _python(record, text):
     # constructors; never infer a contract from an arbitrary string constant.
     for node in ast.walk(tree):
         if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
-            for identity in _NEED.findall(ast.get_docstring(node) or ""):
+            doc = ast.get_docstring(node) or ""
+            for identity in sorted(set(_NEED.findall(doc) + _IMPLEMENTS.findall(doc))):
                 _contract(record, identity, "source_reference", getattr(node, "lineno", 1),
                           symbol=getattr(node, "name", ""))
+            match = _TEST_ID.match(doc)
+            if match and getattr(node, "name", "").startswith("test_"):
+                extra = {}
+                for call in ast.walk(node):
+                    if (isinstance(call, ast.Call) and isinstance(call.func, ast.Name)
+                            and call.func.id == "record_case" and call.args
+                            and isinstance(call.args[0], ast.Constant)
+                            and isinstance(call.args[0].value, str)):
+                        extra["case"] = call.args[0].value
+                        break
+                _contract(record, match.group(1), "declared_test", node.lineno, **extra)
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "record_case":
             if len(node.args) >= 2 and all(isinstance(arg, ast.Constant) and
                     isinstance(arg.value, str) for arg in node.args[:2]):
@@ -211,6 +238,119 @@ def _markdown(record, text, modules):
                     _contract(record, target[1].upper(), "satisfies", line_no, design=native_design)
 
 
+def _requirement_path(path):
+    parts = PurePosixPath(path).parts
+    return (len(parts) == 3 and parts[:2] == ("docs", "requirements")
+            or len(parts) == 4 and parts[:3] == ("ci", "docs", "requirements")) and path.endswith(".yml")
+
+
+def _use_case_path(path):
+    parts = PurePosixPath(path).parts
+    return (len(parts) == 3 and parts[:2] == ("docs", "use-cases")
+            or len(parts) == 4 and parts[:3] == ("ci", "docs", "use-cases")) and path.endswith(".yml")
+
+
+def _use_case_yaml(record, text, groups):
+    from ..planning.targets import UniqueLoader
+
+    source = record["source"]
+    match = re.fullmatch(_UC_GROUP, PurePosixPath(source).stem)
+    if not match:
+        raise ValueError("Invalid use-case group filename: " + source)
+    prefix = match.group(1)
+    group_key = ("ci/" if source.startswith("ci/") else "", prefix)
+    if group_key in groups:
+        raise ValueError("Duplicate use-case group: " + source)
+    groups.add(group_key)
+    data = yaml.load(text, Loader=UniqueLoader)
+    if not isinstance(data, dict) or set(data) != {"group", "description", "use_cases"}:
+        raise ValueError("Invalid use-case group fields: " + source)
+    def nonempty(value):
+        return isinstance(value, str) and bool(value.strip())
+
+    if not all(nonempty(data[key]) for key in ("group", "description")):
+        raise ValueError("Use-case group needs a title and description: " + source)
+    if not isinstance(data["use_cases"], list):
+        raise ValueError("Use cases must be a list: " + source)
+    record["summary"] = data["group"]
+    record["description"] = data["description"]
+    seen = set()
+    for row in data["use_cases"]:
+        if not isinstance(row, dict) or not {"id", "title", "actor", "steps"} <= row.keys() <= {
+                "id", "title", "actor", "steps", "alternatives", "status"}:
+            raise ValueError("Invalid use-case fields: " + source)
+        identity = row["id"]
+        if not isinstance(identity, str) or not re.fullmatch(prefix + r"-[0-9]{2,}", identity) or identity in seen:
+            raise ValueError("Invalid or duplicate use-case ID: " + source)
+        seen.add(identity)
+        if not all(nonempty(row[key]) for key in ("title", "actor")):
+            raise ValueError("Use case needs a title and actor: " + identity)
+        for key in ("steps", "alternatives"):
+            if key in row and (not isinstance(row[key], list) or not row[key]
+                               or not all(nonempty(value) for value in row[key])):
+                raise ValueError("Invalid use-case " + key + ": " + identity)
+        if "status" in row and row["status"] not in ("not-built", "partial", "deviates"):
+            raise ValueError("Unknown use-case status: " + identity)
+        _contract(record, identity, "definition", 1, kind="use_case",
+                  **{k: v for k, v in row.items() if k != "id"})
+
+
+def _contract_path(source, identity):
+    # The same system or module ID may exist in both independently owned products.
+    scope = "ci/" if source.startswith("ci/") and re.fullmatch(_REQ_ID, identity) else ""
+    return "contracts/" + scope + identity + ".yml"
+
+
+def _requirement_yaml(record, text):
+    # Reuse the existing safe, duplicate-key rejecting YAML loader.
+    from ..planning.targets import UniqueLoader
+
+    data = yaml.load(text, Loader=UniqueLoader)
+    stem = PurePosixPath(record["source"]).stem
+    system = stem == "system"
+    if not isinstance(data, dict) or set(data) != ({"requirements"} if system else {"component", "requirements"}):
+        raise ValueError("Invalid requirements file: " + record["source"])
+    if not system and data["component"] != stem:
+        raise ValueError("Requirement component must match file name")
+    rows = data["requirements"]
+    if not isinstance(rows, list) or not rows:
+        raise ValueError("Requirements must be a nonempty list")
+    record["summary"] = "System requirements" if system else f"Requirements for {stem}"
+    seen = set()
+    for row in rows:
+        if not isinstance(row, dict) or not {"id", "text"} <= row.keys() <= {
+                "id", "text", "parent", "status", "cr", "note"}:
+            raise ValueError("Invalid requirement fields")
+        identity = row["id"]
+        prefix = "sys" if system else stem
+        if not isinstance(identity, str) or not re.fullmatch(re.escape(prefix) + r"-[0-9]{2,}", identity) or identity in seen:
+            raise ValueError("Invalid or duplicate requirement ID")
+        seen.add(identity)
+        if not isinstance(row["text"], str) or not row["text"].strip():
+            raise ValueError("Requirement text must be nonempty")
+        if "status" in row and row["status"] not in ("not-built", "partial", "deviates"):
+            raise ValueError("Unknown requirement status")
+        if row.get("status") in ("partial", "deviates") and not row.get("note"):
+            raise ValueError("Requirement exception needs a note")
+        parent = row.get("parent")
+        if system:
+            parents = [] if "parent" not in row else parent if isinstance(parent, list) else [parent]
+            if "parent" in row and (not parents or not all(
+                    isinstance(value, str) and re.fullmatch(_UC_ID, value) for value in parents)
+                    or len(set(parents)) != len(parents)):
+                raise ValueError("Invalid system requirement parent")
+        else:
+            if not isinstance(parent, str) or not (parent == "architecture" or re.fullmatch(r"sys-[0-9]{2,}", parent)):
+                raise ValueError("Invalid module requirement parent")
+            if parent == "architecture" and not row.get("note"):
+                raise ValueError("Architecture parent needs a note")
+            parents = [] if parent == "architecture" else [parent]
+        _contract(record, identity, "definition", 1, kind="requirement",
+                  **{k: v for k, v in row.items() if k != "id"})
+        for value in parents:
+            _contract(record, value, "parent", 1, child=identity)
+
+
 def _module_names(path):
     parts = list(PurePosixPath(path).with_suffix("").parts)
     if parts[0] == "src":
@@ -229,7 +369,7 @@ def _entries(root):
                             for part in parts):
             continue
         source = root / path
-        if source.suffix not in (".py", ".md") or not source.is_file():
+        if (source.suffix not in (".py", ".md") and not _requirement_path(path) and not _use_case_path(path)) or not source.is_file():
             continue
         if source.resolve() != source.absolute():
             raise ValueError("Symlink in context input: " + path)
@@ -248,6 +388,7 @@ def _build_tree(root, destination, revision, state):
                 test_names[PurePosixPath(path).stem].append(path)
     records = {}
     contracts = defaultdict(list)
+    groups = set()
     for path in paths:
         raw = (root / path).read_bytes()
         text = raw.decode("utf-8")
@@ -260,19 +401,44 @@ def _build_tree(root, destination, revision, state):
             if not stem.startswith("test_") and stem not in ("__init__", "conftest"):
                 for candidate in test_names.get("test_" + stem, ()):
                     _relation(item, "test_candidate", candidate)
+        elif _use_case_path(path):
+            _use_case_yaml(item, text, groups)
+        elif path.endswith(".yml"):
+            _requirement_yaml(item, text)
         else:
             _markdown(item, text, modules)
-            item["document"] = "docs/" + path
-            copy = destination / item["document"]
-            copy.parent.mkdir(parents=True, exist_ok=True)
-            copy.write_bytes(raw)
         _metadata_links(item)
         if isinstance(item["metadata"].get("purpose"), str):
             item["summary"] = item["metadata"]["purpose"]
         for contract in item["contracts"]:
-            contracts[contract["id"]].append({"source": path, **contract})
-            contract["record"] = "contracts/" + contract["id"] + ".yml"
+            key = _contract_path(path, contract["id"])
+            contracts[key].append({"source": path, **contract})
+            contract["record"] = key
         records[path] = item
+    for key, references in contracts.items():
+        identity = references[0]["id"]
+        if re.fullmatch(_REQ_ID, identity):
+            definitions = [r for r in references if r["role"] == "definition"]
+            if len(definitions) != 1:
+                raise ValueError("Unknown or duplicate requirement: " + key)
+            if re.fullmatch(_UC_ID, identity):
+                if definitions[0]["kind"] != "use_case":
+                    raise ValueError("Use-case parent must refer to a use case: " + key)
+                if any(r["role"] == "parent" and not r["child"].startswith("sys-") for r in references):
+                    raise ValueError("Use-case children must be system requirements")
+            elif any(r["role"] == "parent" for r in references) and not identity.startswith("sys-"):
+                raise ValueError("Module requirement parent must be a system requirement")
+    for path, item in records.items():
+        if not _use_case_path(path):
+            continue
+        item["use_cases"] = []
+        for definition in item["contracts"]:
+            refs = contracts[definition["record"]]
+            requirements = sorted(r["child"] for r in refs if r["role"] == "parent")
+            tests = [{"source": r["source"], "line": r["line"]} for r in refs if r["role"] == "declared_test"]
+            item["use_cases"].append({
+                "id": definition["id"], "title": definition["title"], "record": definition["record"],
+                "system_requirements": requirements, "declared_tests": tests})
     for path, item in records.items():
         for link in item["links"]:
             if link["target"] in records:
@@ -289,6 +455,8 @@ def _build_tree(root, destination, revision, state):
         directories[parent][posixpath.basename(path)] = {
             "name": posixpath.basename(path), "record": _record(path),
             "summary": item["summary"], "source": path}
+        if path.endswith(".md") and item.get("description"):
+            directories[parent][posixpath.basename(path)]["description"] = item["description"]
         while parent:
             upper = posixpath.dirname(parent)
             directories[upper][posixpath.basename(parent)] = {
@@ -317,28 +485,31 @@ def _build_tree(root, destination, revision, state):
                 _write(destination, page, {"directory": directory, "entries": chunk})
                 pages.append({"first": chunk[0]["name"], "last": chunk[-1]["name"], "path": page})
             _write(destination, catalog, {"directory": directory, "pages": pages})
-    for identity, references in sorted(contracts.items()):
-        _write(destination, "contracts/" + identity + ".yml",
-               {"id": identity, "references": references})
+    for key, references in sorted(contracts.items()):
+        _write(destination, key, {"id": references[0]["id"], "references": references})
     (destination / "README.md").write_text(
         "# Repository navigation\n\n"
         "This generated branch is an index, not a replacement for source documentation.\n\n"
         "Start with [catalog.yml](catalog.yml): choose an entry by its authored description "
         "or listed contents. Each catalog links to narrower catalogs and source records. "
         "Python records contain authored docstrings and signatures; Markdown records contain "
-        "an introduction and links. Read the original source for implementation details "
-        "or complete documentation. Contract records connect requirements, design, code and tests.\n\n"
+        "an introduction and links; use-case and requirement records are scoped to their owning product. Read the original source for implementation details "
+        "or complete documentation. Contract records connect use cases, requirements, design, code and tests. Group records show each case with its derived system requirements and explicitly declared tests; empty lists expose missing links.\n\n"
         "Use [manifest.yml](manifest.yml) to locate the exact source revision. "
-        "The docs directory contains unchanged Markdown copies for convenience.\n", encoding="utf-8")
+        "All source paths refer to original files at that revision.\n", encoding="utf-8")
     _write(destination, "manifest.yml", {"schema_version": 1, "generator": _GENERATOR,
            "source_revision": revision, "source_state": state, "entry": "catalog.yml",
-           "source_records": "tree/<source-path>.yml", "contract_records": "contracts/<ID>.yml",
+           "source_records": "tree/<source-path>.yml", "contract_records": "contracts/<ID>.yml or contracts/ci/<ID>.yml",
            "source_files": len(records), "contract_ids": len(contracts)})
     return len(records)
 
 
 def generate(root: Path) -> dict:
-    """Replace only generated context output after a complete source scan."""
+    """Replace only generated context output after a complete source scan.
+
+    Implements context-01.
+    Implements context-02.
+    """
     root = root.resolve()
     if Path(_git(root, "rev-parse", "--show-toplevel").decode().strip()).resolve() != root:
         raise ValueError("--root must be the Git working tree root")
@@ -368,7 +539,7 @@ def generate(root: Path) -> dict:
 
 def context_cli(argv: list[str]) -> int:
     """Generate the local navigation tree and print only compact measurements."""
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n---\n", 1)[0])
     parser.add_argument("--root", type=Path, default=Path.cwd())
     args = parser.parse_args(argv)
     print(json.dumps(generate(args.root), indent=2))

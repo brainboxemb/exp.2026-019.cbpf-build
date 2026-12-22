@@ -1,0 +1,101 @@
+# CI tool interfaces. Python source defines the actual signatures and contracts.
+package: ci-tools
+import: ci_tools
+checkout_import: ci.ci_tools
+
+cli:
+  entry_points:
+    - python -m ci
+    - ci-tools
+  commands:
+    - name: job
+      description: Execute the committed job.yml with native Woodpecker workflows.
+    - name: build
+      arguments: TARGET
+      description: Select and run a named build target from build.yml.
+      targets:
+        - name: ci-test
+          result: CI pytest and Behave results without wheels or HTML.
+          status: partial
+          cr: CR-045
+          note: Exact hosted dispatch verification pending.
+    - name: context
+      description: Generate the source navigation index.
+    - name: report
+      description: Render retained build or command evidence.
+    - name: timing
+      description: Read native run and job timing.
+    - name: benchmark
+      description: Compare sequential and parallel builds.
+    - name: stage
+      description: Copy verified build output.
+    - name: release
+      description: Prepare a release or create an explicit draft.
+    - name: merge
+      description: Check or merge a pull request.
+    - name: cleanup
+      description: Preview or remove eligible branches.
+  remote:
+    entry_point: /ci
+    description: Owner-authorized GitHub commands.
+  usage: operations.md
+
+python:
+  # No stable third-party Python compatibility contract has been declared.
+  - module: model
+    name: BuildRequest
+    signature: "BuildRequest(scope: Scope, changed_paths: tuple[str, ...] = ())"
+    description: Requested scope and changed repository paths.
+    source: ci/ci_tools/model.py
+  - module: model
+    name: BuildPlan
+    signature: "BuildPlan(tasks: tuple[Task, ...])"
+    description: Ordered selected tasks.
+    source: ci/ci_tools/model.py
+  - module: model
+    name: BuildResult
+    signature: "BuildResult(tasks: tuple[TaskResult, ...])"
+    description: Actual task results; passed is true when every selected task passed.
+    source: ci/ci_tools/model.py
+  - module: planning.planner
+    name: plan
+    signature: "plan(request: BuildRequest) -> BuildPlan"
+    description: Select tasks without running them.
+    source: ci/ci_tools/planning/planner.py
+  - module: planning.targets
+    name: load
+    signature: "load(text: str) -> Configuration"
+    description: Validate build.yml.
+    errors:
+      - ValueError
+    source: ci/ci_tools/planning/targets.py
+  - module: planning.targets
+    name: select
+    signature: "select(target: Target, comparison: BuildRequest) -> BuildPlan"
+    description: Select tasks for a named target.
+    source: ci/ci_tools/planning/targets.py
+  - module: execution.ports
+    name: TaskRunner.run
+    signature: "run(self, task: Task, log: Path) -> int"
+    description: Execute a task, retain its log and return the native exit code.
+    source: ci/ci_tools/execution/ports.py
+  - module: execution.executor
+    name: execute
+    signature: "execute(plan: BuildPlan, runner: TaskRunner, recorder: RunRecorder, *, workers: int = 1) -> BuildResult"
+    description: Execute selected tasks.
+    source: ci/ci_tools/execution/executor.py
+  - module: adapters.process
+    name: SubprocessRunner
+    signature: "SubprocessRunner(root: Path, commands: Mapping[Task, Sequence[str]])"
+    description: Run native argument vectors in a checkout.
+    source: ci/ci_tools/adapters/process.py
+  - module: reporting.recorder
+    name: RunRecorder
+    signature: "RunRecorder(output: Path) -> None"
+    description: Create a fresh run directory and record events.
+    source: ci/ci_tools/reporting/recorder.py
+  - module: reporting.context
+    name: generate
+    signature: "generate(root: Path) -> dict"
+    description: Generate the navigation index without importing source.
+    source: ci/ci_tools/reporting/context.py

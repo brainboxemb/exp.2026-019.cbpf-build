@@ -6,10 +6,10 @@ component: build-selection
 purpose: Detect invalid configuration, incorrect task selection and unsafe PR fallback.
 subject: ci/ci_tools/planning/targets.py
 context:
-  requirements: ci/docs/requirements.md
+  requirements: ci/docs/requirements/planning-targets.yml
   resolution: ci/ci_tools/adapters/targets.py
-  design: ci/docs/architecture.md#des_target_selection
-  verification: ci/docs/verification.md#test-specification
+  design: ci/docs/architecture/execution.md#task-selection
+  verification: ci/docs/operations.md#test-a-change
 ---
 """
 
@@ -36,8 +36,8 @@ CONFIG = Path(__file__).resolve().parents[3].joinpath("build.yml").read_text()
     ("publish: none", "publish: !!python/object:builtins.object {}"),
 ])
 def test_invalid_config(old, new, record_case):
-    """Reject malformed or policy-weakening target definitions before selection."""
-    record_case("CASE_TARGET_INVALID_CONFIG", "REQ_TARGET_CONFIGURATION")
+    """planning-targets-01: Reject malformed or policy-weakening target definitions before selection."""
+    record_case("CASE_TARGET_INVALID_CONFIG")
     with pytest.raises(ValueError):
         load(CONFIG.replace(old, new, 1))
 
@@ -50,10 +50,12 @@ def test_invalid_config(old, new, record_case):
     ("pr-full", "README.md", tuple(Task)),
     ("pr-docs", "src/demo_library/example.py", DOCS_TASKS),
     ("library", "ci/docs/index.md", LIBRARY_TASKS),
+    ("context", "ci/docs/index.md", ()),
+    ("context", "src/demo_library/example.py", ()),
 ])
 def test_targets(name, path, expected, record_case):
-    """Select the exact independent task set, without adding unrelated work."""
-    record_case("CASE_TARGET_TASK_SET", "REQ_TARGET_SELECTION")
+    """planning-targets-02: Select the exact independent task set, without adding unrelated work."""
+    record_case("CASE_TARGET_TASK_SET")
     assert select(load(CONFIG).targets[name], BuildRequest(Scope.CHANGED, (path,))).tasks == expected
 
 
@@ -63,8 +65,8 @@ def git(root, *args):
 
 @pytest.mark.parametrize("change_config", [False, True])
 def test_real_shallow_candidate_uses_base_config(tmp_path, change_config, record_case):
-    """Distinguish trusted unchanged base policy from changed or invalid comparisons."""
-    record_case("CASE_TARGET_BASE_POLICY", "REQ_TARGET_RESOLUTION")
+    """adapters-targets-01: Distinguish trusted unchanged base policy from changed or invalid comparisons."""
+    record_case("CASE_TARGET_BASE_POLICY")
     origin = tmp_path / "origin"
     origin.mkdir()
     git(origin, "init", "-b", "dev")
@@ -100,11 +102,49 @@ def test_real_shallow_candidate_uses_base_config(tmp_path, change_config, record
 
 
 def test_integrated_default(tmp_path, record_case):
-    """Select complete verification and planned publication for an integrated DEV push."""
-    record_case("CASE_TARGET_DEV_DEFAULT", "REQ_TARGET_RESOLUTION")
+    """adapters-targets-02: Select complete verification and planned publication for an integrated DEV push."""
+    record_case("CASE_TARGET_DEV_DEFAULT")
     (tmp_path / "build.yml").write_text(CONFIG)
     _, selected, evidence = resolve(tmp_path, "revision", {"GITHUB_EVENT_NAME": "push",
                                   "GITHUB_REF_NAME": "dev"}, "auto")
     assert selected.tasks == tuple(Task)
     assert evidence["target"] == "dev"
     assert evidence["publication_state"] == "planned only"
+
+
+def test_consumer_docs_do_not_build_ci_site():
+    """planning-targets-03: root consumer docs do not trigger CI HTML generation."""
+    target = load(CONFIG).targets["pr"]
+    assert select(target, BuildRequest(Scope.CHANGED, ("docs/index.md",))).tasks == ()
+    assert select(target, BuildRequest(Scope.CHANGED, ("ci/docs/index.md",))).tasks == DOCS_TASKS
+
+
+def test_ci_test_selects_only_source_suites():
+    """planning-targets-04: Test-only work never selects packaging, consumer work or HTML."""
+    target = load(CONFIG).targets["ci-test"]
+    assert select(target, BuildRequest(Scope.ALL)).tasks == (Task.CI_UNIT, Task.CI_BDD)
+
+
+@pytest.mark.parametrize("old,new", [
+    ("    build: ci-test\n    documentation: none", "    build: ci-test\n    documentation: full"),
+    ("    build: ci-test\n    documentation: none\n    publish: none",
+     "    build: ci-test\n    documentation: none\n    publish: report\n    environment: test"),
+    ("pull_request_dev: pr", "pull_request_dev: ci-test"),
+    ("push_dev: dev", "push_dev: ci-test"),
+])
+def test_ci_test_cannot_publish_or_replace_required_defaults(old, new):
+    """planning-targets-01: Reject test-only targets that publish or weaken required checks."""
+    with pytest.raises(ValueError):
+        load(CONFIG.replace(old, new, 1))
+
+
+def test_ci_test_resolves_without_publication(tmp_path):
+    """adapters-targets-03: Explicit hosted test-only selection records no publication intent."""
+    (tmp_path / "build.yml").write_text(CONFIG)
+    env = {"GITHUB_ACTIONS": "true", "GITHUB_EVENT_NAME": "workflow_dispatch",
+           "GITHUB_REF_NAME": "dev"}
+    _, selected, metadata = resolve(tmp_path, "revision", env, "ci-test")
+    assert selected.tasks == (Task.CI_UNIT, Task.CI_BDD)
+    assert metadata["publication_policy"] == "none"
+    assert metadata["publication_environment"] == ""
+    assert metadata["publication_state"] == "not requested"

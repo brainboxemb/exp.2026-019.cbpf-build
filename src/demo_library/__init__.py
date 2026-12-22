@@ -1,4 +1,13 @@
-"""Small consumer fixture, not the CBPF implementation."""
+"""Small consumer fixture, not the CBPF implementation.
+
+---
+kind: implementation
+component: demo-library
+purpose: "Small consumer fixture, not the CBPF implementation."
+context:
+  api: docs/api.yml
+---
+"""
 
 from math import isfinite
 

@@ -1,4 +1,13 @@
-"""Exercise the actual remote request boundary without GitHub writes."""
+"""Exercise the actual remote request boundary without GitHub writes.
+
+---
+kind: tests
+component: remote
+purpose: "Exercise the actual remote request boundary without GitHub writes."
+context:
+  architecture: ci/docs/architecture/execution.md
+---
+"""
 
 import json
 from unittest.mock import patch
@@ -22,7 +31,8 @@ def event(body, *, user_id=42, user_type="User", action="created"):
 
 @pytest.mark.parametrize("body", [
     "/ci cleanup preview", "/ci cleanup apply", "/ci build dev library",
-    "/ci build main docs", "/ci timing 42 1",
+    f"/ci job pr 1 {REV}", f"/ci job dev {REV}",
+    "/ci build main docs", "/ci build dev context", "/ci timing 42 1",
     f"/ci merge 1 {REV} preview", f"/ci merge 1 {REV} apply",
     f"/ci release prepare 42 1 {REV} v0.1.0",
     f"/ci release draft 42 1 {REV} v0.1.0",
@@ -34,7 +44,8 @@ def test_valid_commands(body):
 @pytest.mark.parametrize("body", [
     "/ci shell ls", "/ci cleanup apply; rm", "/ci build feature/x all",
     "/ci build main all --repo other/repo", "/ci timing -1 1",
-    "/ci cleanup preview\n/ci cleanup apply", "/ci merge 1 apply",
+    "/ci cleanup preview\n/ci cleanup apply",
+    "/ci job pr 1", f"/ci job pr 0 {REV}", f"/ci job main {REV}", "/ci merge 1 apply",
     "/ci release publish 42 1 " + REV + " v0.1.0",
     "/ci release prepare 42 1 " + REV + " ../../path",
 ])
@@ -68,14 +79,15 @@ def test_manual_request(tmp_path):
     assert execute.call_args.args[1] == parse("/ci cleanup preview")
 
 
-def test_build_dispatches_exact_revision(tmp_path):
+@pytest.mark.parametrize("scope", ["docs", "context"])
+def test_build_dispatches_exact_revision(tmp_path, scope):
     with patch("ci.ci_tools.commands.dispatcher.gh_json", return_value={"object": {"sha": REV}}), \
          patch("ci.ci_tools.commands.dispatcher.subprocess.run") as run:
-        result = execute_request(REPO, parse("/ci build dev docs"), RunRecorder(tmp_path / "run"))
+        result = execute_request(REPO, parse(f"/ci build dev {scope}"), RunRecorder(tmp_path / "run"))
     assert result["state"] == "requested"
     assert run.call_args.args[0] == [
         "gh", "workflow", "run", "ci.yml", "--repo", REPO, "--ref", "dev",
-        "-f", "scope=docs", "-f", "expected_revision=" + REV,
+        "-f", "scope=" + scope, "-f", "expected_revision=" + REV,
     ]
 
 
@@ -89,20 +101,21 @@ def test_merge_preview_does_not_dispatch(tmp_path):
     assert result["method"] == "squash"
 
 
-def test_merge_requests_full_verification(tmp_path):
+def test_dev_merge_does_not_dispatch(tmp_path):
     merged = "b" * 40
     with patch("ci.ci_tools.commands.dispatcher.merge_pr",
                return_value={"target": "dev", "merge_sha": merged}), \
          patch("ci.ci_tools.commands.dispatcher.dispatch_build", return_value={"state": "requested"}) as dispatch:
         result = execute_request(REPO, parse(f"/ci merge 1 {REV} apply"), RunRecorder(tmp_path / "run"))
-    dispatch.assert_called_once_with(REPO, "dev", "all", merged)
-    assert result["verification"]["state"] == "requested"
+    dispatch.assert_not_called()
+    assert result["merge_sha"] == merged
+    assert "verification" not in result
 
 
 def test_merge_dispatch_failure_retains_merge_sha(tmp_path):
     from subprocess import CalledProcessError
     with patch("ci.ci_tools.commands.dispatcher.merge_pr",
-               return_value={"target": "dev", "merge_sha": REV}), \
+               return_value={"target": "main", "merge_sha": REV}), \
          patch("ci.ci_tools.commands.dispatcher.dispatch_build", side_effect=CalledProcessError(1, "gh")):
         result = execute_request(REPO, parse(f"/ci merge 1 {REV} apply"), RunRecorder(tmp_path / "run"))
     assert result["merge_sha"] == REV
@@ -127,3 +140,35 @@ def test_release_prepare_never_creates_draft(tmp_path):
                                  RunRecorder(tmp_path / "run"))
     assert result["status"] == "prepared"
     assert release.call_args.kwargs["draft"] is False
+
+
+def test_pr_job_dispatches_only_requested_revision(tmp_path):
+    """sys-15: Resolve a same-repository PR and dispatch the exact requested head."""
+    pr = {"number": 1, "state": "open",
+          "head": {"ref": "feature/example", "sha": REV, "repo": {"full_name": REPO}},
+          "base": {"ref": "dev", "repo": {"full_name": REPO}}}
+    with patch("ci.ci_tools.commands.dispatcher.gh_json", return_value=pr), \
+         patch("ci.ci_tools.commands.dispatcher.subprocess.run") as run:
+        result = execute_request(REPO, parse(f"/ci job pr 1 {REV}"), RunRecorder(tmp_path / "run"))
+    assert result["state"] == "requested"
+    assert run.call_args.args[0] == [
+        "gh", "workflow", "run", "ci.yml", "--repo", REPO, "--ref", "feature/example",
+        "-f", "target=job", "-f", "expected_revision=" + REV, "-f", "pr=1",
+    ]
+
+
+def test_stale_dev_job_never_dispatches(tmp_path):
+    """sys-15: Refuse a changed integrated revision."""
+    with patch("ci.ci_tools.commands.dispatcher.gh_json", return_value={"object": {"sha": "b" * 40}}), \
+         patch("ci.ci_tools.commands.dispatcher.subprocess.run") as run:
+        with pytest.raises(ValueError, match="revision changed"):
+            execute_request(REPO, parse(f"/ci job dev {REV}"), RunRecorder(tmp_path / "run"))
+    run.assert_not_called()
+
+
+def test_dev_job_dispatches_exact_revision(tmp_path):
+    """sys-15: Request integrated DEV without an automatic full build."""
+    with patch("ci.ci_tools.commands.dispatcher.gh_json", return_value={"object": {"sha": REV}}), \
+         patch("ci.ci_tools.commands.dispatcher.dispatch_job") as dispatch:
+        execute_request(REPO, parse(f"/ci job dev {REV}"), RunRecorder(tmp_path / "run"))
+    dispatch.assert_called_once_with(REPO, "dev", REV, None)

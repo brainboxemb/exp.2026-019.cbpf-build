@@ -1,4 +1,13 @@
-"""Explicit PR merge using the shared route policy and authenticated gh CLI."""
+"""Explicit PR merge using the shared route policy and authenticated gh CLI.
+
+---
+kind: implementation
+component: github
+purpose: "Explicit PR merge using the shared route policy and authenticated gh CLI."
+context:
+  architecture: ci/docs/architecture/execution.md
+---
+"""
 
 import argparse
 import json
@@ -20,7 +29,7 @@ def gh_json(*args: str) -> dict:
 
 def merge_pr(repository: str, number: int, recorder: RunRecorder, *, dry_run: bool,
              expected_head: str | None = None) -> dict:
-    """Inspect one PR; reject unverified work and bind the merge to its head."""
+    """Inspect one PR and bind the merge to its head; retain MAIN verification."""
     pr = gh_json("pr", "view", str(number), "--repo", repository, "--json",
                  "number,headRefName,baseRefName,headRefOid,isCrossRepository,state,isDraft,mergeable,statusCheckRollup")
     method = merge_method(pr["headRefName"], pr["baseRefName"],
@@ -31,7 +40,8 @@ def merge_pr(repository: str, number: int, recorder: RunRecorder, *, dry_run: bo
         raise ValueError("PR head changed since request")
     checks = [c for c in pr["statusCheckRollup"] if c.get("name") == "Build and test"
               and c.get("workflowName") == "CI"]
-    if not checks or any(c.get("status") != "COMPLETED" or c.get("conclusion") != "SUCCESS" for c in checks):
+    if pr["baseRefName"] == "main" and (not checks or any(
+            c.get("status") != "COMPLETED" or c.get("conclusion") != "SUCCESS" for c in checks)):
         raise ValueError("CI / Build and test must be successful.")
     decision = {"number": number, "method": method, "head_sha": pr["headRefOid"], "target": pr["baseRefName"]}
     recorder.event("merge_planned", **decision)
@@ -46,7 +56,7 @@ def merge_pr(repository: str, number: int, recorder: RunRecorder, *, dry_run: bo
 
 def merge_cli(argv: list[str]) -> int:
     """Merge a named PR only when explicitly requested; retain local evidence."""
-    parser = argparse.ArgumentParser(description=__doc__, prog="python -m ci merge")
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n---\n", 1)[0], prog="python -m ci merge")
     parser.add_argument("number", type=int)
     parser.add_argument("--repo", required=True, metavar="OWNER/REPO")
     parser.add_argument("--dry-run", action="store_true")

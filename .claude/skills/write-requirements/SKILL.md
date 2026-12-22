@@ -1,0 +1,42 @@
+---
+name: write-requirements
+description: Add, change or remove a system requirement or module requirement in docs/requirements/*.yml. Use when asked to specify behavior, add a requirement, or link a requirement to its parent. Do not use for architecture or module design (use write-architecture).
+---
+
+# Write requirements
+
+Levels, paths, ids, links and status labels: `docs/documentation-spec.md` sections 2, 3, 4, 5 and 6.
+
+## 1. Which file?
+1. Behavior seen from outside the system: `docs/requirements/system.yml`.
+2. Behavior of one module, derived from a system requirement or an architecture rule: `docs/requirements/<module>.yml`. Create the file only when the module has none and its system requirements are too coarse.
+3. Search first: `grep -rn "<topic>" docs/requirements/`. If a requirement on the topic exists, change it. Do not add a duplicate.
+
+## 2. Format
+```yaml
+# docs/requirements/<module>.yml
+component: <module>          # leave out in system.yml
+requirements:
+  - id: <module>-<nn>
+    text: <one testable sentence>
+    parent: <sys-nn>         # module requirements only; or "architecture" plus a note
+    status: not-built        # only when not built (spec section 6)
+    cr: CR-<nr>              # optional
+    note: <optional>
+```
+Only these fields. `id` and `text` are required. `parent` is required in module files.
+
+## 3. Write the text
+- One sentence, one obligation, testable: "<Subject> <does or returns> <result> when <condition>."
+- No implementation details. How it is built belongs in the design.
+- Put the text in quotes if it contains a colon followed by a space.
+
+## 4. Add, change, remove
+- Add: use the next free number in that file (spec section 4). A requirement that is not built yet gets `status: not-built`.
+- Change behavior: change the text, and in the same change the tests whose docstring names the id.
+- Remove: delete the entry. Never reuse the id. Remove `Implements <id>.` lines and tests that name it, or point them to another requirement.
+
+## 5. Check
+1. The file loads: `python -c "import sys, yaml; yaml.safe_load(open(sys.argv[1]))" docs/requirements/<file>.yml`.
+2. The id is unique: `grep -rn "<id>" src tests docs`. Code and tests name it, unless it is `not-built`.
+3. Every module requirement has a `parent` that exists in `system.yml`, or is `architecture` with a note.

@@ -1,4 +1,13 @@
-"""Drive the real planner/executor with a small process stub."""
+"""Drive the real planner/executor with a small process stub.
+
+---
+kind: test_support
+component: build-steps
+purpose: "Drive the real planner/executor with a small process stub."
+context:
+  architecture: ci/docs/architecture/execution.md
+---
+"""
 
 from pathlib import Path
 from tempfile import TemporaryDirectory

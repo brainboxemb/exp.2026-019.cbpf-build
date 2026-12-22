@@ -1,4 +1,14 @@
-"""Render actual evidence fixtures without invoking GitHub or build tools."""
+"""Render actual evidence fixtures without invoking GitHub or build tools.
+
+---
+kind: tests
+component: summary
+purpose: "Render actual evidence fixtures without invoking GitHub or build tools."
+context:
+  architecture: ci/docs/architecture/execution.md
+  requirements: ci/docs/requirements/summary.yml
+---
+"""
 
 import json
 

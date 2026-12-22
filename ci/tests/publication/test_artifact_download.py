@@ -1,4 +1,13 @@
-"""Check selective download and archive extraction without remote writes."""
+"""Check selective download and archive extraction without remote writes.
+
+---
+kind: tests
+component: artifact-download
+purpose: "Check selective download and archive extraction without remote writes."
+context:
+  architecture: ci/docs/architecture/publication.md
+---
+"""
 
 import stat
 from zipfile import ZipFile, ZipInfo

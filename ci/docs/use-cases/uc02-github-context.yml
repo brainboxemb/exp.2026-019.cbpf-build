@@ -1,0 +1,29 @@
+group: CI tool in GitHub context
+description: Run and verify the CI tool in real GitHub Actions, independently of manual end-to-end flows and consumer product publication.
+use_cases:
+  - id: uc02-01
+    title: Run the CI tool in GitHub Actions
+    actor: CI tool developer
+    steps:
+      - The developer requests execution of a committed source revision in GitHub Actions.
+      - GitHub checks out the requested revision and runs the tool from source.
+      - The developer receives the actual operation, revision and result without installing a CI wheel.
+  - id: uc02-02
+    title: Run selected or complete CI tool tests on GitHub Actions
+    actor: CI tool developer
+    steps:
+      - The developer specifies a source revision and the requested test selection, from one test or scenario to the complete CI tool suites.
+      - GitHub executes only the requested tests.
+      - The developer receives results for that revision without creating wheels, HTML or running consumer tests.
+    alternatives:
+      - "Test or workflow failure: return available diagnostics identifying the failure."
+      - "Revision changed: reject a run of a different revision as verification."
+    status: partial
+  - id: uc02-03
+    title: Inspect execution timing in GitHub context
+    actor: CI tool developer
+    steps:
+      - The developer identifies a GitHub Actions run and attempt.
+      - The system returns observed task, job and step durations and the source revision.
+    alternatives:
+      - "Incomplete run or missing timestamp: report unavailable timing rather than an invented duration."

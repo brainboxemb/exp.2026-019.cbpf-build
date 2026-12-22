@@ -1,4 +1,13 @@
-"""Partition build evidence into independent upload groups without duplication."""
+"""Partition build evidence into independent upload groups without duplication.
+
+---
+kind: implementation
+component: partition
+purpose: "Partition build evidence into independent upload groups without duplication."
+context:
+  architecture: ci/docs/architecture/publication.md
+---
+"""
 
 import argparse
 import shutil
@@ -24,7 +33,7 @@ def partition(source: Path, destination: Path) -> None:
         first = relative.parts[0]
         if first in ("documentation", "products", "context"):
             group = first
-        elif relative.as_posix() in ("manifest.json", "run.json") or first == "reports":
+        elif relative.as_posix() in ("manifest.json", "run.json", "job.json") or first == "reports":
             group = "report"
         else:
             group = "diagnostics"
@@ -35,7 +44,7 @@ def partition(source: Path, destination: Path) -> None:
 
 def partition_cli(argv: list[str]) -> int:
     """Prepare disjoint artifact directories for native Actions upload."""
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n---\n", 1)[0])
     parser.add_argument("--source", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)

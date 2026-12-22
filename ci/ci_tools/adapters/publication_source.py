@@ -1,4 +1,13 @@
-"""Read native producer identity before consuming retained publication evidence."""
+"""Read native producer identity before consuming retained publication evidence.
+
+---
+kind: implementation
+component: publication-source
+purpose: "Read native producer identity before consuming retained publication evidence."
+context:
+  architecture: ci/docs/architecture/publication.md
+---
+"""
 
 import re
 from pathlib import Path
