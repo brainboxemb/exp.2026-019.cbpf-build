@@ -130,7 +130,8 @@ flowchart TD
 
 ### Navigation snapshots
 
-- `reporting.context` reads Python docstrings, signatures, Markdown and requirement YAML without importing the software.
+- `reporting.context` reads Python docstrings, signatures, Markdown, use-case and requirement YAML without importing the software.
+- Index each use-case group under its source path and each case under its product-scoped contract ID. Derive system requirement children and declared integration tests from authored references; show missing links per case without inventing coverage. Reuse the existing YAML loader and contract records.
 - Generate context on successful integrated builds or an explicit context request. HTML-only builds do not generate it.
 - Store index file hashes in `manifest.json` under `context_files`.
 - Publish only report and context for context-only requests.

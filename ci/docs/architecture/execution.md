@@ -14,7 +14,7 @@ Run only the work requested by the build target. Record which tasks ran and why 
 
 ### Standalone development
 
-[UCG-01 — Standalone CI tool development](../use-cases/ci-tool-development.yml).
+[UC01 — Standalone CI tool development](../use-cases/uc01-standalone-development.yml).
 
 | Requested work | Runs | Does not run |
 | --- | --- | --- |
@@ -31,7 +31,7 @@ Run only the work requested by the build target. Record which tasks ran and why 
 
 ### GitHub context
 
-[UCG-02 — CI tool in GitHub context](../use-cases/github-context.yml).
+[UC02 — CI tool in GitHub context](../use-cases/uc02-github-context.yml).
 
 GitHub runs the source checkout. An actual workflow run is needed to verify GitHub event and revision handling; local integration tests do not establish that a live workflow works.
 
@@ -63,7 +63,7 @@ The target is implemented; exact hosted dispatch verification remains open in [C
 
 ### Manual flows
 
-[UCG-03 — Manual end-to-end flows](../use-cases/manual-flows.yml) defines the scope. Specific sequences are not designed yet. They must not be required for ordinary local test execution.
+[UC03 — Manual end-to-end flows](../use-cases/uc03-manual-flows.yml) defines the scope. Specific sequences are not designed yet. They must not be required for ordinary local test execution.
 
 ### Task selection
 

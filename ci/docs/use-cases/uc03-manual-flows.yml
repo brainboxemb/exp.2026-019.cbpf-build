@@ -1,0 +1,4 @@
+group: Manual end-to-end flows
+description: Manually exercise selected complete CI tool workflows after local and GitHub-context tests, without making these flows part of routine automated tests or automatic permanent publication.
+# Individual flows remain to be defined.
+use_cases: []
