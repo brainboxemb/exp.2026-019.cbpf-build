@@ -1,71 +1,61 @@
 ---
 kind: architecture
 component: ci
-purpose: "Which modules do the work and how they fit together."
+purpose: "Module responsibilities, dependencies and interfaces."
 ---
 
 # CI tool architecture
 
-The CI tool builds and tests a Python project locally or on GitHub Actions. Both use the same Python commands. The tool selects the work, runs it, records the result and can publish verified output. It does not own the software it builds.
+The CI tool builds and tests Python projects. Local builds and GitHub Actions use the same Python entry point. GitHub starts the jobs; Python decides what to run.
 
 ## Modules
 
+All paths are relative to `ci/ci_tools/`.
+
 | Module or package | Responsibility |
 | --- | --- |
-| `cli` | Read the request, prepare tools and start the selected work. |
-| `model` | Define build requests, plans and results. |
-| `planning` | Validate build.yml, choose tasks and decide what may be published or deleted. |
-| `execution` | Run tasks when their selected prerequisites have passed. |
-| `adapters` | Call Git, GitHub and native build tools; read and write files and refs. |
-| `reporting` | Record results, check file inventories, generate reports and the navigation index. |
-| `commands` | Validate and dispatch owner-authorized remote commands. |
-
-```mermaid
-flowchart TD
-    G[GitHub Actions or local command] --> C[cli]
-    C --> A[adapters.targets]
-    A --> P[planning]
-    P --> M[model]
-    C --> E[execution]
-    M --> E
-    E --> T[TaskRunner]
-    T -. implemented by .-> N[adapters.process]
-    E --> R[reporting]
-    R --> F[Run evidence]
-    F --> H[Trusted MAIN publisher]
-    H --> S[Generated refs]
-```
+| `cli.py` | Read the command, prepare tools and start execution. |
+| `model.py` | Define build requests, task plans and results. |
+| `planning/` | Select tasks and define publication and cleanup rules. |
+| `execution/` | Run tasks in dependency order. |
+| `adapters/` | Access Git, GitHub, files and external commands. |
+| `reporting/` | Write run records, test reports, manifests and the navigation index. |
+| `commands/` | Validate and execute remote CI commands from the owner. |
 
 ## Dependency rules
 
-- Planning uses the model and makes decisions without Git, GitHub or subprocess calls. Adapters perform those calls and use planning.
-- Execution uses the TaskRunner interface, so tests can substitute a runner without launching build tools.
-- The CLI ties the parts together. The consumer library does not import the CI tool.
-- GitHub workflows supply events, a checkout, Python, permissions and artifact transport. Python owns the build and publication decisions.
+- Planning uses the model. It does not call Git, GitHub or external processes.
+- Adapters perform external operations and use planning rules.
+- Execution uses the `TaskRunner` interface, so tests can substitute a runner.
+- The CLI connects the modules. The example library does not import the CI tool.
+- GitHub workflows provide events, runners, credentials and artifact transport.
 
 ## Public API
 
-The supported entry points are `python -m ci` and the owner-authorized `/ci` commands in [operations](operations.md). Source docstrings describe the Python interfaces. The root `build.yml` defines named targets and event defaults.
+The [API](api.md) describes the command entry points and Python interfaces. [Operations](operations.md) describes how to use them.
 
 ## Invariants
 
-- Run only the selected tasks. If a selected prerequisite fails, block its dependants; keep independent results.
-- Treat missing, skipped and failed tests differently from passing tests.
-- Publish only output whose run, source revision and hashes have been verified.
-- Builds are read-only on GitHub. Only trusted MAIN code performs privileged publication and remote commands.
-- Never force-push source branches. Generated refs use exact Git leases.
-- A context-only request generates the navigation index without building software or HTML.
+- Run only selected tasks. Do not silently add prerequisites.
+- Block tasks whose selected prerequisites failed.
+- Distinguish passed, failed, blocked and missing results.
+- CI has read-only repository access. Privileged commands and publication execute trusted MAIN code.
+- Never force-push source branches.
+- Check the source revision and file hashes before publishing.
 
 ## Decisions
 
-- Use native Python build tools and one execution path rather than a separate CI language.
-- Keep the CI tool independent of the consumer. Its source, documentation and tests live under `ci/`.
-- Keep authored documentation in the owning product and generate only a navigation index; do not copy source documents.
-- Store each completed CI attempt separately; reuse verified products without rebuilding.
-- A per-PR `job.yml` [not-built] requires its own change request. It must not duplicate build.yml or accept arbitrary shell commands. CAD tasks [not-built] are outside this experiment.
+- One Python build implementation for local and hosted execution.
+- CI source, tests and documentation belong under `ci/`, separate from the example library.
+- Keep original documentation with its product. Generate an index instead of copying documents.
+- Keep each CI attempt separately from reusable build products.
+- Per-PR `job.yml` [not-built]: separate change request; no arbitrary shell commands or duplicate build policy.
+- CAD tasks [not-built]: outside this experiment.
 
 ## Topics
 
-- [Execution](architecture/execution.md): how a request selects tasks, how tasks run and how the result is recorded.
-- [Publication](architecture/publication.md): where output is stored, how a producer is verified and which refs may be written.
-- [System requirements](requirements/system.yml): the required behavior. Module requirements are in the same directory.
+- [Execution](architecture/execution.md): build selection, task dependencies and results.
+- [Publication](architecture/publication.md): branches, artifacts, publication rules and recovery.
+- [System requirements](requirements/system.yml): required behavior.
+
+Module requirements specify the obligations of individual modules from the system requirements and the architecture rules above and in the topic documents.
