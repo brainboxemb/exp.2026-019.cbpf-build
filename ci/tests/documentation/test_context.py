@@ -151,3 +151,37 @@ def test_current_repository_context(tmp_path):
     assert manifest["source_revision"]
     assert read(root, "tree/ci/ci_tools/reporting/context.py.yml")["symbols"]
     print("CONTEXT_MEASUREMENT " + json.dumps(measured))
+
+
+def test_named_target_documentation_links(tmp_path):
+    """The actual named-target contracts link design, implementation and tests."""
+    root = Path(__file__).resolve().parents[3]
+    generate(root)
+    for identity, source_symbol, case in (
+        ("REQ_TARGET_CONFIGURATION", "load", "CASE_TARGET_INVALID_CONFIG"),
+        ("REQ_TARGET_SELECTION", "select", "CASE_TARGET_TASK_SET"),
+        ("REQ_TARGET_RESOLUTION", "resolve", "CASE_TARGET_BASE_POLICY"),
+    ):
+        references = read(root, f"contracts/{identity}.yml")["references"]
+        assert sum(r["role"] == "definition" for r in references) == 1
+        assert any(r["role"] == "satisfies" and r["design"] == "DES_TARGET_SELECTION"
+                   for r in references)
+        assert any(r["role"] == "source_reference" and r["symbol"] == source_symbol
+                   for r in references)
+        assert any(r["role"] == "declared_test" and r["case"] == case for r in references)
+
+
+def test_navigation_preserves_authored_context(checkout):
+    """Choose relevant source from parent catalogs and read authored API context."""
+    write(checkout, "src/pkg/__init__.py", '"""Geometry package.\n\nOwns shape construction."""\n')
+    write(checkout, "src/pkg/api.py", '"""Shape interface.\n\nNo execution here."""\n\ndef build(size: int = 1) -> int:\n    """Create a shape.\n\n    Return its size."""\n    return size\n')
+    write(checkout, "docs/guide.md", "# Guide\n\nExplains geometry boundaries.\n\n## Details\n\nFull text.\n")
+    generate(checkout)
+    pkg = next(e for e in read(checkout, "tree/src/catalog.yml")["entries"] if e["name"] == "pkg/")
+    assert "Owns shape construction." in pkg["summary"]
+    api = read(checkout, "tree/src/pkg/api.py.yml")
+    assert api["description"] == "Shape interface.\n\nNo execution here."
+    assert api["symbols"][0]["signature"] == "build(size: int=1) -> int"
+    assert api["symbols"][0]["description"] == "Create a shape.\n\nReturn its size."
+    assert read(checkout, "tree/docs/guide.md.yml")["description"] == "Explains geometry boundaries."
+    assert (checkout / "build/context/README.md").is_file()

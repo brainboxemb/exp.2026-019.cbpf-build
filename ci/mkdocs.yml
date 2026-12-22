@@ -41,6 +41,7 @@ markdown_extensions:
 
 nav:
   - Overview: index.md
+  - Requirements: requirements.md
   - Architecture: architecture.md
   - Operations: operations.md
   - Verification: verification.md
@@ -57,3 +58,4 @@ nav:
       - Earlier design: history/target-publication-design.md
       - Context tree change request: history/context-tree-design.md
       - Documentation snapshot change request: history/context-publication-design.md
+      - Engineering documentation change request: history/038-engineering-documentation.md

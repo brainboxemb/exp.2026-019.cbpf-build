@@ -1,4 +1,17 @@
-"""Exercise configuration, target selection and real shallow candidate checkout."""
+"""Exercise configuration, target selection and real shallow candidate checkout.
+
+---
+kind: unit_tests
+component: build-selection
+purpose: Detect invalid configuration, incorrect task selection and unsafe PR fallback.
+subject: ci/ci_tools/planning/targets.py
+context:
+  requirements: ci/docs/requirements.md
+  resolution: ci/ci_tools/adapters/targets.py
+  design: ci/docs/architecture.md#des_target_selection
+  verification: ci/docs/verification.md#test-specification
+---
+"""
 
 import subprocess
 from pathlib import Path
@@ -22,7 +35,9 @@ CONFIG = Path(__file__).resolve().parents[3].joinpath("build.yml").read_text()
     ("documentation: changed", "documentation: none"),
     ("publish: none", "publish: !!python/object:builtins.object {}"),
 ])
-def test_invalid_config(old, new):
+def test_invalid_config(old, new, record_case):
+    """Reject malformed or policy-weakening target definitions before selection."""
+    record_case("CASE_TARGET_INVALID_CONFIG", "REQ_TARGET_CONFIGURATION")
     with pytest.raises(ValueError):
         load(CONFIG.replace(old, new, 1))
 
@@ -36,7 +51,9 @@ def test_invalid_config(old, new):
     ("pr-docs", "src/demo_library/example.py", DOCS_TASKS),
     ("library", "ci/docs/index.md", LIBRARY_TASKS),
 ])
-def test_targets(name, path, expected):
+def test_targets(name, path, expected, record_case):
+    """Select the exact independent task set, without adding unrelated work."""
+    record_case("CASE_TARGET_TASK_SET", "REQ_TARGET_SELECTION")
     assert select(load(CONFIG).targets[name], BuildRequest(Scope.CHANGED, (path,))).tasks == expected
 
 
@@ -45,7 +62,9 @@ def git(root, *args):
 
 
 @pytest.mark.parametrize("change_config", [False, True])
-def test_real_shallow_candidate_uses_base_config(tmp_path, change_config):
+def test_real_shallow_candidate_uses_base_config(tmp_path, change_config, record_case):
+    """Distinguish trusted unchanged base policy from changed or invalid comparisons."""
+    record_case("CASE_TARGET_BASE_POLICY", "REQ_TARGET_RESOLUTION")
     origin = tmp_path / "origin"
     origin.mkdir()
     git(origin, "init", "-b", "dev")
@@ -80,7 +99,9 @@ def test_real_shallow_candidate_uses_base_config(tmp_path, change_config):
     assert metadata["target"] == "pr-comparison-fallback"
 
 
-def test_integrated_default(tmp_path):
+def test_integrated_default(tmp_path, record_case):
+    """Select complete verification and planned publication for an integrated DEV push."""
+    record_case("CASE_TARGET_DEV_DEFAULT", "REQ_TARGET_RESOLUTION")
     (tmp_path / "build.yml").write_text(CONFIG)
     _, selected, evidence = resolve(tmp_path, "revision", {"GITHUB_EVENT_NAME": "push",
                                   "GITHUB_REF_NAME": "dev"}, "auto")
