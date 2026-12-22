@@ -1,4 +1,32 @@
-group: Manual end-to-end flows
-description: Manually exercise selected complete CI tool workflows after local and GitHub-context tests, without making these flows part of routine automated tests or automatic permanent publication.
-# Individual flows remain to be defined.
-use_cases: []
+group: Explicit repository operations
+description: The repository owner decides which job to execute and when to merge or verify an integrated branch. Jobs do not start automatically on a PR or DEV merge.
+use_cases:
+  - id: uc03-01
+    title: Execute a job on a pull request
+    actor: Repository owner
+    steps:
+      - The owner commits job.yml with the requested Woodpecker workflows and parameters on the PR branch.
+      - The owner requests execution for that PR and its exact head revision.
+      - GitHub runs only that job against the requested checkout and retains the actual result and revision.
+    alternatives:
+      - "Changed or closed PR: reject the request; do not silently run another revision."
+      - "Failed job: retain the available evidence; do not merge or publish."
+    status: not-built
+  - id: uc03-02
+    title: Merge a pull request to DEV
+    actor: Repository owner
+    steps:
+      - The owner independently requests a merge of the reviewed PR head.
+      - GitHub checks the expected head and applicable merge restrictions and performs a squash merge.
+      - The owner receives the actual merge SHA; no build is started by the merge.
+    alternatives:
+      - "Changed head, conflict or branch protection refusal: do not merge."
+    status: partial
+  - id: uc03-03
+    title: Execute a job on integrated DEV
+    actor: Repository owner
+    steps:
+      - The owner requests the job.yml committed on DEV at an exact revision.
+      - GitHub executes only the requested workflows and parameters.
+      - The owner receives the result and retained outputs without starting another build.
+    status: not-built
