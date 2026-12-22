@@ -6,9 +6,9 @@ component: build-selection
 purpose: Resolve event defaults and enforce trusted candidate comparison.
 subject: ci.ci_tools.adapters.targets
 context:
-  requirements: ci/docs/requirements.md#req_target_resolution
-  design: ci/docs/architecture.md#des_target_selection
-  verification: ci/docs/verification.md#test-specification
+  requirements: docs/requirements.md#req_target_resolution
+  design: docs/architecture.md#des_target_selection
+  verification: docs/verification.md#test-specification
 ---
 """
 

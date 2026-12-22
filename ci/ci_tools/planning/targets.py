@@ -6,9 +6,9 @@ component: build-selection
 purpose: Validate permanent build policy and select named task sets.
 subject: ci.ci_tools.planning.targets
 context:
-  requirements: ci/docs/requirements.md
-  design: ci/docs/architecture.md#des_target_selection
-  verification: ci/docs/verification.md#test-specification
+  requirements: docs/requirements.md
+  design: docs/architecture.md#des_target_selection
+  verification: docs/verification.md#test-specification
 ---
 """
 
@@ -123,7 +123,7 @@ def select(target: Target, comparison: BuildRequest) -> BuildPlan:
         software = set({"full": CI_TASKS + LIBRARY_TASKS, "ci": CI_TASKS,
                         "library": LIBRARY_TASKS, "none": ()}[target.build])
     docs_changed = comparison.scope != Scope.CHANGED or any(
-        p.startswith("ci/docs/") or p in ("ci/mkdocs.yml", "ci/requirements-docs.txt")
+        p.startswith("docs/") or p in ("ci/mkdocs.yml", "ci/requirements-docs.txt")
         for p in comparison.changed_paths)
     if target.documentation == "full" or (target.documentation == "changed" and docs_changed):
         software.add(Task.DOCS_BUILD)

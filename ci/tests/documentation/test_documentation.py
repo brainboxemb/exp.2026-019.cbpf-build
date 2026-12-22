@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 CI = ROOT / "ci"
-DOCS = CI / "docs"
+DOCS = ROOT / "docs"
 
 
 def public_members(node):
