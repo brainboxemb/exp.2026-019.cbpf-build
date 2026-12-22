@@ -87,9 +87,9 @@ Only for what is not done. No label means built and conforming.
 ## 8. Derived overviews and checks
 The existing context generator should show: modules with their files, requirements per module, system requirements no module requirement points to, requirements without code or test, unknown ids in code, and all labels.
 
-A check in the test suite must load every use-case and requirement YAML file and fails on: invalid YAML, duplicate id, unknown field, unknown status, unknown parent.
+The existing context generator loads use-case and requirement YAML files and rejects: invalid YAML, duplicate id, unknown field, unknown status, unknown parent.
 
-Use-case indexing and system-to-use-case parent validation are pending; the current context generator rejects system parents. The documentation migration must be followed by extending that existing generator before integration into DEV. Use the existing `python -m ci context` or `git grep -n "<id>" -- ci src tests docs`. The existing context generator derives requirement records and relationships separately for each owning product; the documentation tests check the source contracts. No separate parser or manual reverse mapping.
+Use the existing `python -m ci context` or `git grep -n "<id>" -- ci src tests docs`. The existing context generator derives requirement records and relationships separately for each owning product; the documentation tests check the source contracts. Each generated use-case group record lists the cases, their derived system requirement IDs and explicitly declared test locations. Empty lists identify missing links; they do not prove that no indirect test coverage exists. No separate parser or manual reverse mapping.
 
 ## 9. Split and merge
 - `docs/architecture.md` over about 100 lines: move a topic to `docs/architecture/<topic>.md`. Keep in `architecture.md` everything that binds other parts: module list, dependency rules, public API, invariants and links.

@@ -26,6 +26,8 @@ Affected code: ci/ci_tools/reporting/context.py. Review ci/tests/documentation/t
 - Baseline DEV d818352546836f62de2bef4205c57c1c673d58b2 passed [51053143593](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51053143593).
 - Documentation migration committed at 5ca4b895bea22f27fdf528d0dfa7b7071c16c0a4.
 
+- Implemented use-case indexing and system parent validation in 682aeb0397e849a681eedd6bf6652202c4f47744. Added fixture and repository checks for the new contract.
+
 ## Report
 
-Implementation and verification pending.
+Candidate verification pending. No local execution claimed.

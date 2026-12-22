@@ -236,3 +236,93 @@ def test_context_target_without_build_tools(tmp_path):
     assert not (output / "context/docs").exists()
     assert not (output / "documentation").exists()
     assert not (output / "products").exists()
+
+
+def write_use_cases(root, prefix=""):
+    """Provide one numbered group containing a linked and an unlinked case."""
+    write(root, prefix + "docs/use-cases/uc01-example.yml",
+          "group: Example\ndescription: Test behavior.\nuse_cases:\n"
+          "  - id: uc01-01\n    title: Run example\n    actor: Developer\n"
+          "    steps: [Request operation, Receive result]\n"
+          "  - id: uc01-02\n    title: Run another example\n    actor: Developer\n"
+          "    steps: [Request other operation, Receive result]\n")
+
+
+def test_use_case_parent_and_test_links(checkout):
+    """context-02: Derive links from single and multiple parents and test docstrings."""
+    for prefix in ("", "ci/"):
+        write_use_cases(checkout, prefix)
+        write(checkout, prefix + "docs/requirements/system.yml",
+              "requirements:\n  - id: sys-01\n    text: First behavior\n"
+              "    parent: uc01-01\n  - id: sys-02\n    text: Shared behavior\n"
+              "    parent: [uc01-01, uc01-02]\n")
+        write(checkout, prefix + "tests/integration/test_example.py",
+              '"""Integration tests."""\ndef test_run():\n    """uc01-01: Check the actor result."""\n')
+    generate(checkout)
+    for prefix in ("", "ci/"):
+        group = read(checkout, f"tree/{prefix}docs/use-cases/uc01-example.yml.yml")
+        first, second = group["use_cases"]
+        assert first["system_requirements"] == ["sys-01", "sys-02"]
+        assert first["declared_tests"] == [
+            {"source": prefix + "tests/integration/test_example.py", "line": 2}]
+        assert second["system_requirements"] == ["sys-02"]
+        assert second["declared_tests"] == []
+        assert first["record"] == f"contracts/{prefix}uc01-01.yml"
+        refs = read(checkout, first["record"])["references"]
+        assert all(r["source"].startswith("ci/") == bool(prefix) for r in refs)
+        assert any(r["role"] == "definition" and r["kind"] == "use_case" for r in refs)
+        assert any(r["role"] == "parent" and r["child"] == "sys-02" for r in refs)
+    write(checkout, "ci/docs/requirements/system.yml",
+          "requirements:\n  - id: sys-01\n    text: Unlinked\n")
+    generate(checkout)
+    assert read(checkout, "tree/ci/docs/use-cases/uc01-example.yml.yml")["use_cases"][1]["system_requirements"] == []
+
+
+@pytest.mark.parametrize("parent", ["uc99-01", "sys-02", "[]", "[uc01-01, uc01-01]", "null"])
+def test_invalid_use_case_parent_preserves_context(checkout, parent):
+    """context-02: Invalid system parents fail before replacing existing output."""
+    write_use_cases(checkout)
+    generate(checkout)
+    before = (checkout / "build/context/manifest.yml").read_bytes()
+    write(checkout, "docs/requirements/system.yml",
+          f"requirements:\n  - id: sys-01\n    text: Behavior\n    parent: {parent}\n")
+    with pytest.raises(ValueError):
+        generate(checkout)
+    assert (checkout / "build/context/manifest.yml").read_bytes() == before
+
+
+@pytest.mark.parametrize("old,new", [
+    ("uc01-02", "uc01-01"),
+    ("uc01-02", "uc02-02"),
+    ("steps: [Request operation, Receive result]", "steps: []"),
+    ("actor: Developer", "unknown: Developer"),
+    ("actor: Developer", "actor: Developer\n    status: unsupported"),
+    ("group: Example", "group: Example\ngroup: Duplicate"),
+])
+def test_invalid_use_case_group(checkout, old, new):
+    """context-02: Reject malformed case definitions and mismatched or duplicate IDs."""
+    write_use_cases(checkout)
+    path = checkout / "docs/use-cases/uc01-example.yml"
+    path.write_text(path.read_text().replace(old, new, 1))
+    with pytest.raises(ValueError, match=""):
+        generate(checkout)
+
+
+def test_duplicate_group_number(checkout):
+    """context-02: A group number identifies only one source file per product."""
+    write_use_cases(checkout)
+    path = checkout / "docs/use-cases/uc01-example.yml"
+    write(checkout, "docs/use-cases/uc01-other.yml", path.read_text())
+    with pytest.raises(ValueError, match="Duplicate use-case group"):
+        generate(checkout)
+
+
+def test_current_use_case_navigation(checkout):
+    """context-02: The repository's own cases link to system requirements."""
+    root = Path(__file__).resolve().parents[3]
+    generate(root)
+    group = read(root, "tree/ci/docs/use-cases/uc01-standalone-development.yml.yml")
+    assert [case["id"] for case in group["use_cases"]] == [
+        "uc01-01", "uc01-02", "uc01-03", "uc01-04"]
+    assert group["use_cases"][1]["system_requirements"] == ["sys-05"]
+    assert read(root, "tree/ci/docs/use-cases/uc03-manual-flows.yml.yml")["use_cases"] == []
