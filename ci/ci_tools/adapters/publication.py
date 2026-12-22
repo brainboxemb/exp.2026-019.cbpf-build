@@ -97,7 +97,7 @@ def stage_publication(source: Path, destination: Path, request: Publication,
         # not a successful ordinary development job.
         build = compact_job(evidence)
         if (request.profile != "full" or request.environment != "main"
-                or evidence.get("request_file") != "ci/main-job.yml"
+                or evidence.get("request_file") not in ("ci/main-job.yml", "ci/jobs/main.yml")
                 or evidence["exit_code"] != 0):
             raise ValueError("Expected complete MAIN verification job")
         planned = evidence["workflows"]

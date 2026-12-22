@@ -78,7 +78,8 @@ def build_record(source: Path, producer: dict, repository: str) -> dict | None:
             record["pr"] = pr
         request = evidence.get("request_file")
         if request is not None:
-            if request not in ("job.yml", "ci/main-job.yml"):
+            if request not in ("job.yml", "ci/main-job.yml", "ci/jobs/pr.yml", "ci/jobs/dev.yml",
+                               "ci/jobs/main.yml", "job.pr.yml", "job.dev.yml"):
                 raise ValueError("Invalid recorded request file")
             record["request_file"] = request
         return record

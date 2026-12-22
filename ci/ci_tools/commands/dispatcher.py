@@ -27,14 +27,17 @@ from ..reporting.recorder import RunRecorder
 from ..reporting.layout import output_directory
 
 
-def dispatch_job(repository: str, branch: str, revision: str, pr: int | None) -> dict:
+def dispatch_job(repository: str, branch: str, revision: str, pr: int | None, *, custom: bool = False) -> dict:
     """Request read-only native job execution at the exact reviewed revision."""
+    if branch == "main" and custom:
+        raise ValueError("MAIN custom jobs are not supported")
+    mode = "main" if branch == "main" else "custom" if custom else "job"
     subprocess.run(["gh", "workflow", "run", "ci.yml", "--repo", repository,
-                    "--ref", branch, "-f", "target=main" if branch == "main" else "target=job",
+                    "--ref", branch, "-f", f"target={mode}",
                     "-f", f"expected_revision={revision}",
                     *([] if branch == "main" else ["-f", f"pr={pr or ''}"])],
                    check=True, capture_output=True, text=True)
-    return {"branch": branch, "revision": revision, "pr": pr, "state": "requested"}
+    return {"branch": branch, "revision": revision, "pr": pr, "mode": "custom" if custom else "standard", "state": "requested"}
 
 
 def execute_request(repository: str, request: Request, recorder: RunRecorder) -> dict:
@@ -80,12 +83,12 @@ def execute_request(repository: str, request: Request, recorder: RunRecorder) ->
                     or pr["head"]["repo"]["full_name"] != repository
                     or pr["head"]["sha"] != revision):
                 raise ValueError("Expected current same-repository DEV PR head")
-            return dispatch_job(repository, pr["head"]["ref"], revision, number)
-        branch, revision = args
+            return dispatch_job(repository, pr["head"]["ref"], revision, number, custom=True) if len(args) == 4 else dispatch_job(repository, pr["head"]["ref"], revision, number)
+        branch, revision = args[:2]
         current = gh_json("api", f"repos/{repository}/git/ref/heads/{branch}")["object"]["sha"]
         if current != revision:
             raise ValueError("Branch revision changed since request")
-        return dispatch_job(repository, branch, revision, None)
+        return dispatch_job(repository, branch, revision, None, custom=True) if len(args) == 3 else dispatch_job(repository, branch, revision, None)
     if action == "merge":
         number, expected, mode = args
         decision = merge_pr(repository, int(number), recorder, dry_run=mode == "preview",

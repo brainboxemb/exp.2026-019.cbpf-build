@@ -1,4 +1,4 @@
-# Explicit source test request; no package builds or publication.
+# Standard source verification; no package builds or publication.
 workflows:
   - ci-pytest
   - ci-behave

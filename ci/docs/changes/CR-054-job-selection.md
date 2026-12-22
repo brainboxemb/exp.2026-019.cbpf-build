@@ -23,6 +23,8 @@ requirements: [sys-14, job-01, job-03, commands-05]
 - Baseline DEV `60c9adf95f134a0f636f1ad70ef3790313fbd9b5`: [51157432230](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51157432230), 298 pytest and 4 Behave scenarios passed.
 - Requirements, use cases, architecture and operations updated before code.
 
+- Added the five independent requests, fixed workflow selection, explicit command dispatch and adapter regressions. Legacy retained report paths remain readable.
+
 ## Report
 
 Pending implementation and verification.

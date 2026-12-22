@@ -31,7 +31,7 @@ from ..reporting.summary import junit_counts, job_summary
 from ..reporting.manifest import write_manifest
 
 
-def load_job(root: Path, request_file: str = "job.yml") -> tuple[list[Path], dict[str, str]]:
+def load_job(root: Path, request_file: str = "ci/jobs/pr.yml") -> tuple[list[Path], dict[str, str]]:
     """Validate the request and resolve only the named native workflows.
 
     Implements job-01.
@@ -39,9 +39,9 @@ def load_job(root: Path, request_file: str = "job.yml") -> tuple[list[Path], dic
     try:
         request = yaml.load((root / request_file).read_text(encoding="utf-8"), Loader=UniqueLoader)
     except yaml.YAMLError as exc:
-        raise ValueError("Invalid job.yml") from exc
+        raise ValueError("Invalid job file") from exc
     if not isinstance(request, dict) or set(request) != {"workflows", "parameters"}:
-        raise ValueError("job.yml requires workflows and parameters")
+        raise ValueError("Job file requires workflows and parameters")
     names = request["workflows"]
     parameters = request["parameters"]
     if (not isinstance(names, list) or not names
@@ -62,13 +62,13 @@ def load_job(root: Path, request_file: str = "job.yml") -> tuple[list[Path], dic
 
 
 def execute_job(root: Path, output: Path, *, expected_revision: str | None = None,
-                pr: int | None = None, request_file: str = "job.yml") -> int:
+                pr: int | None = None, request_file: str = "ci/jobs/pr.yml") -> int:
     """Run only the selected workflows and retain their actual aggregate evidence.
 
     Implements job-01.
     Implements job-02.
     """
-    if request_file not in ("job.yml", "ci/main-job.yml"):
+    if request_file not in ("ci/jobs/pr.yml", "ci/jobs/dev.yml", "ci/jobs/main.yml", "job.pr.yml", "job.dev.yml"):
         raise ValueError("Unknown job request file")
     root, output = root.resolve(), output.resolve()
     start = perf_counter()
@@ -119,7 +119,7 @@ def execute_job(root: Path, output: Path, *, expected_revision: str | None = Non
         reports.mkdir(exist_ok=True)
         counts = junit_counts(sorted((output / "tests").rglob("*.xml")))
         evidence["test_counts"] = dict(zip(("passed", "failed", "errors", "skipped"), counts)) if counts is not None else None
-        if request_file == "ci/main-job.yml" and evidence["ref"] == "refs/heads/main" and evidence["event"] in ("push", "workflow_dispatch"):
+        if request_file == "ci/jobs/main.yml" and evidence["ref"] == "refs/heads/main" and evidence["event"] in ("push", "workflow_dispatch"):
             evidence.update(publication_environment="main", publication_policy="full")
         if os.getenv("PR_HEAD_SHA"):
             evidence["pr_head"] = os.environ["PR_HEAD_SHA"]
@@ -140,7 +140,7 @@ def job_cli(argv: list[str]) -> int:
     parser.add_argument("--output", type=Path)
     parser.add_argument("--expected-revision")
     parser.add_argument("--pr", type=int)
-    parser.add_argument("--request", choices=("job.yml", "ci/main-job.yml"), default="job.yml")
+    parser.add_argument("--request", choices=("job.yml", "ci/main-job.yml"), default="ci/jobs/pr.yml")
     args = parser.parse_args(argv)
     return execute_job(args.root, args.output or output_directory(root=args.root),
                        expected_revision=args.expected_revision, pr=args.pr, request_file=args.request)

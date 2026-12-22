@@ -34,7 +34,7 @@ def event(body, *, user_id=42, user_type="User", action="created"):
     f"/ci cleanup branch feature/a {REV} preview",
     f"/ci cleanup branch feature/a {REV} apply",
     f"/ci job pr 1 {REV}", f"/ci job dev {REV}",
-    f"/ci job main {REV}", "/ci timing 42 1", "/ci run record 42 1", "/ci run sync",
+    f"/ci job main {REV}", f"/ci job pr 1 {REV} custom", f"/ci job dev {REV} custom", "/ci timing 42 1", "/ci run record 42 1", "/ci run sync",
     f"/ci merge 1 {REV} preview", f"/ci merge 1 {REV} apply",
     f"/ci release prepare 42 1 {REV} v0.1.0",
     f"/ci release draft 42 1 {REV} v0.1.0",
@@ -53,6 +53,7 @@ def test_valid_commands(body):
     f"/ci cleanup branch feature/a {REV} delete",
     "/ci build main all --repo other/repo", "/ci timing -1 1",
     "/ci cleanup preview\n/ci cleanup apply",
+    f"/ci job main {REV} custom", f"/ci job dev {REV} other", f"/ci job pr 1 {REV} path.yml",
     "/ci job pr 1", f"/ci job pr 0 {REV}", f"/ci job other {REV}", "/ci merge 1 apply",
     "/ci release publish 42 1 " + REV + " v0.1.0",
     "/ci release prepare 42 1 " + REV + " ../../path",
@@ -233,3 +234,21 @@ def test_run_recovery_dispatches_only_requested_operation(tmp_path, body, expect
     else:
         sync.assert_called_once_with(REPO)
         record.assert_not_called()
+
+
+@pytest.mark.parametrize("command,branch,pr", [
+    (f"/ci job pr 1 {REV} custom", "feature/example", 1),
+    (f"/ci job dev {REV} custom", "dev", None),
+])
+def test_custom_dispatch_is_explicit(tmp_path, command, branch, pr):
+    """commands-05: Custom dispatch is explicit and bound to the exact target."""
+    response = {"object": {"sha": REV}} if pr is None else {
+        "number": pr, "state": "open", "head": {"ref": branch, "sha": REV, "repo": {"full_name": REPO}},
+        "base": {"ref": "dev", "repo": {"full_name": REPO}}}
+    with patch("ci.ci_tools.commands.dispatcher.gh_json", return_value=response), \
+         patch("ci.ci_tools.commands.dispatcher.subprocess.run") as run:
+        result = execute_request(REPO, parse(command), RunRecorder(tmp_path / "run"))
+    assert result["mode"] == "custom"
+    assert run.call_args.args[0] == [
+        "gh", "workflow", "run", "ci.yml", "--repo", REPO, "--ref", branch,
+        "-f", "target=custom", "-f", "expected_revision=" + REV, "-f", f"pr={pr or ''}"]

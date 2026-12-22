@@ -42,10 +42,11 @@ def parse(text: str) -> Request:
             r"[0-9a-f]{40}", args[1]) and args[2] in ("preview", "apply"):
         pass
     elif action == "job" and (
-        (len(args) == 3 and args[0] == "pr" and positive(args[1])
-         and re.fullmatch(r"[0-9a-f]{40}", args[2]))
-        or (len(args) == 2 and args[0] in ("dev", "main")
-            and re.fullmatch(r"[0-9a-f]{40}", args[1]))
+        (len(args) in (3, 4) and args[0] == "pr" and positive(args[1])
+         and re.fullmatch(r"[0-9a-f]{40}", args[2]) and (len(args) == 3 or args[3] == "custom"))
+        or (len(args) in (2, 3) and args[0] == "dev"
+            and re.fullmatch(r"[0-9a-f]{40}", args[1]) and (len(args) == 2 or args[2] == "custom"))
+        or (len(args) == 2 and args[0] == "main" and re.fullmatch(r"[0-9a-f]{40}", args[1]))
     ):
         pass
     elif action == "run" and (args == ["sync"] or
