@@ -1,4 +1,13 @@
-"""Small explicit project policy, not a generic build configuration language."""
+"""Small explicit project policy, not a generic build configuration language.
+
+---
+kind: implementation
+component: policy
+purpose: "Small explicit project policy, not a generic build configuration language."
+context:
+  architecture: ci/docs/architecture/execution.md
+---
+"""
 
 from ..model import Task
 

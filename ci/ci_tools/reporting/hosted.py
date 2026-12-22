@@ -1,4 +1,14 @@
-"""Read and retain completed GitHub Actions timing evidence."""
+"""Read and retain completed GitHub Actions timing evidence.
+
+---
+kind: implementation
+component: hosted
+purpose: "Read and retain completed GitHub Actions timing evidence."
+context:
+  architecture: ci/docs/architecture/execution.md
+  requirements: ci/docs/requirements/hosted.yml
+---
+"""
 
 import argparse
 import json
@@ -77,7 +87,7 @@ def collect(repository: str, run_id: int, attempt: int | None = None) -> dict:
 
 def timing_cli(argv: list[str]) -> int:
     """Save completed hosted timings locally; no extra workflow is required."""
-    parser = argparse.ArgumentParser(description=__doc__, prog="python -m ci timing")
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n---\n", 1)[0], prog="python -m ci timing")
     parser.add_argument("run_id", type=int)
     parser.add_argument("--repo", required=True, metavar="OWNER/REPO")
     parser.add_argument("--attempt", type=int)

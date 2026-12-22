@@ -1,4 +1,13 @@
-"""Plan the minimum artifact groups for a requested publication profile."""
+"""Plan the minimum artifact groups for a requested publication profile.
+
+---
+kind: implementation
+component: publication
+purpose: "Plan the minimum artifact groups for a requested publication profile."
+context:
+  architecture: ci/docs/architecture/publication.md
+---
+"""
 
 from dataclasses import dataclass
 

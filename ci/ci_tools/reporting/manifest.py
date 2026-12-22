@@ -1,4 +1,13 @@
-"""Inventory completed build output for selective publication and provenance."""
+"""Inventory completed build output for selective publication and provenance.
+
+---
+kind: implementation
+component: manifest
+purpose: "Inventory completed build output for selective publication and provenance."
+context:
+  architecture: ci/docs/architecture/publication.md
+---
+"""
 
 import json
 from pathlib import Path

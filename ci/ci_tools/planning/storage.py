@@ -1,4 +1,13 @@
-"""Generated snapshot refs are never development targets."""
+"""Generated snapshot refs are never development targets.
+
+---
+kind: implementation
+component: storage
+purpose: "Generated snapshot refs are never development targets."
+context:
+  architecture: ci/docs/architecture/publication.md
+---
+"""
 
 GENERATED_BRANCHES = frozenset({"build", "run", "gh-pages", "doc/main", "doc/dev"})
 
