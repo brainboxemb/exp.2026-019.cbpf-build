@@ -39,7 +39,7 @@ Feature: Repository-local build behavior
     And the build passes
 
   Scenario: Site documentation changes do not build software
-    Given the changed path is ci/docs/index.md
+    Given the changed path is docs/index.md
     When the build is executed
     Then the executed tasks are docs-build
     And the build passes
