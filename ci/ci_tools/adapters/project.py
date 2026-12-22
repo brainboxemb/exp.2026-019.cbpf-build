@@ -3,7 +3,7 @@
 import json
 import sys
 from time import perf_counter
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 from ..model import Task
 from ..adapters.process import run_process
@@ -27,6 +27,47 @@ def commands(output: Path) -> dict[Task, tuple[str, ...]]:
                           "--config-file", "ci/mkdocs.yml",
                           "--site-dir", str(output / "documentation")),
     }
+
+
+def selected_test(root: Path, selector: str) -> Task:
+    """Validate a native test selector within the CI tool's source test trees.
+
+    Implements project-02.
+    """
+    if not selector or any(c in selector for c in ("\\", "\n", "\r", "\x00")):
+        raise ValueError("Invalid test selector")
+    if selector.startswith("ci/tests/") or selector == "ci/tests":
+        path, separator, node = selector.partition("::")
+        task, directory = Task.CI_UNIT, "ci/tests"
+        if separator and not node:
+            raise ValueError("Missing pytest node ID")
+        suffix = ".py"
+    elif selector.startswith("ci/features/") or selector == "ci/features":
+        path, separator, line = selector.partition(":")
+        task, directory = Task.CI_BDD, "ci/features"
+        if separator and (not line.isdecimal() or int(line) < 1):
+            raise ValueError("Expected a positive feature line number")
+        suffix = ".feature"
+    else:
+        raise ValueError("Select a test under ci/tests or ci/features")
+    relative = PurePosixPath(path)
+    if ".." in relative.parts or relative.is_absolute():
+        raise ValueError("Test selector must stay inside its test directory")
+    actual = (root / path).resolve()
+    if not actual.is_relative_to((root / directory).resolve()):
+        raise ValueError("Test selector escapes its test directory")
+    if not ((actual.is_dir() and not separator)
+            or (actual.is_file() and actual.suffix == suffix)):
+        raise ValueError("Test selector must name an existing test file or directory")
+    return task
+
+
+def focused_command(root: Path, output: Path, selector: str) -> tuple[Task, tuple[str, ...]]:
+    """Replace only the selected native runner's positional test path."""
+    task = selected_test(root, selector)
+    original = "ci/tests" if task == Task.CI_UNIT else "ci/features"
+    return task, tuple(selector if part == original else part
+                       for part in commands(output)[task])
 
 
 def prepare(root: Path, output: Path, *, software: bool = True, docs: bool = True) -> int:

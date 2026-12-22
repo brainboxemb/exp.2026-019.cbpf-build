@@ -11,7 +11,7 @@ from uuid import uuid4
 
 from .adapters.changes import select_request
 from .adapters.process import SubprocessRunner
-from .adapters.project import commands, prepare
+from .adapters.project import commands, focused_command, prepare
 from .execution.executor import execute
 from .model import BuildRequest, BuildResult, Scope, Status, Task, TaskResult
 from .planning.planner import plan
@@ -81,11 +81,13 @@ def build_main(argv: list[str]) -> int:
     """Execute a selected build scope and retain its observed results.
 
     Implements cli-01.
+    Implements cli-02.
     """
     parser = argparse.ArgumentParser(description=__doc__)
     selection_group = parser.add_mutually_exclusive_group()
     selection_group.add_argument("--scope", choices=[*Scope, "auto"], default=Scope.ALL)
-    selection_group.add_argument("--target", help="Named target from ci/build.yml, or auto")
+    selection_group.add_argument("--target", help="Named target from build.yml, or auto")
+    parser.add_argument("--test", help="Native pytest node/path or Behave feature location (ci-test only).")
     parser.add_argument("--changed", action="append", default=[], metavar="PATH")
     parser.add_argument("--root", type=Path, default=Path.cwd())
     parser.add_argument("--output", type=Path)
@@ -98,6 +100,10 @@ def build_main(argv: list[str]) -> int:
         parser.error("--workers must be positive")
     if args.scope != Scope.CHANGED and args.changed:
         parser.error("--changed requires --scope changed")
+    if args.test is not None and args.target != "ci-test":
+        parser.error("--test requires the explicit ci-test target")
+    if args.test is not None and os.getenv("GITHUB_ACTIONS") == "true" and os.getenv("GITHUB_EVENT_NAME") != "workflow_dispatch":
+        parser.error("Focused hosted tests require manual dispatch")
     root = args.root.resolve()
     output = (args.output or output_directory(root=root)).resolve()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -133,6 +139,20 @@ def build_main(argv: list[str]) -> int:
         metadata["selection_reason"] = "explicit scope"
     if args.target is None:
         selected = plan(request)
+    task_commands = commands(output)
+    if args.test is not None:
+        try:
+            if selected.tasks != (Task.CI_UNIT, Task.CI_BDD) or metadata.get("publication_policy") != "none":
+                raise ValueError("Focused tests require the nonpublishing ci-test plan")
+            task, command = focused_command(root, output, args.test)
+            selected = BuildPlan((task,))
+            task_commands[task] = command
+            metadata["test_selection"] = args.test
+            metadata["selection_reason"] = "focused test: " + args.test
+        except (OSError, ValueError) as exc:
+            recorder.event("configuration_error", reason=str(exc))
+            (output / "configuration-error.txt").write_text(str(exc) + "\n", encoding="utf-8")
+            return 1
     planning_s = perf_counter() - planning_start
     recorder.event("plan_ready", scope=request.scope, changed_paths=request.changed_paths,
                    tasks=selected.tasks, duration_s=planning_s,
@@ -158,7 +178,7 @@ def build_main(argv: list[str]) -> int:
         result = BuildResult(tuple(TaskResult(task, Status.BLOCKED, 0.0,
                             reason="Build tool preparation failed") for task in selected.tasks))
     else:
-        result = execute(selected, SubprocessRunner(root, commands(output)), recorder,
+        result = execute(selected, SubprocessRunner(root, task_commands), recorder,
                          workers=args.workers)
     if metadata.get("target") == "context":
         from .reporting.context import generate

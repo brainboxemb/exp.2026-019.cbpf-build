@@ -23,6 +23,10 @@ on:
         description: Optional named target from build.yml (empty uses legacy scope)
         type: string
         default: ''
+      test_selection:
+        description: Optional native test path/node or feature location (ci-test only)
+        type: string
+        default: ''
       workers:
         description: Concurrent independent tasks (1 = sequential baseline)
         type: choice
@@ -98,6 +102,8 @@ jobs:
           TARGET: ${{ inputs.target || '' }}
           EXPECTED_REVISION: ${{ inputs.expected_revision || '' }}
           WORKERS: ${{ inputs.workers || '2' }}
+          TEST_SELECTION: ${{ inputs.test_selection || '' }}
+          BENCHMARK: ${{ inputs.benchmark || false }}
           # Python validates these revisions against the actual checkout.
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
@@ -110,7 +116,13 @@ jobs:
           if [ "$SCOPE" = context ] && [ -z "$TARGET" ]; then
             TARGET=context
           fi
-          if [ -n "$TARGET" ]; then
+          if [ -n "$TEST_SELECTION" ]; then
+            if [ "$TARGET" != ci-test ] || [ -z "$EXPECTED_REVISION" ] || [ "$BENCHMARK" = true ]; then
+              echo "Focused tests require target=ci-test, an exact revision and no benchmark" >&2
+              exit 2
+            fi
+            python -m ci build "$TARGET" --test "$TEST_SELECTION" --prepare --workers "$WORKERS" --output "$RUN_OUTPUT"
+          elif [ -n "$TARGET" ]; then
             python -m ci build "$TARGET" --prepare --workers "$WORKERS" --output "$RUN_OUTPUT"
           else
             python -m ci --scope "$SCOPE" --prepare --workers "$WORKERS" --output "$RUN_OUTPUT"
