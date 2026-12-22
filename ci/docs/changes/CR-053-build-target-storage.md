@@ -59,6 +59,8 @@ Use the current completion listener and explicit recovery of an exact run/attemp
 
 - Owner explicitly authorized deleting build123 and run. build123 was removed with the existing exact-SHA cleanup command ([51164432901](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51164432901)); the ref was independently confirmed absent. The legacy run ref requires the updated reviewed cleanup policy. Added narrow exact-name retirement support and regression tests; automatic cleanup still keeps both backup names unless explicitly requested.
 
+- Candidate [51164729585](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51164729585): 300 pytest passed, 1 failed, 4 Behave passed. Same-attempt corruption was correctly refused but its checksum detail was lost. Preserve the refusal and expose the underlying validation error.
+
 ## Report
 
 Design staged. Implementation and verification pending.

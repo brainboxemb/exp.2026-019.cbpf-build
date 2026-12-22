@@ -156,7 +156,9 @@ def apply_build_output(root: Path, source: Path, record: dict) -> None:
             if any(old.get(k) != record[k] for k in ("run_id", "head_sha", "conclusion")):
                 raise ValueError("Build attempt identity mismatch")
             if old.get("output_evidence") == "verified" and record["output_evidence"] != "verified":
-                raise ValueError("Cannot erase verified output with incomplete recovery")
+                detail = "; ".join(record.get("output_errors", []))
+                raise ValueError("Cannot erase verified output with incomplete recovery" +
+                                 (f": {detail}" if detail else ""))
     for path in root.iterdir():
         if path.name == ".git":
             continue
