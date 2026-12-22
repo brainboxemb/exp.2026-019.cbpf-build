@@ -1,29 +1,27 @@
 ---
 name: write-test
-description: Add or change a behavioral test for a new contract, boundary or regression. Do not use for only running tests.
+description: Add or change a test for a new contract, boundary or reproduced bug. Do not use for running tests alone.
 metadata:
   author: brainboxemb
-  version: "0.2.0"
+  version: "0.3.0"
   source: brainboxemb/exp.2026-020.python-project
-  adapted_from: brainboxemb/exp.2026-020.python-project
+  adapted_from: af2b4eeaafe7498704d696663a3059dffdf6c84c
 ---
 
 # Write test
 
 Provisional: not yet evaluated on real agent runs.
 
-- Use the existing owning module under ci/tests/<responsibility>/ for tooling, or tests/ for the example library. Check conftest.py for fixtures first.
-- Add a case only when an existing test would not detect the new fault, boundary or behavior. Test observable contracts; internal call-count assertions are justified only for explicit I/O or performance contracts. Parameterize equal intents.
-- Read the requirement and actual behavior. Use pytest.raises for contract errors. Where the existing record_case fixture applies, record one stable CASE_ ID and existing REQ_ ID per intent; do not invent requirement IDs.
+Paths and IDs: docs/documentation-spec.md §§2,3,5. Commands: CLAUDE.md.
+- Use the owning product's existing test layout from CLAUDE.md. CI tests use ci/tests/<responsibility>/ and ci/tests/conftest.py; the example library uses tests/test_library.py.
+- Read requirement first. Add only if an existing test would not detect the fault. Test observable behavior; parameterize equal intents. Use pytest.raises for contract errors. Do not assert private internals or incidental error text.
 
 ```python
-def test_context_target_without_tasks(record_case):
-    """Detect accidental selection of software or HTML tasks."""
-    record_case("CASE_TARGET_TASK_SET", "REQ_TARGET_SELECTION")
-    # Use the existing test fixture and selection contract.
+def test_targets(name, path, expected, record_case):
+    """planning-targets-02: select only the requested tasks."""
+    record_case("CASE_TARGET_TASK_SET")
+    assert select(load(CONFIG).targets[name], BuildRequest(Scope.CHANGED, (path,))).tasks == expected
 ```
 
-The example shows the existing case identity, not a new test to add. Use actual assertions and existing fixtures.
-- New module: add its purpose and scenario to docs/verification.md, and a module docstring with the actual subject, context paths and scope. No duplicate test inventory.
-- Change expectations only for an intentional contract change listed in the CR.
-- Run the new node, reproduce the bug before fixing where possible, run the file and full documented CI. Preserve raw JUnit evidence; do not claim queued or skipped checks as passed.
+The example is an existing case, not an extra test. First docstring line names requirement; the CI record_case fixture derives the JUnit link from it. Do not supply the same ID twice. Existing scenario IDs remain stable.
+- Existing expectations change only when the CR permits a contract change. Run new node, reproduce bug before fix where possible, then file and required full verification. Check actual JUnit result.

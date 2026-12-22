@@ -1,11 +1,12 @@
 ---
 name: write-architecture
-description: Design or change the architecture and implementation status, or check code against them. Use for cross-module or public API changes. Do not use for one feature requirement.
+description: Create or change architecture, cross-module topics or module design, or check code against them. Do not use for requirements.
 metadata:
   author: brainboxemb
-  version: "0.2.0"
+  version: "0.3.0"
   source: brainboxemb/exp.2026-020.python-project
+  adapted_from: af2b4eeaafe7498704d696663a3059dffdf6c84c
 ---
 
 
-Read `.claude/skills/write-architecture/SKILL.md` from the repository root and follow its procedure. Maintain only the canonical Claude skill.
+Read `.claude/skills/write-architecture/SKILL.md` from the repository root and follow its procedure.

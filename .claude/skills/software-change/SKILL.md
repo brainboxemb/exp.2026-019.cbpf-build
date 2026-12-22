@@ -1,30 +1,21 @@
 ---
 name: software-change
-description: Implement a requested behavior change, defect fix or refactoring and verify it. Use for executable code changes. Do not use for documentation-only changes or adding tests alone.
+description: Implement a behavior change, defect fix or refactoring and verify it. Use for executable code changes, not documentation-only changes or adding tests alone.
 metadata:
   author: brainboxemb
-  version: "0.2.0"
+  version: "0.3.0"
   source: brainboxemb/exp.2026-020.python-project
+  adapted_from: af2b4eeaafe7498704d696663a3059dffdf6c84c
 ---
 
 # Software change
 
 Provisional: not yet evaluated on real agent runs.
 
-## Orient
-- Use CLAUDE.md for exact commands, paths and branch policy. Read the relevant catalog entry or source header, not the whole tree. Search affected symbols and requirements, including exports, fixtures and indirect callers. Run the full suite if impact is uncertain.
-- Cross-module, public API or shared-invariant changes: use write-architecture.
+Commands and branch policy: CLAUDE.md. Documentation: docs/documentation-spec.md. Resolve product-relative paths using CLAUDE.md.
 
-## Plan
-- Behavior, API or shared-invariant change: create a CR from `assets/change-request.md` at the location specified by CLAUDE.md. Small corrections without contract changes need only an explanatory commit.
-- Before code, state desired behavior, unchanged contracts, affected code, architecture/status row and tests to review, execute and may change with reasons. Record baseline SHA and observed test evidence; if unavailable say so. Freeze Plan; record deviations separately.
-- Follow project approval policy. Do not ask again for already authorized work.
-
-## Implement
-- Smallest change meeting the plan. Preserve public API unless explicitly changed. Update owning requirement/design and tests in the same PR; use write-document, write-test and document-code.
-- Never alter an expectation to obtain green results without a contract change. Record only milestones or unexpected decisions in Progress.
-
-## Verify and deliver
-- Run focused checks, then documented full verification and configured lint/type checks, or equivalent hosted CI. For a defect, reproduce before fixing where possible. Do not skip or weaken tests.
-- Report actual commands or run IDs, exact revision, changed tests, deviations and risks. Queued or skipped is not success.
-- Update affected architecture-status rows; mark CR done only after verification. Follow branch policy. On resume read Plan and last five Progress lines.
+1. Decide CR need (spec §7). Find the level where behavior changes and its requirement. Use module paths or git grep; repo_map.py is not implemented. Find callers, re-exports, fixtures and indirect uses. Uncertain impact: full suite. Cross-module or API changes: write-architecture.
+2. CR: copy assets/change-request.md to the owning product's docs/changes/CR-<next>-<name>.md. Fill Plan, including tests to review, execute and may change with reasons. Record baseline SHA and actual results or unavailable evidence. Follow CLAUDE.md approval policy; freeze Plan and record deviations in Progress.
+3. Change affected documents first: write-requirements, then write-architecture. Make the smallest code change. Preserve public API unless authorized. Add only meaningful regression, boundary or new-behavior tests via write-test. Never change expectations for an unchanged contract. Record milestones and surprises only.
+4. Verify focused test, full suite and configured checks in CLAUDE.md, or exact hosted CI. For a defect reproduce before fixing when possible. Do not skip, remove or loosen checks.
+5. Record exact revision, commands/results, changed tests, deviations and risks. Remove finished exception labels (spec §6); mark CR done only after verification. Follow branch policy. On resume read Plan and last five Progress lines.
