@@ -1,4 +1,13 @@
-"""Update generated storage without accumulating reachable Git history."""
+"""Update generated storage without accumulating reachable Git history.
+
+---
+kind: implementation
+component: snapshot
+purpose: "Update generated storage without accumulating reachable Git history."
+context:
+  architecture: ci/docs/architecture/publication.md
+---
+"""
 
 import re
 import shutil

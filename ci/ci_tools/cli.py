@@ -1,4 +1,14 @@
-"""Single local/hosted build entry point."""
+"""Single local/hosted build entry point.
+
+---
+kind: implementation
+component: cli
+purpose: "Single local/hosted build entry point."
+context:
+  architecture: ci/docs/architecture/execution.md
+  requirements: ci/docs/requirements/cli.yml
+---
+"""
 
 import argparse
 import logging
@@ -82,7 +92,7 @@ def build_main(argv: list[str]) -> int:
 
     Implements cli-01.
     """
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n---\n", 1)[0])
     selection_group = parser.add_mutually_exclusive_group()
     selection_group.add_argument("--scope", choices=[*Scope, "auto"], default=Scope.ALL)
     selection_group.add_argument("--target", help="Named target from ci/build.yml, or auto")

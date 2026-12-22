@@ -1,4 +1,13 @@
-"""Validate the small command vocabulary; never interpret shell text."""
+"""Validate the small command vocabulary; never interpret shell text.
+
+---
+kind: implementation
+component: request
+purpose: "Validate the small command vocabulary; never interpret shell text."
+context:
+  architecture: ci/docs/architecture.md
+---
+"""
 
 import re
 from dataclasses import dataclass

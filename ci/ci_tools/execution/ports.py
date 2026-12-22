@@ -1,4 +1,13 @@
-"""Injectable external process boundary."""
+"""Injectable external process boundary.
+
+---
+kind: implementation
+component: ports
+purpose: "Injectable external process boundary."
+context:
+  architecture: ci/docs/architecture/execution.md
+---
+"""
 
 from pathlib import Path
 from typing import Protocol

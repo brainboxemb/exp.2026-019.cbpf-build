@@ -1,4 +1,13 @@
-"""Run authenticated requests using existing adapters on trusted MAIN code."""
+"""Run authenticated requests using existing adapters on trusted MAIN code.
+
+---
+kind: implementation
+component: dispatcher
+purpose: "Run authenticated requests using existing adapters on trusted MAIN code."
+context:
+  architecture: ci/docs/architecture.md
+---
+"""
 
 import json
 import os

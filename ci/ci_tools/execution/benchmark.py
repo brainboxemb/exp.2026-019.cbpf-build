@@ -1,4 +1,14 @@
-"""Compare sequential and concurrent execution of the same prepared workload."""
+"""Compare sequential and concurrent execution of the same prepared workload.
+
+---
+kind: implementation
+component: benchmark
+purpose: "Compare sequential and concurrent execution of the same prepared workload."
+context:
+  architecture: ci/docs/architecture/execution.md
+  requirements: ci/docs/requirements/benchmark.yml
+---
+"""
 
 import argparse
 import json
@@ -63,7 +73,7 @@ def benchmark(root: Path, output: Path, repeat: int,
 
 def benchmark_cli(argv: list[str], build: Callable[[list[str]], int]) -> int:
     """Compare already prepared builds, on demand only."""
-    parser = argparse.ArgumentParser(description=__doc__, prog="python -m ci benchmark")
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n---\n", 1)[0], prog="python -m ci benchmark")
     parser.add_argument("--root", type=Path, default=Path.cwd())
     parser.add_argument("--output", type=Path)
     parser.add_argument("--repeat", type=int, default=3, help="Paired repetitions")
