@@ -26,8 +26,9 @@ def write_manifest(root: Path) -> dict:
     verifies producer identity and selected bytes independently.
     """
     start = perf_counter()
-    run = json.loads((root / "run.json").read_text(encoding="utf-8"))
-    files = {"run.json": fingerprint(root / "run.json")}
+    name = "job.json" if (root / "job.json").is_file() else "run.json"
+    run = json.loads((root / name).read_text(encoding="utf-8"))
+    files = {name: fingerprint(root / name)}
     for group in GROUPS:
         directory = root / group
         if directory.is_symlink():
@@ -46,7 +47,8 @@ def write_manifest(root: Path) -> dict:
             raise ValueError("Unexpected symlink in context")
         if path.is_file():
             context_files[path.relative_to(root).as_posix()] = fingerprint(path)
-    manifest = {"schema_version": 1, "producer": run["metadata"],
+    manifest = {"schema_version": 2 if name == "job.json" else 1,
+                "producer": run if name == "job.json" else run["metadata"],
                 "passed": run["passed"], "files": files,
                 "inventory_duration_s": perf_counter() - start}
     # Separate inventory preserves compatibility with older MAIN publishers.

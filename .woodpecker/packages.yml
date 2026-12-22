@@ -1,0 +1,17 @@
+# ---
+# kind: workflow
+# component: packages
+# purpose: Build package wheels only when explicitly selected.
+# context: ci/docs/architecture/execution.md
+# ---
+# Trigger: selected in the request YAML.
+# Input: JOB_OUTPUT.
+# Output: one wheel under each products/ci and products/library.
+skip_clone: true
+steps:
+  - name: packages
+    image: bash
+    commands:
+      - python -m pip install build==1.3.0 setuptools==80.9.0 wheel==0.45.1
+      - python -m build --wheel --no-isolation --outdir "$${JOB_OUTPUT}/products/ci" ci
+      - python -m build --wheel --no-isolation --outdir "$${JOB_OUTPUT}/products/library" .
