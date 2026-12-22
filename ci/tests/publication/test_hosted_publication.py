@@ -83,7 +83,7 @@ def test_permanent_storage_uses_one_report_download(monkeypatch, tmp_path, remot
     result = adapter.process_run(REPO, 42, 1, output)
     assert result["status"] == "success", result
     assert downloads == ["report", "documentation", "products"]
-    assert set(result["snapshots"]) == {"run", "build", "gh-pages"}
+    assert set(result["snapshots"]) == {"runs/42-1", "build", "gh-pages"}
     for branch in result["snapshots"]:
         assert git(remote, "rev-list", "--count", branch) == "1"
     assert git(remote, "show", "build:dev/products/ci/ci.whl") == "products/ci/ci.whl"
@@ -103,8 +103,8 @@ def test_failed_native_run_is_recorded_without_build_products(monkeypatch, tmp_p
                         lambda _, branch, mutation, **kw: update_snapshot(str(remote), branch, mutation, **kw))
     result = adapter.process_run(REPO, 42, 1, tmp_path / "output")
     assert result["status"] == "success"
-    assert set(result["snapshots"]) == {"run"}
-    record = json.loads(git(remote, "show", "run:runs/42-1/record.json"))
+    assert set(result["snapshots"]) == {"runs/42-1"}
+    record = json.loads(git(remote, "show", "runs/42-1:record.json"))
     assert record["conclusion"] == "failure"
     assert record["build"] is None
 
@@ -177,7 +177,7 @@ def test_documentation_only_updates_independent_ref(monkeypatch, tmp_path, remot
     first = adapter.process_run(REPO, 42, 1, tmp_path / "publication")
     assert first["status"] == "success", first
     assert downloads == ["report", "context"]
-    assert set(first["snapshots"]) == {"run", "doc/dev"}
+    assert set(first["snapshots"]) == {"runs/42-1", "doc/dev"}
     assert git(remote, "show", "doc/main:keep") == "MAIN"
     assert git(remote, "show", "doc/dev:docs/README.md") == "# Documentation"
     manifest = yaml.safe_load(git(remote, "show", "doc/dev:manifest.yml"))
