@@ -1,9 +1,41 @@
-# CR 038 — Apply the EXP-020 documentation method to EXP-019
+---
+id: CR-038
+title: Link named build targets to requirements and tests
+status: done
+---
 
-> Historical request. See the [original at the previous source revision](https://github.com/brainboxemb/exp.2026-019.cbpf-build/blob/b1b01228af94dd54cc85f39aa9889a9823122a60/ci/docs/history/038-engineering-documentation.md). Current rules are in [architecture](../architecture.md) and [system requirements](../requirements/system.yml).
+# CR 038 — Link named build targets to requirements and tests
 
-EXP-020 is the conceptual Python reference. EXP-019 is the consuming implementation. Apply its source-owned documentation, stable contract identifiers, explicit test links and task skills, starting with named build targets.
+## Plan
 
-Keep the existing MkDocs renderer, architecture, verification and context generator. Express requirements as native Markdown headings with stable IDs. Add module YAML headers and explicit test intent and requirement links. Read the actual JUnit result for a test; a context link is not a pass. Reuse the EXP-020 record_case fixture for the selected tests and index these references using the existing context generator. Extend the existing architecture rather than writing another design manual.
+### Why
 
-Port the five skills with exact local paths, commands and templates. Keep AGENTS.md as shared root entry and CLAUDE.md as its import. Do not copy manual catalogs from the reference: EXP-019 generates them. Preserve behavior and existing test expectations. Verify the selected links, normal CI and strict documentation build. This is the first functional slice, not a claim that the entire codebase is documented.
+An agent changing a build target needs to know which behavior is required, where it is implemented and which test checks it. Those links were not available in one place.
+
+### What changes
+
+- Describe the requirements for named build targets in Markdown and give each requirement an ID.
+- Add those IDs to the Python functions and tests that implement and check them.
+- Use the existing `record_case` fixture to include test intent and requirement IDs in JUnit results.
+- Extend the existing YAML index to find these links.
+- Copy the five task skills from EXP-020 and adapt the commands and paths to this repository. At this point AGENTS.md is the main instruction file.
+
+Start with named targets, not the entire CI tool. Keep the existing build behavior and test expectations.
+
+### Tests
+
+Check that a named-target requirement leads to its implementation and test. Read the actual JUnit result to establish whether the test passed. Run the existing full CI and strict documentation build.
+
+## Progress
+
+Implemented and merged through [PR #38](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/38).
+
+## Report
+
+- Candidate CI [50999543371](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50999543371) passed.
+- DEV CI [50999709111](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50999709111) passed.
+- A later publication run rejected the new generated README. PR #39 fixed the allowed file list. The successful candidate for CR 038 did not prove that publication worked.
+
+Later changes: [CR 043](CR-043-claude-skills.md) makes CLAUDE.md the main instruction file. [CR 044](CR-044-documentation-spec.md) replaces Markdown requirements with YAML.
+
+[Original request](https://github.com/brainboxemb/exp.2026-019.cbpf-build/blob/7ea54462389ce3306c74851a8bb3c7db8f89f1a9/ci/docs/changes/CR-038-engineering-documentation.md)
