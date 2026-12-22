@@ -26,6 +26,8 @@ requirements: [sys-18, commands-01, commands-02]
 
 - Implemented fixed-ref listener, handler identity, cleanup exclusion and read-only job dispatch acceptance; documented GitHub and Woodpecker workflow YAML headers.
 
+- The independent MAIN listener successfully checked out the active commands revision and dispatched PR 60 in command run 51137204702. CI run 51137253380 found missing required exception notes in the new requirements; corrected the notes without changing test expectations.
+
 ## Report
 
 Pending hosted verification.

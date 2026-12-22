@@ -72,3 +72,4 @@ requirements:
     parent: uc03-04
     status: partial
     cr: CR-049
+    note: The listener is bootstrapped; verification and activation of the new handler revision remain pending.
