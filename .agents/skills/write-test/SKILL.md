@@ -33,11 +33,11 @@ component: build-selection
 subject: ci/ci_tools/planning/targets.py
 purpose: Detect incorrect named target selection.
 context:
-  requirements: ci/docs/requirements.md
-  design: ci/docs/architecture.md#des_target_selection
-  verification: ci/docs/verification.md#test-specification
+  requirements: docs/requirements.md
+  design: docs/architecture.md#des_target_selection
+  verification: docs/verification.md#test-specification
 ---
 ```
 
-Place the header in the module docstring below its summary. Add the module and scenario to `ci/docs/verification.md`. No separate test catalog.
+Place the header in the module docstring below its summary. Add the module and scenario to `docs/verification.md`. No separate test catalog.
 - Focused check: `python -m pytest -c ci/pyproject.toml ci/tests/planning/test_targets.py -q --tb=short`. Append a test node to isolate it. Use AGENTS.md for full CI and actual JUnit evidence. A declared link does not prove execution.

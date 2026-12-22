@@ -23,9 +23,9 @@ component: build-selection
 purpose: Validate permanent build policy and select named task sets.
 subject: ci.ci_tools.planning.targets
 context:
-  requirements: ci/docs/requirements.md
-  design: ci/docs/architecture.md#des_target_selection
-  verification: ci/docs/verification.md#test-specification
+  requirements: docs/requirements.md
+  design: docs/architecture.md#des_target_selection
+  verification: docs/verification.md#test-specification
 ---
 """
 ```
@@ -42,5 +42,5 @@ def load(text: str) -> Configuration:
 ```
 
 The context generator indexes the requirement role. MkDocs renders the source docstring; the requirements and architecture pages have native Markdown links. Comments explain non-obvious reasons.
-- Register a new implementation module in its owning `ci/docs/reference/*.md` page with a single mkdocstrings directive. Do not duplicate its API text.
+- Register a new implementation module in its owning `docs/reference/*.md` page with a single mkdocstrings directive. Do not duplicate its API text.
 - Run `python -m pytest -c ci/pyproject.toml ci/tests/documentation -q` and the strict documentation build in AGENTS.md. Check the generated context points to the source, design and tests.
