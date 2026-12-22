@@ -6,7 +6,7 @@ component: verification
 purpose: Attach authored test intent and requirement identity to native JUnit evidence.
 subject: ci/tests
 context:
-  verification: ci/docs/verification.md
+  verification: ci/docs/operations.md#run-the-tests
 ---
 """
 

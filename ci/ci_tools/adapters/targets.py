@@ -7,8 +7,8 @@ purpose: Resolve event defaults and enforce trusted candidate comparison.
 subject: ci.ci_tools.adapters.targets
 context:
   requirements: ci/docs/requirements/adapters-targets.yml
-  design: ci/docs/architecture.md#des_target_selection
-  verification: ci/docs/verification.md#test-specification
+  design: ci/docs/architecture/execution.md#rules-for-task-selection
+  verification: ci/docs/operations.md#run-the-tests
 ---
 """
 
