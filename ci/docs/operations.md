@@ -19,6 +19,25 @@ python -m ci --help
 
 For developing and testing the CI tool itself, use the commands in root `CLAUDE.md`. For a recorded source-only test run, use `python -m ci build ci-test --prepare --workers 2`. The same named target can be requested in the existing GitHub CI workflow with an exact expected revision and benchmark disabled. Hosted dispatch verification remains open in CR-045.
 
+## Execute a job (CR-048 migration)
+
+Install Woodpecker CLI v3.21.0 from its official release and put it on PATH. With Python, Git and Bash available, run:
+
+```sh
+python -m pip install -r ci/requirements-config.txt
+python -m ci job
+```
+
+Edit root job.yml to select permanent native workflows and parameters. Workflows prepare their own tools. The adapter retains the exact request, exit code, logs and native test evidence under build/runs/. See [Explicit jobs](architecture/job.md). The following owner commands become available once the trusted MAIN dispatcher is promoted:
+
+| Command | Operation |
+| --- | --- |
+| `/ci job pr PR HEAD_SHA` | Run that open DEV PR's committed job.yml at its exact head. |
+| `/ci merge PR HEAD_SHA apply` | Merge independently; no automatic DEV job. |
+| `/ci job dev DEV_SHA` | Run integrated DEV's committed job.yml explicitly. |
+
+These are staged migration changes; the previous MAIN command handler remains active until promotion. Existing publication and release operations remain separate. The old build commands below are transitional.
+
 ## Build locally
 
 Use a build target when you want the corresponding output. The software build targets create wheels as well as running tests:
@@ -120,7 +139,7 @@ An owner can submit a single-line command in a GitHub issue or PR comment, or us
 | `/ci build main docs` | Generate HTML on MAIN. |
 | `/ci build dev context` or `/ci build main context` | Generate and publish navigation without a software or HTML build. |
 | `/ci merge PR HEAD_SHA preview` | Check whether the exact PR head can be merged. |
-| `/ci merge PR HEAD_SHA apply` | Merge with the required method and request CI for the new revision. |
+| `/ci merge PR HEAD_SHA apply` | Merge with the required method; after CR-048 cutover DEV does not dispatch CI. |
 | `/ci cleanup preview` | List branches that can be removed. |
 | `/ci cleanup apply` | Remove eligible branches using exact Git leases. |
 | `/ci timing RUN ATTEMPT` | Read completed hosted job and step timings. |

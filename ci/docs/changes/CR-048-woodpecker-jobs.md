@@ -38,6 +38,8 @@ Keep cleanup, release provenance, publication, storage, documentation generation
 - Baseline DEV `f278387f9e86530aec1d8ffd1463b30a302bc4d9`: [run 51106204479](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51106204479) succeeded.
 - EXP-021 native job adapter passed Linux and Windows in [run 51130284146](https://github.com/brainboxemb/exp.2026-021.woodpecker-ci/actions/runs/51130284146).
 
+- Native job adapter and workflow definitions implemented; explicit command parsing, dispatch and independent DEV merge implemented. A single migration-candidate PR run verifies the native execution path before removing the bootstrap exception.
+
 ## Report
 
 Migration in progress. No live PR/DEV job or new merge behavior verified in EXP-019 yet.

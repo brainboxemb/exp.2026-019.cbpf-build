@@ -32,7 +32,7 @@ def checkout(tmp_path):
     return root
 
 
-@pytest.mark.parametrize("request", [
+@pytest.mark.parametrize("raw_request", [
     "workflows: []\nparameters: {}",
     "workflows: [selected, selected]\nparameters: {}",
     "workflows: [../selected]\nparameters: {}",
@@ -42,9 +42,9 @@ def checkout(tmp_path):
     "workflows: [selected]\nparameters: {SELECTION: 4}",
     "workflows: [selected]\nparameters: {}\nparameters: {}",
 ])
-def test_invalid_request(checkout, request):
+def test_invalid_request(checkout, raw_request):
     """job-01: Reject invalid requests before native execution."""
-    (checkout / "job.yml").write_text(request)
+    (checkout / "job.yml").write_text(raw_request)
     with pytest.raises(ValueError):
         load_job(checkout)
 
