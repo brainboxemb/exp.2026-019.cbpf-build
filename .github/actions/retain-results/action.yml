@@ -16,12 +16,15 @@ runs:
   using: composite
   steps:
     - name: Prepare independent artifact groups
+      id: partition
+      if: always()
       shell: bash
       env:
         SOURCE: ${{ inputs.source }}
       run: python -m ci partition --source "$SOURCE" --output build/artifacts
 
     - name: Retain report artifact
+      if: always() && steps.partition.outcome == 'success'
       uses: actions/upload-artifact@v4
       with:
         name: build-report-${{ github.run_id }}-${{ github.run_attempt }}
@@ -30,6 +33,7 @@ runs:
         retention-days: 30
 
     - name: Retain products artifact
+      if: always() && steps.partition.outcome == 'success'
       uses: actions/upload-artifact@v4
       with:
         name: build-products-${{ github.run_id }}-${{ github.run_attempt }}
@@ -38,6 +42,7 @@ runs:
         retention-days: 30
 
     - name: Retain documentation artifact
+      if: always() && steps.partition.outcome == 'success'
       uses: actions/upload-artifact@v4
       with:
         name: build-documentation-${{ github.run_id }}-${{ github.run_attempt }}
@@ -46,6 +51,7 @@ runs:
         retention-days: 30
 
     - name: Retain context artifact
+      if: always() && steps.partition.outcome == 'success'
       uses: actions/upload-artifact@v4
       with:
         name: build-context-${{ github.run_id }}-${{ github.run_attempt }}
@@ -54,6 +60,7 @@ runs:
         retention-days: 30
 
     - name: Retain diagnostics artifact
+      if: always() && steps.partition.outcome == 'success'
       uses: actions/upload-artifact@v4
       with:
         name: build-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}

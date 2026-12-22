@@ -18,5 +18,5 @@ steps:
       - |
         for group in ci library; do
           set -- "$${JOB_OUTPUT}/products/$group/"*.whl
-          test "$#" -eq 1 && test -s "$1" || exit 1
+          test "$#" -eq 1 && test -f "$1" && test -s "$1" || exit 1
         done
