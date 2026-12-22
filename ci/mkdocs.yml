@@ -54,13 +54,11 @@ nav:
       - Repository operations: reference/repository.md
       - Publication and generated storage: reference/publication.md
       - Example library: reference/library.md
-  - History:
-      - Measured results: history/results.md
-      - Earlier design: history/target-publication-design.md
-      - Context tree change request: history/context-tree-design.md
-      - Documentation snapshot change request: history/context-publication-design.md
-      - Engineering documentation change request: history/038-engineering-documentation.md
-      - Independent navigation change request: history/independent-context-design.md
-      - Storage and documentation change request: history/042-storage-and-docs.md
-      - Claude-first skills change request: history/043-claude-architecture-skills.md
-      - YAML documentation specification: changes/CR-044-documentation-spec.md
+  - Change requests:
+      - Overview: changes/index.md
+      - CR 034: changes/CR-034-context-tree.md
+      - CR 038: changes/CR-038-engineering-documentation.md
+      - CR 041: changes/CR-041-independent-context.md
+      - CR 042: changes/CR-042-storage-and-docs.md
+      - CR 043: changes/CR-043-claude-skills.md
+      - CR 044: changes/CR-044-documentation-spec.md

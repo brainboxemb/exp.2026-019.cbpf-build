@@ -1,5 +1,7 @@
 # CR 041 — Independent engineering navigation
 
+> Historical request. See the [original at the previous source revision](https://github.com/brainboxemb/exp.2026-019.cbpf-build/blob/b1b01228af94dd54cc85f39aa9889a9823122a60/ci/docs/history/independent-context-design.md). Current rules are in [architecture](../architecture.md) and [requirements](../requirements.md).
+
 ## Problem
 
 The generated context is an index, not a document repository. It copies entire Markdown documents unnecessarily and a hosted documentation request currently builds HTML before generating context. MAIN run 51001837739 measured context generation at 0.271 s, while the full CI took 34 s. Publication run 51001942766 also prepared Pages, which is not required for navigation alone.

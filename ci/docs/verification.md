@@ -70,6 +70,6 @@ Prepare tools once, use the same clean Git revision and runner, alternate full b
 
 ## Hosted acceptance and evidence
 
-The actual candidate and permanent integrated run must pass for the exact revision. Record source SHA, run/attempt, observed counts, output and failures in [results](history/results.md). A queued run is not success. Real Git snapshot tests are not proof of actual GitHub Pages deployment.
+The actual candidate and permanent integrated run must pass for the exact revision. Record source SHA, run/attempt, observed counts, output and failures in the relevant PR review. A queued run is not success. Real Git snapshot tests are not proof of actual GitHub Pages deployment.
 
 Current gaps: the tests exercise source checkouts and real wheel construction, not a full installed-wheel integration matrix. The first hosted MAIN generated-branch publication has been verified; live Pages deployment, TEST publication and recovery have not. There is no test coverage percentage or lint/type gate claimed. These are explicit boundaries, not reasons to invent new tooling in this restructuring change.

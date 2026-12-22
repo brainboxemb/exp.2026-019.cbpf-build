@@ -1,5 +1,7 @@
 # CR 042 — Source documentation and independent run storage
 
+> Historical request. See the [original at the previous source revision](https://github.com/brainboxemb/exp.2026-019.cbpf-build/blob/b1b01228af94dd54cc85f39aa9889a9823122a60/ci/docs/history/042-storage-and-docs.md). Current rules are in [architecture](../architecture.md) and [requirements](../requirements.md).
+
 ## Purpose
 
 Restore the repository's architectural boundaries instead of adding another layer. The December 21 design discussion separated reusable build output from run evidence to avoid growing a shared build branch; the owner now explicitly requires one branch per run and a root docs directory. The current storage specification instead describes a shared run snapshot. This change replaces that storage model, not the existing build engine.

@@ -18,7 +18,7 @@ Design goals: a readable repository, one local/hosted execution path, minimal ch
 | `ci/tests/`, `ci/features/` | Test suites of the tooling, grouped by responsibility; executable user scenarios |
 | `docs/` | Example library documentation and shared documentation specification |
 | `ci/docs/` | CI-tool requirements, architecture, operations, verification and API reference |
-| `ci/docs/history/` | Retained earlier design and observed experiment results, not current requirements |
+| `ci/docs/changes/` | Change requests and their verification; current rules belong in the owning specification |
 | `build/` | Ignored generated output, separated by invocation |
 
 The root `build.yml` owns permanent build policy; `.github/workflows/ci.yml` owns hosted execution. Do not copy the existing CBPF or catalog configuration schema into this experiment without a reviewed migration.
@@ -85,12 +85,12 @@ The independent `context` command uses `reporting.context` to scan the actual Gi
 
 ### Hosted boundary
 
-`.github/workflows/ci.yml` is read-only. It executes the candidate, retains per-attempt artifacts and exposes the stable required check name. The separate `commands.yml` runs owner-authorized operations on trusted MAIN. The trusted `publication.yml` workflow on MAIN validates native producer identity and retained bytes before writing generated refs. The storage job and native website deployment are separate outcomes. Native Pages deployment [partial CR-042]: snapshot storage succeeds independently; live deployment must still be verified. The actual hosted verification evidence is recorded in the results history. See [storage](storage.md) for the actual publication contract.
+`.github/workflows/ci.yml` is read-only. It executes the candidate, retains per-attempt artifacts and exposes the stable required check name. The separate `commands.yml` runs owner-authorized operations on trusted MAIN. The trusted `publication.yml` workflow on MAIN validates native producer identity and retained bytes before writing generated refs. The storage job and native website deployment are separate outcomes. Native Pages deployment [partial CR-042]: snapshot storage succeeds independently; live deployment must still be verified. Actual hosted verification evidence belongs in the relevant change review. See [storage](storage.md) for the actual publication contract.
 
 ## Decisions
 
-- Keep Python selection and execution as the single local/hosted path, with GitHub responsible for events and runner permissions; see [target design](history/target-publication-design.md).
-- Keep navigation separate from HTML; see [CR 041](history/independent-context-design.md).
-- Use independent run-attempt storage; source documentation is separated by product in CR 044; see [CR 042](history/042-storage-and-docs.md).
+- Keep Python selection and execution as the single local/hosted path, with GitHub responsible for events and runner permissions; see [target design](https://github.com/brainboxemb/exp.2026-019.cbpf-build/blob/b1b01228af94dd54cc85f39aa9889a9823122a60/ci/docs/history/target-publication-design.md).
+- Keep navigation separate from HTML; see [CR 041](changes/CR-041-independent-context.md).
+- Use independent run-attempt storage; source documentation is separated by product in CR 044; see [CR 042](changes/CR-042-storage-and-docs.md).
 - If a PR-specific `job.yml` is introduced, it must select actual work rather than duplicate permanent policy. Its contract requires a separate CR.
 - CAD task execution [not-built]: outside current experiment.

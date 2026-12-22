@@ -90,7 +90,7 @@ The generated site is exported from the staged Git tree without a second checkou
 
 ## Verification boundary
 
-The design above is the current storage contract. Verify each environment and exact producer independently; a successful CI or storage job alone is not proof of Pages deployment. Historical implementations and actual hosted results belong in [experiment results](history/results.md), not the storage contract. Release remains an explicit versioned-library operation.
+The design above is the current storage contract. Verify each environment and exact producer independently; a successful CI or storage job alone is not proof of Pages deployment. Actual hosted results belong in the relevant change review, not the storage contract. Release remains an explicit versioned-library operation.
 
 ## Reporting
 
