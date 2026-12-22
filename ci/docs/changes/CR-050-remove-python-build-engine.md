@@ -30,4 +30,5 @@ Run the candidate's committed job via the independent command listener; inspect 
 
 ## Report
 
-Pending verification.
+- Initial candidate `130b3aac2aefdecc808ee9c8eb5b1b6c77bd818e`: [51142139197](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51142139197), 244 pytest tests and 4 Behave scenarios passed; no wheels or HTML. Report and diagnostics uploaded.
+- Added native report extraction, MAIN staging and release checks. Final candidate verification pending.

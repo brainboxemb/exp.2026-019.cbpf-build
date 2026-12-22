@@ -86,7 +86,7 @@ def test_main_job_dispatches_exact_revision(tmp_path):
     assert result["state"] == "requested"
     assert run.call_args.args[0] == [
         "gh", "workflow", "run", "ci.yml", "--repo", REPO, "--ref", "main",
-        "-f", "target=main", "-f", "expected_revision=" + REV, "-f", "pr=",
+        "-f", "target=main", "-f", "expected_revision=" + REV,
     ]
 
 

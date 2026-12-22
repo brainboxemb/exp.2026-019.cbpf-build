@@ -156,3 +156,35 @@ def test_split_artifact_preparation_only_fetches_report_and_products(tmp_path, a
     assert report["status"] == "prepared"
     assert groups == ["report", "products"]
     assert len(report["artifacts"]) == 2
+
+
+def test_native_main_release(tmp_path, artifact, monkeypatch):
+    """Read the exact native job record and verify retained wheel hashes."""
+    from ci.ci_tools.adapters import release as module
+    from ci.ci_tools.reporting.manifest import write_manifest
+
+    (artifact / "run.json").unlink()
+    evidence = {"schema_version": 1, "engine": "woodpecker",
+                "request_file": "ci/main-job.yml", "repository": REPO,
+                "ref": "refs/heads/main", "event": "push", "revision": REV,
+                "source_state": "clean", "run_id": "42", "run_attempt": "1",
+                "workflows": ["ci-pytest", "ci-behave", "library-pytest", "docs", "context", "packages"],
+                "passed": True, "exit_code": 0, "duration_s": 1.0, "total_s": 1.1}
+    (artifact / "job.json").write_text(json.dumps(evidence))
+    write_manifest(artifact)
+    monkeypatch.setattr(module, "gh_json", lambda *args: successful_main())
+    monkeypatch.setattr(module, "find_artifact", lambda *args: {"id": 1})
+
+    def download(repo, run, attempt, group, destination):
+        if group == "report":
+            for name in ("job.json", "manifest.json"):
+                shutil.copyfile(artifact / name, destination / name)
+        else:
+            shutil.copytree(artifact / group, destination / group)
+        return {"name": group, "downloaded_bytes": 100}
+
+    monkeypatch.setattr(module, "download_group", download)
+    report = release(REPO, 42, 1, REV, "v0.1.0", tmp_path / "release")
+    assert report["status"] == "prepared", report
+    assert (tmp_path / "release/staged/job.json").is_file()
+    assert len(report["wheels"]) == 2

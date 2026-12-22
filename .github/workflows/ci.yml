@@ -110,6 +110,10 @@ jobs:
           if [[ -n "$PR_NUMBER" ]]; then args+=(--pr "$PR_NUMBER"); fi
           python -m ci job "${args[@]}"
 
+      - name: Verify reusable promotion output
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        run: python -m ci stage --source "$RUN_OUTPUT" --revision "$EXPECTED_REVISION" --output "$RUN_OUTPUT/staged"
+
       # Partition all existing output once. Keep raw diagnostics separate
       # from the compact report, wheel products and generated documentation.
       - name: Prepare independent artifact groups

@@ -3,7 +3,7 @@
 ---
 kind: implementation
 component: dispatcher
-purpose: "Run authenticated requests using existing adapters on trusted MAIN code."
+purpose: "Run authenticated requests using the active command implementation."
 context:
   architecture: ci/docs/architecture/commands.md
   requirements: ci/docs/requirements/commands.yml
@@ -30,7 +30,8 @@ def dispatch_job(repository: str, branch: str, revision: str, pr: int | None) ->
     """Request read-only native job execution at the exact reviewed revision."""
     subprocess.run(["gh", "workflow", "run", "ci.yml", "--repo", repository,
                     "--ref", branch, "-f", "target=main" if branch == "main" else "target=job",
-                    "-f", f"expected_revision={revision}", "-f", f"pr={pr or ''}"],
+                    "-f", f"expected_revision={revision}",
+                    *([] if branch == "main" else ["-f", f"pr={pr or ''}"])],
                    check=True, capture_output=True, text=True)
     return {"branch": branch, "revision": revision, "pr": pr, "state": "requested"}
 
