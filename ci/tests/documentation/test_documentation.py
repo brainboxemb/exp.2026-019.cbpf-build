@@ -43,18 +43,26 @@ def test_documentation_has_no_duplicate_inventories():
     assert (DOCS / "operations.md").is_file()
 
 
-def test_markdown_starts_with_title():
-    """Markdown has no frontmatter except the change-request workflow metadata."""
+def test_markdown_has_header_and_title():
+    """Each authored document has a short YAML header for navigation."""
+    import yaml
+
     for folder in (DOCS, ROOT / "docs"):
         for path in folder.rglob("*.md"):
-            content = path.read_text(encoding="utf-8").lstrip()
+            content = path.read_text(encoding="utf-8")
+            relative = str(path.relative_to(ROOT))
+            assert content.startswith("---\n"), relative
+            _, raw, body = content.split("---", 2)
+            header = yaml.safe_load(raw)
+            required = {"kind", "component", "purpose"}
+            allowed = required.copy()
             if path.parent.name == "changes" and path.name.startswith("CR-"):
-                if content.startswith("---\n"):
-                    import yaml
-                    _, header, content = content.split("---", 2)
-                    assert set(yaml.safe_load(header)) <= {"id", "title", "status", "requirements"}
-                    content = content.lstrip()
-            assert content.startswith("# "), str(path.relative_to(ROOT))
+                required |= {"id", "title", "status"}
+                allowed |= {"id", "title", "status", "requirements"}
+            assert required <= set(header) <= allowed, relative
+            assert all(isinstance(header[key], str) and header[key].strip()
+                       for key in required), relative
+            assert body.lstrip().startswith("# "), relative
 
 
 def test_claude_is_canonical():

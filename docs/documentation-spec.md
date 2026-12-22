@@ -1,3 +1,9 @@
+---
+kind: specification
+component: shared
+purpose: "Rules for writing and linking requirements, architecture, code, tests and change requests."
+---
+
 # Documentation specification
 
 This file defines how the project is documented. Skills point to its numbered sections. It is a reference, not required reading for every task.
@@ -25,7 +31,18 @@ Black-box tests verify system requirements. Unit tests verify module requirement
 - The module name is the file stem in `src/<pkg>/`. Use it in `docs/requirements/<module>.yml`, `docs/design/<module>.md` and `tests/unit/test_<module>.py`.
 - A subject that crosses modules (error handling, data flow, configuration) goes in `docs/architecture/<topic>.md`, linked from `docs/architecture.md`.
 - Change requests: `docs/changes/CR-<nr>-<short-name>.md`. A CR records one change. It is not a level.
-- Markdown documents have no header. The first line is the title. CRs retain their workflow metadata.
+- Every Markdown document in `docs/` starts with a YAML header, followed by its Markdown title. Use `kind` for the type of document, `component` for the part of the project it describes, and `purpose` for what the reader will find there. Keep the header short. Use the same header in change requests, with their existing workflow fields (`id`, `title`, `status`, and optional `requirements`). Do not repeat requirements, test lists or implementation status in the header.
+
+Example:
+
+```yaml
+---
+kind: architecture
+component: ci
+purpose: Which modules do the work and how they fit together.
+---
+```
+
 - File names: lowercase, hyphens, no spaces.
 
 Write requirements so a developer can tell what must happen and when. Use short sentences, name actual inputs and results, and state limits with numbers and units. List separate conditions when they are easier to read than a long sentence. Use technical terms only when they identify a real interface or rule. For example, say that a branch may be deleted only if its commit SHA has not changed since inspection, rather than describing an exact SHA lease.

@@ -1,4 +1,7 @@
 ---
+kind: change_request
+component: ci
+purpose: "Link named build targets to their requirements, code and tests."
 id: CR-038
 title: Link named build targets to requirements and tests
 status: done

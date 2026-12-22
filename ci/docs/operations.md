@@ -1,3 +1,9 @@
+---
+kind: operations
+component: ci
+purpose: "Commands for building, testing, merging, cleanup, release and recovery."
+---
+
 # Operations
 
 Run the commands below from the repository root with Python 3.12 and Git. For why the tool works this way, see [architecture](architecture.md).

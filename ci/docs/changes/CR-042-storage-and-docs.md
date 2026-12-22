@@ -1,4 +1,7 @@
 ---
+kind: change_request
+component: publication
+purpose: "Store each CI run on its own branch."
 id: CR-042
 title: Give each CI run its own branch
 status: done

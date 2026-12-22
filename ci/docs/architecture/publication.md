@@ -1,3 +1,9 @@
+---
+kind: architecture
+component: publication
+purpose: "Where build output and run records are stored and when they may be published."
+---
+
 # Publication
 
 ## Purpose

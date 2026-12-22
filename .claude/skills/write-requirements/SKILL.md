@@ -1,28 +1,42 @@
 ---
 name: write-requirements
-description: Add, change or remove system or module requirements in docs/requirements/*.yml. Do not use for architecture or module design.
-metadata:
-  author: brainboxemb
-  version: "0.3.0"
-  source: brainboxemb/exp.2026-020.python-project
-  adapted_from: af2b4eeaafe7498704d696663a3059dffdf6c84c
+description: Add, change or remove a system requirement or module requirement in docs/requirements/*.yml. Use when asked to specify behavior, add a requirement, or link a requirement to its parent. Do not use for architecture or module design (use write-architecture).
 ---
 
 # Write requirements
 
-Provisional: not yet evaluated on real agent runs.
+Levels, paths, ids, links and status labels: `docs/documentation-spec.md` sections 2, 3, 4, 5 and 6.
 
-Levels, paths, IDs, links and labels: docs/documentation-spec.md §§2–6. Resolve docs/requirements/ relative to the owning product using CLAUDE.md.
-- System behavior: system.yml. Module-specific behavior: <module>.yml only if system requirements are too coarse. Search the topic before adding an entry.
+## 1. Which file?
+1. Behavior seen from outside the system: `docs/requirements/system.yml`.
+2. Behavior of one module, derived from a system requirement or an architecture rule: `docs/requirements/<module>.yml`. Create the file only when the module has none and its system requirements are too coarse.
+3. Search first: `grep -rn "<topic>" docs/requirements/`. If a requirement on the topic exists, change it. Do not add a duplicate.
 
+## 2. Format
 ```yaml
-component: planning-targets
+# docs/requirements/<module>.yml
+component: <module>          # leave out in system.yml
 requirements:
-  - id: planning-targets-02
-    text: A named target selects only its requested tasks.
-    parent: sys-01
+  - id: <module>-<nn>
+    text: <one testable sentence>
+    parent: <sys-nn>         # module requirements only; or "architecture" plus a note
+    status: not-built        # only when not built (spec section 6)
+    cr: CR-<nr>              # optional
+    note: <optional>
 ```
+Only these fields. `id` and `text` are required. `parent` is required in module files.
 
-System files omit component and parent. Required id/text; module parent required. Optional status, cr, note only (spec §6). One testable obligation per sentence; no implementation details.
-- New ID: next unused number in that file; never reuse deleted IDs. Mark unfinished items. Change tests only for changed behavior; on removal update source Implements and test first-line links.
-- Check YAML with PyYAML, unique IDs, parent exists or architecture with note. Search ID in src/tests/docs; run existing requirement validation in CLAUDE.md. No handwritten reverse links.
+## 3. Write the text
+- One sentence, one obligation, testable: "<Subject> <does or returns> <result> when <condition>."
+- No implementation details. How it is built belongs in the design.
+- Put the text in quotes if it contains a colon followed by a space.
+
+## 4. Add, change, remove
+- Add: use the next free number in that file (spec section 4). A requirement that is not built yet gets `status: not-built`.
+- Change behavior: change the text, and in the same change the tests whose docstring names the id.
+- Remove: delete the entry. Never reuse the id. Remove `Implements <id>.` lines and tests that name it, or point them to another requirement.
+
+## 5. Check
+1. The file loads: `python -c "import sys, yaml; yaml.safe_load(open(sys.argv[1]))" docs/requirements/<file>.yml`.
+2. The id is unique: `grep -rn "<id>" src tests docs`. Code and tests name it, unless it is `not-built`.
+3. Every module requirement has a `parent` that exists in `system.yml`, or is `architecture` with a note.

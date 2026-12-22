@@ -1,3 +1,9 @@
+---
+kind: index
+component: ci
+purpose: "Where to find the CI tool requirements, architecture and commands."
+---
+
 # CI tool documentation
 
 This tool selects, runs and verifies Python builds. It also publishes their results.

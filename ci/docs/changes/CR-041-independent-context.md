@@ -1,4 +1,7 @@
 ---
+kind: change_request
+component: reporting
+purpose: "Generate the index without building software or HTML."
 id: CR-041
 title: Generate the navigation index without building software or HTML
 status: done

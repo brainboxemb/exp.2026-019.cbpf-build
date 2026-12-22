@@ -1,4 +1,7 @@
 ---
+kind: change_request
+component: reporting
+purpose: "Add an index for finding code and documentation without a checkout."
 id: CR-034
 title: Find code and documentation without a checkout
 status: done
