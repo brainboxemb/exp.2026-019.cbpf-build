@@ -26,6 +26,7 @@ flowchart TD
     A --> V[Trusted validation and selection]
     V --> R[One run-attempt snapshot: compact evidence]
     V --> P[build snapshot: verified permanent products]
+    V --> N[doc/main or doc/dev: navigation]
     V --> W[gh-pages snapshot: selected presentation]
     W --> D[Native Pages Actions deployment]
     P --> L[Optional explicit library release]

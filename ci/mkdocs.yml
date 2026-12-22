@@ -6,7 +6,7 @@ docs_dir: docs
 site_dir: ../build/documentation
 strict: true
 
-# Use the presentation and source-documentation tools verified in EXP 018.
+# The website renders authored pages; the navigation index reads source docstrings.
 theme:
   name: material
   features:
