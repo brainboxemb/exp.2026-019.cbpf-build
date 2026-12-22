@@ -1,6 +1,6 @@
 # Claude Code — EXP-019
 
-EXP-019 is the repository-local Python build tool. It applies the documentation method developed in EXP-020.
+EXP-019 is the repository-local Python CI tool. This repository owns its documentation rules and skills.
 
 ## Task skills
 - [Software change](.claude/skills/software-change/SKILL.md) — behavior changes, defects and refactoring.
@@ -17,18 +17,23 @@ EXP-019 is the repository-local Python build tool. It applies the documentation 
 - Change requests: next unused number in the owning product's docs/changes/ using the software-change template; never reuse existing numbers. For CI, use ci/docs/changes/. No separate approval for explicitly authorized work. Requirement IDs are product-local; use contracts/ci/ for CI in the generated index.
 - Root `build.yml` owns permanent build policy; workflows own triggers, runners and permissions. No unreviewed job.yml or second execution path.
 
-## Commands
-Python 3.12, Git, from repository root:
+## Develop and test the CI tool
+
+Python 3.12 and Git. Run from the repository root.
+
 ```sh
-python -m pip install -r ci/requirements-config.txt
-python -m ci build ci --prepare
-python -m ci build library --prepare
-python -m ci build docs --prepare
-python -m ci build context --prepare
-python -m ci --scope all --prepare --workers 2
+python -m pip install -r ci/requirements-dev.txt
+python -m ci --help
 python -m pytest -c ci/pyproject.toml ci/tests/planning/test_targets.py -q --tb=short
+python -m pytest -c ci/pyproject.toml ci/tests
+python -m behave ci/features
 ```
-The last command assumes the development tools have been prepared. Connector-only: use native CI, job Build and test for PRs; Build verification for integrated branches. No local execution claim. No repo_map.py or configured lint/type gate. Find test intent and API details in source; search with git grep or the existing context generator.
+
+- Use `ci.ci_tools` for direct Python imports from this checkout.
+- The commands above run from source. They do not require a CI wheel or a consumer wheel.
+- Select the relevant tests first. Run the entire CI suite for cross-module changes.
+- Use `python -m ci build ci --prepare` only when CI packaging and its test suites are needed together.
+- Other build targets and repository commands: [API](ci/docs/api.yml) and [operations](ci/docs/operations.md). Connector-only: use native CI, job Build and test for PRs; Build verification for integrated branches. No local execution claim. No repo_map.py or configured lint/type gate. Find test intent and API details in source; search with git grep or the existing context generator.
 
 ## Repository policy
 - Topic PR to DEV: squash; DEV to MAIN: merge commit. Require green CI for the exact candidate and verify integrated revision. Use the expected-head guard. Never force-push source branches.
