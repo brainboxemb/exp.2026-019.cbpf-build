@@ -10,6 +10,7 @@ This tool selects, runs and verifies Python builds. It also publishes their resu
 
 - [System requirements](requirements/system.yml): what the tool must do. Module requirements are in the same directory.
 - [Architecture](architecture.md): which modules do the work and how they fit together.
+- [API](api.md): command and Python interfaces.
 - [Operations](operations.md): exact commands for working with the tool, testing it and publishing output.
 
-The Python source owns API details. Tests own concrete test cases and expected results. Change requests explain individual changes; they are not current rules. The shared documentation specification is at repository root in `docs/documentation-spec.md`.
+The API page lists the main interfaces; source docstrings define individual functions. Tests own concrete test cases and expected results. Change requests explain individual changes; they are not current rules. The shared documentation specification is at repository root in `docs/documentation-spec.md`.

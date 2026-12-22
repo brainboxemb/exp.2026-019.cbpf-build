@@ -31,6 +31,7 @@ nav:
       - Overview: architecture.md
       - Execution: architecture/execution.md
       - Publication: architecture/publication.md
+  - API: api.md
   - Operations: operations.md
   - Change requests:
       - CR 034: changes/CR-034-context-tree.md
