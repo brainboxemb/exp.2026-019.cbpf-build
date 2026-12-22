@@ -17,7 +17,7 @@ on:
       scope:
         description: Build scope
         type: choice
-        options: [all, ci, library, docs]
+        options: [all, ci, library, docs, context]
         default: all
       target:
         description: Optional named target from build.yml (empty uses legacy scope)
@@ -107,6 +107,9 @@ jobs:
           if [ "$SCOPE" = auto ] || { [ "$SCOPE" = all ] && [ -n "$EXPECTED_REVISION" ] && [ -z "$TARGET" ]; }; then
             TARGET=auto
           fi
+          if [ "$SCOPE" = context ] && [ -z "$TARGET" ]; then
+            TARGET=context
+          fi
           if [ -n "$TARGET" ]; then
             python -m ci build "$TARGET" --prepare --workers "$WORKERS" --output "$RUN_OUTPUT"
           else
@@ -121,9 +124,9 @@ jobs:
           (github.ref_name == 'main' || github.ref_name == 'dev') &&
           (github.event_name == 'push' ||
            (github.event_name == 'workflow_dispatch' &&
-            (inputs.target == 'docs' || inputs.target == 'auto' ||
+            (inputs.target == 'auto' ||
              inputs.target == 'main' || inputs.target == 'dev' ||
-             (inputs.target == '' && (inputs.scope == 'docs' || inputs.scope == 'all')))))
+             (inputs.target == '' && inputs.scope == 'all'))))
         run: |
           python -m ci context
           mv build/context "$RUN_OUTPUT/context"

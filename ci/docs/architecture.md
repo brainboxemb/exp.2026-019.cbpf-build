@@ -122,7 +122,7 @@ The selection design satisfies [REQ_TARGET_CONFIGURATION](requirements.md#req_ta
 | DEV PR, unchanged policy and only repository README | Empty plan |
 | DEV PR, changed/missing base policy or invalid comparison | Full verification, no publication |
 | DEV/MAIN push; promotion PR | Full verification; promotion never publishes |
-| Explicit `ci`, `library`, `docs` | Named independent subset |
+| Explicit `ci`, `library`, `docs`, `context` | Named independent subset |
 
 A shallow PR checkout of depth two contains the candidate and its parents. Verify exact parent identities before comparing paths; use a NUL-delimited native Git diff. Integrated checkout needs only depth one. A missing comparison never proves there are no changes. The legacy `--scope changed` interface still selects docs when library source changes; named target `pr` intentionally selects docs only for authored site changes or a full fallback.
 
@@ -144,7 +144,7 @@ The graph applies only to tasks in the selected plan. Independent ready tasks ca
 
 ## Engineering context
 
-The independent `context` command uses `reporting.context` to scan the actual Git working tree without importing project code. It generates YAML per-directory catalogs and per-file records from source-owned docstrings and Markdown, with explicit forward/reverse relationships and requirement-ID lookup where declared. Test filename matches are candidates only. The output is ignored, regenerated rather than maintained by hand, and independent of the six selected build tasks. A source change that cannot be parsed leaves the previous valid index in place. The integrated CI retains this tree as an independent context artifact, including authored Markdown copies. Trusted MAIN writes parentless `doc/main` and `doc/dev` snapshots; HTML remains in the existing website path. See [operations](operations.md#local-engineering-context) for the read path and [verification](verification.md) for the checks.
+The independent `context` command uses `reporting.context` to scan the actual Git working tree without importing project code. It generates YAML per-directory catalogs and per-file records from source-owned docstrings and Markdown, with explicit forward/reverse relationships and requirement-ID lookup where declared. Test filename matches are candidates only. The output is ignored, regenerated rather than maintained by hand, and independent of the six selected build tasks. A source change that cannot be parsed leaves the previous valid index in place. The integrated CI retains this tree as an independent context artifact. Original Markdown is not copied. The explicit context target runs only the generator and retains context and run evidence; it does not select software or HTML tasks. Trusted MAIN writes parentless `doc/main` and `doc/dev` snapshots; HTML remains in the existing website path. See [operations](operations.md#local-engineering-context) for the read path and [verification](verification.md) for the checks.
 
 ## Hosted boundary
 

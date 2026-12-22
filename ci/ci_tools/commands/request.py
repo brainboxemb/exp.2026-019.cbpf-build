@@ -26,7 +26,7 @@ def parse(text: str) -> Request:
             r"[0-9a-f]{40}", args[1]) and args[2] in ("preview", "apply"):
         pass
     elif action == "build" and len(args) == 2 and args[0] in ("dev", "main") and args[1] in (
-            "all", "ci", "library", "docs"):
+            "all", "ci", "library", "docs", "context"):
         pass
     elif action == "timing" and len(args) == 2 and all(map(positive, args)):
         pass

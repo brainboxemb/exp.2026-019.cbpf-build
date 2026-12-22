@@ -43,6 +43,10 @@ targets:
     build: library
     documentation: none
     publish: none
+  context:
+    build: none
+    documentation: none
+    publish: none
   docs:
     build: none
     documentation: full
