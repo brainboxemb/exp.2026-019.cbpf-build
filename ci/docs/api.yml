@@ -11,6 +11,12 @@ cli:
     - name: build
       arguments: TARGET
       description: Select and run a named build target from build.yml.
+      targets:
+        - name: ci-test
+          result: CI pytest and Behave results without wheels or HTML.
+          status: partial
+          cr: CR-045
+          note: Exact hosted dispatch verification pending.
     - name: context
       description: Generate the source navigation index.
     - name: report

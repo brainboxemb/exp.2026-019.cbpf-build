@@ -1,0 +1,5 @@
+component: project
+requirements:
+  - id: project-01
+    text: Run the CI pytest suite from ci/tests and the Behave scenarios from ci/features against the checkout, without installing the CI wheel.
+    parent: sys-06

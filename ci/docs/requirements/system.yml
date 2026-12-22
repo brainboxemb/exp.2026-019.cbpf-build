@@ -15,7 +15,7 @@ requirements:
     text: Run the CI tool's commands and Python interfaces directly from a source checkout with its required dependencies installed, without building or installing its wheel.
     note: "Use case: uc-01."
   - id: sys-05
-    text: Run a selected CI tool test or test file from source without building either package.
+    text: Run a single selected CI tool unit test from source without building either package or requiring live GitHub.
     note: "Use case: uc-02."
   - id: sys-06
     text: Run the complete CI tool pytest suite and Behave scenarios from source without building or testing the actual consumer project.
@@ -31,4 +31,15 @@ requirements:
     note: "Use case: uc-05."
   - id: sys-10
     text: Compare benchmark timings only for passing runs of the same workload on the same clean revision with the requested worker counts.
-    note: "Use case: uc-05."
+    note: "Existing full-workload benchmark contract; independent of the standalone and GitHub-context use cases."
+  - id: sys-11
+    text: On explicit request, run both CI tool source test suites on GitHub without creating either wheel, building HTML or running the consumer tests.
+    status: partial
+    cr: CR-045
+    note: "Use case: uc-04. Target implemented and candidate CI passed; exact hosted dispatch verification pending."
+  - id: sys-12
+    text: Run a single selected CI tool integration test locally, including tests using local Git repositories or process boundaries, without requiring live GitHub or building either package.
+    note: "Use case: uc-06."
+  - id: sys-13
+    text: Execute the CI tool from the checked-out Python source in GitHub Actions without installing its wheel.
+    note: "Use case: uc-07."

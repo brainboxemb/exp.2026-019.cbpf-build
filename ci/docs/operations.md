@@ -6,7 +6,7 @@ purpose: "Commands for building, testing, merging, cleanup, release and recovery
 
 # Operations
 
-Run the commands below from the repository root with Python 3.12 and Git. For why the tool works this way, see [architecture](architecture.md). For user goals, see [use cases](use-cases.yml). The [API](api.yml) lists the available interfaces.
+Run the commands below from the repository root with Python 3.12 and Git. For why the tool works this way, see [architecture](architecture.md). For user goals, see [use-case groups](index.md). The [API](api.yml) lists the available interfaces.
 
 ## Run the CI tool from source
 
@@ -17,7 +17,7 @@ python -m pip install -r ci/requirements-config.txt
 python -m ci --help
 ```
 
-For developing and testing the CI tool itself, use the commands in root `CLAUDE.md`.
+For developing and testing the CI tool itself, use the commands in root `CLAUDE.md`. For a recorded source-only test run, use `python -m ci build ci-test --prepare --workers 2`. The same named target can be requested in the existing GitHub CI workflow with an exact expected revision and benchmark disabled. Hosted dispatch verification remains open in CR-045.
 
 ## Build locally
 

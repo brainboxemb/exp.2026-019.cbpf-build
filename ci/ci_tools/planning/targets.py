@@ -80,10 +80,12 @@ def load(text: str) -> Configuration:
         if not required <= set(spec) <= required | {"environment"}:
             raise ValueError(f"{name}: invalid target fields")
         t = Target(**spec)
-        if (t.build not in ("affected", "full", "ci", "library", "none")
+        if (t.build not in ("affected", "full", "ci", "ci-test", "library", "none")
                 or t.documentation not in ("none", "changed", "full")
                 or t.publish not in ("none", "report", "documentation", "full")):
             raise ValueError(f"{name}: invalid policy")
+        if t.build == "ci-test" and (t.documentation != "none" or t.publish != "none"):
+            raise ValueError(f"{name}: ci-test requires no documentation or publication")
         if t.publish == "none":
             if "environment" in spec:
                 raise ValueError(f"{name}: unexpected publication environment")
@@ -117,11 +119,13 @@ def select(target: Target, comparison: BuildRequest) -> BuildPlan:
 
     Implements planning-targets-02.
     Implements planning-targets-03.
+    Implements planning-targets-04.
     """
     if target.build == "affected":
         software = set(plan(comparison).tasks) - {Task.DOCS_BUILD}
     else:
         software = set({"full": CI_TASKS + LIBRARY_TASKS, "ci": CI_TASKS,
+                        "ci-test": (Task.CI_UNIT, Task.CI_BDD),
                         "library": LIBRARY_TASKS, "none": ()}[target.build])
     docs_changed = comparison.scope != Scope.CHANGED or any(
         p.startswith("ci/docs/") or p in ("ci/mkdocs.yml", "ci/requirements-docs.txt")

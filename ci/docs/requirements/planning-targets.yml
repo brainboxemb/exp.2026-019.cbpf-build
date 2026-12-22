@@ -12,3 +12,6 @@ requirements:
     text: |-
       For an affected build, select software tasks based on the changed files. When the documentation policy is changed, build HTML only if the CI documentation or its configuration changed, or if full verification is needed.
     parent: sys-01
+  - id: planning-targets-04
+    text: Select exactly ci-unit and ci-bdd for the ci-test build policy.
+    parent: sys-11

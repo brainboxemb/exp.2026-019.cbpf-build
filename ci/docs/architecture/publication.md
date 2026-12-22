@@ -78,6 +78,7 @@ build/
 | Request | Branches written |
 | --- | --- |
 | Failed CI or ordinary PR | Own run branch only |
+| Explicit ci-test [partial CR-045] | Own run branch only; no permanent product or documentation update |
 | Successful current DEV/MAIN full build | Own run branch, matching doc branch if context exists, build, gh-pages |
 | Successful current DEV/MAIN context-only build | Own run branch and matching doc branch |
 | Explicit TEST report/docs/full publication | Own run branch and gh-pages/test/pr-N (directory) |

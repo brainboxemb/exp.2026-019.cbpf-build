@@ -8,3 +8,6 @@ requirements:
     text: |-
       Reject an unknown named target. On GitHub, allow permanent publication only from the matching DEV or MAIN branch. The default builds for promotion PRs and integrated branches must run all checks. Local builds record what would be published but do not publish.
     parent: sys-01
+  - id: adapters-targets-03
+    text: Resolve an explicit ci-test target without permanent or TEST publication intent; do not change the required automatic PR and integrated build targets.
+    parent: sys-11

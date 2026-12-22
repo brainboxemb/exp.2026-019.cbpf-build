@@ -6,7 +6,7 @@ purpose: "Module responsibilities, dependencies and interfaces."
 
 # CI tool architecture
 
-The CI tool builds and tests Python projects. Local builds and GitHub Actions use the same Python entry point. GitHub starts the jobs; Python decides what to run.
+The CI tool has two uses: develop and test the CI tool itself, and build and test a consumer project. Both local execution and GitHub Actions run Python from the checkout. GitHub starts jobs; Python selects tasks.
 
 ## Modules
 
@@ -36,6 +36,8 @@ The [API](api.yml) describes the command entry points and Python interfaces. [Op
 
 ## Invariants
 
+- Running or testing Python source does not require an installed CI wheel.
+- Keep test-only work separate from packaging. A test-only target must not create wheels [partial CR-045 for hosted verification].
 - Run only selected tasks. Do not silently add prerequisites.
 - Block tasks whose selected prerequisites failed.
 - Distinguish passed, failed, blocked and missing results.
@@ -56,7 +58,7 @@ The [API](api.yml) describes the command entry points and Python interfaces. [Op
 
 - [Execution](architecture/execution.md): build selection, task dependencies and results.
 - [Publication](architecture/publication.md): branches, artifacts, publication rules and recovery.
-- [Use cases](use-cases.yml): user goals and results.
+- [Use-case groups](index.md): user goals and results.
 - [System requirements](requirements/system.yml): required behavior.
 
 Module requirements specify the obligations of individual modules from the system requirements and the architecture rules above and in the topic documents.

@@ -32,6 +32,8 @@ def execute(plan: BuildPlan, runner: TaskRunner, recorder: RunRecorder,
     Failure blocks dependent tasks, not independent ones. Results retain plan
     order, while events record actual execution order. The small fixed graph
     needs no separate scheduler service.
+
+    Implements executor-01.
     """
     if workers < 1:
         raise ValueError("workers must be positive")

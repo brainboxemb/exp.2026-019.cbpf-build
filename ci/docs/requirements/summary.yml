@@ -1,0 +1,5 @@
+component: summary
+requirements:
+  - id: summary-01
+    text: Report the actual recorded revision, task results and available JUnit counts; report missing or invalid test evidence as unavailable.
+    parent: sys-08

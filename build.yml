@@ -39,6 +39,10 @@ targets:
     build: ci
     documentation: none
     publish: none
+  ci-test:
+    build: ci-test
+    documentation: none
+    publish: none
   library:
     build: library
     documentation: none

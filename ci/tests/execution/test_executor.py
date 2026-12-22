@@ -103,3 +103,16 @@ def test_parallel_failure_still_runs_independent_test(tmp_path):
     assert [r.status for r in result.tasks] == [
         Status.PASSED, Status.FAILED, Status.PASSED, Status.BLOCKED, Status.BLOCKED, Status.BLOCKED
     ]
+
+
+def test_source_tests_do_not_require_packaging(tmp_path):
+    """executor-01: Selected source tests run without their unselected wheel prerequisite."""
+    runner = Mock(spec=TaskRunner)
+    runner.run.return_value = 0
+    recorder = RunRecorder(tmp_path / "run")
+    tasks = (Task.CI_UNIT, Task.CI_BDD)
+    result = execute(BuildPlan(tasks), runner, recorder, workers=1)
+    assert result.passed
+    assert [r.task for r in result.tasks] == list(tasks)
+    assert runner.run.call_args_list == [call(task, recorder.task_log(task)) for task in tasks]
+    assert not (recorder.output / "products").exists()
