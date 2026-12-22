@@ -83,3 +83,20 @@ def test_existing_destination_is_not_overwritten(successful_run, tmp_path):
     target.mkdir()
     with pytest.raises(FileExistsError):
         stage(successful_run, target, "rev")
+
+
+def test_stage_native_job_and_reject_tampered_wheel(successful_run, tmp_path):
+    """Reuse a native MAIN job's inventory without the old task model."""
+    from ci.ci_tools.reporting.manifest import write_manifest
+
+    (successful_run / "run.json").unlink()
+    evidence = {"schema_version": 1, "engine": "woodpecker",
+                "request_file": "ci/main-job.yml", "revision": "rev",
+                "source_state": "clean", "workflows": ["packages"], "passed": True,
+                "exit_code": 0, "duration_s": 0.1, "total_s": 0.2}
+    (successful_run / "job.json").write_text(json.dumps(evidence))
+    write_manifest(successful_run)
+    assert len(stage(successful_run, tmp_path / "native", "rev")["wheels"]) == 2
+    (successful_run / "products/ci/fixture.whl").write_bytes(b"tampered")
+    with pytest.raises(ValueError):
+        stage(successful_run, tmp_path / "invalid", "rev")

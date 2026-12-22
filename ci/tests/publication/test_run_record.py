@@ -69,3 +69,25 @@ def test_invalid_test_counts_rejected():
     with pytest.raises(ValueError):
         parse_counts({"suites": [{"task": "ci-unit", "evidence": "passed",
                                   "counts": {"passed": -1, "failed": 0, "errors": 0, "skipped": 0}}]})
+
+
+def test_native_job_record_verifies_provenance_and_hash(tmp_path):
+    """Retain aggregate job evidence, not invented individual task outcomes."""
+    import json
+    from ci.ci_tools.reporting.manifest import write_manifest
+
+    evidence = {"schema_version": 1, "engine": "woodpecker", "repository": REPO,
+                "run_id": "42", "run_attempt": "1", "event": "push",
+                "revision": "a" * 40, "workflows": ["tests"], "parameters": {"PRIVATE": "value"},
+                "exit_code": 7, "passed": False, "duration_s": 0.3,
+                "total_s": 0.4, "test_counts": None}
+    path = tmp_path / "job.json"
+    path.write_text(json.dumps(evidence))
+    write_manifest(tmp_path)
+    result = run_history.build_record(tmp_path, producer(), REPO)
+    assert result["exit_code"] == 7
+    assert result["workflows"] == ["tests"]
+    assert "tasks" not in result and "parameters" not in result
+    path.write_text(json.dumps({**evidence, "duration_s": 0.2}))
+    with pytest.raises(ValueError):
+        run_history.build_record(tmp_path, producer(), REPO)

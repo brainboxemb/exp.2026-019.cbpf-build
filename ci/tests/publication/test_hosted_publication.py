@@ -206,3 +206,46 @@ def test_documentation_only_updates_independent_ref(monkeypatch, tmp_path, remot
     assert failed["status"] == "failed"
     assert "checksum" in failed["error"]
     assert git(remote, "rev-parse", "doc/dev") == second["snapshots"]["doc/dev"]["sha"]
+
+
+def test_native_job_context_without_products(monkeypatch, tmp_path, remote):
+    """Publish an explicit context job without downloading or replacing build products."""
+    import yaml
+
+    source = tmp_path / "evidence"
+    source.mkdir()
+    evidence = {"schema_version": 1, "engine": "woodpecker", "repository": REPO,
+                "run_id": "42", "run_attempt": "1", "event": "workflow_dispatch",
+                "ref": "refs/heads/dev", "revision": REV, "source_state": "clean",
+                "workflows": ["context"], "request_file": "job.yml",
+                "passed": True, "exit_code": 0, "duration_s": 0.2, "total_s": 0.3,
+                "test_counts": None}
+    (source / "job.json").write_text(json.dumps(evidence))
+    context = source / "context"
+    context.mkdir()
+    (context / "manifest.yml").write_text(yaml.safe_dump({
+        "generator": "ci-context", "schema_version": 1, "source_revision": REV,
+        "source_state": "clean", "entry": "catalog.yml"}))
+    (context / "catalog.yml").write_text("entries: []")
+    write_manifest(source)
+    monkeypatch.setattr(adapter, "read_run", lambda *args: native(event="workflow_dispatch"))
+    monkeypatch.setattr(adapter, "verify_source", lambda *args: (REV, 12))
+    monkeypatch.setattr(adapter, "gh_json", lambda *args: {"object": {"sha": REV}})
+    monkeypatch.setattr(adapter, "update_snapshot",
+                        lambda _, branch, mutation, **kw: update_snapshot(str(remote), branch, mutation, **kw))
+    downloads = []
+    def download(repository, run, attempt, group, destination, **kwargs):
+        downloads.append(group)
+        if group == "report":
+            for name in ("job.json", "manifest.json"):
+                shutil.copyfile(source / name, destination / name)
+        else:
+            shutil.copytree(source / group, destination / group)
+        return {"name": group, "downloaded_bytes": 10}
+    monkeypatch.setattr(adapter, "download_group", download)
+    result = adapter.process_run(REPO, 42, 1, tmp_path / "output")
+    assert result["status"] == "success", result
+    assert downloads == ["report", "context"]
+    assert set(result["snapshots"]) == {"runs/42-1", "doc/dev"}
+    record = json.loads(git(remote, "show", "runs/42-1:record.json"))
+    assert record["build"]["workflows"] == ["context"]

@@ -33,46 +33,26 @@ def test_junit_leaf_counts_and_errors(tmp_path):
     assert junit_counts([xml]) is None
 
 
-def test_build_summary_preserves_status_and_counts(tmp_path):
+def test_job_summary_preserves_status_and_counts(tmp_path):
     output = tmp_path / "output"
-    run = output / "run"
-    write_json(run / "run.json", {
-        "metadata": {"revision": "abc", "workers": "2", "selection_reason": "test"},
-        "request": {"scope": "all"}, "plan": {"tasks": ["ci-unit", "ci-bdd", "library-test"]},
-        "passed": False, "timing_s": {"execution": 1.2},
-        "results": [{"task": "ci-unit", "status": "failed", "duration_s": 0.3},
-                    {"task": "ci-bdd", "status": "passed", "duration_s": 0.2},
-                    {"task": "library-test", "status": "blocked", "duration_s": 0.0,
-                     "reason": "Blocked | by CI"}],
+    write_json(output / "job.json", {
+        "revision": "abc", "workflows": ["tests"], "passed": False,
+        "exit_code": 7, "duration_s": 1.2,
+        "test_counts": {"passed": 3, "failed": 1, "errors": 0, "skipped": 0},
+        "error": "Native | failure",
     })
-    (run / "ci-unit.xml").write_text('<testsuite tests="4" failures="1"/>')
-    summary = tmp_path / "github.md"
-    result = report(output, "build", job_status="failure", github_summary=summary)
-    assert "Build failed" in result
-    assert "| CI unit tests | 3 | 1 | 0 | 0 | failed |" in result
-    assert "report unavailable" in result
-    assert "| Library tests | — | — | — | — | blocked |" in result
-    assert "Blocked &#124; by CI" in result
-    assert "not selected" in result
-    assert summary.read_text() == (output / "reports/summary.md").read_text() == result
-    suites = json.loads((output / "reports/test-counts.json").read_text())["suites"]
-    assert suites[0]["counts"] == {"passed": 3, "failed": 1, "errors": 0, "skipped": 0}
-    assert suites[1]["counts"] is None
-    assert suites[2]["evidence"] == "blocked"
+    result = report(output, "job", job_status="failure")
+    assert "| Result | failed |" in result
+    assert "| 3 | 1 | 0 | 0 |" in result
+    assert "Native &#124; failure" in result
 
 
-def test_missing_evidence_and_empty_plan_are_distinct(tmp_path):
-    output = tmp_path / "out"
-    assert "evidence unavailable" in report(output, "build", job_status="failure")
-    write_json(output / "run/run.json", {"metadata": {}, "request": {"scope": "changed"},
-               "plan": {"tasks": []}, "passed": True, "timing_s": {}, "results": []})
-    result = report(output, "build")
-    assert "No build tasks selected" in result
-    assert "Selected tasks passed" not in result
+def test_missing_job_evidence(tmp_path):
+    assert "evidence unavailable" in report(tmp_path / "out", "job", job_status="failure")
 
 
 @pytest.mark.parametrize("action,result,expected", [
-    ("build", {"state": "requested", "branch": "dev"}, "not yet verified"),
+    ("job", {"state": "requested", "branch": "dev"}, "not yet verified"),
     ("merge", {"method": "squash", "verification": {"state": "requested"}}, "requested separately"),
     ("cleanup", {"branches": [{"name": "feature/a", "status": "deleted", "reason": "merged"}]}, "deleted"),
     ("release", {"status": "prepared", "tag": "v0.1.0", "wheels": {}}, "v0.1.0"),

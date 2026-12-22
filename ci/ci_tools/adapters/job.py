@@ -27,7 +27,7 @@ from .process import run_process
 from ..planning.yaml_loader import UniqueLoader
 from ..reporting.layout import output_directory
 from ..reporting.recorder import RunRecorder
-from ..reporting.summary import junit_counts, table
+from ..reporting.summary import junit_counts, job_summary
 from ..reporting.manifest import write_manifest
 
 
@@ -124,15 +124,7 @@ def execute_job(root: Path, output: Path, *, expected_revision: str | None = Non
         if os.getenv("PR_HEAD_SHA"):
             evidence["pr_head"] = os.environ["PR_HEAD_SHA"]
         (output / "job.json").write_text(json.dumps(evidence, indent=2) + "\n", encoding="utf-8")
-        lines = ["# Woodpecker job", table(("Property", "Value"), [
-            ("Revision", evidence["revision"]), ("PR", pr),
-            ("Workflows", ", ".join(evidence["workflows"])),
-            ("Exit code", evidence["exit_code"]),
-            ("Invocation seconds", evidence["duration_s"]),
-            ("Error", evidence.get("error")),
-        ]), "## Native test reports", table(("Passed", "Failed", "Errors", "Skipped"),
-                                          [counts if counts is not None else (None,) * 4])]
-        summary = "\n\n".join(lines) + "\n"
+        summary = "\n\n".join(job_summary(evidence)) + "\n"
         (reports / "summary.md").write_text(summary, encoding="utf-8")
         write_manifest(output)
         if os.getenv("GITHUB_STEP_SUMMARY"):
