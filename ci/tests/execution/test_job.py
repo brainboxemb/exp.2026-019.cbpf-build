@@ -140,3 +140,12 @@ def test_missing_custom_does_not_fall_back(checkout, tmp_path, monkeypatch):
          patch("ci.ci_tools.adapters.job.run_process") as run:
         assert execute_job(checkout, tmp_path / "run", request_file="job.pr.yml") == 1
     run.assert_not_called()
+
+
+@pytest.mark.parametrize("request_file", ["ci/jobs/pr.yml", "ci/jobs/dev.yml", "ci/jobs/main.yml", "job.pr.yml", "job.dev.yml"])
+def test_cli_accepts_fixed_request_paths(tmp_path, request_file):
+    """job-03: CLI exposes the same five request files as the hosted workflow."""
+    from ci.ci_tools.adapters.job import job_cli
+    with patch("ci.ci_tools.adapters.job.execute_job", return_value=0) as execute:
+        assert job_cli(["--root", str(tmp_path), "--output", str(tmp_path / "out"), "--request", request_file]) == 0
+    assert execute.call_args.kwargs["request_file"] == request_file

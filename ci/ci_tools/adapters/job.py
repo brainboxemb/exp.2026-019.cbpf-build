@@ -140,7 +140,7 @@ def job_cli(argv: list[str]) -> int:
     parser.add_argument("--output", type=Path)
     parser.add_argument("--expected-revision")
     parser.add_argument("--pr", type=int)
-    parser.add_argument("--request", choices=("job.yml", "ci/main-job.yml"), default="ci/jobs/pr.yml")
+    parser.add_argument("--request", choices=("ci/jobs/pr.yml", "ci/jobs/dev.yml", "ci/jobs/main.yml", "job.pr.yml", "job.dev.yml"), default="ci/jobs/pr.yml")
     args = parser.parse_args(argv)
     return execute_job(args.root, args.output or output_directory(root=args.root),
                        expected_revision=args.expected_revision, pr=args.pr, request_file=args.request)
