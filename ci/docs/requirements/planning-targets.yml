@@ -1,11 +1,14 @@
 component: planning-targets
 requirements:
   - id: planning-targets-01
-    text: "Before task selection, validate build.yml safely, rejecting unknown or duplicate fields, invalid policies, undefined event defaults and unsafe publication destinations."
+    text: |-
+      Check build.yml before selecting tasks. Reject unknown or duplicate fields, invalid build policies, event defaults that name a nonexistent target, and invalid publication destinations.
     parent: sys-01
   - id: planning-targets-02
-    text: "A valid named target selects only its requested software scope and documentation policy, returning unique tasks in existing task order."
+    text: |-
+      For a named build target, select only the software and documentation tasks it requests. List each task once, in the defined task order.
     parent: sys-01
   - id: planning-targets-03
-    text: "Affected builds select software from changed paths; changed documentation selects authored site changes or a full fallback, not every ordinary source change."
+    text: |-
+      For an affected build, select software tasks based on the changed files. When the documentation policy is changed, build HTML only if the CI documentation or its configuration changed, or if full verification is needed.
     parent: sys-01

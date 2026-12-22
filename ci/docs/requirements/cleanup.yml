@@ -1,5 +1,10 @@
 component: cleanup
 requirements:
   - id: cleanup-01
-    text: "Explicit cleanup retains protected, active, recent or unverified run refs and expires verified old refs using an exact SHA lease."
+    text: |-
+      When cleanup is requested, a run branch may be deleted only if:
+      - its run record can be verified and is more than 30 days old;
+      - it is not protected, the default branch or used by an open pull request; and
+      - its commit SHA has not changed since it was checked.
+      Keep the branch if any of these conditions is not met.
     parent: sys-02

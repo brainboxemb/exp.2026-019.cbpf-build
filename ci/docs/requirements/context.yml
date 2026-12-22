@@ -1,5 +1,6 @@
 component: context
 requirements:
   - id: context-01
-    text: "Generated navigation references the exact original source revision without copying complete authored documents."
+    text: |-
+      The navigation index must point to the original source files at the exact Git commit being indexed. Do not copy complete Markdown documents into the index.
     parent: sys-03
