@@ -34,7 +34,10 @@ def pages(endpoint: str) -> list[dict]:
 
 
 def inspect(repository: str) -> tuple[BranchDecision, ...]:
-    """Read branch and PR snapshots from the explicitly requested repository."""
+    """Read branch and PR snapshots from the explicitly requested repository.
+
+    Implements cleanup-01.
+    """
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository):
         raise ValueError("Expected OWNER/REPO")
     base = f"repos/{repository}"
