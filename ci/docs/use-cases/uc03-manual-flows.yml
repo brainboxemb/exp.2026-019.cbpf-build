@@ -20,7 +20,6 @@ use_cases:
       - The owner receives the actual merge SHA; no build is started by the merge.
     alternatives:
       - "Changed head, conflict or branch protection refusal: do not merge."
-    status: partial
   - id: uc03-03
     title: Execute a job on integrated DEV
     actor: Repository owner

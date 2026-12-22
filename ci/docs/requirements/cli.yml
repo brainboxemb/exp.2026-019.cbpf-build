@@ -2,5 +2,5 @@ component: cli
 requirements:
   - id: cli-01
     text: |-
-      The context build target must generate the navigation index without building wheels, running software tests or generating HTML.
+      The context command must generate the navigation index without building wheels, running software tests or generating HTML.
     parent: sys-03

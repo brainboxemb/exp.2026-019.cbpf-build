@@ -44,7 +44,7 @@ def find_artifact(repository: str, run: int, name: str) -> dict | None:
 
 def _allowed(path: PurePosixPath, group: str) -> bool:
     if group == "report":
-        return path.as_posix() in ("manifest.json", "run.json") or path.parts[0] == "reports"
+        return path.as_posix() in ("manifest.json", "job.json", "run.json") or path.parts[0] == "reports"
     return path.parts[0] == group
 
 

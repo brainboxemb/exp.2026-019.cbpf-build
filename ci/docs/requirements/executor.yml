@@ -1,8 +1,0 @@
-component: executor
-requirements:
-  - id: executor-01
-    text: Run only tasks in the supplied plan; ignore dependencies outside that plan.
-    parent: sys-01
-  - id: executor-02
-    text: Record the status and measured elapsed seconds of each selected task, including failures and blocked tasks.
-    parent: sys-09

@@ -1,0 +1,17 @@
+# ---
+# kind: job
+# component: main-verification
+# purpose: Verify the full MAIN source and produce release/publication outputs.
+# context: ci/docs/architecture/execution.md
+# ---
+workflows:
+  - ci-pytest
+  - ci-behave
+  - library-pytest
+  - docs
+  - context
+  - packages
+parameters:
+  PYTEST_SELECTION: ci/tests
+  LIBRARY_SELECTION: tests
+  BEHAVE_SELECTION: ci/features

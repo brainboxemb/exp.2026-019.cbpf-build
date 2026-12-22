@@ -15,8 +15,8 @@ from tempfile import TemporaryDirectory
 
 from .artifact_download import download_group
 from .github import gh_json
-from .publication import _json, _safe_file
-from ..planning.run_record import compact_build, native_record
+from .publication import _json, _safe_file, read_evidence
+from ..planning.run_record import compact_build, compact_job, native_record
 from ..reporting.artifacts import fingerprint
 
 
@@ -38,27 +38,29 @@ def build_record(source: Path, producer: dict, repository: str) -> dict | None:
     if not (source / "manifest.json").exists():
         return None
     manifest = _json(source, "manifest.json")
-    evidence = _json(source, "run.json")
-    metadata = evidence["metadata"]
-    if (manifest["schema_version"] != 1 or manifest["producer"] != metadata
+    name, evidence, metadata = read_evidence(source)
+    native = name == "job.json"
+    if (manifest["schema_version"] != (2 if native else 1) or manifest["producer"] != metadata
             or manifest["passed"] != evidence["passed"]
             or metadata.get("repository") != repository
             or metadata.get("run_id") != str(producer["id"])
             or metadata.get("run_attempt") != str(producer["run_attempt"])
             or metadata.get("event") != producer["event"]
-            or not re.fullmatch(r"[0-9a-f]{40}", metadata.get("revision", ""))):
+            or not re.fullmatch(r"[0-9a-f]{40}", (metadata.get("revision") or ""))):
         raise ValueError("Run history provenance mismatch")
     if producer["event"] != "pull_request" and metadata["revision"] != producer["head_sha"]:
         raise ValueError("Run history source mismatch")
     if producer["event"] == "pull_request" and metadata.get("pr_head", producer["head_sha"]) != producer["head_sha"]:
         raise ValueError("Run history PR head mismatch")
     files = manifest["files"]
-    selected = ["run.json"]
+    selected = [name]
     if "reports/test-counts.json" in files:
         selected.append("reports/test-counts.json")
     for name in selected:
         if fingerprint(_safe_file(source, name)) != files.get(name):
             raise ValueError("Run history checksum mismatch")
+    if native:
+        return {"revision": metadata["revision"], **compact_job(evidence)}
     counts = _json(source, selected[1]) if len(selected) == 2 else None
     return {"revision": metadata["revision"], **compact_build(evidence, counts)}
 

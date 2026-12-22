@@ -166,26 +166,16 @@ def test_current_repository_context(tmp_path):
     print("CONTEXT_MEASUREMENT " + json.dumps(measured))
 
 
-def test_named_target_documentation_links(tmp_path):
-    """The actual named-target contracts link design, implementation and tests."""
+def test_job_documentation_links():
+    """The job request contract links its requirement, implementation and tests."""
     root = Path(__file__).resolve().parents[3]
     generate(root)
-    for identity, source_symbol, case in (
-        ("planning-targets-01", "load", "CASE_TARGET_INVALID_CONFIG"),
-        ("planning-targets-02", "select", "CASE_TARGET_TASK_SET"),
-        ("adapters-targets-01", "resolve", "CASE_TARGET_BASE_POLICY"),
-    ):
-        references = read(root, f"contracts/ci/{identity}.yml")["references"]
-        definitions = [r for r in references if r["role"] == "definition"]
-        assert len(definitions) == 1
-        assert definitions[0]["source"].startswith("ci/docs/requirements/")
-        assert definitions[0]["parent"] == "sys-01"
-        assert any(r["role"] == "source_reference" and r["symbol"] == source_symbol
-                   for r in references)
-        assert any(r["role"] == "declared_test" and r["case"] == case for r in references)
-    assert not (root / "docs/requirements/planning-targets.yml").exists()
-    assert any(r.get("child") == "planning-targets-01"
-               for r in read(root, "contracts/ci/sys-01.yml")["references"])
+    references = read(root, "contracts/ci/job-01.yml")["references"]
+    assert any(r["role"] == "definition" and r["parent"] == "sys-14" for r in references)
+    assert any(r["role"] == "source_reference" and r["symbol"] == "load_job" for r in references)
+    assert any(r["role"] == "declared_test" for r in references)
+    assert any(r.get("child") == "job-01"
+               for r in read(root, "contracts/ci/sys-14.yml")["references"])
 
 
 def test_product_requirements_remain_separate(checkout):
@@ -232,20 +222,14 @@ def test_navigation_preserves_authored_context(checkout):
     assert (checkout / "build/context/README.md").is_file()
 
 
-def test_context_target_without_build_tools(tmp_path):
-    """cli-01: the context target runs only the generator and records evidence."""
+def test_context_command_without_build_tools(checkout):
+    """cli-01: Generate navigation without building or testing software."""
     root = Path(__file__).resolve().parents[3]
-    output = tmp_path / "context-run"
-    subprocess.run(["python", "-m", "ci", "build", "context", "--prepare",
-                    "--output", str(output)], cwd=root, check=True, capture_output=True, text=True)
-    evidence = json.loads((output / "run.json").read_text())
-    assert evidence["plan"]["tasks"] == []
-    assert evidence["timing_s"]["setup"] == 0
-    assert evidence["metadata"]["publication_policy"] == "none"
-    assert (output / "context/catalog.yml").is_file()
-    assert not (output / "context/docs").exists()
-    assert not (output / "documentation").exists()
-    assert not (output / "products").exists()
+    subprocess.run(["python", "-m", "ci", "context", "--root", str(checkout)],
+                   cwd=root, check=True, capture_output=True, text=True)
+    assert (checkout / "build/context/catalog.yml").is_file()
+    assert not (checkout / "build/products").exists()
+    assert not (checkout / "build/documentation").exists()
 
 
 def write_use_cases(root, prefix=""):

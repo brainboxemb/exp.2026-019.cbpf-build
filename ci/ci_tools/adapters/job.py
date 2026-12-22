@@ -24,19 +24,20 @@ from time import perf_counter
 import yaml
 
 from .process import run_process
-from ..planning.targets import UniqueLoader
+from ..planning.yaml_loader import UniqueLoader
 from ..reporting.layout import output_directory
 from ..reporting.recorder import RunRecorder
-from ..reporting.summary import junit_counts, table
+from ..reporting.summary import junit_counts, job_summary
+from ..reporting.manifest import write_manifest
 
 
-def load_job(root: Path) -> tuple[list[Path], dict[str, str]]:
+def load_job(root: Path, request_file: str = "job.yml") -> tuple[list[Path], dict[str, str]]:
     """Validate the request and resolve only the named native workflows.
 
     Implements job-01.
     """
     try:
-        request = yaml.load((root / "job.yml").read_text(encoding="utf-8"), Loader=UniqueLoader)
+        request = yaml.load((root / request_file).read_text(encoding="utf-8"), Loader=UniqueLoader)
     except yaml.YAMLError as exc:
         raise ValueError("Invalid job.yml") from exc
     if not isinstance(request, dict) or set(request) != {"workflows", "parameters"}:
@@ -61,12 +62,14 @@ def load_job(root: Path) -> tuple[list[Path], dict[str, str]]:
 
 
 def execute_job(root: Path, output: Path, *, expected_revision: str | None = None,
-                pr: int | None = None) -> int:
+                pr: int | None = None, request_file: str = "job.yml") -> int:
     """Run only the selected workflows and retain their actual aggregate evidence.
 
     Implements job-01.
     Implements job-02.
     """
+    if request_file not in ("job.yml", "ci/main-job.yml"):
+        raise ValueError("Unknown job request file")
     root, output = root.resolve(), output.resolve()
     start = perf_counter()
     recorder = RunRecorder(output)
@@ -76,7 +79,7 @@ def execute_job(root: Path, output: Path, *, expected_revision: str | None = Non
                 "ref": os.getenv("GITHUB_REF", "local"),
                 "run_id": os.getenv("GITHUB_RUN_ID", "local"),
                 "run_attempt": os.getenv("GITHUB_RUN_ATTEMPT", "local"),
-                "pr": pr, "revision": None, "workflows": [], "parameters": {},
+                "pr": pr, "request_file": request_file, "revision": None, "workflows": [], "parameters": {},
                 "exit_code": None, "duration_s": None, "passed": False}
     try:
         revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
@@ -85,9 +88,9 @@ def execute_job(root: Path, output: Path, *, expected_revision: str | None = Non
             ["git", "status", "--porcelain"], cwd=root, text=True).strip() else "clean")
         if expected_revision is not None and revision != expected_revision:
             raise ValueError("Checkout revision does not match request")
-        paths, parameters = load_job(root)
+        paths, parameters = load_job(root, request_file)
         evidence.update(workflows=[p.stem for p in paths], parameters=parameters,
-                        job_sha256=hashlib.sha256((root / "job.yml").read_bytes()).hexdigest())
+                        job_sha256=hashlib.sha256((root / request_file).read_bytes()).hexdigest())
         command = ["woodpecker-cli", "exec", "--backend-engine", "local",
                    "--repo-path", str(root), "--pipeline-event", "manual"]
         for key, value in {**parameters, "JOB_OUTPUT": output.as_posix()}.items():
@@ -112,20 +115,18 @@ def execute_job(root: Path, output: Path, *, expected_revision: str | None = Non
     finally:
         evidence["total_s"] = perf_counter() - start
         recorder.event("job_finished", **evidence)
-        (output / "job.json").write_text(json.dumps(evidence, indent=2) + "\n", encoding="utf-8")
         reports = output / "reports"
         reports.mkdir(exist_ok=True)
         counts = junit_counts(sorted((output / "tests").rglob("*.xml")))
-        lines = ["# Woodpecker job", table(("Property", "Value"), [
-            ("Revision", evidence["revision"]), ("PR", pr),
-            ("Workflows", ", ".join(evidence["workflows"])),
-            ("Exit code", evidence["exit_code"]),
-            ("Invocation seconds", evidence["duration_s"]),
-            ("Error", evidence.get("error")),
-        ]), "## Native test reports", table(("Passed", "Failed", "Errors", "Skipped"),
-                                          [counts if counts is not None else (None,) * 4])]
-        summary = "\n\n".join(lines) + "\n"
+        evidence["test_counts"] = dict(zip(("passed", "failed", "errors", "skipped"), counts)) if counts is not None else None
+        if request_file == "ci/main-job.yml" and evidence["ref"] == "refs/heads/main" and evidence["event"] in ("push", "workflow_dispatch"):
+            evidence.update(publication_environment="main", publication_policy="full")
+        if os.getenv("PR_HEAD_SHA"):
+            evidence["pr_head"] = os.environ["PR_HEAD_SHA"]
+        (output / "job.json").write_text(json.dumps(evidence, indent=2) + "\n", encoding="utf-8")
+        summary = "\n\n".join(job_summary(evidence)) + "\n"
         (reports / "summary.md").write_text(summary, encoding="utf-8")
+        write_manifest(output)
         if os.getenv("GITHUB_STEP_SUMMARY"):
             with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as file:
                 file.write(summary)
@@ -139,6 +140,7 @@ def job_cli(argv: list[str]) -> int:
     parser.add_argument("--output", type=Path)
     parser.add_argument("--expected-revision")
     parser.add_argument("--pr", type=int)
+    parser.add_argument("--request", choices=("job.yml", "ci/main-job.yml"), default="job.yml")
     args = parser.parse_args(argv)
     return execute_job(args.root, args.output or output_directory(root=args.root),
-                       expected_revision=args.expected_revision, pr=args.pr)
+                       expected_revision=args.expected_revision, pr=args.pr, request_file=args.request)

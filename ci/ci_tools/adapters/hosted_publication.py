@@ -22,7 +22,7 @@ from zipfile import BadZipFile
 
 from .artifact_download import download_group
 from .github import gh_json
-from .publication import stage_publication
+from .publication import stage_publication, read_evidence
 from .publication_source import verify_source
 from .run_history import build_record, read_run
 from .snapshot import export_pages, update_snapshot
@@ -93,8 +93,7 @@ def process_run(repository: str, run: int, attempt: int, output: Path, *,
             build = build_record(source, producer, repository) if transfer else None
             record = native_record(producer, repository, build)
             update(run_branch(run, attempt), lambda root: apply_run_attempt(root, record))
-            metadata = (json.loads((source / "run.json").read_text(encoding="utf-8"))["metadata"]
-                        if build is not None else {})
+            metadata = read_evidence(source)[2] if build is not None else {}
             request = select_publication(producer, metadata, explicit=explicit)
             context_ready = (
                 build is not None and producer["conclusion"] == "success"

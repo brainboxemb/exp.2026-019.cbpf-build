@@ -25,6 +25,7 @@ from ..reporting.artifacts import wheel_manifest
 from .artifact_download import find_artifact, download_group
 from .github import gh_json
 from .stage import stage
+from .publication import read_evidence
 
 
 def verify_run(repository: str, run_id: int, attempt: int, revision: str) -> dict:
@@ -103,7 +104,9 @@ def release(repository: str, run_id: int, attempt: int, revision: str,
                                 "--name", artifact, "--dir", str(download)],
                                check=True, capture_output=True, text=True)
             source = evidence_root(download, "build")
-            metadata = json.loads((source / "run.json").read_text(encoding="utf-8"))["metadata"]
+            evidence_name, _, metadata = read_evidence(source)
+            if evidence_name == "job.json" and (metadata.get("repository") != repository or metadata.get("ref") != "refs/heads/main"):
+                raise ValueError("Job evidence does not identify MAIN")
             if metadata["run_id"] != str(run_id) or metadata["run_attempt"] != str(attempt):
                 raise ValueError("Downloaded build evidence does not match run/attempt")
             staged = output / "staged"
@@ -115,7 +118,9 @@ def release(repository: str, run_id: int, attempt: int, revision: str,
         if draft:
             verify_tag(repository, tag, revision)
             assets = [str(staged / name) for name in evidence["wheels"]]
-            assets += [str(staged / "run.json"), str(staged / "stage.json")]
+            assets += [str(staged / evidence_name), str(staged / "stage.json")]
+            if evidence_name == "job.json":
+                assets.append(str(staged / "manifest.json"))
             response = subprocess.run(
                 ["gh", "release", "create", tag, "--repo", repository,
                  "--verify-tag", "--draft", "--notes-file", str(notes), *assets],

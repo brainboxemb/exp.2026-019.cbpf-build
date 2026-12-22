@@ -13,7 +13,7 @@ Keep the latest usable build, run history, navigation and website separate. Publ
 ## Rules
 
 - Publish only verified outputs.
-- Publication of `job.json` evidence [not-built].
+- Read the job record and verify its file inventory. Live job publication on MAIN [partial CR-050].
 
 ### Storage
 
@@ -43,7 +43,6 @@ Keep the latest usable build, run history, navigation and website separate. Publ
 build/
   runs/<run-id>-<attempt>/
     job.json
-    run.json
     manifest.json
     products/{ci,library}/
     documentation/
@@ -63,7 +62,7 @@ build/
 
 ### Retained artifact groups
 
-`reporting.partition` assigns each file to exactly one artifact. All groups use the name `build-<group>-<run-id>-<attempt>`.
+The `retain-results` composite action calls `reporting.partition` to assign each file to exactly one artifact, then uses native GitHub uploads. It does not interpret product formats. All groups use the name `build-<group>-<run-id>-<attempt>`.
 
 | Group | Files | Used for |
 | --- | --- | --- |
@@ -82,10 +81,10 @@ build/
 | Request | Branches written |
 | --- | --- |
 | Failed CI or ordinary PR | Own run branch only |
-| Explicit source-test job | Own run branch only; no permanent product or documentation update [not-built: job run record] |
-| Successful current DEV/MAIN full build | Own run branch, matching doc branch if context exists, build, gh-pages |
+| Explicit source-test job | Own run branch only; no permanent product or documentation update |
+| Successful full MAIN job | Own run branch, matching doc branch if context exists, build, gh-pages |
 | Successful current DEV/MAIN context-only build | Own run branch and matching doc branch |
-| Explicit TEST report/docs/full publication | Own run branch and gh-pages/test/pr-N (directory) |
+| Explicit TEST report/docs/full publication [partial CR-050] | Own run branch and gh-pages/test/pr-N (directory) |
 | Redeploy website | None; export existing gh-pages |
 
 - Record completed same-repository CI attempts, including failures.
@@ -136,7 +135,7 @@ flowchart TD
 
 - `reporting.context` reads Python docstrings, signatures, Markdown, use-case and requirement YAML without importing the software.
 - Index each use-case group under its source path and each case under its product-scoped contract ID. Derive system requirement children and declared integration tests from authored references; show missing links per case without inventing coverage. Reuse the existing YAML loader and contract records.
-- Generate context independently of HTML. A Woodpecker job generates context only if `job.yml` selects the context workflow.
+- Generate context independently of HTML. A job generates context only if its request selects the context workflow.
 - Store index file hashes in `manifest.json` under `context_files`.
 - Publish only report and context for context-only requests.
 - Record the original source revision in `manifest.yml`; link to source rather than copying Markdown.

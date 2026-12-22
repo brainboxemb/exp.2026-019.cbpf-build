@@ -1,0 +1,26 @@
+# ---
+# kind: action
+# component: woodpecker
+# purpose: Install the pinned upstream Woodpecker CLI.
+# context: ci/docs/architecture/execution.md
+# ---
+# Input: Linux x64 GitHub runner.
+# Output: verified woodpecker-cli executable on PATH.
+name: Setup Woodpecker
+description: Install the verified upstream CLI on Linux x64.
+runs:
+  using: composite
+  steps:
+    - name: Install pinned Woodpecker CLI
+      shell: bash
+      run: |
+        set -euo pipefail
+        version=v3.21.0
+        asset=woodpecker-cli_linux_amd64.tar.gz
+        directory="$RUNNER_TEMP/woodpecker"
+        mkdir -p "$directory"
+        curl -fsSL --retry 2 "https://github.com/woodpecker-ci/woodpecker/releases/download/$version/$asset" -o "$directory/$asset"
+        echo "47b14c4fe14ade8555519c7b4b8948922d89e4baeb7b23ae7c504e520094f239  $directory/$asset" | sha256sum --check
+        tar -xzf "$directory/$asset" -C "$directory"
+        echo "$directory" >> "$GITHUB_PATH"
+        "$directory/woodpecker-cli" --version

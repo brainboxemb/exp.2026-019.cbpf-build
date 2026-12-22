@@ -15,7 +15,6 @@ import pytest
 from ci.ci_tools.reporting.artifacts import fingerprint
 from ci.ci_tools.reporting.manifest import write_manifest
 from ci.ci_tools.reporting.layout import evidence_root
-from ci.ci_tools.reporting.summary import report
 
 
 def create_run(root):
@@ -35,14 +34,12 @@ def test_manifest_inventory_and_report(tmp_path):
     create_run(root)
     (root / "staged").mkdir()
     (root / "staged/duplicate").write_text("not primary output")
-    text = report(root, "build")
+    manifest = write_manifest(root)
     manifest = json.loads((root / "manifest.json").read_text())
     assert manifest["producer"]["revision"] == "rev"
     assert manifest["passed"] is True
-    assert set(manifest["files"]) == {"run.json", "documentation/index.html", "reports/summary.md", "reports/test-counts.json"}
+    assert set(manifest["files"]) == {"run.json", "documentation/index.html"}
     assert manifest["files"]["documentation/index.html"] == fingerprint(root / "documentation/index.html")
-    assert (root / "reports/summary.md").read_text() == text
-    assert "generated" in text
 
 
 def test_manifest_rejects_symlink(tmp_path):

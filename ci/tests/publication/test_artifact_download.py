@@ -75,3 +75,17 @@ def test_missing_expired_or_ambiguous(monkeypatch, tmp_path, entries):
     monkeypatch.setattr(adapter.subprocess, "run", unexpected)
     with pytest.raises(ValueError):
         adapter.download_group("owner/repo", 42, 1, "report", tmp_path)
+
+
+def test_native_job_report_is_allowed(tmp_path):
+    """The report group includes the actual native job record."""
+    from zipfile import ZipFile
+    from ci.ci_tools.adapters.artifact_download import unpack
+
+    archive = tmp_path / "report.zip"
+    with ZipFile(archive, "w") as file:
+        file.writestr("job.json", "{}")
+        file.writestr("manifest.json", "{}")
+    output = tmp_path / "report"
+    unpack(archive, output, "report")
+    assert (output / "job.json").read_text() == "{}"

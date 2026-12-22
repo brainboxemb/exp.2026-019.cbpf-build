@@ -37,12 +37,9 @@ def parse(text: str) -> Request:
     elif action == "job" and (
         (len(args) == 3 and args[0] == "pr" and positive(args[1])
          and re.fullmatch(r"[0-9a-f]{40}", args[2]))
-        or (len(args) == 2 and args[0] == "dev"
+        or (len(args) == 2 and args[0] in ("dev", "main")
             and re.fullmatch(r"[0-9a-f]{40}", args[1]))
     ):
-        pass
-    elif action == "build" and len(args) == 2 and args[0] in ("dev", "main") and args[1] in (
-            "all", "ci", "library", "docs", "context"):
         pass
     elif action == "timing" and len(args) == 2 and all(map(positive, args)):
         pass

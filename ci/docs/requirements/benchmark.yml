@@ -1,5 +1,0 @@
-component: benchmark
-requirements:
-  - id: benchmark-01
-    text: Calculate one-worker and two-worker median execution times only after all requested paired samples pass on the same clean revision with the full task set and no repeated setup.
-    parent: sys-10

@@ -15,7 +15,7 @@ import pytest
 
 from ci.ci_tools.adapters.publication import stage_publication
 from ci.ci_tools.planning.publication import Publication
-from ci.ci_tools.model import Task
+from ci.ci_tools.planning.run_record import LEGACY_TASKS
 from ci.ci_tools.reporting.artifacts import wheel_manifest
 from ci.ci_tools.reporting.manifest import write_manifest
 
@@ -25,7 +25,7 @@ REPO = "owner/repo"
 
 def fixture(root, request):
     root.mkdir()
-    tasks = ([t.value for t in Task] if request.profile == "full"
+    tasks = (list(LEGACY_TASKS) if request.profile == "full"
              else ["docs-build"] if request.profile == "documentation" else ["ci-unit"])
     for name in ("products/ci/ci.whl", "products/library/lib.whl",
                  "documentation/index.html", "logs/private.log"):
@@ -116,3 +116,31 @@ def test_invalid_evidence_never_staged(tmp_path, failure):
 def test_invalid_destination(environment, profile, pr):
     with pytest.raises(ValueError):
         Publication(environment, profile, pr)
+
+
+@pytest.mark.parametrize("invalid", [False, True])
+def test_native_main_publication(tmp_path, invalid):
+    """Stage successful native MAIN output without fabricating task evidence."""
+    request = Publication("main", "full")
+    source, output = tmp_path / "source", tmp_path / "output"
+    fixture(source, request)
+    metadata = json.loads((source / "run.json").read_text())["metadata"]
+    (source / "run.json").unlink()
+    evidence = {**metadata, "schema_version": 1, "engine": "woodpecker",
+                "request_file": "job.yml" if invalid else "ci/main-job.yml",
+                "workflows": ["ci-pytest", "ci-behave", "library-pytest", "docs", "context", "packages"],
+                "passed": True, "exit_code": 0, "duration_s": 1.0, "total_s": 1.2,
+                "test_counts": {"passed": 10, "failed": 0, "errors": 0, "skipped": 0}}
+    (source / "job.json").write_text(json.dumps(evidence))
+    write_manifest(source)
+    if invalid:
+        with pytest.raises(ValueError, match="complete MAIN"):
+            stage(source, output, request)
+        assert not output.exists()
+    else:
+        public = stage(source, output, request)
+        assert public["build"]["engine"] == "woodpecker"
+        assert "tasks" not in public["build"]
+        assert (output / "downloads/ci/ci.whl").is_file()
+        assert (output / "documentation/index.html").is_file()
+        assert not (output / "job.json").exists()
