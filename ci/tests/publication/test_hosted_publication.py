@@ -97,6 +97,7 @@ def test_permanent_storage_uses_one_report_download(monkeypatch, tmp_path, remot
 
 
 def test_failed_native_run_is_recorded_without_build_products(monkeypatch, tmp_path, remote):
+    """hosted-publication-01: retain failed attempt in its own ref without products."""
     monkeypatch.setattr(adapter, "read_run", lambda *args: native(conclusion="failure"))
     monkeypatch.setattr(adapter, "download_group", lambda *args, **kw: None)
     monkeypatch.setattr(adapter, "update_snapshot",

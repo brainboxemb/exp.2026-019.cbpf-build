@@ -7,4 +7,4 @@ requirements:
     cr: CR-042
     note: "Per-attempt storage implemented on DEV; trusted MAIN publication still requires promotion and live verification."
   - id: sys-03
-    text: "Original documentation is maintained in root docs/ and navigation is generated independently of software and HTML."
+    text: "Original documentation remains in each product's docs/ directory; navigation is generated independently of software and HTML."
