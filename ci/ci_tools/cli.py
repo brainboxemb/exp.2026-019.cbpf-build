@@ -157,6 +157,12 @@ def build_main(argv: list[str]) -> int:
     else:
         result = execute(selected, SubprocessRunner(root, commands(output)), recorder,
                          workers=args.workers)
+    if metadata.get("target") == "context":
+        from .reporting.context import generate
+        from shutil import move
+        generated = generate(root)
+        move(generated["output"], output / "context")
+        recorder.event("context_generated", **generated)
     execution_s = perf_counter() - execution_start
     recorder.finish(request, selected, result, planning_s, execution_s,
                     perf_counter() - start, metadata, setup_s=setup_s)
