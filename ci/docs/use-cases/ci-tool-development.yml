@@ -19,20 +19,21 @@ use_cases:
         result: The developer receives an error identifying the missing dependency.
 
   - id: uc-02
-    title: Run a single unit test
+    title: Run selected unit tests
     actor: CI tool developer
-    input: One selected unit test of a CI tool function or module.
+    input: A test node ID, test file or module-specific test directory.
     flow:
-      - The developer selects the test.
-      - The test runner executes that test against the local source.
+      - The developer discovers the available test IDs without executing the tests.
+      - The developer selects one test, a parametrized case, a file or a directory.
+      - The test runner executes only the selection against the local source.
     result: The developer receives the selected test's pass or fail result and diagnostics without building either package or contacting GitHub.
 
   - id: uc-06
-    title: Run a single integration test
+    title: Run selected integration tests
     actor: CI tool developer
-    input: One selected test or scenario involving cooperating CI tool components.
+    input: One test node ID, test file, feature or scenario involving cooperating CI tool components.
     flow:
-      - The developer selects the integration test.
+      - The developer selects one integration test, feature, scenario or a group of related tests.
       - The test exercises the components together in a local test environment.
     result: The developer receives the selected integration test's result and diagnostics without building either package or requiring live GitHub.
     alternatives:

@@ -15,7 +15,7 @@ requirements:
     text: Run the CI tool's commands and Python interfaces directly from a source checkout with its required dependencies installed, without building or installing its wheel.
     note: "Use case: uc-01."
   - id: sys-05
-    text: Run a single selected CI tool unit test from source without building either package or requiring live GitHub.
+    text: Run a single selected CI tool unit test, parametrized case, test file or test directory from source without building either package or requiring live GitHub.
     note: "Use case: uc-02."
   - id: sys-06
     text: Run the complete CI tool pytest suite and Behave scenarios from source without building or testing the actual consumer project.
@@ -38,8 +38,13 @@ requirements:
     cr: CR-045
     note: "Use case: uc-04. Target implemented and candidate CI passed; exact hosted dispatch verification pending."
   - id: sys-12
-    text: Run a single selected CI tool integration test locally, including tests using local Git repositories or process boundaries, without requiring live GitHub or building either package.
+    text: Run a selected CI tool integration test, file, feature or scenario locally, including tests using local Git repositories or process boundaries, without requiring live GitHub or building either package.
     note: "Use case: uc-06."
   - id: sys-13
     text: Execute the CI tool from the checked-out Python source in GitHub Actions without installing its wheel.
     note: "Use case: uc-07."
+  - id: sys-14
+    text: Run an explicitly selected CI tool test, parametrized case, test file or directory, feature or scenario on the requested GitHub revision without running unrelated tests, building packages or publishing products.
+    status: not-built
+    cr: CR-046
+    note: "Use case: uc-04."

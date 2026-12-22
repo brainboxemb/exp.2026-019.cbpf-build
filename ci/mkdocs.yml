@@ -40,3 +40,4 @@ nav:
       - CR 043: changes/CR-043-claude-skills.md
       - CR 044: changes/CR-044-documentation-spec.md
       - CR 045: changes/CR-045-independent-ci-tests.md
+      - CR 046: changes/CR-046-focused-tests.md

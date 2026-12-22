@@ -16,13 +16,13 @@ use_cases:
     result: The developer can verify actual source execution, the selected operation, revision and result without installing a CI wheel.
 
   - id: uc-04
-    title: Run the CI tool test suites on GitHub Actions
+    title: Run selected or complete CI tool tests on GitHub Actions
     actor: CI tool developer
     input: A committed CI tool revision and a GitHub Actions verification request.
     flow:
-      - The developer requests the CI tool source test suites for that revision on GitHub.
+      - The developer requests one test, a selected test file or directory, one feature or scenario, or the complete CI tool source test suites for that revision on GitHub.
       - The developer inspects the actual workflow result and retained output.
-    result: The developer receives the pytest and Behave results for the intended revision without building either wheel, building HTML or running the consumer tests.
+    result: The developer receives results for only the requested tests on the intended revision without building either wheel, building HTML or running the consumer tests.
     alternatives:
       - when: A workflow or task fails.
         result: The failed step and available diagnostics identify the failure.

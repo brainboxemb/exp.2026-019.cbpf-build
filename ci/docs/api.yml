@@ -10,6 +10,12 @@ cli:
   commands:
     - name: build
       arguments: TARGET
+      options:
+        - name: --test
+          value: Native pytest node/path or Behave feature location
+          applies_to: ci-test
+          status: not-built
+          cr: CR-046
       description: Select and run a named build target from build.yml.
       targets:
         - name: ci-test
