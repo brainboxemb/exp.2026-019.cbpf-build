@@ -20,7 +20,7 @@ GitHub requires the issue_comment listener on its default branch. It does not re
 
 ## Development and activation
 
-Develop command changes on a topic branch, run the relevant source tests and an explicit job. Activate a reviewed, tested commit on commands separately by a fast-forward with an expected-head guard. MAIN product promotion is not required. Do not automatically advance commands after a DEV merge. Record the active handler SHA; retain commands during branch cleanup. The same activated revision supplies trusted publication and run recovery. Branch write access to commands is trusted privileged code access. Restrict changes to reviewed owner operations.
+Develop command changes on a topic branch, run the relevant source tests and an explicit job. Activate a reviewed, tested commit on commands separately by a fast-forward with an expected-head guard. MAIN product promotion is not required. Do not automatically advance commands after a DEV merge. Record the active handler SHA; retain commands during branch cleanup. The same activated revision supplies trusted publication and exact build-output recovery. Branch write access to commands is trusted privileged code access. Restrict changes to reviewed owner operations.
 
 ## Execution
 

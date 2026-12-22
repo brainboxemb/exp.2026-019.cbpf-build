@@ -4,7 +4,7 @@ requirements:
       Execute only the requested native workflows. MAIN verification runs the dedicated full verification request independently of ordinary job.yml.
   - id: sys-02
     text: |-
-      Keep a separate record of each completed same-repository CI attempt, including unsuccessful attempts and retries. The record identifies the native run and source, outcome, timestamps and available verified job results.
+      Expose the latest completed same-repository CI output directly in Git at build/main, build/dev or build/pr-N, including unsuccessful jobs. Retain the original file paths and exact run, attempt, source and outcome. Replace the entire target with a parentless commit; never accumulate history or combine runs.
     parent: uc02-04
   - id: sys-03
     text: |-
@@ -62,5 +62,5 @@ requirements:
     parent: uc03-05
 
   - id: sys-21
-    text: Recover a missing run record without executing CI or changing reusable build, context or website output. Reconcile recently created CI runs automatically and accept an exact run/attempt recovery request from the owner.
+    text: Recover the output of one exact completed run and attempt on owner request without rerunning CI or changing other build targets, context or website output. Refuse stale sources, closed PRs and older attempts. Historical attempts remain in Actions artifacts.
     parent: uc02-04

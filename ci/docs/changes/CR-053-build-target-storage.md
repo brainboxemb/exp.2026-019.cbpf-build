@@ -53,6 +53,8 @@ Use the current completion listener and explicit recovery of an exact run/attemp
 - Owner renamed build to build123; verified backup SHA `210847e8491077f8aa15c2f848e336b8b703dc33`. The build/ namespace is available. The old publisher still exists until cutover, so no new historical recovery or bare-build publication has been requested.
 - 23 independent run branches were observed before cutover. No existing records or backup refs have been deleted.
 
+- Updated current use case, requirements, architecture and operations to define complete replacement with one parentless commit, no scheduled history collection, and exact target recovery.
+
 ## Report
 
 Design staged. Implementation and verification pending.

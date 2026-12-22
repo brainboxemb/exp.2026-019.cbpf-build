@@ -26,7 +26,7 @@ cli:
       description: Preview or remove eligible branches automatically, or select a reviewed topic branch with --branch NAME HEAD_SHA.
   remote:
     entry_point: /ci
-    description: Owner-authorized GitHub commands, including run record RUN ATTEMPT and run sync.
+    description: Owner-authorized GitHub commands, including build store RUN ATTEMPT.
   usage: operations.md
 
 python:

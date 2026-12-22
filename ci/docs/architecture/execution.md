@@ -57,11 +57,11 @@ flowchart TD
 - Do not infer individual step results from an aggregate exit code.
 - Record failed runs as well as successful runs.
 - A dispatch request is not a passed job.
-- Artifact retention is separate from publication.
+- Artifact retention is separate from publication. Completed jobs are exposed at the matching build/main, build/dev or build/pr-N ref; publication of successful products remains separate.
 
 ## Branch cleanup
 
-The cleanup adapter reads all branch and PR pages. The planning module selects eligible refs without side effects. Automatic cleanup uses exact merged DEV PR evidence and verified run retention; it never discards unmerged topic work. An explicit targeted request selects one reviewed topic branch by name and exact SHA and may discard unmerged work. Both modes keep permanent, protected and open-PR refs; targeted cleanup also refuses all generated storage refs. Preview never deletes. Apply uses a Git lease on the inspected SHA and records each actual result. The authenticated remote dispatcher and local CLI share this policy.
+The cleanup adapter reads all branch and PR pages. The planning module selects eligible refs without side effects. Automatic cleanup uses exact merged DEV PR evidence and verified closed PR build snapshot evidence; it never discards unmerged topic work. An explicit targeted request selects one reviewed topic branch by name and exact SHA and may discard unmerged work. Both modes keep permanent, protected and open-PR refs; targeted cleanup also refuses all generated storage refs. Preview never deletes. Apply uses a Git lease on the inspected SHA and records each actual result. The authenticated remote dispatcher and local CLI share this policy.
 
 ## Performance measurement
 
