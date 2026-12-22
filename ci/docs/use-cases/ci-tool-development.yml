@@ -1,5 +1,10 @@
-# Development and verification of the CI tool itself.
-# Use cases for operating on consumer projects will be defined separately.
+group:
+  id: ucg-01
+  title: CI tool development and testing
+  purpose: Develop, test and measure the CI tool itself from Python source.
+  scope: CI tool source, its tests and its execution on GitHub.
+  excludes: Building, testing or publishing the actual consumer project.
+
 use_cases:
   - id: uc-01
     title: Run modified CI tool source directly

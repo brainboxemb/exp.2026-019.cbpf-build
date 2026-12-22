@@ -8,7 +8,8 @@ purpose: "Where to find the CI tool requirements, architecture and commands."
 
 This tool selects, runs and verifies Python builds. It also publishes their results.
 
-- [Use cases](use-cases.yml): user goals, actions and expected results.
+- Use cases by functional group:
+    - [UCG-01 — CI tool development and testing](use-cases/ci-tool-development.yml): develop, test and measure the CI tool itself.
 - [System requirements](requirements/system.yml): what the tool must do. Module requirements are in the same directory.
 - [Architecture](architecture.md): which modules do the work and how they fit together.
 - [API](api.yml): command and Python interfaces.

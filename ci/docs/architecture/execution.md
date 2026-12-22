@@ -12,7 +12,9 @@ Run only the work requested by the build target. Record which tasks ran and why 
 
 ## Rules
 
-### Develop the CI tool (UC-01 to UC-05)
+### Develop the CI tool
+
+[UCG-01 — CI tool development and testing](../use-cases/ci-tool-development.yml).
 
 | Requested work | Runs | Does not run |
 | --- | --- | --- |

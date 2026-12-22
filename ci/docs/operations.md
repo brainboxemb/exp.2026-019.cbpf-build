@@ -6,7 +6,7 @@ purpose: "Commands for building, testing, merging, cleanup, release and recovery
 
 # Operations
 
-Run the commands below from the repository root with Python 3.12 and Git. For why the tool works this way, see [architecture](architecture.md). For user goals, see [use cases](use-cases.yml). The [API](api.yml) lists the available interfaces.
+Run the commands below from the repository root with Python 3.12 and Git. For why the tool works this way, see [architecture](architecture.md). For user goals, see [use-case groups](index.md). The [API](api.yml) lists the available interfaces.
 
 ## Run the CI tool from source
 
