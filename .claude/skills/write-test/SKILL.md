@@ -1,26 +1,45 @@
 ---
 name: write-test
-description: Add or change a test for a new contract, boundary or reproduced bug. Do not use for running tests alone.
-metadata:
-  author: brainboxemb
-  version: "0.3.0"
-  source: brainboxemb/exp.2026-020.python-project
+description: Add or change a test in this Python project. Use when asked to add a test, cover a bug or boundary case, or change an existing test. Do not use for only running the test suite.
 ---
 
 # Write test
 
-Provisional: not yet evaluated on real agent runs.
+Test commands are in `AGENTS.md`. Paths and requirement ids: `docs/documentation-spec.md` sections 2, 3 and 5.
 
-Paths and IDs: docs/documentation-spec.md §§2,3,5. Commands: CLAUDE.md.
-- Use the owning product's existing test layout from CLAUDE.md. CI tests use ci/tests/<responsibility>/ and ci/tests/conftest.py; the example library uses tests/test_library.py.
-- Read requirement first. Add only if an existing test would not detect the fault. Test observable behavior; parameterize equal intents. Use pytest.raises for contract errors. Do not assert private internals or incidental error text.
+## Where
+- Module behavior (module requirement): `tests/unit/test_<module>.py`. Create the file if it is missing.
+- System behavior seen from outside (system requirement): `tests/integration/test_<topic>.py`.
+- Shared fixtures live in `tests/conftest.py`. Check there first. Do not duplicate a fixture.
 
+## When to add a test
+Add a test only if it covers one of these and no existing test would already fail when the behavior breaks:
+- new behavior
+- a boundary: empty input, one item, the limit, invalid input
+- a bug you reproduced (regression)
+
+Do not add a test to raise the test count. Do not assert internals: private functions, call counts, or exact error text that is not part of the contract.
+
+## Template
 ```python
-def test_targets(name, path, expected, record_case):
-    """planning-targets-02: select only the requested tasks."""
-    record_case("CASE_TARGET_TASK_SET")
-    assert select(load(CONFIG).targets[name], BuildRequest(Scope.CHANGED, (path,))).tasks == expected
+def test_<function>_<situation>_<expected>():
+    """interval-02: <one sentence: what must hold>."""
+    # arrange
+    ...
+    # act
+    result = ...
+    # assert
+    assert result == expected
 ```
+- The first docstring line starts with the requirement id (`interval-02`, `sys-01`). No requirement yet: add it first (skill `write-requirements`).
+- One behavior per test.
+- Same behavior with different inputs: use `@pytest.mark.parametrize`.
+- Errors: `with pytest.raises(<ExactError>):`.
 
-The example is an existing case, not an extra test. First docstring line names requirement; the CI record_case fixture derives the JUnit link from it. Do not supply the same ID twice. Existing scenario IDs remain stable.
-- Existing expectations change only when the CR permits a contract change. Run new node, reproduce bug before fix where possible, then file and required full verification. Check actual JUnit result.
+## Change an existing test
+Only when the contract changed and the change request lists the test under "may change". Otherwise the test is right and the code is wrong.
+
+## Check
+1. Run the new test: `pytest tests/unit/test_<module>.py::<test_name> -q`.
+2. For a bug fix: the test must fail before the fix and pass after it.
+3. Run the whole test file.

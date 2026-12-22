@@ -1,11 +1,6 @@
 ---
 name: write-test
-description: Add or change a test for a new contract, boundary or reproduced bug. Do not use for running tests alone.
-metadata:
-  author: brainboxemb
-  version: "0.3.0"
-  source: brainboxemb/exp.2026-020.python-project
+description: Add or change a test in this Python project. Use when asked to add a test, cover a bug or boundary case, or change an existing test. Do not use for only running the test suite.
 ---
-
 
 Read `.claude/skills/write-test/SKILL.md` from the repository root and follow its procedure.
