@@ -3,10 +3,6 @@ requirements:
   - id: job-01
     text: Validate workflow names and string parameters in job.yml; reject duplicates, missing definitions and reserved output parameters. Pass only the selected native workflows and parameters to a single Woodpecker invocation.
     parent: sys-14
-    status: not-built
-    cr: CR-048
   - id: job-02
     text: Record the actual source revision, request, Woodpecker exit code, elapsed invocation time, log and produced test reports in a fresh run directory. Do not invent individual step results from the aggregate exit code.
     parent: sys-08
-    status: not-built
-    cr: CR-048

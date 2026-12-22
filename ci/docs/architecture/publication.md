@@ -12,7 +12,8 @@ Keep the latest usable build, run history, navigation and website separate. Publ
 
 ## Rules
 
-Job publication [not-built]: the publisher accepts full build manifests but not the new job.json evidence. Retain job artifacts without treating them as publishable products.
+- Publish only verified outputs.
+- Publication of `job.json` evidence [not-built].
 
 ### Storage
 
@@ -41,6 +42,7 @@ Job publication [not-built]: the publisher accepts full build manifests but not 
 ```text
 build/
   runs/<run-id>-<attempt>/
+    job.json
     run.json
     manifest.json
     products/{ci,library}/
@@ -65,7 +67,7 @@ build/
 
 | Group | Files | Used for |
 | --- | --- | --- |
-| report | manifest.json, run.json, reports/ | Run record, all publication profiles, release |
+| report | job.json, manifest.json, run.json, reports/ | Run record, all publication profiles, release |
 | products | products/ | Full publication, release |
 | documentation | documentation/ | HTML or full publication |
 | context | context/ | Navigation index |
@@ -80,7 +82,7 @@ build/
 | Request | Branches written |
 | --- | --- |
 | Failed CI or ordinary PR | Own run branch only |
-| Explicit source-test job | Own run branch only; no permanent product or documentation update [partial CR-048] |
+| Explicit source-test job | Own run branch only; no permanent product or documentation update [not-built: job run record] |
 | Successful current DEV/MAIN full build | Own run branch, matching doc branch if context exists, build, gh-pages |
 | Successful current DEV/MAIN context-only build | Own run branch and matching doc branch |
 | Explicit TEST report/docs/full publication | Own run branch and gh-pages/test/pr-N (directory) |
@@ -134,7 +136,7 @@ flowchart TD
 
 - `reporting.context` reads Python docstrings, signatures, Markdown, use-case and requirement YAML without importing the software.
 - Index each use-case group under its source path and each case under its product-scoped contract ID. Derive system requirement children and declared integration tests from authored references; show missing links per case without inventing coverage. Reuse the existing YAML loader and contract records.
-- Generate context only when requested. HTML-only jobs do not generate it.
+- Generate context independently of HTML. A Woodpecker job generates context only if `job.yml` selects the context workflow.
 - Store index file hashes in `manifest.json` under `context_files`.
 - Publish only report and context for context-only requests.
 - Record the original source revision in `manifest.yml`; link to source rather than copying Markdown.

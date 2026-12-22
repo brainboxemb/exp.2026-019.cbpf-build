@@ -37,7 +37,7 @@ flowchart TD
     B --> J[Separate guarded merge]
 ```
 
-Record aggregate invocation timing and exit code, logs, native JUnit files and requested workflow names. Keep job.json and native test evidence in the per-run artifact groups. Publication of job output [not-built]: job evidence is not a full build manifest.
+Record aggregate invocation timing and exit code, logs, native JUnit files and requested workflow names. Keep job.json and native test evidence in the per-run artifact groups. See [Publication](publication.md) for publication rules.
 
 ## Decisions
 
