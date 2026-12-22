@@ -28,6 +28,8 @@ Black-box tests verify system requirements. Unit tests verify module requirement
 - Markdown documents have no header. The first line is the title. CRs retain their workflow metadata.
 - File names: lowercase, hyphens, no spaces.
 
+Write requirements so a developer can tell what must happen and when. Use short sentences, name actual inputs and results, and state limits with numbers and units. List separate conditions when they are easier to read than a long sentence. Use technical terms only when they identify a real interface or rule. For example, say that a branch may be deleted only if its commit SHA has not changed since inspection, rather than describing an exact SHA lease.
+
 ## 4. IDs
 - System requirements: `sys-<nn>`. Module requirements: `<module>-<nn>`.
 - Number per file: the next free number in that file. No global counter.

@@ -1,5 +1,6 @@
 component: cli
 requirements:
   - id: cli-01
-    text: "The context-only target generates navigation without building software or HTML."
+    text: |-
+      The context build target must generate the navigation index without building wheels, running software tests or generating HTML.
     parent: sys-03
