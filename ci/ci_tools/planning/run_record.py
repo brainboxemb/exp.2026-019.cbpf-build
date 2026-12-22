@@ -73,6 +73,30 @@ def compact_build(evidence: dict, counts: dict | None) -> dict:
             "tests": test_counts(counts) if counts is not None else None}
 
 
+def compact_job(evidence: dict) -> dict:
+    """Summarize actual native invocation evidence, without raw parameters or fake step status."""
+    names = evidence["workflows"]
+    code = evidence["exit_code"]
+    if (evidence.get("engine") != "woodpecker" or evidence.get("schema_version") != 1
+            or not isinstance(names, list)
+            or any(not isinstance(n, str) or not re.fullmatch(r"[a-z][a-z0-9-]*", n) for n in names)
+            or len(names) != len(set(names))
+            or (code is not None and type(code) is not int)
+            or type(evidence.get("passed")) is not bool
+            or evidence["passed"] != (code == 0)
+            or (code == 0 and not names)):
+        raise ValueError("Invalid job evidence")
+    counts = evidence.get("test_counts")
+    if counts is not None and (not isinstance(counts, dict)
+            or set(counts) != {"passed", "failed", "errors", "skipped"}
+            or any(type(n) is not int or n < 0 for n in counts.values())):
+        raise ValueError("Invalid job test counts")
+    return {"engine": "woodpecker", "workflows": names, "exit_code": code,
+            "timing_s": durations({"execution": evidence.get("duration_s"),
+                                   "total": evidence.get("total_s")}),
+            "tests": counts}
+
+
 def native_record(producer: dict, repository: str, build: dict | None = None) -> dict:
     """Record a completed attempt independently of whether it passed.
 

@@ -17,7 +17,9 @@ from tempfile import TemporaryDirectory
 from time import perf_counter
 
 from ..planning.run_record import LEGACY_TASKS
-from ..reporting.artifacts import wheel_manifest
+from ..reporting.artifacts import wheel_manifest, fingerprint
+from .publication import _json, _safe_file, read_evidence
+from ..planning.run_record import compact_job
 
 
 def stage(source: Path, destination: Path, revision: str) -> dict:
@@ -27,21 +29,32 @@ def stage(source: Path, destination: Path, revision: str) -> dict:
     changes, not malicious replacement of both report and artifact.
     """
     start = perf_counter()
-    report = json.loads((source / "run.json").read_text(encoding="utf-8"))
-    metadata = report["metadata"]
+    evidence_name, report, metadata = read_evidence(source)
+    native = evidence_name == "job.json"
     if metadata["revision"] != revision or metadata.get("source_state") != "clean":
         raise ValueError("Source revision differs or build did not start from a clean checkout")
-    expected = list(LEGACY_TASKS)
-    if report["passed"] is not True or report["plan"]["tasks"] != expected:
-        raise ValueError("A successful full build is required")
-    if [(r["task"], r["status"], r["exit_code"]) for r in report["results"]] != [
-        (task, "passed", 0) for task in expected
-    ]:
-        raise ValueError("Full successful task results are required")
-
     files = wheel_manifest(source)
-    if files != report.get("wheels"):
-        raise ValueError("Wheel manifest differs from build evidence")
+    if native:
+        compact_job(report)
+        manifest = _json(source, "manifest.json")
+        if (report["passed"] is not True or report["exit_code"] != 0
+                or report.get("request_file") != "ci/main-job.yml"
+                or manifest["schema_version"] != 2 or manifest["producer"] != metadata
+                or manifest["passed"] is not True
+                or fingerprint(_safe_file(source, evidence_name)) != manifest["files"].get(evidence_name)
+                or files != {key: value for key, value in manifest["files"].items()
+                             if key.startswith("products/") and key.endswith(".whl")}):
+            raise ValueError("A successful full job and matching wheel inventory are required")
+    else:
+        expected = list(LEGACY_TASKS)
+        if report["passed"] is not True or report["plan"]["tasks"] != expected:
+            raise ValueError("A successful full build is required")
+        if [(r["task"], r["status"], r["exit_code"]) for r in report["results"]] != [
+            (task, "passed", 0) for task in expected
+        ]:
+            raise ValueError("Full successful task results are required")
+        if files != report.get("wheels"):
+            raise ValueError("Wheel manifest differs from build evidence")
     parents = {Path(name).parent.as_posix() for name in files}
     if len(files) != 2 or parents not in (
         {"wheels/ci", "wheels/library"}, {"products/ci", "products/library"}
@@ -60,7 +73,9 @@ def stage(source: Path, destination: Path, revision: str) -> dict:
             shutil.copyfile(source / name, target)
         if wheel_manifest(candidate) != files:
             raise ValueError("Copied wheel verification failed")
-        shutil.copyfile(source / "run.json", candidate / "run.json")
+        shutil.copyfile(source / evidence_name, candidate / evidence_name)
+        if native:
+            shutil.copyfile(source / "manifest.json", candidate / "manifest.json")
         evidence = {"revision": revision, "producer": metadata,
                     "wheels": files, "duration_s": perf_counter() - start,
                     "action": "reuse-existing-wheels"}
@@ -73,7 +88,7 @@ def stage(source: Path, destination: Path, revision: str) -> dict:
 def stage_cli(argv: list[str]) -> int:
     """Stage retained output for a named revision without running a rebuild."""
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n---\n", 1)[0], prog="python -m ci stage")
-    parser.add_argument("--source", type=Path, required=True, help="Directory containing run.json")
+    parser.add_argument("--source", type=Path, required=True, help="Directory containing job.json or retained run.json")
     parser.add_argument("--output", type=Path, required=True, help="New staging directory")
     parser.add_argument("--revision", required=True, help="Exact expected source commit")
     args = parser.parse_args(argv)

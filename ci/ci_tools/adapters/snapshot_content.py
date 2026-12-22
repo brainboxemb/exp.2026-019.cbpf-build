@@ -15,7 +15,7 @@ import re
 import shutil
 from pathlib import Path, PurePosixPath
 
-from .publication import _safe_file
+from .publication import _safe_file, read_evidence
 from ..planning.publication import Publication
 from ..planning.run_record import timestamp
 from ..reporting.artifacts import fingerprint
@@ -199,15 +199,15 @@ def apply_context(root: Path, source: Path, *, repository: str, branch: str,
     if branch not in ("main", "dev"):
         raise ValueError("Invalid documentation branch")
     manifest = _read_json(source / "manifest.json")
-    evidence = _read_json(source / "run.json")
-    metadata = evidence["metadata"]
+    name, evidence, metadata = read_evidence(source)
+    native = name == "job.json"
     expected = {"repository": repository, "revision": revision, "source_state": "clean",
                 "run_id": str(run), "run_attempt": str(attempt), "ref": f"refs/heads/{branch}"}
-    if (manifest["schema_version"] != 1 or manifest["producer"] != metadata
+    if (manifest["schema_version"] != (2 if native else 1) or manifest["producer"] != metadata
             or manifest["passed"] is not True or evidence["passed"] is not True
             or metadata.get("event") not in ("push", "workflow_dispatch")
             or any(metadata.get(key) != value for key, value in expected.items())
-            or fingerprint(_safe_file(source, "run.json")) != manifest["files"]["run.json"]):
+            or fingerprint(_safe_file(source, name)) != manifest["files"][name]):
         raise ValueError("Context producer mismatch")
     inventory = manifest["context_files"]
     if not {"context/manifest.yml", "context/catalog.yml"} <= set(inventory):

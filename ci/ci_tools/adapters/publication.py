@@ -21,7 +21,7 @@ from pathlib import Path, PurePosixPath
 from tempfile import TemporaryDirectory
 
 from ..planning.publication import Publication
-from ..planning.run_record import LEGACY_TASKS, compact_build
+from ..planning.run_record import LEGACY_TASKS, compact_build, compact_job
 from ..reporting.artifacts import fingerprint
 from ..reporting.manifest import GROUPS
 
@@ -50,12 +50,19 @@ def _json(root: Path, name: str) -> dict:
     return value
 
 
+def read_evidence(root: Path) -> tuple[str, dict, dict]:
+    """Read retained job evidence or a schema-1 build record."""
+    name = "job.json" if (root / "job.json").exists() else "run.json"
+    evidence = _json(root, name)
+    return name, evidence, evidence if name == "job.json" else evidence["metadata"]
+
+
 def stage_publication(source: Path, destination: Path, request: Publication,
                       *, repository: str, run: int, attempt: int, revision: str,
                       run_number: int) -> dict:
     """Stage an isolated public directory from only the selected artifact files.
 
-    Full output must have all six successful tasks and both package wheels.
+    Full output must have a successful MAIN verification and both package wheels.
     No raw logs, JUnit XML, arbitrary report Markdown or full internal metadata
     are copied into public output. The destination must not already exist.
     """
@@ -67,13 +74,13 @@ def stage_publication(source: Path, destination: Path, request: Publication,
     if destination.exists() or destination.is_symlink():
         raise FileExistsError(destination)
     manifest = _json(source, "manifest.json")
-    evidence = _json(source, "run.json")
-    metadata = evidence["metadata"]
+    evidence_name, evidence, metadata = read_evidence(source)
+    native = evidence_name == "job.json"
     expected = {"repository": repository, "run_id": str(run), "run_attempt": str(attempt),
                 "revision": revision, "source_state": "clean",
                 "publication_environment": request.environment,
                 "publication_policy": request.profile}
-    if (manifest["schema_version"] != 1 or manifest["producer"] != metadata
+    if (manifest["schema_version"] != (2 if native else 1) or manifest["producer"] != metadata
             or manifest["passed"] is not True or evidence["passed"] is not True
             or any(metadata.get(k) != v for k, v in expected.items())):
         raise ValueError("Publication provenance or result mismatch")
@@ -85,19 +92,29 @@ def stage_publication(source: Path, destination: Path, request: Publication,
           or metadata.get("ref") != f"refs/heads/{request.environment}"):
         raise ValueError("Not the requested integrated branch")
 
-    planned = evidence["plan"]["tasks"]
-    results = evidence["results"]
-    known = set(LEGACY_TASKS)
-    if (len(planned) != len(set(planned)) or not set(planned) <= known
-            or [(r["task"], r["status"], r["exit_code"]) for r in results]
-            != [(task, "passed", 0) for task in planned]):
-        raise ValueError("Missing or unsuccessful task evidence")
-    if request.profile == "full" and set(planned) != known:
-        raise ValueError("Full publication requires every task")
-    if "documentation" in request.groups and "docs-build" not in planned:
-        raise ValueError("Documentation generation not verified")
+    if native:
+        # A full permanent job must be the fixed MAIN verification request,
+        # not a successful ordinary development job.
+        build = compact_job(evidence)
+        if (request.profile != "full" or request.environment != "main"
+                or evidence.get("request_file") != "ci/main-job.yml"
+                or evidence["exit_code"] != 0):
+            raise ValueError("Expected complete MAIN verification job")
+        planned = evidence["workflows"]
+    else:
+        planned = evidence["plan"]["tasks"]
+        results = evidence["results"]
+        known = set(LEGACY_TASKS)
+        if (len(planned) != len(set(planned)) or not set(planned) <= known
+                or [(r["task"], r["status"], r["exit_code"]) for r in results]
+                != [(task, "passed", 0) for task in planned]):
+            raise ValueError("Missing or unsuccessful task evidence")
+        if request.profile == "full" and set(planned) != known:
+            raise ValueError("Full publication requires every task")
+        if "documentation" in request.groups and "docs-build" not in planned:
+            raise ValueError("Documentation generation not verified")
 
-    selected = {"run.json"}
+    selected = {evidence_name}
     inventory = manifest["files"]
     if "reports/test-counts.json" in inventory:
         selected.add("reports/test-counts.json")
@@ -106,7 +123,7 @@ def stage_publication(source: Path, destination: Path, request: Publication,
         if (path.is_absolute() or path.as_posix() != name or ".." in path.parts
                 or "\\" in name or ":" in name or not path.parts
                 or any(p.casefold() == ".git" for p in path.parts)
-                or (name != "run.json" and (len(path.parts) < 2 or path.parts[0] not in GROUPS))):
+                or (name != evidence_name and (len(path.parts) < 2 or path.parts[0] not in GROUPS))):
             raise ValueError("Invalid manifest path")
         if path.parts[0] in ("products", "documentation") and path.parts[0] in request.groups:
             selected.add(name)
@@ -117,7 +134,7 @@ def stage_publication(source: Path, destination: Path, request: Publication,
         if (len(products) != 2 or any(not name.endswith(".whl") for name in products)
                 or {str(PurePosixPath(name).parent) for name in products}
                 != {"products/ci", "products/library"}
-                or {name: inventory[name] for name in products} != evidence.get("wheels")):
+                or (not native and {name: inventory[name] for name in products} != evidence.get("wheels"))):
             raise ValueError("Expected two verified package wheels")
 
     for name in selected:
@@ -126,7 +143,8 @@ def stage_publication(source: Path, destination: Path, request: Publication,
 
     counts = (_json(source, "reports/test-counts.json")
               if "reports/test-counts.json" in selected else None)
-    build = compact_build(evidence, counts)
+    if not native:
+        build = compact_build(evidence, counts)
     content = {name.replace("products/", "downloads/", 1) if name.startswith("products/") else name:
                inventory[name] for name in selected if name.startswith(("documentation/", "products/"))}
     public = {"schema_version": 1, "repository": repository, "revision": revision,
@@ -137,7 +155,7 @@ def stage_publication(source: Path, destination: Path, request: Publication,
     with TemporaryDirectory(dir=destination.parent) as directory:
         candidate = Path(directory) / "publication"
         candidate.mkdir()
-        for name in sorted(selected - {"run.json", "reports/test-counts.json"}):
+        for name in sorted(selected - {evidence_name, "reports/test-counts.json"}):
             relative = name.replace("products/", "downloads/", 1) if name.startswith("products/") else name
             target = candidate / relative
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -145,11 +163,15 @@ def stage_publication(source: Path, destination: Path, request: Publication,
             if fingerprint(target) != inventory[name]:
                 raise ValueError("Copied output checksum mismatch")
         (candidate / "manifest.json").write_text(json.dumps(public, indent=2) + "\n", encoding="utf-8")
-        rows = "".join(f"<li>{html.escape(task)}: passed</li>" for task in planned)
+        rows = ("<li>Job passed</li>" + "".join(f"<li>{html.escape(name)}</li>" for name in planned)
+                if native else "".join(f"<li>{html.escape(task)}: passed</li>" for task in planned))
         for group in ("tests", "reports"):
             (candidate / group).mkdir()
         tests = build["tests"]
-        test_rows = ("<p>Test counts unavailable.</p>" if tests is None else
+        if native:
+            test_rows = "<p>" + html.escape(str(tests) if tests is not None else "Test counts unavailable.") + "</p>"
+        else:
+            test_rows = ("<p>Test counts unavailable.</p>" if tests is None else
                      "<ul>" + "".join(
                          f'<li>{html.escape(row["task"])}: {html.escape(row["evidence"])} — '
                          f'{html.escape(str(row["counts"]))}</li>' for row in tests) + "</ul>")
