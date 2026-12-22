@@ -61,6 +61,8 @@ Use the current completion listener and explicit recovery of an exact run/attemp
 
 - Candidate [51164729585](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51164729585): 300 pytest passed, 1 failed, 4 Behave passed. Same-attempt corruption was correctly refused but its checksum detail was lost. Preserve the refusal and expose the underlying validation error.
 
+- Corrected candidate [51165055672](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51165055672): 301 pytest and 4 Behave scenarios passed. Integrate with merged CR-054 and verify the combined source before activation.
+
 ## Report
 
 Design staged. Implementation and verification pending.

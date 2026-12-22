@@ -4,7 +4,7 @@ component: job
 purpose: "Independent standard and explicitly customized PR and DEV jobs."
 id: CR-054
 title: Target-specific job selection
-status: in-progress
+status: completed
 requirements: [sys-14, job-01, job-03, commands-05]
 ---
 
@@ -27,4 +27,4 @@ requirements: [sys-14, job-01, job-03, commands-05]
 
 ## Report
 
-Pending implementation and verification.
+Verified candidate `574eb0c5bd509f3a76e23410a150d33bac6c6a5a`: [51162511587](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51162511587), 316 pytest and 4 Behave scenarios passed. PR #66 squash-merged to DEV `dc2347970fd0d7b67657fa71bcc91a17df10465e`. Combined command activation follows CR-053 integration.

@@ -17,7 +17,7 @@ python -m pip install -r ci/requirements-config.txt
 python -m ci --help
 ```
 
-For developing and testing the CI tool itself, use the commands in root `CLAUDE.md`. For a recorded source-only test run, select `ci-pytest` and `ci-behave` in `job.yml` and run `python -m ci job`.
+For developing and testing the CI tool itself, use the commands in root `CLAUDE.md`. For a recorded source-only test run, run `python -m ci job` (standard PR job).
 
 ## Execute a job
 
@@ -28,25 +28,27 @@ python -m pip install -r ci/requirements-config.txt
 python -m ci job
 ```
 
-Edit root job.yml to select permanent native workflows and parameters. Workflows prepare their own tools. The adapter retains the exact request, exit code, logs and native test evidence under build/runs/. See [Explicit jobs](architecture/job.md). The following owner commands use the independently activated commands branch:
+Edit job.pr.yml or job.dev.yml for explicit custom work. Standard files are ci/jobs/pr.yml, ci/jobs/dev.yml and ci/jobs/main.yml. Each file independently selects native workflows and parameters. Workflows prepare their own tools. The adapter retains the exact request, exit code, logs and native test evidence under build/runs/. See [Explicit jobs](architecture/job.md). The following owner commands use the independently activated commands branch:
 
 | Command | Operation |
 | --- | --- |
-| `/ci job pr PR HEAD_SHA` | Run that open DEV PR's committed job.yml at its exact head. |
+| `/ci job pr PR HEAD_SHA` | Standard PR job at its exact head. |
+| `/ci job pr PR HEAD_SHA custom` | PR custom job at its exact head. |
 | `/ci merge PR HEAD_SHA apply` | Merge independently; no automatic DEV job. |
-| `/ci job dev DEV_SHA` | Run integrated DEV's committed job.yml explicitly. |
+| `/ci job dev DEV_SHA` | Standard integrated DEV job. |
+| `/ci job dev DEV_SHA custom` | Explicit custom integrated DEV job. |
 
 The stable MAIN listener loads the active commands branch; no full promotion is needed. Existing publication and release operations remain separate.
 
 ## MAIN verification
 
-The fixed ci/main-job.yml selects full verification, documentation, context and packaging. MAIN promotion and integrated MAIN checks execute this request. To run it locally:
+The fixed ci/jobs/main.yml selects full verification, documentation, context and packaging. MAIN promotion and integrated MAIN checks execute this request. To run it locally:
 
 ```sh
-python -m ci job --request ci/main-job.yml
+python -m ci job --request ci/jobs/main.yml
 ```
 
-For ordinary PR and DEV jobs, use root job.yml instead. Packaging runs only when selected; its native workflow checks its own output. GitHub CI retains the original results without making a second staged copy. Use the separate stage or release command when reusing verified packages. The Python API is documented in [API](api.yml).
+For ordinary PR and DEV jobs, use ci/jobs/pr.yml and ci/jobs/dev.yml. Select a custom file locally with --request job.pr.yml or --request job.dev.yml; hosted custom selection requires the explicit custom token. Packaging runs only when selected; its native workflow checks its own output. GitHub CI retains the original results without making a second staged copy. Use the separate stage or release command when reusing verified packages. The Python API is documented in [API](api.yml).
 
 ## Find a requirement, code or test
 
@@ -104,8 +106,10 @@ An owner can submit a single-line command in a GitHub issue or PR comment, or us
 
 | Command | What it does |
 | --- | --- |
-| `/ci job pr PR HEAD_SHA` | Execute the committed job.yml on an open DEV PR. |
-| `/ci job dev DEV_SHA` | Execute DEV's committed job.yml. |
+| `/ci job pr PR HEAD_SHA` | Standard PR job. |
+| `/ci job pr PR HEAD_SHA custom` | Execute job.pr.yml. |
+| `/ci job dev DEV_SHA` | Standard DEV job. |
+| `/ci job dev DEV_SHA custom` | Execute job.dev.yml. |
 | `/ci job main MAIN_SHA` | Execute the full MAIN verification request. |
 | `/ci merge PR HEAD_SHA preview` | Check whether the exact PR head can be merged. |
 | `/ci merge PR HEAD_SHA apply` | Merge with the required method. DEV merge does not dispatch CI. |
@@ -133,7 +137,7 @@ python -m ci cleanup --repo OWNER/REPO
 python -m ci cleanup --repo OWNER/REPO --apply
 ```
 
-A topic branch is eligible only when its current head matches a merged same-repository DEV PR and no open PR uses it. Keep MAIN, DEV, commands, the default branch and protected branches. Generated refs have their own rules in [publication](architecture/publication.md). Explicit cleanup removes verified closed PR build snapshots and keeps permanent build targets, protected/active refs. The retired run and build123 refs can be removed only by an exact named owner request; retired runs/N-A snapshots are eligible for verified cleanup.
+A topic branch is eligible only when its current head matches a merged same-repository DEV PR and no open PR uses it. Keep MAIN, DEV, commands, the default branch and protected branches. Generated refs have their own rules in [publication](architecture/publication.md). Explicit cleanup removes verified closed PR build snapshots and retired per-attempt run refs. The retired run and build123 refs may be removed by exact named owner request only.
 
 The command reads all API pages. A Git lease prevents deletion of a changed head; it does not prevent creation of a new PR. Do not create PRs for branches while cleaning them. Configure Git authentication before applying (for example `gh auth setup-git`). Read the decisions and results under build/commands/. Do not run cleanup as part of every build.
 
@@ -190,6 +194,6 @@ Each build replaces its entire target branch with one parentless commit, includi
 
 ## Publication and recovery
 
-For the branch and artifact layout, read [publication](architecture/publication.md). The stable MAIN publisher runs the fixed trusted commands revision after native CI completes. A repository administrator enables Settings → Pages → Source: GitHub Actions. The publisher does not change this setting.
+For the branch and artifact layout, read [publication](architecture/publication.md). The publisher runs on trusted MAIN after native CI completes. A repository administrator enables Settings → Pages → Source: GitHub Actions. The publisher does not change this setting.
 
 If publication was missed or failed, use Actions → Publication → Run workflow (MAIN). Choose publish with the exact source run ID and attempt. To redeploy the existing website snapshot without downloading producer artifacts or building again, choose redeploy. Verify storage and Pages deployment separately.

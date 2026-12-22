@@ -14,3 +14,7 @@ requirements:
   - id: commands-04
     text: Accept an owner request to store the output of one exact run and attempt without building, publishing products or modifying source branches.
     parent: sys-21
+
+  - id: commands-05
+    text: Accept an optional trailing custom token only for explicit PR or DEV jobs. Dispatch the selected mode at the exact source SHA. MAIN is always standard; arbitrary job paths are not accepted.
+    parent: sys-14
