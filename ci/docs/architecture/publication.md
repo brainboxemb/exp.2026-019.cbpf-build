@@ -1,100 +1,159 @@
 ---
 kind: architecture
 component: publication
-purpose: "Where build output and run records are stored and when they may be published."
+purpose: "Storage, publication rules and recovery."
 ---
 
 # Publication
 
 ## Purpose
 
-Keep reusable products, run evidence, navigation and website output separate. A failed build must never replace good output. The publisher reads existing evidence; it does not build the software.
+Keep the latest usable build, run history, navigation and website separate. Publish existing output without rebuilding.
 
-| Storage | Contents | Lifetime |
-| --- | --- | --- |
-| main / dev | Source, configuration and authored documentation | Normal Git history |
-| build | Latest verified complete MAIN and DEV reusable products and generated documentation, with provenance | Until replaced |
-| doc/main, doc/dev | Latest verified YAML navigation tree, separate from original source, products and HTML | Until replaced |
-| runs/<run-id>-<attempt> | Exactly one compact CI attempt record.json; no wheels, generated site or raw logs | 30 days, expired refs removed by explicit cleanup |
-| run | Legacy shared run history, read-only during transition | Preserved until migration or expiry |
-| gh-pages | Latest website snapshot for MAIN, DEV and explicitly published open TEST PRs | Until replaced or explicitly removed; automatic closure cleanup [not-built] |
-| Actions artifacts | Complete per-attempt evidence, including failures and raw logs | Existing 30-day policy |
-| GitHub Releases | Explicit versioned library distribution only | Independent of CI |
+## Rules
 
-Generated refs hold parentless commits, not source history. Do not merge or tag them. Old Git objects may remain until GitHub collects them.
+### Storage
 
-## How the modules work together
+| Branch or location | Contents |
+| --- | --- |
+| `main`, `dev` | Source, configuration and original documentation |
+| `build` | Latest complete MAIN and DEV wheels, HTML and manifests |
+| `doc/main`, `doc/dev` | Latest YAML navigation index for each branch |
+| `runs/<run-id>-<attempt>` | One `record.json` for that CI attempt |
+| `run` | Old shared run history; read-only during transition |
+| `gh-pages` | Website for MAIN, DEV and explicitly published TEST PRs |
+| Actions artifacts | Run output, logs, raw test XML; retained 30 days |
+| GitHub Releases | Explicit versioned library releases |
 
-```mermaid
-flowchart TD
-    S[Source revision] --> B[Read-only CI build]
-    B --> A[Actions evidence]
-    A --> V[Trusted validation and selection]
-    V --> R[One run-attempt snapshot: compact evidence]
-    V --> P[build snapshot: verified permanent products]
-    V --> N[doc/main or doc/dev: navigation]
-    V --> W[gh-pages snapshot: selected presentation]
-    W --> D[Native Pages Actions deployment]
-    P --> L[Optional explicit library release]
-```
+- `build` contains only `main/` and `dev/`, each with `manifest.json`, `products/` and `documentation/`.
+- Failed or incomplete builds must not replace a complete build.
+- PR output stays in Actions artifacts unless the owner publishes it to TEST.
+- Each run branch holds only its own record. Do not fetch other run branches or change `run`.
+- Raw test XML and logs stay in Actions artifacts.
+- The website contains rendered reports and documentation. Full publication includes two verified wheels in `downloads/`.
+- Report-only and documentation-only publication never download wheels. Release assets are separate.
+- Generated branches use commits without parents. Do not merge or tag them.
 
-The build snapshot contains only main/ and dev/ with manifest, products and generated documentation. Failed or partial runs never replace complete permanent products. Candidate output remains in Actions artifacts unless explicitly published to TEST. Each run-attempt branch contains only its own record.json. Publication does not fetch another run or update the legacy run branch. Keep raw diagnostic logs in Actions. The website contains rendered reports and documentation; avoid duplicating release assets in it. Full publication includes the verified non-release wheels as downloads, as specified by the full profile; report-only and documentation-only never fetch or publish wheels. Release assets remain separate.
-
-## Local output contract
+### Local output contract
 
 ```text
 build/
   runs/<run-id>-<attempt>/
-    run.json                 # request, plan, actual results
-    manifest.json            # exact source and hashes
-    products/{ci,library}/   # wheels
-    documentation/           # generated site
-    tests/                   # raw JUnit
-    reports/                 # readable summary and compact counts
-    logs/                    # event and per-task logs
-    timing/                  # setup evidence
-  commands/                  # command evidence
-  timing/                    # explicitly collected native timings
-  publication/               # publication evidence and staged site
+    run.json
+    manifest.json
+    products/{ci,library}/
+    documentation/
+    context/
+    tests/
+    reports/
+    logs/
+    timing/
+  commands/
+  timing/
+  publication/
 ```
 
-Only produced files exist. A failed or empty run does not imply a built wheel or passing test. Generated local output is ignored by Git.
+- Local invocations use a unique local ID in place of the run ID and attempt.
+- Only files actually produced by the selected work exist.
+- Git ignores local build output.
 
-## Retained artifact groups
+### Retained artifact groups
 
-After each run, put the output files into the groups below. Keep their original relative paths. Upload each file only once.
+`reporting.partition` assigns each file to exactly one artifact. All groups use the name `build-<group>-<run-id>-<attempt>`.
 
-| Group | Contents | Consumers |
+| Group | Files | Used for |
 | --- | --- | --- |
-| build-report-RUN-ATTEMPT | manifest.json, run.json, reports/ (Markdown and compact test counts) | All publication profiles; run history; release preparation |
-| build-products-RUN-ATTEMPT | products/ | Full publication and explicit library release |
-| build-documentation-RUN-ATTEMPT | documentation/ | Documentation and full publication |
-| build-context-RUN-ATTEMPT | context/ (YAML navigation and generated root README) | Independent documentation snapshots |
-| build-diagnostics-RUN-ATTEMPT | logs, raw test XML, timing setup, benchmark/stage and other invocation evidence | Diagnosis only |
+| report | manifest.json, run.json, reports/ | Run record, all publication profiles, release |
+| products | products/ | Full publication, release |
+| documentation | documentation/ | HTML or full publication |
+| context | context/ | Navigation index |
+| diagnostics | Remaining files, including logs, test XML and timings | Diagnosis |
 
-Absent groups are not uploaded. All retain the existing 30-day policy. Failures still retain available output. The report group contains compact test counts rather than raw test XML. The trusted downloader requests exact artifact names and IDs, verifies current native run/PR/branch identity, checks safe extraction and manifest hashes, and rechecks freshness after staging. It records actual archive bytes. A writer must revalidate at the time of the ref update; preparation does not lock the source revision.
+- Retain nonempty groups for 30 days, including available output from failed builds.
+- Keep relative file paths and download only the groups needed.
+- Check artifact name, ID, extraction paths and file hashes.
 
-## Rules for writing generated refs
+### Which branches may change?
 
-1. A trusted writer validates the source run, selected outputs, current revision and destination.
-2. Fetch only the destination branch tip at depth one (or initialize a new empty snapshot); do not fetch software branches or tags.
-3. Change only the files for the selected environment or run. Leave other files untouched. Run retention is evaluated by explicit cleanup, not each publication. The TEST removal adapter exists; automatic closed-PR cleanup is not yet wired.
-4. Stage the resulting tree and create a commit without parents. Push with an exact force-with-lease (including an absent-ref lease on initial creation). Never rewrite MAIN, DEV or topic branches.
-5. On rejection, reload the current snapshot and revalidate the producer before retrying. No stale full-tree overwrite.
-6. For Pages only, upload/deploy the complete assembled snapshot using native Actions; a branch push alone is not the deployment mechanism. Serialize writers and deployment. Keep the last served site on failure and allow recovery without rebuilding.
+| Request | Branches written |
+| --- | --- |
+| Failed CI or ordinary PR | Own run branch only |
+| Successful current DEV/MAIN full build | Own run branch, matching doc branch if context exists, build, gh-pages |
+| Successful current DEV/MAIN context-only build | Own run branch and matching doc branch |
+| Explicit TEST report/docs/full publication | Own run branch and gh-pages/test/pr-N (directory) |
+| Redeploy website | None; export existing gh-pages |
 
-A branch update either succeeds or leaves that branch unchanged. Updating several branches is not one transaction. Record which updates and deployments succeeded; retry only what failed. No automatic release on normal build.
+- Record completed same-repository CI attempts, including failures.
+- Refuse stale permanent output and closed or changed TEST PRs.
+- TEST publication requires an owner request and a recorded TEST target.
+- Keep newer snapshots. Never replace them with an older run.
+- Per-attempt storage [partial CR-042]: live verification on trusted MAIN is pending.
 
-## Navigation snapshots
+### Rules for writing generated refs
 
-The read-only CI runs the context command after a successful integrated build or on an explicit context-only request. The generator reads source docstrings, signatures, Markdown introductions and requirement YAML without importing the software. It keeps declared links separate from filename-based test suggestions. Invalid source leaves the previous index intact. The report manifest retains the context checksums in `context_files`, separately from the legacy `files` inventory; existing MAIN publishers can still read normal products during migration. The trusted publisher downloads report and context only for context-only runs, validates the exact native revision and inventory, and replaces only the matching `doc/main` or `doc/dev` ref using the existing lease and parentless commit. No source checkout or software execution occurs in the publication job. The root `manifest.yml` adds verified publication identity. Generated records reference original source paths at the exact manifest revision. Original Markdown is not copied. The publisher can still read older retained artifacts that include Markdown copies. Rendered HTML remains in the existing website storage. Failed or stale producers cannot replace the last valid documentation. Per-attempt run storage [partial CR-042]: the trusted MAIN publisher still needs promotion and live verification.
+1. Verify the exact successful producer for build, context or website output.
+2. Fetch only the destination branch at depth 1, without tags; initialize an empty tree if absent.
+3. Replace only the intended directory or run record. Preserve other environments.
+4. Stage files and create a commit without parents.
+5. Check the producer again immediately before the push.
+6. Push only if the destination still has the SHA observed at fetch (or is still absent).
+7. If rejected, reload and verify again before retrying.
 
-## Hosted publication workflow
+- Each branch update is separate. Record completed writes even if a later write fails.
+- Explicit cleanup removes verified run branches older than 30 days, subject to the [cleanup requirement](../requirements/cleanup.yml).
+- Automatic TEST removal on PR closure [not-built].
 
-When CI finishes, `.github/workflows/publication.yml` runs trusted MAIN code and records that run ID and attempt. Ordinary PRs and unsuccessful builds publish their own run-attempt record only. After a successful DEV or MAIN build that requests full publication, download the required artifacts once and update build and gh-pages. Explicit TEST publication requires an owner request and an eligible recorded TEST target. Native run metadata and current source identity are checked again before each leased push.
+## How modules work together
 
-Export the generated site from the staged Git tree without checking it out again. Pages upload and deployment are separate from CI. The publisher stores snapshots even if Pages is disabled. The workflow uses repository-scoped permissions; it does not change repository settings. See [operations](../operations.md#publication-and-recovery) for Pages configuration and recovery. Expired run refs are removed by explicit cleanup using the observed exact SHA and native record timestamp. GitHub runs publication jobs one at a time, but may replace a waiting job. Use the recovery command if a run was missed.
+```mermaid
+flowchart TD
+    A[CI workflow finishes] --> B[Publication workflow on MAIN]
+    B --> C[hosted_publication.process_run]
+    C --> D[run_history: report and native run]
+    D --> E[Own run branch]
+    C --> F[publication_source.verify_source]
+    F --> G[Download requested groups]
+    G --> H[snapshot_content]
+    H --> I[doc/main or doc/dev]
+    H --> J[build]
+    H --> K[gh-pages]
+    K --> L[Native Pages deployment]
+```
 
-## Verification boundary
+- `hosted_publication` selects output and coordinates writes.
+- `publication_source` checks the native run, branch or PR and exact revision.
+- `artifact_download` downloads only requested artifacts.
+- `publication` verifies and stages build and website files.
+- `snapshot_content` prepares the files for each destination.
+- `snapshot` performs Git fetch, commit and push.
 
-Check each environment against the exact producer run. Native Pages deployment [partial CR-042]: a successful storage job is not proof of a deployed website. Keep verification results in the relevant PR review. A release remains a separate operation.
+### Navigation snapshots
+
+- `reporting.context` reads Python docstrings, signatures, Markdown and requirement YAML without importing the software.
+- Generate context on successful integrated builds or an explicit context request. HTML-only builds do not generate it.
+- Store index file hashes in `manifest.json` under `context_files`.
+- Publish only report and context for context-only requests.
+- Record the original source revision in `manifest.yml`; link to source rather than copying Markdown.
+- A filename-based test suggestion is not a declared requirement link.
+- Older retained artifacts containing Markdown copies remain readable during transition.
+
+### Hosted workflow
+
+- `.github/workflows/publication.yml` starts after CI completes or on owner dispatch.
+- Check out trusted MAIN at depth 1, not the producer's code.
+- Download the report once for run history and publication.
+- Export the staged website without a second checkout.
+- If Pages is enabled, upload the complete website and deploy it using native Actions.
+- If Pages is disabled, retain the generated branches anyway.
+- Serialize publication jobs. GitHub may replace a waiting job; recover missed runs explicitly.
+- Record branch SHAs, write times, artifact bytes and errors in `publication.json`.
+- Native Pages deployment [partial CR-042]: successful storage is not proof of a deployed site.
+
+See [Publication and recovery](../operations.md#publication-and-recovery) for commands.
+
+## Decisions
+
+- Do not rebuild during publication or release.
+- Keep run records separate from reusable output.
+- Keep navigation separate from HTML.
+- Releases require an explicit operation.
