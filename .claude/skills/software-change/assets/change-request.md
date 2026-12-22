@@ -1,28 +1,29 @@
 ---
 id: CR-<nr>
 title: <short title>
-status: planned
+status: planned          # planned | in-progress | done | abandoned
 requirements: [<id>]
 ---
 
 ## Plan
-<!-- Fill before implementation; do not edit afterward. -->
-- Intended behavior:
-- Stays the same:
-- Levels touched:
-- Affected code:
+<!-- Fill in before the first code change. Do not edit afterwards. -->
+- Intended behavior: <what changes, 2-4 sentences>
+- Stays the same: <contracts and behavior that must not change>
+- Levels touched: <system requirements / architecture / module requirements / design / code>
+- Affected code: <paths and symbols>
 - Tests:
-  - Review:
-  - Execute:
-  - May change (contract and reason):
-- Verification:
+  - Review: <tests that touch this behavior>
+  - Execute: <tests that must keep passing>
+  - May change: <test + reason the contract changes>
+- Verification: <exact commands>
 
 ## Progress
-<!-- Append one line per milestone or surprise. -->
-- Baseline: result and revision SHA, or unavailable.
+<!-- Append only. One line per milestone or surprise. -->
+- <date time> Baseline: `pytest -q` <result> on <sha>.
 
 ## Report
-- Commands and results:
-- Changed tests:
-- Deviations:
-- Open risks:
+<!-- Fill in at the end. -->
+- Commands and results: <command: result, revision <sha>>
+- Changed tests: <which, and whether the plan listed them>
+- Deviations from the plan: <or "none">
+- Open risks: <or "none">
