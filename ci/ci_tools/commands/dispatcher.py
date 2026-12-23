@@ -18,11 +18,11 @@ from pathlib import Path
 from time import perf_counter
 
 from .request import Request, authorize, parse
-from ..planning.job_selection import parse_selection
-from ..adapters.cleanup import inspect, delete_branch
-from ..adapters.github import gh_json, merge_pr
-from ..adapters.release import release
-from ..adapters.hosted_publication import process_run
+from ..execution.job_selection import parse_selection
+from ..repository.cleanup.operation import inspect, delete_branch
+from ..repository.github import gh_json, merge_pr
+from ..publication.release.operation import release
+from ..publication.hosted_publication import process_run
 from ..reporting.hosted import collect
 from ..reporting.recorder import RunRecorder
 from ..reporting.layout import output_directory

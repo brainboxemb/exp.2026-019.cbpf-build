@@ -19,16 +19,16 @@ def main() -> int:
     """Dispatch the requested job or repository operation."""
     command = sys.argv[1:2]
     if command == ["job"]:
-        from .adapters.job import job_cli
+        from .execution.job import job_cli
         return job_cli(sys.argv[2:])
     if command == ["context"]:
-        from .reporting.context import context_cli
+        from .documentation.context import context_cli
         return context_cli(sys.argv[2:])
     if command == ["hosted-publication"]:
-        from .adapters.hosted_publication import hosted_cli
+        from .publication.hosted_publication import hosted_cli
         return hosted_cli(sys.argv[2:])
     if command == ["partition"]:
-        from .reporting.partition import partition_cli
+        from .storage.partition import partition_cli
         return partition_cli(sys.argv[2:])
     if command == ["report"]:
         from .reporting.summary import report_cli
@@ -37,22 +37,22 @@ def main() -> int:
         from .commands.dispatcher import main as remote_main
         return remote_main()
     if command == ["release"]:
-        from .adapters.release import release_cli
+        from .publication.release.operation import release_cli
         return release_cli(sys.argv[2:])
     if command == ["stage"]:
-        from .adapters.stage import stage_cli
+        from .publication.release.stage import stage_cli
         return stage_cli(sys.argv[2:])
     if command == ["cleanup"]:
-        from .adapters.cleanup import cleanup_cli
+        from .repository.cleanup.operation import cleanup_cli
         return cleanup_cli(sys.argv[2:])
     if command == ["timing"]:
         from .reporting.hosted import timing_cli
         return timing_cli(sys.argv[2:])
     if command == ["merge"]:
-        from .adapters.github import merge_cli
+        from .repository.github import merge_cli
         return merge_cli(sys.argv[2:])
     if command == ["check-route"]:
-        from .planning.policy import merge_method
+        from .repository.merge_policy import merge_method
         try:
             print(merge_method(os.environ["SOURCE"], os.environ["TARGET"],
                                same_repository=os.environ["SAME_REPO"] == "true"))

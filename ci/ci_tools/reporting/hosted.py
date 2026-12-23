@@ -16,8 +16,8 @@ import subprocess
 from datetime import datetime
 from pathlib import Path
 
-from ..adapters.github import gh_json
-from ..planning.run_record import requested_source
+from ..repository.github import gh_json
+from ..storage.run_record import requested_source
 
 
 def elapsed(start: str | None, end: str | None) -> float | None:
