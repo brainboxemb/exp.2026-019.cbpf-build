@@ -133,7 +133,7 @@ def test_merge_dispatch_failure_retains_merge_sha(tmp_path):
 
 
 def test_cleanup_preview_has_no_mutation(tmp_path):
-    from ci.ci_tools.planning.cleanup import BranchDecision
+    from ci.ci_tools.repository.cleanup.policy import BranchDecision
     with patch("ci.ci_tools.commands.dispatcher.inspect", return_value=(
         BranchDecision("feature/a", REV, True, "merged", 1),)), \
          patch("ci.ci_tools.commands.dispatcher.delete_branch") as delete, \
@@ -197,7 +197,7 @@ def test_handler_revision_in_evidence(tmp_path, monkeypatch):
 @pytest.mark.parametrize("mode", ["preview", "apply"])
 def test_targeted_cleanup_dispatch(tmp_path, mode):
     """commands-03: Dispatch a validated named ref; preview never mutates."""
-    from ci.ci_tools.planning.cleanup import BranchDecision
+    from ci.ci_tools.repository.cleanup.policy import BranchDecision
     decision = BranchDecision("feature/a", REV, True, "explicit discard")
     with patch("ci.ci_tools.commands.dispatcher.inspect", return_value=(decision,)) as inspect, \
          patch("ci.ci_tools.commands.dispatcher.delete_branch") as delete, \

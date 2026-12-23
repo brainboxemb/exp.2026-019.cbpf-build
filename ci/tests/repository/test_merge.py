@@ -13,7 +13,7 @@ from unittest.mock import patch
 
 import pytest
 
-from ci.ci_tools.adapters.github import merge_pr
+from ci.ci_tools.repository.github import merge_pr
 from ci.ci_tools.reporting.recorder import RunRecorder
 
 
@@ -34,7 +34,7 @@ def ready_pr(**overrides):
 ])
 def test_merge_method(tmp_path, source, target, method):
     recorder = RunRecorder(tmp_path / "run")
-    with patch("ci.ci_tools.adapters.github.gh_json", side_effect=[
+    with patch("ci.ci_tools.repository.github.gh_json", side_effect=[
         ready_pr(headRefName=source, baseRefName=target),
         {"merged": True, "sha": "b" * 40},
     ]) as gh:
@@ -56,21 +56,21 @@ def test_merge_method(tmp_path, source, target, method):
                             "status": "COMPLETED", "conclusion": "FAILURE"}]},
 ])
 def test_refused_merge_never_writes(tmp_path, changes):
-    with patch("ci.ci_tools.adapters.github.gh_json", return_value=ready_pr(**changes)) as gh:
+    with patch("ci.ci_tools.repository.github.gh_json", return_value=ready_pr(**changes)) as gh:
         with pytest.raises(ValueError):
             merge_pr("owner/repo", 1, RunRecorder(tmp_path / "run"), dry_run=False)
         assert gh.call_count == 1
 
 
 def test_dry_run_never_writes(tmp_path):
-    with patch("ci.ci_tools.adapters.github.gh_json", return_value=ready_pr()) as gh:
+    with patch("ci.ci_tools.repository.github.gh_json", return_value=ready_pr()) as gh:
         result = merge_pr("owner/repo", 1, RunRecorder(tmp_path / "run"), dry_run=True)
         assert result["method"] == "squash"
         assert gh.call_count == 1
 
 
 def test_expected_head_prevents_stale_merge(tmp_path):
-    with patch("ci.ci_tools.adapters.github.gh_json", return_value=ready_pr()) as gh:
+    with patch("ci.ci_tools.repository.github.gh_json", return_value=ready_pr()) as gh:
         with pytest.raises(ValueError, match="head changed"):
             merge_pr("owner/repo", 1, RunRecorder(tmp_path / "run"), dry_run=False,
                      expected_head="b" * 40)
@@ -79,7 +79,7 @@ def test_expected_head_prevents_stale_merge(tmp_path):
 
 def test_dev_merge_without_automatic_check(tmp_path):
     """sys-16: Explicit DEV merge does not require the old automatic build check."""
-    with patch("ci.ci_tools.adapters.github.gh_json", side_effect=[
+    with patch("ci.ci_tools.repository.github.gh_json", side_effect=[
         ready_pr(statusCheckRollup=[]), {"merged": True, "sha": "b" * 40},
     ]) as gh:
         result = merge_pr("owner/repo", 1, RunRecorder(tmp_path / "run"),

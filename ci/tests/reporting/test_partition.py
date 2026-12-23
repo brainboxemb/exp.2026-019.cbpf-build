@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from ci.ci_tools.reporting.partition import partition
+from ci.ci_tools.storage.partition import partition
 
 
 def test_partition_disjoint_and_canonical(tmp_path):

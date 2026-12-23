@@ -14,9 +14,9 @@ from unittest.mock import patch
 
 import pytest
 
-from ci.ci_tools.adapters.stage import stage
-from ci.ci_tools.planning.run_record import LEGACY_TASKS
-from ci.ci_tools.reporting.artifacts import wheel_manifest
+from ci.ci_tools.publication.release.stage import stage
+from ci.ci_tools.storage.run_record import LEGACY_TASKS
+from ci.ci_tools.storage.artifacts import wheel_manifest
 from ci.ci_tools.reporting.recorder import RunRecorder
 
 
@@ -87,7 +87,7 @@ def test_existing_destination_is_not_overwritten(successful_run, tmp_path):
 
 def test_stage_native_job_and_reject_tampered_wheel(successful_run, tmp_path):
     """Reuse a native MAIN job's inventory without the old task model."""
-    from ci.ci_tools.reporting.manifest import write_manifest
+    from ci.ci_tools.storage.manifest import write_manifest
 
     (successful_run / "run.json").unlink()
     evidence = {"schema_version": 1, "engine": "woodpecker",
