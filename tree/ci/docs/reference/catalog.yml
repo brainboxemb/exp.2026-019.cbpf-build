@@ -1,0 +1,26 @@
+directory: ci/docs/reference
+entries:
+- name: build.md
+  record: tree/ci/docs/reference/build.md.yml
+  summary: Build model and selection
+  source: ci/docs/reference/build.md
+- name: execution.md
+  record: tree/ci/docs/reference/execution.md.yml
+  summary: Execution and native tools
+  source: ci/docs/reference/execution.md
+- name: library.md
+  record: tree/ci/docs/reference/library.md.yml
+  summary: Example library API
+  source: ci/docs/reference/library.md
+- name: publication.md
+  record: tree/ci/docs/reference/publication.md.yml
+  summary: Publication and generated storage
+  source: ci/docs/reference/publication.md
+- name: reporting.md
+  record: tree/ci/docs/reference/reporting.md.yml
+  summary: Evidence and reporting
+  source: ci/docs/reference/reporting.md
+- name: repository.md
+  record: tree/ci/docs/reference/repository.md.yml
+  summary: Repository operations
+  source: ci/docs/reference/repository.md

@@ -1,0 +1,24 @@
+source: ci/ci_tools/planning/planner.py
+sha256: 4370615268ab44800cf1987edac8c25aa86682c568192cf62cd8a1cf6e60209a
+summary: Pure task selection without external processes.
+metadata: {}
+symbols:
+- name: plan
+  line: 7
+  kind: function
+  summary: Select tasks in dependency order, without duplicates.
+  description: Select tasks in dependency order, without duplicates.
+  signature: 'plan(request: BuildRequest) -> BuildPlan'
+links:
+- role: test_candidate
+  target: ci/tests/planning/test_planner.py
+  anchor: ''
+  record: tree/ci/tests/planning/test_planner.py.yml
+  summary: Verify the explicit scopes, affected-path rules and allowed merge routes.
+backlinks:
+- source: ci/docs/reference/build.md
+  record: tree/ci/docs/reference/build.md.yml
+  role: api_reference
+  anchor: ''
+contracts: []
+description: Pure task selection without external processes.

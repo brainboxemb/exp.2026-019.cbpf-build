@@ -1,0 +1,74 @@
+source: ci/docs/verification.md
+sha256: 290fed991820f81e95000d091bafe1ae8e4f0a366886d316bf2e3bfce3ae5bbe
+summary: Verification specification
+metadata: {}
+symbols: []
+links:
+- role: markdown_link
+  target: ci/docs/requirements.md
+  anchor: req_target_configuration
+  record: tree/ci/docs/requirements.md.yml
+  summary: Specify the observable contract for named build policy.
+- role: markdown_link
+  target: ci/docs/requirements.md
+  anchor: req_target_selection
+  record: tree/ci/docs/requirements.md.yml
+  summary: Specify the observable contract for named build policy.
+- role: markdown_link
+  target: ci/docs/requirements.md
+  anchor: req_target_resolution
+  record: tree/ci/docs/requirements.md.yml
+  summary: Specify the observable contract for named build policy.
+- role: markdown_link
+  target: ci/docs/history/results.md
+  anchor: ''
+  record: tree/ci/docs/history/results.md.yml
+  summary: Experiment results
+backlinks:
+- source: AGENTS.md
+  record: tree/AGENTS.md.yml
+  role: markdown_link
+  anchor: ''
+- source: README.md
+  record: tree/README.md.yml
+  role: markdown_link
+  anchor: ''
+- source: ci/README.md
+  record: tree/ci/README.md.yml
+  role: markdown_link
+  anchor: ''
+- source: ci/ci_tools/adapters/targets.py
+  record: tree/ci/ci_tools/adapters/targets.py.yml
+  role: context:verification
+  anchor: test-specification
+- source: ci/ci_tools/planning/targets.py
+  record: tree/ci/ci_tools/planning/targets.py.yml
+  role: context:verification
+  anchor: test-specification
+- source: ci/docs/architecture.md
+  record: tree/ci/docs/architecture.md.yml
+  role: markdown_link
+  anchor: ''
+- source: ci/docs/index.md
+  record: tree/ci/docs/index.md.yml
+  role: markdown_link
+  anchor: ''
+- source: ci/docs/operations.md
+  record: tree/ci/docs/operations.md.yml
+  role: markdown_link
+  anchor: ''
+- source: ci/docs/requirements.md
+  record: tree/ci/docs/requirements.md.yml
+  role: markdown_link
+  anchor: test-specification
+- source: ci/tests/conftest.py
+  record: tree/ci/tests/conftest.py.yml
+  role: context:verification
+  anchor: ''
+- source: ci/tests/planning/test_targets.py
+  record: tree/ci/tests/planning/test_targets.py.yml
+  role: context:verification
+  anchor: test-specification
+contracts: []
+description: ''
+document: docs/ci/docs/verification.md

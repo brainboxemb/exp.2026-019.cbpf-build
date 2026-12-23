@@ -1,0 +1,67 @@
+directory: ci/ci_tools/adapters
+entries:
+- name: __init__.py
+  record: tree/ci/ci_tools/adapters/__init__.py.yml
+  summary: Adapters responsibilities.
+  source: ci/ci_tools/adapters/__init__.py
+- name: artifact_download.py
+  record: tree/ci/ci_tools/adapters/artifact_download.py.yml
+  summary: Download exact retained Actions artifacts into an isolated canonical tree.
+  source: ci/ci_tools/adapters/artifact_download.py
+- name: changes.py
+  record: tree/ci/ci_tools/adapters/changes.py.yml
+  summary: Read the actual PR candidate's changed paths with native Git.
+  source: ci/ci_tools/adapters/changes.py
+- name: cleanup.py
+  record: tree/ci/ci_tools/adapters/cleanup.py.yml
+  summary: Inspect GitHub branch/PR evidence and optionally delete with a Git lease.
+  source: ci/ci_tools/adapters/cleanup.py
+- name: github.py
+  record: tree/ci/ci_tools/adapters/github.py.yml
+  summary: Explicit PR merge using the shared route policy and authenticated gh CLI.
+  source: ci/ci_tools/adapters/github.py
+- name: hosted_publication.py
+  record: tree/ci/ci_tools/adapters/hosted_publication.py.yml
+  summary: 'Trusted hosted publication: consume evidence, update snapshots, never
+    rebuild.'
+  source: ci/ci_tools/adapters/hosted_publication.py
+- name: process.py
+  record: tree/ci/ci_tools/adapters/process.py.yml
+  summary: Real subprocess adapter, streaming stdout and stderr to console and disk.
+  source: ci/ci_tools/adapters/process.py
+- name: project.py
+  record: tree/ci/ci_tools/adapters/project.py.yml
+  summary: Real native commands for this repository's two Python packages.
+  source: ci/ci_tools/adapters/project.py
+- name: publication.py
+  record: tree/ci/ci_tools/adapters/publication.py.yml
+  summary: Validate and stage selected retained build output without running a build.
+  source: ci/ci_tools/adapters/publication.py
+- name: publication_source.py
+  record: tree/ci/ci_tools/adapters/publication_source.py.yml
+  summary: Read native producer identity before consuming retained publication evidence.
+  source: ci/ci_tools/adapters/publication_source.py
+- name: release.py
+  record: tree/ci/ci_tools/adapters/release.py.yml
+  summary: Prepare or draft a release from an exact successful MAIN build artifact.
+  source: ci/ci_tools/adapters/release.py
+- name: run_history.py
+  record: tree/ci/ci_tools/adapters/run_history.py.yml
+  summary: Prepare compact history from one completed native CI attempt.
+  source: ci/ci_tools/adapters/run_history.py
+- name: snapshot.py
+  record: tree/ci/ci_tools/adapters/snapshot.py.yml
+  summary: Update generated storage without accumulating reachable Git history.
+  source: ci/ci_tools/adapters/snapshot.py
+- name: snapshot_content.py
+  record: tree/ci/ci_tools/adapters/snapshot_content.py.yml
+  summary: Assemble bounded generated snapshot content, independently of transport.
+  source: ci/ci_tools/adapters/snapshot_content.py
+- name: stage.py
+  record: tree/ci/ci_tools/adapters/stage.py.yml
+  summary: Stage already built wheels from a trusted, successful build result.
+  source: ci/ci_tools/adapters/stage.py
+- name: targets.py
+  record: tree/ci/ci_tools/adapters/targets.py.yml
+  summary: Resolve event defaults and enforce trusted candidate comparison.
+  source: ci/ci_tools/adapters/targets.py

@@ -1,0 +1,36 @@
+source: ci/ci_tools/planning/cleanup.py
+sha256: 618a2ce9d7bbd49db2f971c0a99b54558ea12157591bfa23d3717e6410b5b7eb
+summary: Select only branches whose current head was actually merged into DEV.
+metadata: {}
+symbols:
+- name: BranchDecision
+  line: 9
+  kind: class
+  summary: A branch snapshot and the reason it is kept or eligible.
+  description: A branch snapshot and the reason it is kept or eligible.
+  signature: BranchDecision()
+- name: cleanup_plan
+  line: 18
+  kind: function
+  summary: Use exact PR head evidence, not Git ancestry (squash changes ancestry).
+  description: 'Use exact PR head evidence, not Git ancestry (squash changes ancestry).
+
+
+    Keep permanent/protected branches, open PR sources and targets, and
+
+    branches without an exact same-repository merged PR to DEV.'
+  signature: 'cleanup_plan(repository: str, default_branch: str, branches: list[dict],
+    pulls: list[dict]) -> tuple[BranchDecision, ...]'
+links:
+- role: test_candidate
+  target: ci/tests/repository/test_cleanup.py
+  anchor: ''
+  record: tree/ci/tests/repository/test_cleanup.py.yml
+  summary: Test branch cleanup policy and actual Git deletion against a local remote.
+backlinks:
+- source: ci/docs/reference/repository.md
+  record: tree/ci/docs/reference/repository.md.yml
+  role: api_reference
+  anchor: ''
+contracts: []
+description: Select only branches whose current head was actually merged into DEV.

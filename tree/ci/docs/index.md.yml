@@ -1,0 +1,47 @@
+source: ci/docs/index.md
+sha256: 3cb6bf5d908dc7651a17bfeeafe704d5a427b70c8149f95ddde576505882657c
+summary: Repository-local Python build tooling
+metadata: {}
+symbols: []
+links:
+- role: markdown_link
+  target: ci/docs/requirements.md
+  anchor: ''
+  record: tree/ci/docs/requirements.md.yml
+  summary: Specify the observable contract for named build policy.
+- role: markdown_link
+  target: ci/docs/architecture.md
+  anchor: ''
+  record: tree/ci/docs/architecture.md.yml
+  summary: Architecture
+- role: markdown_link
+  target: ci/docs/operations.md
+  anchor: ''
+  record: tree/ci/docs/operations.md.yml
+  summary: Operating the repository
+- role: markdown_link
+  target: ci/docs/verification.md
+  anchor: ''
+  record: tree/ci/docs/verification.md.yml
+  summary: Verification specification
+- role: markdown_link
+  target: ci/docs/storage.md
+  anchor: ''
+  record: tree/ci/docs/storage.md.yml
+  summary: Output, storage and publication
+- role: markdown_link
+  target: ci/docs/reference/build.md
+  anchor: ''
+  record: tree/ci/docs/reference/build.md.yml
+  summary: Build model and selection
+- role: markdown_link
+  target: ci/docs/history/results.md
+  anchor: ''
+  record: tree/ci/docs/history/results.md.yml
+  summary: Experiment results
+backlinks: []
+contracts: []
+description: EXP 019 builds two independent Python packages and exercises one native
+  execution path, from selection through recorded results and optional publication.
+  The root is a small example library; the tooling lives under `ci/`.
+document: docs/ci/docs/index.md

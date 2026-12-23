@@ -1,0 +1,35 @@
+source: ci/tests/conftest.py
+sha256: d773a49ae12522d6182de964c5905f5494383f1d3bdf45ecb73936450123146e
+summary: Attach authored test intent and requirement identity to native JUnit evidence.
+metadata:
+  kind: test_support
+  component: verification
+  purpose: Attach authored test intent and requirement identity to native JUnit evidence.
+  subject: ci/tests
+  context:
+    verification: ci/docs/verification.md
+symbols:
+- name: record_case
+  line: 20
+  kind: function
+  summary: Record stable case identity, requirement and the owning test docstring.
+  description: 'Record stable case identity, requirement and the owning test docstring.
+
+
+    Keep the intent in the test itself. Parameterized invocations share that
+
+    intent, but pytest retains their separate execution identities and results.'
+  signature: 'record_case(request: pytest.FixtureRequest, record_property: Callable[[str,
+    object], None]) -> Callable[[str, str], None]'
+links:
+- role: context:verification
+  target: ci/docs/verification.md
+  anchor: ''
+  record: tree/ci/docs/verification.md.yml
+  summary: Verification specification
+- role: subject
+  target: ci/tests
+  anchor: ''
+backlinks: []
+contracts: []
+description: Attach the authored test intent to native JUnit evidence.

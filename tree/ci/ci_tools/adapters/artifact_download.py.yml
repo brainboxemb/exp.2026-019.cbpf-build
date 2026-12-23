@@ -1,0 +1,42 @@
+source: ci/ci_tools/adapters/artifact_download.py
+sha256: aaaeb0ac21bf92123f9b4ec819382ec1f3967b88ac845201fbdbeaf94bc4e381
+summary: Download exact retained Actions artifacts into an isolated canonical tree.
+metadata: {}
+symbols:
+- name: find_artifact
+  line: 14
+  kind: function
+  summary: Query one exact artifact name; reject ambiguous or expired evidence.
+  description: Query one exact artifact name; reject ambiguous or expired evidence.
+  signature: 'find_artifact(repository: str, run: int, name: str) -> dict | None'
+- name: unpack
+  line: 42
+  kind: function
+  summary: Extract regular files only; refuse traversal, symlinks and collisions.
+  description: Extract regular files only; refuse traversal, symlinks and collisions.
+  signature: 'unpack(archive: Path, destination: Path, group: str) -> None'
+- name: download_group
+  line: 69
+  kind: function
+  summary: Fetch one exact artifact by native ID and return observed transfer size.
+  description: 'Fetch one exact artifact by native ID and return observed transfer
+    size.
+
+
+    A missing optional report is distinct from an invalid or expired artifact.'
+  signature: 'download_group(repository: str, run: int, attempt: int, group: str,
+    destination: Path, *, required: bool=True) -> dict | None'
+links:
+- role: test_candidate
+  target: ci/tests/publication/test_artifact_download.py
+  anchor: ''
+  record: tree/ci/tests/publication/test_artifact_download.py.yml
+  summary: Check selective download and archive extraction without remote writes.
+backlinks:
+- source: ci/docs/reference/publication.md
+  record: tree/ci/docs/reference/publication.md.yml
+  role: api_reference
+  anchor: ''
+contracts: []
+description: Download exact retained Actions artifacts into an isolated canonical
+  tree.

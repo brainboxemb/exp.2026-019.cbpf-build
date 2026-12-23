@@ -1,0 +1,91 @@
+source: ci/docs/operations.md
+sha256: eb2c690f79247f2621722430f01697b44c019282d3e4a70c1d0fcb3354d82f5b
+summary: Operating the repository
+metadata: {}
+symbols: []
+links:
+- role: markdown_link
+  target: ci/docs/architecture.md
+  anchor: ''
+  record: tree/ci/docs/architecture.md.yml
+  summary: Architecture
+- role: markdown_link
+  target: ci/docs/verification.md
+  anchor: ''
+  record: tree/ci/docs/verification.md.yml
+  summary: Verification specification
+- role: markdown_link
+  target: ci/docs/operations.md
+  anchor: release-preparation
+  record: tree/ci/docs/operations.md.yml
+  summary: Operating the repository
+- role: markdown_link
+  target: ci/docs/operations.md
+  anchor: remote-commands
+  record: tree/ci/docs/operations.md.yml
+  summary: Operating the repository
+- role: markdown_link
+  target: ci/docs/operations.md
+  anchor: branch-cleanup
+  record: tree/ci/docs/operations.md.yml
+  summary: Operating the repository
+- role: markdown_link
+  target: ci/docs/operations.md
+  anchor: development-workflow
+  record: tree/ci/docs/operations.md.yml
+  summary: Operating the repository
+- role: markdown_link
+  target: ci/docs/operations.md
+  anchor: release-preparation
+  record: tree/ci/docs/operations.md.yml
+  summary: Operating the repository
+backlinks:
+- source: AGENTS.md
+  record: tree/AGENTS.md.yml
+  role: markdown_link
+  anchor: ''
+- source: README.md
+  record: tree/README.md.yml
+  role: markdown_link
+  anchor: ''
+- source: ci/README.md
+  record: tree/ci/README.md.yml
+  role: markdown_link
+  anchor: ''
+- source: ci/docs/architecture.md
+  record: tree/ci/docs/architecture.md.yml
+  role: markdown_link
+  anchor: local-engineering-context
+- source: ci/docs/history/target-publication-design.md
+  record: tree/ci/docs/history/target-publication-design.md.yml
+  role: markdown_link
+  anchor: ''
+- source: ci/docs/index.md
+  record: tree/ci/docs/index.md.yml
+  role: markdown_link
+  anchor: ''
+- source: ci/docs/operations.md
+  record: tree/ci/docs/operations.md.yml
+  role: markdown_link
+  anchor: release-preparation
+- source: ci/docs/operations.md
+  record: tree/ci/docs/operations.md.yml
+  role: markdown_link
+  anchor: remote-commands
+- source: ci/docs/operations.md
+  record: tree/ci/docs/operations.md.yml
+  role: markdown_link
+  anchor: branch-cleanup
+- source: ci/docs/operations.md
+  record: tree/ci/docs/operations.md.yml
+  role: markdown_link
+  anchor: development-workflow
+- source: ci/docs/operations.md
+  record: tree/ci/docs/operations.md.yml
+  role: markdown_link
+  anchor: release-preparation
+contracts: []
+description: This is the practical manual. The [architecture](architecture.md) explains
+  the design, and the [verification specification](verification.md) describes the
+  checks. Commands run from the repository root with Python 3.12.
+document: docs/ci/docs/operations.md

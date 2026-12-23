@@ -1,0 +1,37 @@
+source: ci/tests/publication/test_artifact_download.py
+sha256: 05934234b7e980f54ee019377f59cdec87c7dd33b363d9a7472e20f62e58a2af
+summary: Check selective download and archive extraction without remote writes.
+metadata: {}
+symbols:
+- name: test_exact_name_download
+  line: 11
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_exact_name_download(monkeypatch, tmp_path)
+- name: test_unsafe_archive_paths
+  line: 39
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_unsafe_archive_paths(tmp_path, name)
+- name: test_archive_rejects_symlink
+  line: 48
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_archive_rejects_symlink(tmp_path)
+- name: test_missing_expired_or_ambiguous
+  line: 61
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_missing_expired_or_ambiguous(monkeypatch, tmp_path, entries)
+links: []
+backlinks:
+- source: ci/ci_tools/adapters/artifact_download.py
+  record: tree/ci/ci_tools/adapters/artifact_download.py.yml
+  role: test_candidate
+  anchor: ''
+contracts: []
+description: Check selective download and archive extraction without remote writes.

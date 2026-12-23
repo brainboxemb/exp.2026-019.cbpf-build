@@ -1,0 +1,16 @@
+source: ci/docs/reference/library.md
+sha256: 8d8374252aba35f021b85bddbfe2f98a8625f49fa8e70dcac462dd1eaeb7be2e
+summary: Example library API
+metadata: {}
+symbols: []
+links:
+- role: api_reference
+  target: src/demo_library/__init__.py
+  anchor: ''
+  record: tree/src/demo_library/__init__.py.yml
+  summary: Small consumer fixture, not the CBPF implementation.
+backlinks: []
+contracts: []
+description: The independently packaged example library is a small consuming-project
+  fixture, not the CAD implementation.
+document: docs/ci/docs/reference/library.md

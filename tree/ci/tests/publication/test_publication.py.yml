@@ -1,0 +1,53 @@
+source: ci/tests/publication/test_publication.py
+sha256: c2c8c79ed82c818982397da8826bee45de971b3f0b90a5bda1367ac35f39b4e0
+summary: Test selective staging using actual files; no build tools or network.
+metadata: {}
+symbols:
+- name: fixture
+  line: 17
+  kind: function
+  summary: ''
+  description: ''
+  signature: fixture(root, request)
+- name: stage
+  line: 41
+  kind: function
+  summary: ''
+  description: ''
+  signature: stage(root, output, request, revision=REV)
+- name: test_selective_artifact_names
+  line: 49
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_selective_artifact_names(profile, groups)
+- name: test_only_selected_files_required
+  line: 59
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_only_selected_files_required(tmp_path, environment, profile, pr)
+- name: test_invalid_evidence_never_staged
+  line: 77
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_invalid_evidence_never_staged(tmp_path, failure)
+- name: test_invalid_destination
+  line: 107
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_invalid_destination(environment, profile, pr)
+links: []
+backlinks:
+- source: ci/ci_tools/adapters/publication.py
+  record: tree/ci/ci_tools/adapters/publication.py.yml
+  role: test_candidate
+  anchor: ''
+- source: ci/ci_tools/planning/publication.py
+  record: tree/ci/ci_tools/planning/publication.py.yml
+  role: test_candidate
+  anchor: ''
+contracts: []
+description: Test selective staging using actual files; no build tools or network.

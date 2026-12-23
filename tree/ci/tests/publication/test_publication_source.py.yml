@@ -1,0 +1,68 @@
+source: ci/tests/publication/test_publication_source.py
+sha256: f74ee24b2859d84af82cca0fefb3696e13a0476af43cf9653397d4c9032c91de
+summary: Verify native identity and freshness before and after selective preparation.
+metadata: {}
+symbols:
+- name: producer
+  line: 13
+  kind: function
+  summary: ''
+  description: ''
+  signature: producer(**overrides)
+- name: pr
+  line: 20
+  kind: function
+  summary: ''
+  description: ''
+  signature: pr(**overrides)
+- name: responses
+  line: 26
+  kind: function
+  summary: ''
+  description: ''
+  signature: responses(monkeypatch, *items)
+- name: test_permanent_source
+  line: 31
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_permanent_source(monkeypatch)
+- name: test_invalid_producer
+  line: 39
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_invalid_producer(monkeypatch, changes)
+- name: test_stale_permanent_source
+  line: 45
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_stale_permanent_source(monkeypatch)
+- name: test_test_candidate_identity
+  line: 51
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_test_candidate_identity(monkeypatch)
+- name: test_stale_or_invalid_pr
+  line: 60
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_stale_or_invalid_pr(monkeypatch, changes)
+- name: test_preparation_downloads_only_selected
+  line: 72
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_preparation_downloads_only_selected(monkeypatch, tmp_path, profile,
+    expected, stale)
+links: []
+backlinks:
+- source: ci/ci_tools/adapters/publication_source.py
+  record: tree/ci/ci_tools/adapters/publication_source.py.yml
+  role: test_candidate
+  anchor: ''
+contracts: []
+description: Verify native identity and freshness before and after selective preparation.

@@ -1,0 +1,38 @@
+source: ci/ci_tools/adapters/run_history.py
+sha256: 9fc4f14cce37257c405a0931faab496d31e4f4e1963172e8e61e15ea2186c2d5
+summary: Prepare compact history from one completed native CI attempt.
+metadata: {}
+symbols:
+- name: read_run
+  line: 14
+  kind: function
+  summary: Read exactly one native completed CI attempt, successful or not.
+  description: Read exactly one native completed CI attempt, successful or not.
+  signature: 'read_run(repository: str, run: int, attempt: int) -> dict'
+- name: build_record
+  line: 27
+  kind: function
+  summary: Verify compact report evidence; early failures may have no build record.
+  description: Verify compact report evidence; early failures may have no build record.
+  signature: 'build_record(source: Path, producer: dict, repository: str) -> dict
+    | None'
+- name: prepare_run
+  line: 57
+  kind: function
+  summary: Download only the report, or reuse an already validated publication.
+  description: 'Download only the report, or reuse an already validated publication.
+
+
+    Native conclusion is preserved even if report evidence is unavailable.
+
+    A corrupt report fails rather than being recorded as verified.'
+  signature: 'prepare_run(repository: str, run: int, attempt: int, *, prepared_publication:
+    dict | None=None) -> dict'
+links: []
+backlinks:
+- source: ci/docs/reference/publication.md
+  record: tree/ci/docs/reference/publication.md.yml
+  role: api_reference
+  anchor: ''
+contracts: []
+description: Prepare compact history from one completed native CI attempt.

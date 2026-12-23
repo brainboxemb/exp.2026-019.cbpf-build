@@ -1,0 +1,22 @@
+id: REQ_TARGET_CONFIGURATION
+references:
+- source: ci/ci_tools/planning/targets.py
+  id: REQ_TARGET_CONFIGURATION
+  role: source_reference
+  line: 61
+  symbol: load
+- source: ci/docs/architecture.md
+  id: REQ_TARGET_CONFIGURATION
+  role: satisfies
+  line: 112
+  design: DES_TARGET_SELECTION
+- source: ci/docs/requirements.md
+  id: REQ_TARGET_CONFIGURATION
+  role: definition
+  line: 9
+  kind: requirement
+- source: ci/tests/planning/test_targets.py
+  id: REQ_TARGET_CONFIGURATION
+  role: declared_test
+  line: 40
+  case: CASE_TARGET_INVALID_CONFIG

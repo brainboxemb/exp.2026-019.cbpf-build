@@ -1,0 +1,13 @@
+source: ci/docs/history/context-publication-design.md
+sha256: 46f33a783019a0c23738cdc3c536790f1ffe0936bb85c003852fa462a9ba2cfb
+summary: CR 034 — Publish independent documentation snapshots
+metadata: {}
+symbols: []
+links: []
+backlinks: []
+contracts: []
+description: Continue the local context tree from PR 35. A connector-only agent reads
+  catalog.yml and relevant records on doc/dev or doc/main without checking out source
+  or building HTML. Source revision in manifest.yml binds every source lookup to the
+  exact Git commit.
+document: docs/ci/docs/history/context-publication-design.md

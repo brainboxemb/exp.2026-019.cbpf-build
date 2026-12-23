@@ -1,0 +1,42 @@
+source: ci/ci_tools/adapters/snapshot.py
+sha256: 729fd723fdb4e7b2b2a7e21ea24529f2eff92cd1466788e85ddcd12855950495
+summary: Update generated storage without accumulating reachable Git history.
+metadata: {}
+symbols:
+- name: export_pages
+  line: 57
+  kind: function
+  summary: Recover an existing Pages snapshot without downloading build artifacts.
+  description: Recover an existing Pages snapshot without downloading build artifacts.
+  signature: 'export_pages(remote: str, destination: Path) -> str'
+- name: update_snapshot
+  line: 68
+  kind: function
+  summary: Load current tree, apply trusted mutation and push a parentless commit.
+  description: 'Load current tree, apply trusted mutation and push a parentless commit.
+
+
+    A ref lease protects first publication and concurrent updates. On failure
+
+    reload and revalidate the producer before retrying. Authentication and
+
+    source validation belong to the trusted caller. The optional final check
+
+    runs after staging, immediately before the leased ref update. The optional
+
+    export uses the staged tree, avoiding a second checkout. No deployment.'
+  signature: 'update_snapshot(remote: str, branch: str, mutate: Callable[[Path], None],
+    *, verify: Callable[[], None] | None=None, export_to: Path | None=None) -> str'
+links:
+- role: test_candidate
+  target: ci/tests/publication/test_snapshot.py
+  anchor: ''
+  record: tree/ci/tests/publication/test_snapshot.py.yml
+  summary: Verify snapshot updates and leases against a real local bare Git remote.
+backlinks:
+- source: ci/docs/reference/publication.md
+  record: tree/ci/docs/reference/publication.md.yml
+  role: api_reference
+  anchor: ''
+contracts: []
+description: Update generated storage without accumulating reachable Git history.

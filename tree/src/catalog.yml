@@ -1,0 +1,5 @@
+directory: src
+entries:
+- name: demo_library/
+  catalog: tree/src/demo_library/catalog.yml
+  summary: Small consumer fixture, not the CBPF implementation.

@@ -1,0 +1,36 @@
+source: ci/ci_tools/commands/request.py
+sha256: 24a93aca28f350f9764fe928768b00ccb53d8d235e50d0a76971d21880d9d2af
+summary: Validate the small command vocabulary; never interpret shell text.
+metadata: {}
+symbols:
+- name: Request
+  line: 8
+  kind: class
+  summary: One validated operation and its positional parameters.
+  description: One validated operation and its positional parameters.
+  signature: Request()
+- name: parse
+  line: 14
+  kind: function
+  summary: Accept an exact single-line /ci request, rejecting extra arguments.
+  description: Accept an exact single-line /ci request, rejecting extra arguments.
+  signature: 'parse(text: str) -> Request'
+- name: authorize
+  line: 42
+  kind: function
+  summary: Only the personal repository owner may request operations.
+  description: 'Only the personal repository owner may request operations.
+
+
+    Check GitHub event identity, not text, author association or supplied input.
+
+    Re-running an old event never repeats a potentially mutating command.'
+  signature: 'authorize(event: dict, event_name: str, attempt: str) -> str'
+links: []
+backlinks:
+- source: ci/docs/reference/repository.md
+  record: tree/ci/docs/reference/repository.md.yml
+  role: api_reference
+  anchor: ''
+contracts: []
+description: Validate the small command vocabulary; never interpret shell text.

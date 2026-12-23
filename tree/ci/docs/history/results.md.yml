@@ -1,0 +1,26 @@
+source: ci/docs/history/results.md
+sha256: 92e246794dc4e447b8164b01f1166d7047f36c32cb2de8f4663fd76915570d6c
+summary: Experiment results
+metadata: {}
+symbols: []
+links: []
+backlinks:
+- source: ci/docs/history/target-publication-design.md
+  record: tree/ci/docs/history/target-publication-design.md.yml
+  role: markdown_link
+  anchor: ''
+- source: ci/docs/index.md
+  record: tree/ci/docs/index.md.yml
+  role: markdown_link
+  anchor: ''
+- source: ci/docs/storage.md
+  record: tree/ci/docs/storage.md.yml
+  role: markdown_link
+  anchor: ''
+- source: ci/docs/verification.md
+  record: tree/ci/docs/verification.md.yml
+  role: markdown_link
+  anchor: ''
+contracts: []
+description: ''
+document: docs/ci/docs/history/results.md

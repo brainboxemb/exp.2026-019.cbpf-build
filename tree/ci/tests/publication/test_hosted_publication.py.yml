@@ -1,0 +1,76 @@
+source: ci/tests/publication/test_hosted_publication.py
+sha256: b2826aa6955b82570401d11ce00d7ac63494d0bbaf0e01b400bf10b8d7470f95
+summary: Exercise trusted publication orchestration with real generated Git refs.
+metadata: {}
+symbols:
+- name: git
+  line: 20
+  kind: function
+  summary: ''
+  description: ''
+  signature: git(root, *args)
+- name: remote
+  line: 26
+  kind: function
+  summary: ''
+  description: ''
+  signature: remote(tmp_path)
+- name: native
+  line: 32
+  kind: function
+  summary: ''
+  description: ''
+  signature: native(**changes)
+- name: fixture
+  line: 41
+  kind: function
+  summary: ''
+  description: ''
+  signature: fixture(root)
+- name: test_permanent_storage_uses_one_report_download
+  line: 61
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_permanent_storage_uses_one_report_download(monkeypatch, tmp_path,
+    remote, enabled)
+- name: test_failed_native_run_is_recorded_without_build_products
+  line: 99
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_failed_native_run_is_recorded_without_build_products(monkeypatch,
+    tmp_path, remote)
+- name: test_pr_publication_requires_explicit_request
+  line: 112
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_pr_publication_requires_explicit_request()
+- name: test_permanent_publication_must_match_branch
+  line: 121
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_permanent_publication_must_match_branch()
+- name: test_failed_final_verification_never_pushes
+  line: 127
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_failed_final_verification_never_pushes(remote, tmp_path)
+- name: test_documentation_only_updates_independent_ref
+  line: 138
+  kind: function
+  summary: Retain documentation without downloading wheels or rendered HTML.
+  description: Retain documentation without downloading wheels or rendered HTML.
+  signature: test_documentation_only_updates_independent_ref(monkeypatch, tmp_path,
+    remote)
+links: []
+backlinks:
+- source: ci/ci_tools/adapters/hosted_publication.py
+  record: tree/ci/ci_tools/adapters/hosted_publication.py.yml
+  role: test_candidate
+  anchor: ''
+contracts: []
+description: Exercise trusted publication orchestration with real generated Git refs.

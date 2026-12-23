@@ -1,0 +1,46 @@
+source: ci/docs/reference/repository.md
+sha256: 50945b125ec345b4d82c53356ba5ad5f737146aef03d98ed7506fd917cd49ab5
+summary: Repository operations
+metadata: {}
+symbols: []
+links:
+- role: api_reference
+  target: ci/ci_tools/commands/request.py
+  anchor: ''
+  record: tree/ci/ci_tools/commands/request.py.yml
+  summary: Validate the small command vocabulary; never interpret shell text.
+- role: api_reference
+  target: ci/ci_tools/commands/dispatcher.py
+  anchor: ''
+  record: tree/ci/ci_tools/commands/dispatcher.py.yml
+  summary: Run authenticated requests using existing adapters on trusted MAIN code.
+- role: api_reference
+  target: ci/ci_tools/planning/cleanup.py
+  anchor: ''
+  record: tree/ci/ci_tools/planning/cleanup.py.yml
+  summary: Select only branches whose current head was actually merged into DEV.
+- role: api_reference
+  target: ci/ci_tools/adapters/cleanup.py
+  anchor: ''
+  record: tree/ci/ci_tools/adapters/cleanup.py.yml
+  summary: Inspect GitHub branch/PR evidence and optionally delete with a Git lease.
+- role: api_reference
+  target: ci/ci_tools/adapters/github.py
+  anchor: ''
+  record: tree/ci/ci_tools/adapters/github.py.yml
+  summary: Explicit PR merge using the shared route policy and authenticated gh CLI.
+- role: api_reference
+  target: ci/ci_tools/adapters/stage.py
+  anchor: ''
+  record: tree/ci/ci_tools/adapters/stage.py.yml
+  summary: Stage already built wheels from a trusted, successful build result.
+- role: api_reference
+  target: ci/ci_tools/adapters/release.py
+  anchor: ''
+  record: tree/ci/ci_tools/adapters/release.py.yml
+  summary: Prepare or draft a release from an exact successful MAIN build artifact.
+backlinks: []
+contracts: []
+description: Owner commands use the same validated native adapters for merge, cleanup
+  and release. A preview is not a write; staging reuses verified files.
+document: docs/ci/docs/reference/repository.md

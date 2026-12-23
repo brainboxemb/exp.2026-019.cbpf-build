@@ -1,0 +1,6 @@
+directory: tests
+entries:
+- name: test_library.py
+  record: tree/tests/test_library.py.yml
+  summary: ''
+  source: tests/test_library.py

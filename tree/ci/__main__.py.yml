@@ -1,0 +1,9 @@
+source: ci/__main__.py
+sha256: efa94ffc9495a2e2fc20d51e7e9d5ee8789d77bd3622f166910bc9a6b37e31d8
+summary: Repository-local command entry point.
+metadata: {}
+symbols: []
+links: []
+backlinks: []
+contracts: []
+description: Repository-local command entry point.

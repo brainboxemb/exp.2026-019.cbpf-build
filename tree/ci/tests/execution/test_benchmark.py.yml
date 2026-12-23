@@ -1,0 +1,31 @@
+source: ci/tests/execution/test_benchmark.py
+sha256: 49a3daf261fe2c87227c75f40ab2b335bc35a233f325cfce81d4f233318184c1
+summary: Verify comparison orchestration without recursively running the CI suite.
+metadata: {}
+symbols:
+- name: fake_build
+  line: 10
+  kind: function
+  summary: ''
+  description: ''
+  signature: fake_build(calls, *, fail=False)
+- name: test_paired_alternating_order_and_medians
+  line: 26
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_paired_alternating_order_and_medians(tmp_path)
+- name: test_failed_sample_invalidates_comparison
+  line: 37
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_failed_sample_invalidates_comparison(tmp_path)
+links: []
+backlinks:
+- source: ci/ci_tools/execution/benchmark.py
+  record: tree/ci/ci_tools/execution/benchmark.py.yml
+  role: test_candidate
+  anchor: ''
+contracts: []
+description: Verify comparison orchestration without recursively running the CI suite.

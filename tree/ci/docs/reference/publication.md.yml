@@ -1,0 +1,63 @@
+source: ci/docs/reference/publication.md
+sha256: e772f73881e62a11b8f9c27bd3767569797106c112e24963cbe29e8a780621a4
+summary: Publication and generated storage
+metadata: {}
+symbols: []
+links:
+- role: api_reference
+  target: ci/ci_tools/planning/publication.py
+  anchor: ''
+  record: tree/ci/ci_tools/planning/publication.py.yml
+  summary: Plan the minimum artifact groups for a requested publication profile.
+- role: api_reference
+  target: ci/ci_tools/planning/run_record.py
+  anchor: ''
+  record: tree/ci/ci_tools/planning/run_record.py.yml
+  summary: Compact, allowlisted run information for generated history and reports.
+- role: api_reference
+  target: ci/ci_tools/planning/storage.py
+  anchor: ''
+  record: tree/ci/ci_tools/planning/storage.py.yml
+  summary: Generated snapshot refs are never development targets.
+- role: api_reference
+  target: ci/ci_tools/adapters/artifact_download.py
+  anchor: ''
+  record: tree/ci/ci_tools/adapters/artifact_download.py.yml
+  summary: Download exact retained Actions artifacts into an isolated canonical tree.
+- role: api_reference
+  target: ci/ci_tools/adapters/publication_source.py
+  anchor: ''
+  record: tree/ci/ci_tools/adapters/publication_source.py.yml
+  summary: Read native producer identity before consuming retained publication evidence.
+- role: api_reference
+  target: ci/ci_tools/adapters/publication.py
+  anchor: ''
+  record: tree/ci/ci_tools/adapters/publication.py.yml
+  summary: Validate and stage selected retained build output without running a build.
+- role: api_reference
+  target: ci/ci_tools/adapters/run_history.py
+  anchor: ''
+  record: tree/ci/ci_tools/adapters/run_history.py.yml
+  summary: Prepare compact history from one completed native CI attempt.
+- role: api_reference
+  target: ci/ci_tools/adapters/snapshot_content.py
+  anchor: ''
+  record: tree/ci/ci_tools/adapters/snapshot_content.py.yml
+  summary: Assemble bounded generated snapshot content, independently of transport.
+- role: api_reference
+  target: ci/ci_tools/adapters/snapshot.py
+  anchor: ''
+  record: tree/ci/ci_tools/adapters/snapshot.py.yml
+  summary: Update generated storage without accumulating reachable Git history.
+- role: api_reference
+  target: ci/ci_tools/adapters/hosted_publication.py
+  anchor: ''
+  record: tree/ci/ci_tools/adapters/hosted_publication.py.yml
+  summary: 'Trusted hosted publication: consume evidence, update snapshots, never
+    rebuild.'
+backlinks: []
+contracts: []
+description: Publication planning selects artifact groups. The trusted adapters validate
+  evidence, assemble bounded snapshots and push only reserved refs. The native Actions
+  workflow owns actual deployment.
+document: docs/ci/docs/reference/publication.md

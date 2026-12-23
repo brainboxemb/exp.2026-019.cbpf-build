@@ -1,0 +1,43 @@
+source: ci/tests/execution/test_cli.py
+sha256: a81bb4c5fead577765196a2372f92beb4588e5bbd00f2002d51df993d830f787
+summary: Exercise the actual CLI with stubbed external process boundaries.
+metadata: {}
+symbols:
+- name: invoke
+  line: 10
+  kind: function
+  summary: ''
+  description: ''
+  signature: invoke(tmp_path, scope, *extra)
+- name: test_empty_plan_skips_preparation_and_processes
+  line: 17
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_empty_plan_skips_preparation_and_processes(tmp_path)
+- name: test_setup_failure_retains_blocked_tasks
+  line: 29
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_setup_failure_retains_blocked_tasks(tmp_path)
+- name: test_nonempty_plan_prepares_once_then_runs
+  line: 42
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_nonempty_plan_prepares_once_then_runs(tmp_path)
+- name: test_docs_only_prepares_documentation_tools
+  line: 54
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_docs_only_prepares_documentation_tools(tmp_path)
+links: []
+backlinks:
+- source: ci/ci_tools/cli.py
+  record: tree/ci/ci_tools/cli.py.yml
+  role: test_candidate
+  anchor: ''
+contracts: []
+description: Exercise the actual CLI with stubbed external process boundaries.

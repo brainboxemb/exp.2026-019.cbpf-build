@@ -1,0 +1,39 @@
+source: ci/ci_tools/reporting/recorder.py
+sha256: 7d5d87a278f05a44d0e33a4f63a852d3fd1a9eeaac8514af86b559ef211eedac
+summary: Persist structured events, individual process logs and a final summary.
+metadata: {}
+symbols:
+- name: RunRecorder
+  line: 16
+  kind: class
+  summary: Own a separate output directory for each invocation.
+  description: Own a separate output directory for each invocation.
+  signature: RunRecorder()
+- name: RunRecorder.event
+  line: 26
+  kind: function
+  summary: Append a UTC timestamped event immediately.
+  description: Append a UTC timestamped event immediately.
+  signature: 'event(self, event_name: str, **fields: object) -> None'
+- name: RunRecorder.task_log
+  line: 34
+  kind: function
+  summary: Return the unique process log path for one selected task.
+  description: Return the unique process log path for one selected task.
+  signature: 'task_log(self, task: Task) -> Path'
+- name: RunRecorder.finish
+  line: 38
+  kind: function
+  summary: Write a machine-readable run summary after resolving tasks.
+  description: Write a machine-readable run summary after resolving tasks.
+  signature: 'finish(self, request: BuildRequest, plan: BuildPlan, result: BuildResult,
+    planning_s: float, execution_s: float, total_s: float, metadata: dict[str, str],
+    *, setup_s: float=0.0) -> None'
+links: []
+backlinks:
+- source: ci/docs/reference/reporting.md
+  record: tree/ci/docs/reference/reporting.md.yml
+  role: api_reference
+  anchor: ''
+contracts: []
+description: Persist structured events, individual process logs and a final summary.

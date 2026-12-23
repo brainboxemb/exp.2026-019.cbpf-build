@@ -1,0 +1,40 @@
+source: ci/ci_tools/commands/dispatcher.py
+sha256: 925f7e3c2e1640a31f3e7e468c80a320faf5fcb5467e8e194ab20bfa00bbe876
+summary: Run authenticated requests using existing adapters on trusted MAIN code.
+metadata: {}
+symbols:
+- name: dispatch_build
+  line: 19
+  kind: function
+  summary: Request native read-only CI, pinned to the observed branch revision.
+  description: Request native read-only CI, pinned to the observed branch revision.
+  signature: 'dispatch_build(repository: str, branch: str, scope: str, revision: str)
+    -> dict'
+- name: execute_request
+  line: 28
+  kind: function
+  summary: Use a fixed mapping to existing functions; never execute request text.
+  description: Use a fixed mapping to existing functions; never execute request text.
+  signature: 'execute_request(repository: str, request: Request, recorder: RunRecorder)
+    -> dict'
+- name: handle
+  line: 79
+  kind: function
+  summary: Authorize, execute once, and persist the actual result even on failure.
+  description: Authorize, execute once, and persist the actual result even on failure.
+  signature: 'handle(event: dict, event_name: str, attempt: str, recorder: RunRecorder)
+    -> dict'
+- name: main
+  line: 101
+  kind: function
+  summary: Read the native event file, return result via artifact and PR comment.
+  description: Read the native event file, return result via artifact and PR comment.
+  signature: main() -> int
+links: []
+backlinks:
+- source: ci/docs/reference/repository.md
+  record: tree/ci/docs/reference/repository.md.yml
+  role: api_reference
+  anchor: ''
+contracts: []
+description: Run authenticated requests using existing adapters on trusted MAIN code.

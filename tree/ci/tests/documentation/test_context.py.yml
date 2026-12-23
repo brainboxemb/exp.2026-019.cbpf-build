@@ -1,0 +1,88 @@
+source: ci/tests/documentation/test_context.py
+sha256: 2e41b101463b60803dad67d24f954c534c59b7f882f878dd9c0e21e193869b4e
+summary: Exercise context generation on a working tree without importing its source.
+metadata: {}
+symbols:
+- name: git
+  line: 13
+  kind: function
+  summary: ''
+  description: ''
+  signature: git(root, *args)
+- name: write
+  line: 17
+  kind: function
+  summary: ''
+  description: ''
+  signature: write(root, path, content)
+- name: read
+  line: 23
+  kind: function
+  summary: ''
+  description: ''
+  signature: read(root, path)
+- name: checkout
+  line: 28
+  kind: function
+  summary: ''
+  description: ''
+  signature: checkout(tmp_path)
+- name: test_explicit_and_candidate_links
+  line: 68
+  kind: function
+  summary: Preserve authored references and label convention-only candidates.
+  description: Preserve authored references and label convention-only candidates.
+  signature: test_explicit_and_candidate_links(checkout)
+- name: test_dirty_regeneration_and_deletion
+  line: 93
+  kind: function
+  summary: Regenerate from actual modified, new and deleted files; ignore ignored
+    files.
+  description: Regenerate from actual modified, new and deleted files; ignore ignored
+    files.
+  signature: test_dirty_regeneration_and_deletion(checkout)
+- name: test_invalid_source_preserves_previous_tree
+  line: 114
+  kind: function
+  summary: Reject invalid source before replacing the previous valid output.
+  description: Reject invalid source before replacing the previous valid output.
+  signature: test_invalid_source_preserves_previous_tree(checkout)
+- name: test_wide_directory_is_paged
+  line: 124
+  kind: function
+  summary: Keep wide directory indexes scoped to at most 100 direct entries.
+  description: Keep wide directory indexes scoped to at most 100 direct entries.
+  signature: test_wide_directory_is_paged(checkout)
+- name: test_unrelated_output_is_not_removed
+  line: 135
+  kind: function
+  summary: Do not overwrite a directory that is not identified as generated context.
+  description: Do not overwrite a directory that is not identified as generated context.
+  signature: test_unrelated_output_is_not_removed(checkout)
+- name: test_current_repository_context
+  line: 143
+  kind: function
+  summary: Use the public CLI against the actual repository and report measured size.
+  description: Use the public CLI against the actual repository and report measured
+    size.
+  signature: test_current_repository_context(tmp_path)
+- name: test_named_target_documentation_links
+  line: 156
+  kind: function
+  summary: The actual named-target contracts link design, implementation and tests.
+  description: The actual named-target contracts link design, implementation and tests.
+  signature: test_named_target_documentation_links(tmp_path)
+- name: test_navigation_preserves_authored_context
+  line: 174
+  kind: function
+  summary: Choose relevant source from parent catalogs and read authored API context.
+  description: Choose relevant source from parent catalogs and read authored API context.
+  signature: test_navigation_preserves_authored_context(checkout)
+links: []
+backlinks:
+- source: ci/ci_tools/reporting/context.py
+  record: tree/ci/ci_tools/reporting/context.py.yml
+  role: test_candidate
+  anchor: ''
+contracts: []
+description: Exercise context generation on a working tree without importing its source.

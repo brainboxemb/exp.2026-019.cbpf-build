@@ -1,0 +1,34 @@
+directory: ci/ci_tools/planning
+entries:
+- name: __init__.py
+  record: tree/ci/ci_tools/planning/__init__.py.yml
+  summary: Planning responsibilities.
+  source: ci/ci_tools/planning/__init__.py
+- name: cleanup.py
+  record: tree/ci/ci_tools/planning/cleanup.py.yml
+  summary: Select only branches whose current head was actually merged into DEV.
+  source: ci/ci_tools/planning/cleanup.py
+- name: planner.py
+  record: tree/ci/ci_tools/planning/planner.py.yml
+  summary: Pure task selection without external processes.
+  source: ci/ci_tools/planning/planner.py
+- name: policy.py
+  record: tree/ci/ci_tools/planning/policy.py.yml
+  summary: Small explicit project policy, not a generic build configuration language.
+  source: ci/ci_tools/planning/policy.py
+- name: publication.py
+  record: tree/ci/ci_tools/planning/publication.py.yml
+  summary: Plan the minimum artifact groups for a requested publication profile.
+  source: ci/ci_tools/planning/publication.py
+- name: run_record.py
+  record: tree/ci/ci_tools/planning/run_record.py.yml
+  summary: Compact, allowlisted run information for generated history and reports.
+  source: ci/ci_tools/planning/run_record.py
+- name: storage.py
+  record: tree/ci/ci_tools/planning/storage.py.yml
+  summary: Generated snapshot refs are never development targets.
+  source: ci/ci_tools/planning/storage.py
+- name: targets.py
+  record: tree/ci/ci_tools/planning/targets.py.yml
+  summary: Validate permanent build policy and select named task sets.
+  source: ci/ci_tools/planning/targets.py

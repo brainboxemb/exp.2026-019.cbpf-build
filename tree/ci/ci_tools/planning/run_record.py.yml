@@ -1,0 +1,54 @@
+source: ci/ci_tools/planning/run_record.py
+sha256: 653fb627cb024c2a69ebefcc2e4ea38d9bd490dc68d3204254215560c6a89290
+summary: Compact, allowlisted run information for generated history and reports.
+metadata: {}
+symbols:
+- name: timestamp
+  line: 10
+  kind: function
+  summary: Parse an observed timestamp with an explicit time zone.
+  description: Parse an observed timestamp with an explicit time zone.
+  signature: 'timestamp(value: str) -> datetime'
+- name: durations
+  line: 18
+  kind: function
+  summary: Keep only recognized finite, nonnegative build timings.
+  description: Keep only recognized finite, nonnegative build timings.
+  signature: 'durations(values: dict) -> dict'
+- name: test_counts
+  line: 30
+  kind: function
+  summary: Accept only the known test suites, counts and evidence states.
+  description: Accept only the known test suites, counts and evidence states.
+  signature: 'test_counts(value: dict) -> list[dict]'
+- name: compact_build
+  line: 51
+  kind: function
+  summary: Summarize observed build results without logs or arbitrary metadata.
+  description: Summarize observed build results without logs or arbitrary metadata.
+  signature: 'compact_build(evidence: dict, counts: dict | None) -> dict'
+- name: native_record
+  line: 66
+  kind: function
+  summary: Record a completed attempt independently of whether it passed.
+  description: 'Record a completed attempt independently of whether it passed.
+
+
+    Native status remains authoritative. Missing build data is represented by
+
+    null rather than zero tests or an assumed success.'
+  signature: 'native_record(producer: dict, repository: str, build: dict | None=None)
+    -> dict'
+links:
+- role: test_candidate
+  target: ci/tests/publication/test_run_record.py
+  anchor: ''
+  record: tree/ci/tests/publication/test_run_record.py.yml
+  summary: Verify compact run metadata and preservation of failed native attempts.
+backlinks:
+- source: ci/docs/reference/publication.md
+  record: tree/ci/docs/reference/publication.md.yml
+  role: api_reference
+  anchor: ''
+contracts: []
+description: Compact, allowlisted run information for generated history and reports.

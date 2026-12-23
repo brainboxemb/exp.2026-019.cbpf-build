@@ -1,0 +1,27 @@
+id: REQ_TARGET_RESOLUTION
+references:
+- source: ci/ci_tools/adapters/targets.py
+  id: REQ_TARGET_RESOLUTION
+  role: source_reference
+  line: 25
+  symbol: resolve
+- source: ci/docs/architecture.md
+  id: REQ_TARGET_RESOLUTION
+  role: satisfies
+  line: 112
+  design: DES_TARGET_SELECTION
+- source: ci/docs/requirements.md
+  id: REQ_TARGET_RESOLUTION
+  role: definition
+  line: 17
+  kind: requirement
+- source: ci/tests/planning/test_targets.py
+  id: REQ_TARGET_RESOLUTION
+  role: declared_test
+  line: 67
+  case: CASE_TARGET_BASE_POLICY
+- source: ci/tests/planning/test_targets.py
+  id: REQ_TARGET_RESOLUTION
+  role: declared_test
+  line: 104
+  case: CASE_TARGET_DEV_DEFAULT

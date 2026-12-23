@@ -1,0 +1,49 @@
+source: ci/tests/publication/test_run_record.py
+sha256: ed81accb9511b75a295a9040c6a187d24e57fa9907bfb4562bb68f8b6d30c756
+summary: Verify compact run metadata and preservation of failed native attempts.
+metadata: {}
+symbols:
+- name: producer
+  line: 11
+  kind: function
+  summary: ''
+  description: ''
+  signature: producer(**overrides)
+- name: test_missing_report_does_not_invent_test_results
+  line: 20
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_missing_report_does_not_invent_test_results(monkeypatch)
+- name: test_use_validated_build_without_another_download
+  line: 28
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_use_validated_build_without_another_download(monkeypatch)
+- name: test_invalid_native_record
+  line: 45
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_invalid_native_record(changes)
+- name: test_compact_build_omits_raw_metadata
+  line: 50
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_compact_build_omits_raw_metadata()
+- name: test_invalid_test_counts_rejected
+  line: 59
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_invalid_test_counts_rejected()
+links: []
+backlinks:
+- source: ci/ci_tools/planning/run_record.py
+  record: tree/ci/ci_tools/planning/run_record.py.yml
+  role: test_candidate
+  anchor: ''
+contracts: []
+description: Verify compact run metadata and preservation of failed native attempts.

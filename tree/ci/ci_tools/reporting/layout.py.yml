@@ -1,0 +1,25 @@
+source: ci/ci_tools/reporting/layout.py
+sha256: e7c3a3b2dbfc684c0ed4e9dc48b49ad056bd936ba2e29740100888c8585016fa
+summary: Canonical per-invocation output paths.
+metadata: {}
+symbols:
+- name: output_directory
+  line: 8
+  kind: function
+  summary: Choose one hosted attempt directory or a unique local invocation.
+  description: Choose one hosted attempt directory or a unique local invocation.
+  signature: 'output_directory(kind: str=''runs'', root: Path | None=None) -> Path'
+- name: evidence_root
+  line: 16
+  kind: function
+  summary: Read current flat artifacts and the earlier nested artifact format.
+  description: Read current flat artifacts and the earlier nested artifact format.
+  signature: 'evidence_root(output: Path, kind: str) -> Path'
+links: []
+backlinks:
+- source: ci/docs/reference/reporting.md
+  record: tree/ci/docs/reference/reporting.md.yml
+  role: api_reference
+  anchor: ''
+contracts: []
+description: Canonical per-invocation output paths.

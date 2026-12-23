@@ -1,0 +1,49 @@
+source: ci/tests/reporting/test_summary.py
+sha256: 6cd3834c3a20b68cf54ff63d620af65d8bc76b56cecf3181c5c994984bdbe12e
+summary: Render actual evidence fixtures without invoking GitHub or build tools.
+metadata: {}
+symbols:
+- name: write_json
+  line: 10
+  kind: function
+  summary: ''
+  description: ''
+  signature: write_json(path, data)
+- name: test_junit_leaf_counts_and_errors
+  line: 15
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_junit_leaf_counts_and_errors(tmp_path)
+- name: test_build_summary_preserves_status_and_counts
+  line: 26
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_build_summary_preserves_status_and_counts(tmp_path)
+- name: test_missing_evidence_and_empty_plan_are_distinct
+  line: 54
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_missing_evidence_and_empty_plan_are_distinct(tmp_path)
+- name: test_command_reports
+  line: 71
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_command_reports(tmp_path, action, result, expected)
+- name: test_failed_command_is_not_success
+  line: 77
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_failed_command_is_not_success(tmp_path)
+links: []
+backlinks:
+- source: ci/ci_tools/reporting/summary.py
+  record: tree/ci/ci_tools/reporting/summary.py.yml
+  role: test_candidate
+  anchor: ''
+contracts: []
+description: Render actual evidence fixtures without invoking GitHub or build tools.

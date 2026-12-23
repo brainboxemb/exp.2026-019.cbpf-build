@@ -1,0 +1,55 @@
+source: ci/tests/publication/test_snapshot.py
+sha256: 98b59c9e160f757cbe9dc282e864fa68bd6f9af500cd5ecb4f9b911092548b5d
+summary: Verify snapshot updates and leases against a real local bare Git remote.
+metadata: {}
+symbols:
+- name: git
+  line: 10
+  kind: function
+  summary: ''
+  description: ''
+  signature: git(root, *args)
+- name: remote
+  line: 17
+  kind: function
+  summary: ''
+  description: ''
+  signature: remote(tmp_path)
+- name: put
+  line: 23
+  kind: function
+  summary: ''
+  description: ''
+  signature: put(root, path, text)
+- name: test_snapshot_replaces_history_and_preserves_other_paths
+  line: 30
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_snapshot_replaces_history_and_preserves_other_paths(remote, branch)
+- name: test_stale_writer_cannot_overwrite_new_snapshot
+  line: 52
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_stale_writer_cannot_overwrite_new_snapshot(remote, existing)
+- name: test_failed_mutation_does_not_change_ref
+  line: 65
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_failed_mutation_does_not_change_ref(remote)
+- name: test_source_branches_cannot_be_updated
+  line: 78
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_source_branches_cannot_be_updated(remote, branch)
+links: []
+backlinks:
+- source: ci/ci_tools/adapters/snapshot.py
+  record: tree/ci/ci_tools/adapters/snapshot.py.yml
+  role: test_candidate
+  anchor: ''
+contracts: []
+description: Verify snapshot updates and leases against a real local bare Git remote.

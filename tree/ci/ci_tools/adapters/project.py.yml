@@ -1,0 +1,27 @@
+source: ci/ci_tools/adapters/project.py
+sha256: d2147dc518b4b28b7cb254e4d768651b4d23f4b7658abaeee48261ad38649e82
+summary: Real native commands for this repository's two Python packages.
+metadata: {}
+symbols:
+- name: commands
+  line: 12
+  kind: function
+  summary: Map selected tasks to native Python build, test and documentation tools.
+  description: Map selected tasks to native Python build, test and documentation tools.
+  signature: 'commands(output: Path) -> dict[Task, tuple[str, ...]]'
+- name: prepare
+  line: 32
+  kind: function
+  summary: Install only the selected tool groups; retain setup timing and exit code.
+  description: Install only the selected tool groups; retain setup timing and exit
+    code.
+  signature: 'prepare(root: Path, output: Path, *, software: bool=True, docs: bool=True)
+    -> int'
+links: []
+backlinks:
+- source: ci/docs/reference/execution.md
+  record: tree/ci/docs/reference/execution.md.yml
+  role: api_reference
+  anchor: ''
+contracts: []
+description: Real native commands for this repository's two Python packages.

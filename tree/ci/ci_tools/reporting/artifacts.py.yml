@@ -1,0 +1,25 @@
+source: ci/ci_tools/reporting/artifacts.py
+sha256: baa5af63806aae04e69f99150f60588b1fb530d0ada0dbd8c8a9d906ba241adc
+summary: Describe and verify the actual wheel files produced by a build.
+metadata: {}
+symbols:
+- name: fingerprint
+  line: 7
+  kind: function
+  summary: Return file size and SHA-256 without loading the complete wheel.
+  description: Return file size and SHA-256 without loading the complete wheel.
+  signature: 'fingerprint(file: Path) -> dict'
+- name: wheel_manifest
+  line: 14
+  kind: function
+  summary: Inventory the two package output locations, not arbitrary build files.
+  description: Inventory the two package output locations, not arbitrary build files.
+  signature: 'wheel_manifest(output: Path) -> dict[str, dict]'
+links: []
+backlinks:
+- source: ci/docs/reference/reporting.md
+  record: tree/ci/docs/reference/reporting.md.yml
+  role: api_reference
+  anchor: ''
+contracts: []
+description: Describe and verify the actual wheel files produced by a build.

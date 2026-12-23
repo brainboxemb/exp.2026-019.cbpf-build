@@ -1,0 +1,37 @@
+source: ci/ci_tools/adapters/publication_source.py
+sha256: 606eed55f63fbbb29fa9496df56c50e22d614890adc7c89749538814c0d266d3
+summary: Read native producer identity before consuming retained publication evidence.
+metadata: {}
+symbols:
+- name: verify_source
+  line: 14
+  kind: function
+  summary: Resolve the current eligible candidate or integrated source revision.
+  description: Resolve the current eligible candidate or integrated source revision.
+  signature: 'verify_source(repository: str, run: int, attempt: int, request: Publication)
+    -> tuple[str, int]'
+- name: prepare_publication
+  line: 55
+  kind: function
+  summary: Download only selected artifacts and expose staging after revalidation.
+  description: 'Download only selected artifacts and expose staging after revalidation.
+
+
+    This does not deploy Pages or mutate remote refs. The future writer must
+
+    revalidate once more at commit time, since preparation is not a lock.'
+  signature: 'prepare_publication(repository: str, run: int, attempt: int, request:
+    Publication, destination: Path) -> dict'
+links:
+- role: test_candidate
+  target: ci/tests/publication/test_publication_source.py
+  anchor: ''
+  record: tree/ci/tests/publication/test_publication_source.py.yml
+  summary: Verify native identity and freshness before and after selective preparation.
+backlinks:
+- source: ci/docs/reference/publication.md
+  record: tree/ci/docs/reference/publication.md.yml
+  role: api_reference
+  anchor: ''
+contracts: []
+description: Read native producer identity before consuming retained publication evidence.

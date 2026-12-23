@@ -1,0 +1,43 @@
+directory: ci
+entries:
+- name: README.md
+  record: tree/ci/README.md.yml
+  summary: Python build tooling
+  source: ci/README.md
+- name: __init__.py
+  record: tree/ci/__init__.py.yml
+  summary: Repository-local build tooling.
+  source: ci/__init__.py
+- name: __main__.py
+  record: tree/ci/__main__.py.yml
+  summary: Repository-local command entry point.
+  source: ci/__main__.py
+- name: ci_tools/
+  catalog: tree/ci/ci_tools/catalog.yml
+  summary: Implementation modules of the repository-local build environment.
+- name: docs/
+  catalog: tree/ci/docs/catalog.yml
+  contents:
+  - 'architecture.md: Architecture'
+  - history/
+  - 'index.md: Repository-local Python build tooling'
+  - 'operations.md: Operating the repository'
+  - reference/
+  - 'requirements.md: Specify the observable contract for named build policy.'
+  - 'storage.md: Output, storage and publication'
+  - 'verification.md: Verification specification'
+- name: features/
+  catalog: tree/ci/features/catalog.yml
+  contents:
+  - steps/
+- name: tests/
+  catalog: tree/ci/tests/catalog.yml
+  contents:
+  - 'conftest.py: Attach authored test intent and requirement identity to native JUnit
+    evidence.'
+  - documentation/
+  - execution/
+  - planning/
+  - publication/
+  - reporting/
+  - repository/

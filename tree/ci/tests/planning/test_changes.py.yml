@@ -1,0 +1,37 @@
+source: ci/tests/planning/test_changes.py
+sha256: e2c6c8fb26cc871d6e7359a3b4f90b7e72c67ac3c650327576e3a91666d8e619
+summary: Check event selection with real Git history and controlled failures.
+metadata: {}
+symbols:
+- name: git
+  line: 14
+  kind: function
+  summary: ''
+  description: ''
+  signature: git(root, *args)
+- name: test_real_candidate_diff
+  line: 24
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_real_candidate_diff(tmp_path, path, expected)
+- name: test_full_selection_does_not_call_git
+  line: 64
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_full_selection_does_not_call_git(tmp_path, env)
+- name: test_git_diff_failure_runs_all
+  line: 72
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_git_diff_failure_runs_all(tmp_path)
+links: []
+backlinks:
+- source: ci/ci_tools/adapters/changes.py
+  record: tree/ci/ci_tools/adapters/changes.py.yml
+  role: test_candidate
+  anchor: ''
+contracts: []
+description: Check event selection with real Git history and controlled failures.

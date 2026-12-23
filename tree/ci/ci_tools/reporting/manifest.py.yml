@@ -1,0 +1,31 @@
+source: ci/ci_tools/reporting/manifest.py
+sha256: 234c0b3e4e94b7bae5dcf19b05c3f8f13fe15e9287fba517d705f85362d109b6
+summary: Inventory completed build output for selective publication and provenance.
+metadata: {}
+symbols:
+- name: write_manifest
+  line: 12
+  kind: function
+  summary: Record actual regular files after reporting; refuse symlinks.
+  description: 'Record actual regular files after reporting; refuse symlinks.
+
+
+    Auxiliary promotion staging and benchmark samples are not primary
+
+    publication products. The manifest is not a signature: later publication
+
+    verifies producer identity and selected bytes independently.'
+  signature: 'write_manifest(root: Path) -> dict'
+links:
+- role: test_candidate
+  target: ci/tests/reporting/test_manifest.py
+  anchor: ''
+  record: tree/ci/tests/reporting/test_manifest.py.yml
+  summary: Verify the publication inventory against actual files and canonical paths.
+backlinks:
+- source: ci/docs/reference/reporting.md
+  record: tree/ci/docs/reference/reporting.md.yml
+  role: api_reference
+  anchor: ''
+contracts: []
+description: Inventory completed build output for selective publication and provenance.

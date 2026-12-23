@@ -1,0 +1,43 @@
+source: ci/tests/execution/test_executor.py
+sha256: 0ba94e6925bb412636c5a8b5a56b76fa8aa5ec9463b7dbf6922adf85f166bd87
+summary: ''
+metadata: {}
+symbols:
+- name: test_failed_infrastructure_blocks_library
+  line: 12
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_failed_infrastructure_blocks_library(tmp_path)
+- name: test_process_adapter_records_real_failure
+  line: 34
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_process_adapter_records_real_failure(tmp_path)
+- name: test_process_start_error
+  line: 45
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_process_start_error(tmp_path)
+- name: test_parallel_independent_tasks_overlap_and_dependencies_wait
+  line: 55
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_parallel_independent_tasks_overlap_and_dependencies_wait(tmp_path)
+- name: test_parallel_failure_still_runs_independent_test
+  line: 90
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_parallel_failure_still_runs_independent_test(tmp_path)
+links: []
+backlinks:
+- source: ci/ci_tools/execution/executor.py
+  record: tree/ci/ci_tools/execution/executor.py.yml
+  role: test_candidate
+  anchor: ''
+contracts: []
+description: ''

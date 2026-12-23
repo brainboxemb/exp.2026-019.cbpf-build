@@ -1,0 +1,81 @@
+source: ci/tests/repository/test_release.py
+sha256: 8327fbfc271331e8f6b83f1f8fa89ac656eedfb66d4ff23226576ce0e2567f74
+summary: Exercise release preparation with mocked GitHub reads and actual wheel staging.
+metadata: {}
+symbols:
+- name: successful_main
+  line: 20
+  kind: function
+  summary: ''
+  description: ''
+  signature: successful_main(**overrides)
+- name: legacy_artifact_by_default
+  line: 28
+  kind: function
+  summary: Existing tests exercise the legacy single-artifact path.
+  description: Existing tests exercise the legacy single-artifact path.
+  signature: legacy_artifact_by_default(monkeypatch)
+- name: artifact
+  line: 34
+  kind: function
+  summary: ''
+  description: ''
+  signature: artifact(tmp_path)
+- name: test_wrong_run_is_refused
+  line: 53
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_wrong_run_is_refused(changes)
+- name: download_stub
+  line: 59
+  kind: function
+  summary: ''
+  description: ''
+  signature: download_stub(artifact, calls)
+- name: test_prepare_downloads_and_stages_without_writing_github
+  line: 72
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_prepare_downloads_and_stages_without_writing_github(tmp_path, artifact)
+- name: test_draft_requires_exact_tag_and_notes
+  line: 84
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_draft_requires_exact_tag_and_notes(tmp_path, artifact)
+- name: test_wrong_version_never_drafts
+  line: 99
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_wrong_version_never_drafts(tmp_path, artifact)
+- name: test_wrong_tag_target_is_refused
+  line: 111
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_wrong_tag_target_is_refused()
+- name: test_full_main_dispatch_is_eligible_for_release
+  line: 119
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_full_main_dispatch_is_eligible_for_release()
+- name: test_split_artifact_preparation_only_fetches_report_and_products
+  line: 125
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_split_artifact_preparation_only_fetches_report_and_products(tmp_path,
+    artifact, monkeypatch)
+links: []
+backlinks:
+- source: ci/ci_tools/adapters/release.py
+  record: tree/ci/ci_tools/adapters/release.py.yml
+  role: test_candidate
+  anchor: ''
+contracts: []
+description: Exercise release preparation with mocked GitHub reads and actual wheel
+  staging.

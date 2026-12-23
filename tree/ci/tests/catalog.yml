@@ -1,0 +1,67 @@
+directory: ci/tests
+entries:
+- name: conftest.py
+  record: tree/ci/tests/conftest.py.yml
+  summary: Attach authored test intent and requirement identity to native JUnit evidence.
+  source: ci/tests/conftest.py
+- name: documentation/
+  catalog: tree/ci/tests/documentation/catalog.yml
+  contents:
+  - 'test_context.py: Exercise context generation on a working tree without importing
+    its source.'
+  - 'test_documentation.py: Check source-owned interface documentation and the verification
+    inventory.'
+- name: execution/
+  catalog: tree/ci/tests/execution/catalog.yml
+  contents:
+  - 'test_benchmark.py: Verify comparison orchestration without recursively running
+    the CI suite.'
+  - 'test_cli.py: Exercise the actual CLI with stubbed external process boundaries.'
+  - test_executor.py
+- name: planning/
+  catalog: tree/ci/tests/planning/catalog.yml
+  contents:
+  - 'test_changes.py: Check event selection with real Git history and controlled failures.'
+  - 'test_planner.py: Verify the explicit scopes, affected-path rules and allowed
+    merge routes.'
+  - 'test_targets.py: Detect invalid configuration, incorrect task selection and unsafe
+    PR fallback.'
+- name: publication/
+  catalog: tree/ci/tests/publication/catalog.yml
+  contents:
+  - 'test_artifact_download.py: Check selective download and archive extraction without
+    remote writes.'
+  - 'test_hosted_publication.py: Exercise trusted publication orchestration with real
+    generated Git refs.'
+  - 'test_publication.py: Test selective staging using actual files; no build tools
+    or network.'
+  - 'test_publication_source.py: Verify native identity and freshness before and after
+    selective preparation.'
+  - 'test_run_record.py: Verify compact run metadata and preservation of failed native
+    attempts.'
+  - 'test_snapshot.py: Verify snapshot updates and leases against a real local bare
+    Git remote.'
+  - 'test_snapshot_content.py: Exercise partial updates and bounded run history with
+    actual Git snapshots.'
+- name: reporting/
+  catalog: tree/ci/tests/reporting/catalog.yml
+  contents:
+  - 'test_hosted_timing.py: Test the timing collector against mocked native GitHub
+    API responses.'
+  - 'test_manifest.py: Verify the publication inventory against actual files and canonical
+    paths.'
+  - 'test_partition.py: Partition every file exactly once, including failed invocation
+    evidence.'
+  - 'test_summary.py: Render actual evidence fixtures without invoking GitHub or build
+    tools.'
+- name: repository/
+  catalog: tree/ci/tests/repository/catalog.yml
+  contents:
+  - 'test_cleanup.py: Test branch cleanup policy and actual Git deletion against a
+    local remote.'
+  - 'test_merge.py: Verify the real merge entry point without writing to GitHub.'
+  - 'test_release.py: Exercise release preparation with mocked GitHub reads and actual
+    wheel staging.'
+  - 'test_remote.py: Exercise the actual remote request boundary without GitHub writes.'
+  - 'test_stage.py: Verify artifact reuse with actual filesystem operations and no
+    build processes.'

@@ -1,0 +1,9 @@
+source: ci/ci_tools/adapters/__init__.py
+sha256: 1cb33a0b4e33360fb7ac808695b83750f8dd0968800cef8d158114de3f7bbc3f
+summary: Adapters responsibilities.
+metadata: {}
+symbols: []
+links: []
+backlinks: []
+contracts: []
+description: Adapters responsibilities.

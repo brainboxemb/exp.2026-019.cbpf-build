@@ -1,0 +1,42 @@
+source: ci/ci_tools/planning/publication.py
+sha256: 0fd195937a0f5fd379d001f7cd95e63a64672d5684dfbef9c02cad8845a62045
+summary: Plan the minimum artifact groups for a requested publication profile.
+metadata: {}
+symbols:
+- name: Publication
+  line: 7
+  kind: class
+  summary: Destination and profile selected by the trusted caller.
+  description: Destination and profile selected by the trusted caller.
+  signature: Publication()
+- name: Publication.directory
+  line: 27
+  kind: function
+  summary: Return the relative Pages directory, never a user-supplied path.
+  description: Return the relative Pages directory, never a user-supplied path.
+  signature: directory(self) -> str
+- name: Publication.groups
+  line: 32
+  kind: function
+  summary: Determine required independent artifact groups before transfer.
+  description: Determine required independent artifact groups before transfer.
+  signature: groups(self) -> tuple[str, ...]
+- name: Publication.artifact_names
+  line: 40
+  kind: function
+  summary: Name exact attempt artifacts, not every artifact of a run.
+  description: Name exact attempt artifacts, not every artifact of a run.
+  signature: 'artifact_names(self, run: int, attempt: int) -> tuple[str, ...]'
+links:
+- role: test_candidate
+  target: ci/tests/publication/test_publication.py
+  anchor: ''
+  record: tree/ci/tests/publication/test_publication.py.yml
+  summary: Test selective staging using actual files; no build tools or network.
+backlinks:
+- source: ci/docs/reference/publication.md
+  record: tree/ci/docs/reference/publication.md.yml
+  role: api_reference
+  anchor: ''
+contracts: []
+description: Plan the minimum artifact groups for a requested publication profile.

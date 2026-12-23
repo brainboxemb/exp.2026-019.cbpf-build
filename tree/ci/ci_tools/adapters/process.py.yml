@@ -1,0 +1,32 @@
+source: ci/ci_tools/adapters/process.py
+sha256: 3545d999167b91b8aa82996b4ba27ba7037aca6356470525c53e9c68462f2699
+summary: Real subprocess adapter, streaming stdout and stderr to console and disk.
+metadata: {}
+symbols:
+- name: SubprocessRunner
+  line: 10
+  kind: class
+  summary: Execute explicit argument vectors in the consuming repository.
+  description: Execute explicit argument vectors in the consuming repository.
+  signature: SubprocessRunner()
+- name: SubprocessRunner.run
+  line: 18
+  kind: function
+  summary: Preserve both output streams and the original exit code.
+  description: Preserve both output streams and the original exit code.
+  signature: 'run(self, task: Task, log: Path) -> int'
+- name: run_process
+  line: 23
+  kind: function
+  summary: Stream a native command to the console and a retained log.
+  description: Stream a native command to the console and a retained log.
+  signature: 'run_process(root: Path, command: Sequence[str], log: Path, *, label:
+    str=''setup'') -> int'
+links: []
+backlinks:
+- source: ci/docs/reference/execution.md
+  record: tree/ci/docs/reference/execution.md.yml
+  role: api_reference
+  anchor: ''
+contracts: []
+description: Real subprocess adapter, streaming stdout and stderr to console and disk.

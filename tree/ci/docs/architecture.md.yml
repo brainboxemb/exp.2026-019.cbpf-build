@@ -1,0 +1,104 @@
+source: ci/docs/architecture.md
+sha256: 4f75610119f73f73fd5e529198d584225504cbd81e860e7f578a742920f1b14d
+summary: Architecture
+metadata: {}
+symbols: []
+links:
+- role: markdown_link
+  target: ci/docs/requirements.md
+  anchor: req_target_configuration
+  record: tree/ci/docs/requirements.md.yml
+  summary: Specify the observable contract for named build policy.
+- role: markdown_link
+  target: ci/docs/requirements.md
+  anchor: req_target_selection
+  record: tree/ci/docs/requirements.md.yml
+  summary: Specify the observable contract for named build policy.
+- role: markdown_link
+  target: ci/docs/requirements.md
+  anchor: req_target_resolution
+  record: tree/ci/docs/requirements.md.yml
+  summary: Specify the observable contract for named build policy.
+- role: markdown_link
+  target: ci/docs/operations.md
+  anchor: local-engineering-context
+  record: tree/ci/docs/operations.md.yml
+  summary: Operating the repository
+- role: markdown_link
+  target: ci/docs/verification.md
+  anchor: ''
+  record: tree/ci/docs/verification.md.yml
+  summary: Verification specification
+- role: markdown_link
+  target: ci/docs/storage.md
+  anchor: ''
+  record: tree/ci/docs/storage.md.yml
+  summary: Output, storage and publication
+backlinks:
+- source: AGENTS.md
+  record: tree/AGENTS.md.yml
+  role: markdown_link
+  anchor: ''
+- source: README.md
+  record: tree/README.md.yml
+  role: markdown_link
+  anchor: ''
+- source: README.md
+  record: tree/README.md.yml
+  role: markdown_link
+  anchor: ''
+- source: ci/README.md
+  record: tree/ci/README.md.yml
+  role: markdown_link
+  anchor: ''
+- source: ci/ci_tools/adapters/targets.py
+  record: tree/ci/ci_tools/adapters/targets.py.yml
+  role: context:design
+  anchor: des_target_selection
+- source: ci/ci_tools/planning/targets.py
+  record: tree/ci/ci_tools/planning/targets.py.yml
+  role: context:design
+  anchor: des_target_selection
+- source: ci/docs/history/target-publication-design.md
+  record: tree/ci/docs/history/target-publication-design.md.yml
+  role: markdown_link
+  anchor: ''
+- source: ci/docs/index.md
+  record: tree/ci/docs/index.md.yml
+  role: markdown_link
+  anchor: ''
+- source: ci/docs/operations.md
+  record: tree/ci/docs/operations.md.yml
+  role: markdown_link
+  anchor: ''
+- source: ci/docs/requirements.md
+  record: tree/ci/docs/requirements.md.yml
+  role: markdown_link
+  anchor: des_target_selection
+- source: ci/tests/planning/test_targets.py
+  record: tree/ci/tests/planning/test_targets.py.yml
+  role: context:design
+  anchor: des_target_selection
+contracts:
+- id: DES_TARGET_SELECTION
+  role: definition
+  line: 110
+  kind: design
+  record: contracts/DES_TARGET_SELECTION.yml
+- id: REQ_TARGET_CONFIGURATION
+  role: satisfies
+  line: 112
+  design: DES_TARGET_SELECTION
+  record: contracts/REQ_TARGET_CONFIGURATION.yml
+- id: REQ_TARGET_SELECTION
+  role: satisfies
+  line: 112
+  design: DES_TARGET_SELECTION
+  record: contracts/REQ_TARGET_SELECTION.yml
+- id: REQ_TARGET_RESOLUTION
+  role: satisfies
+  line: 112
+  design: DES_TARGET_SELECTION
+  record: contracts/REQ_TARGET_RESOLUTION.yml
+description: ''
+document: docs/ci/docs/architecture.md

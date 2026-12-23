@@ -1,0 +1,22 @@
+id: REQ_TARGET_SELECTION
+references:
+- source: ci/ci_tools/planning/targets.py
+  id: REQ_TARGET_SELECTION
+  role: source_reference
+  line: 115
+  symbol: select
+- source: ci/docs/architecture.md
+  id: REQ_TARGET_SELECTION
+  role: satisfies
+  line: 112
+  design: DES_TARGET_SELECTION
+- source: ci/docs/requirements.md
+  id: REQ_TARGET_SELECTION
+  role: definition
+  line: 13
+  kind: requirement
+- source: ci/tests/planning/test_targets.py
+  id: REQ_TARGET_SELECTION
+  role: declared_test
+  line: 56
+  case: CASE_TARGET_TASK_SET

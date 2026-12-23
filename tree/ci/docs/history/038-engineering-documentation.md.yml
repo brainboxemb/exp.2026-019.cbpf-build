@@ -1,0 +1,12 @@
+source: ci/docs/history/038-engineering-documentation.md
+sha256: cae45e2562087b707ea67e92a0845c5492ffeefbc4b41d9a994f40cee0227cd8
+summary: CR 038 — Apply the EXP-020 documentation method to EXP-019
+metadata: {}
+symbols: []
+links: []
+backlinks: []
+contracts: []
+description: EXP-020 is the conceptual Python reference. EXP-019 is the consuming
+  implementation. Apply its source-owned documentation, stable contract identifiers,
+  explicit test links and task skills, starting with named build targets.
+document: docs/ci/docs/history/038-engineering-documentation.md

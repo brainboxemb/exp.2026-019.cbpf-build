@@ -1,0 +1,34 @@
+source: ci/ci_tools/execution/executor.py
+sha256: d31d81c5c4dd33b5b183eb4d8c297ce965957eb341fe86ddaf67219a9cee2893
+summary: Execute selected tasks with a real or mocked process runner.
+metadata: {}
+symbols:
+- name: execute
+  line: 27
+  kind: function
+  summary: Run independent tasks concurrently within dependency-ready groups.
+  description: 'Run independent tasks concurrently within dependency-ready groups.
+
+
+    Dependencies outside the selected plan are not required for this run.
+
+    Failure blocks dependent tasks, not independent ones. Results retain plan
+
+    order, while events record actual execution order. The small fixed graph
+
+    needs no separate scheduler service.'
+  signature: 'execute(plan: BuildPlan, runner: TaskRunner, recorder: RunRecorder,
+    *, workers: int=1) -> BuildResult'
+links:
+- role: test_candidate
+  target: ci/tests/execution/test_executor.py
+  anchor: ''
+  record: tree/ci/tests/execution/test_executor.py.yml
+  summary: ''
+backlinks:
+- source: ci/docs/reference/execution.md
+  record: tree/ci/docs/reference/execution.md.yml
+  role: api_reference
+  anchor: ''
+contracts: []
+description: Execute selected tasks with a real or mocked process runner.

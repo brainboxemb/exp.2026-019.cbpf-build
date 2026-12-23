@@ -1,0 +1,42 @@
+source: ci/ci_tools/adapters/cleanup.py
+sha256: 2c11e063c80312e00a85e12db7073fe0db9535849db3a1dabb13af7361edfc94
+summary: Inspect GitHub branch/PR evidence and optionally delete with a Git lease.
+metadata: {}
+symbols:
+- name: pages
+  line: 17
+  kind: function
+  summary: Fetch every page; a truncated inventory must not authorize deletion.
+  description: Fetch every page; a truncated inventory must not authorize deletion.
+  signature: 'pages(endpoint: str) -> list[dict]'
+- name: inspect
+  line: 32
+  kind: function
+  summary: Read branch and PR snapshots from the explicitly requested repository.
+  description: Read branch and PR snapshots from the explicitly requested repository.
+  signature: 'inspect(repository: str) -> tuple[BranchDecision, ...]'
+- name: delete_branch
+  line: 44
+  kind: function
+  summary: Delete only the inspected ref; Git rejects a concurrently changed head.
+  description: Delete only the inspected ref; Git rejects a concurrently changed head.
+  signature: 'delete_branch(remote: str, decision: BranchDecision) -> None'
+- name: cleanup_cli
+  line: 55
+  kind: function
+  summary: Preview by default. Apply explicitly, with a fresh inventory and logs.
+  description: Preview by default. Apply explicitly, with a fresh inventory and logs.
+  signature: 'cleanup_cli(argv: list[str]) -> int'
+links:
+- role: test_candidate
+  target: ci/tests/repository/test_cleanup.py
+  anchor: ''
+  record: tree/ci/tests/repository/test_cleanup.py.yml
+  summary: Test branch cleanup policy and actual Git deletion against a local remote.
+backlinks:
+- source: ci/docs/reference/repository.md
+  record: tree/ci/docs/reference/repository.md.yml
+  role: api_reference
+  anchor: ''
+contracts: []
+description: Inspect GitHub branch/PR evidence and optionally delete with a Git lease.

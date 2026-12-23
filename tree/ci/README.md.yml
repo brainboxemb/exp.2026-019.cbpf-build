@@ -1,0 +1,36 @@
+source: ci/README.md
+sha256: 00ac472ff252dc6682ca6f2cb5839cc6f5f21ebfc9cbf906e5fe46f523d17dc0
+summary: Python build tooling
+metadata: {}
+symbols: []
+links:
+- role: markdown_link
+  target: ci/docs/architecture.md
+  anchor: ''
+  record: tree/ci/docs/architecture.md.yml
+  summary: Architecture
+- role: markdown_link
+  target: ci/docs/operations.md
+  anchor: ''
+  record: tree/ci/docs/operations.md.yml
+  summary: Operating the repository
+- role: markdown_link
+  target: ci/docs/verification.md
+  anchor: ''
+  record: tree/ci/docs/verification.md.yml
+  summary: Verification specification
+- role: markdown_link
+  target: ci/docs/storage.md
+  anchor: ''
+  record: tree/ci/docs/storage.md.yml
+  summary: Output, storage and publication
+backlinks:
+- source: README.md
+  record: tree/README.md.yml
+  role: markdown_link
+  anchor: ''
+contracts: []
+description: The installable package is `ci_tools` (flat setuptools layout); `python
+  -m ci` is the small checkout entry point. Run commands from the repository root
+  with Python 3.12.
+document: docs/ci/README.md

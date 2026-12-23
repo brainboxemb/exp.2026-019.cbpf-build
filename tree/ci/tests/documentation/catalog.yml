@@ -1,0 +1,10 @@
+directory: ci/tests/documentation
+entries:
+- name: test_context.py
+  record: tree/ci/tests/documentation/test_context.py.yml
+  summary: Exercise context generation on a working tree without importing its source.
+  source: ci/tests/documentation/test_context.py
+- name: test_documentation.py
+  record: tree/ci/tests/documentation/test_documentation.py.yml
+  summary: Check source-owned interface documentation and the verification inventory.
+  source: ci/tests/documentation/test_documentation.py

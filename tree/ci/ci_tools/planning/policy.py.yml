@@ -1,0 +1,33 @@
+source: ci/ci_tools/planning/policy.py
+sha256: 943d1982e9a904471f2d4f644cea137db6fabacb660a378e1279384ef25655e0
+summary: Small explicit project policy, not a generic build configuration language.
+metadata: {}
+symbols:
+- name: affected_tasks
+  line: 19
+  kind: function
+  summary: Select software and documentation affected by a repository path.
+  description: 'Select software and documentation affected by a repository path.
+
+
+    A source change also affects the generated Python reference. Documentation
+
+    sources and configuration need only the documentation task. Files outside
+
+    the site (repository README files) do not trigger a build.'
+  signature: 'affected_tasks(path: str) -> tuple[Task, ...]'
+- name: merge_method
+  line: 37
+  kind: function
+  summary: Return the required PR merge method or reject an unsupported route.
+  description: Return the required PR merge method or reject an unsupported route.
+  signature: 'merge_method(source: str, target: str, *, same_repository: bool=True)
+    -> str'
+links: []
+backlinks:
+- source: ci/docs/reference/build.md
+  record: tree/ci/docs/reference/build.md.yml
+  role: api_reference
+  anchor: ''
+contracts: []
+description: Small explicit project policy, not a generic build configuration language.

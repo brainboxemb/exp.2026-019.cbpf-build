@@ -1,0 +1,18 @@
+directory: ci/tests/reporting
+entries:
+- name: test_hosted_timing.py
+  record: tree/ci/tests/reporting/test_hosted_timing.py.yml
+  summary: Test the timing collector against mocked native GitHub API responses.
+  source: ci/tests/reporting/test_hosted_timing.py
+- name: test_manifest.py
+  record: tree/ci/tests/reporting/test_manifest.py.yml
+  summary: Verify the publication inventory against actual files and canonical paths.
+  source: ci/tests/reporting/test_manifest.py
+- name: test_partition.py
+  record: tree/ci/tests/reporting/test_partition.py.yml
+  summary: Partition every file exactly once, including failed invocation evidence.
+  source: ci/tests/reporting/test_partition.py
+- name: test_summary.py
+  record: tree/ci/tests/reporting/test_summary.py.yml
+  summary: Render actual evidence fixtures without invoking GitHub or build tools.
+  source: ci/tests/reporting/test_summary.py

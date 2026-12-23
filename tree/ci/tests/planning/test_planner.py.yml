@@ -1,0 +1,25 @@
+source: ci/tests/planning/test_planner.py
+sha256: 5e302a3286988fded1adf5d712cec64f5eb64c8ae0ad72d2d8da64103071f80a
+summary: Verify the explicit scopes, affected-path rules and allowed merge routes.
+metadata: {}
+symbols:
+- name: test_selection
+  line: 24
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_selection(scope, paths, expected)
+- name: test_merge_routes
+  line: 28
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_merge_routes()
+links: []
+backlinks:
+- source: ci/ci_tools/planning/planner.py
+  record: tree/ci/ci_tools/planning/planner.py.yml
+  role: test_candidate
+  anchor: ''
+contracts: []
+description: Verify the explicit scopes, affected-path rules and allowed merge routes.

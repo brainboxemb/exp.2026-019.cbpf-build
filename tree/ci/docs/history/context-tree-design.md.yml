@@ -1,0 +1,14 @@
+source: ci/docs/history/context-tree-design.md
+sha256: bf74d2e346fe22f2bf5101d47d2264fb5e435a191d2ee2f343f86310276f5c7a
+summary: CR 034 — Local engineering context tree
+metadata: {}
+symbols: []
+links: []
+backlinks: []
+contracts: []
+description: Implement the first slice of [issue 34](https://github.com/brainboxemb/exp.2026-019.cbpf-build/issues/34).
+  An agent with a working tree runs a named context operation, then reads the relevant
+  directory catalog and individual source/document records. The generator reads Git-tracked
+  and nonignored untracked Python and Markdown files, including uncommitted changes.
+  It never imports project modules, builds wheels, runs tests or renders HTML.
+document: docs/ci/docs/history/context-tree-design.md

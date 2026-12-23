@@ -1,0 +1,18 @@
+directory: ci/ci_tools/execution
+entries:
+- name: __init__.py
+  record: tree/ci/ci_tools/execution/__init__.py.yml
+  summary: Execution responsibilities.
+  source: ci/ci_tools/execution/__init__.py
+- name: benchmark.py
+  record: tree/ci/ci_tools/execution/benchmark.py.yml
+  summary: Compare sequential and concurrent execution of the same prepared workload.
+  source: ci/ci_tools/execution/benchmark.py
+- name: executor.py
+  record: tree/ci/ci_tools/execution/executor.py.yml
+  summary: Execute selected tasks with a real or mocked process runner.
+  source: ci/ci_tools/execution/executor.py
+- name: ports.py
+  record: tree/ci/ci_tools/execution/ports.py.yml
+  summary: Injectable external process boundary.
+  source: ci/ci_tools/execution/ports.py
