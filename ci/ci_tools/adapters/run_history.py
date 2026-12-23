@@ -51,6 +51,9 @@ def read_run(repository: str, run: int, attempt: int, *, build_job: bool = False
                     "head_sha": revision, "head_branch": branch, "requested_pr": int(pr)}
         build_job = True
     if build_job:
+        if (not re.fullmatch(r"[0-9a-f]{40}", producer.get("controller_sha", producer["head_sha"]))
+                or (not producer.get("controller_sha") and producer.get("head_branch") != "main")):
+            raise ValueError("Invalid build controller revision or ref")
         if producer["path"] != ".github/workflows/ci.yml" or producer["event"] not in ("push", "workflow_dispatch"):
             raise ValueError("Expected trusted build controller")
         response = gh_json("api", f"repos/{repository}/actions/runs/{run}/attempts/{attempt}/jobs?per_page=100")

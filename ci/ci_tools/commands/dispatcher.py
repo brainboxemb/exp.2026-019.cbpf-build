@@ -48,7 +48,7 @@ def execute_request(repository: str, request: Request, recorder: RunRecorder) ->
     action, args = request.action, request.args
     if action == "build":
         subprocess.run(["gh", "auth", "setup-git"], check=True, capture_output=True)
-        return process_run(repository, int(args[1]), int(args[2]), recorder.output / "storage", store_only=True)
+        return process_run(repository, int(args[1]), int(args[2]), recorder.output / "storage", operation="store")
     if action == "publish":
         run, attempt = args
         subprocess.run(["gh", "workflow", "run", "publication.yml", "--repo", repository,

@@ -160,8 +160,8 @@ def test_pr_job_dispatches_only_requested_revision(tmp_path):
         result = execute_request(REPO, parse(f"/ci job pr 1 {REV}"), RunRecorder(tmp_path / "run"))
     assert result["state"] == "requested"
     assert run.call_args.args[0] == [
-        "gh", "workflow", "run", "ci.yml", "--repo", REPO, "--ref", "feature/example",
-        "-f", "target=job", "-f", "expected_revision=" + REV, "-f", "pr=1",
+        "gh", "workflow", "run", "ci.yml", "--repo", REPO, "--ref", "commands",
+        "-f", "target=job", "-f", "expected_revision=" + REV, "-f", "source_branch=feature/example", "-f", "pr=1",
     ]
 
 
@@ -225,7 +225,7 @@ def test_build_recovery_dispatches_only_storage(tmp_path):
         result = execute_request(REPO, parse("/ci build store 42 1"), RunRecorder(tmp_path / "run"))
     assert result["status"] == "success"
     dispatch.assert_not_called()
-    store.assert_called_once_with(REPO, 42, 1, tmp_path / "run/storage", store_only=True)
+    store.assert_called_once_with(REPO, 42, 1, tmp_path / "run/storage", operation="store")
     run.assert_called_once_with(["gh", "auth", "setup-git"], check=True, capture_output=True)
 
 
@@ -243,5 +243,18 @@ def test_custom_dispatch_is_explicit(tmp_path, command, branch, pr):
         result = execute_request(REPO, parse(command), RunRecorder(tmp_path / "run"))
     assert result["mode"] == "custom"
     assert run.call_args.args[0] == [
-        "gh", "workflow", "run", "ci.yml", "--repo", REPO, "--ref", branch,
-        "-f", "target=custom", "-f", "expected_revision=" + REV, "-f", f"pr={pr or ''}"]
+        "gh", "workflow", "run", "ci.yml", "--repo", REPO, "--ref", "commands",
+        "-f", "target=custom", "-f", "expected_revision=" + REV, "-f", f"source_branch={branch}", "-f", f"pr={pr or ''}"]
+
+
+def test_pages_dispatch_is_independent(tmp_path):
+    """commands-06: Dispatch exact Pages evidence without requesting a build."""
+    with patch("ci.ci_tools.commands.dispatcher.subprocess.run") as run:
+        result = execute_request(REPO, parse("/ci publish 42 1"), RunRecorder(tmp_path / "run"))
+    assert result == {"run_id": 42, "attempt": 1, "state": "requested"}
+    assert run.call_args.args[0] == [
+        "gh", "workflow", "run", "publication.yml", "--repo", REPO,
+        "--ref", "main", "-f", "operation=publish", "-f", "run=42", "-f", "attempt=1"]
+    for command in ("/ci publish 0 1", "/ci publish 42 0", "/ci publish 42 1 extra"):
+        with pytest.raises(ValueError):
+            parse(command)

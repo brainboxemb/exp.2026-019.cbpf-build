@@ -95,10 +95,19 @@ def test_permanent_storage_uses_one_report_download(monkeypatch, tmp_path, remot
     result = adapter.process_run(REPO, 42, 1, output)
     assert result["status"] == "success", result
     assert downloads == ["report", "documentation", "products"]
-    assert set(result["snapshots"]) == {"build/dev", "gh-pages"}
+    assert set(result["snapshots"]) == {"build/dev"}
+    assert result["pages_state"] == "not requested"
+    assert git(remote, "for-each-ref", "--format=%(refname:short)", "refs/heads") == "build/dev"
     for branch in result["snapshots"]:
         assert git(remote, "rev-list", "--count", branch) == "1"
     assert git(remote, "show", "build/dev:products/ci/ci.whl") == "products/ci/ci.whl"
+    # Explicit Pages is independent and does not rewrite the build branch.
+    before = git(remote, "rev-parse", "build/dev")
+    output = tmp_path / "pages"
+    result = adapter.process_run(REPO, 42, 1, output, operation="publish")
+    assert result["status"] == "success", result
+    assert set(result["snapshots"]) == {"gh-pages"}
+    assert git(remote, "rev-parse", "build/dev") == before
     assert "dev/documentation/index.html" in git(remote, "ls-tree", "-r", "--name-only", "gh-pages")
     assert result["pages_state"] == ("ready" if enabled else "disabled")
     assert (output / "site/index.html").exists() is enabled
@@ -288,7 +297,17 @@ def test_publication_listener_has_no_history_schedule():
     root = Path(__file__).resolve().parents[3]
     workflow = yaml.load((root / ".github/workflows/publication.yml").read_text(), Loader=yaml.BaseLoader)
     assert "schedule" not in workflow["on"]
-    assert workflow["on"]["workflow_dispatch"]["inputs"]["operation"]["options"] == ["publish", "store", "redeploy"]
+    assert "workflow_run" not in workflow["on"]
+    controller = yaml.load((root / ".github/workflows/ci.yml").read_text(), Loader=yaml.BaseLoader)
+    storage = yaml.load((root / ".github/workflows/storage.yml").read_text(), Loader=yaml.BaseLoader)
+    assert "workflow_call" in storage["on"]
+    assert controller["jobs"]["job"]["permissions"]["contents"] == "read"
+    assert controller["jobs"]["storage"]["needs"] == "job"
+    assert "always()" in controller["jobs"]["storage"]["if"]
+    assert "refs/heads/commands" in controller["jobs"]["storage"]["if"]
+    assert controller["jobs"]["storage"]["uses"] == "./.github/workflows/storage.yml"
+    assert storage["jobs"]["store"]["permissions"]["contents"] == "write"
+    assert workflow["on"]["workflow_dispatch"]["inputs"]["operation"]["options"] == ["publish", "redeploy"]
     checkout = next(step for step in workflow["jobs"]["storage"]["steps"] if step.get("uses", "").startswith("actions/checkout@"))
     assert checkout["with"]["ref"] == "refs/heads/commands"
 
