@@ -16,7 +16,7 @@ from collections.abc import Callable
 from pathlib import Path, PurePosixPath
 from tempfile import TemporaryDirectory
 
-from ..planning.storage import is_build_branch
+from ..planning.storage import is_build_branch, is_doc_branch, snapshot_message
 
 
 def _git(root: Path, *args: str) -> str:
@@ -77,7 +77,8 @@ def export_pages(remote: str, destination: Path) -> str:
 def update_snapshot(remote: str, branch: str,
                     mutate: Callable[[Path], None], *,
                     verify: Callable[[], None] | None = None,
-                    export_to: Path | None = None) -> str:
+                    export_to: Path | None = None,
+                    repository: str | None = None) -> str:
     """Load current tree, apply trusted mutation and push a parentless commit.
 
     A ref lease protects first publication and concurrent updates. On failure
@@ -86,8 +87,9 @@ def update_snapshot(remote: str, branch: str,
     runs after staging, immediately before the leased ref update. The optional
     export uses the staged tree, avoiding a second checkout. No deployment.
     """
-    if not is_build_branch(branch) and branch not in ("gh-pages", "doc/main", "doc/dev"):
+    if not is_build_branch(branch) and not is_doc_branch(branch) and branch != "gh-pages":
         raise ValueError(f"Not a generated branch: {branch}")
+    message = snapshot_message(branch, repository)
     ref = f"refs/heads/{branch}"
     with TemporaryDirectory(prefix="ci-snapshot-") as directory:
         root = Path(directory)
@@ -107,7 +109,7 @@ def update_snapshot(remote: str, branch: str,
             if _git(root, "ls-remote", "--refs", "--", remote, ref) != f"{expected}\t{ref}":
                 raise subprocess.CalledProcessError(1, ["git", "ls-remote", ref])
             return expected
-        commit = _git(root, "commit-tree", tree, "-m", f"Update {branch} snapshot")
+        commit = _git(root, "commit-tree", tree, "-m", message)
         _git(root, "push", "--porcelain", f"--force-with-lease={ref}:{expected}",
              "--", remote, f"{commit}:{ref}")
         return commit

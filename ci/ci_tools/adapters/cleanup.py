@@ -23,7 +23,7 @@ from uuid import uuid4
 from .github import gh_json
 from ..planning.cleanup import BranchDecision, cleanup_plan
 from ..reporting.recorder import RunRecorder
-from ..planning.storage import is_run_branch, run_branch
+from ..planning.storage import is_run_branch, run_branch, snapshot_message
 
 
 def pages(endpoint: str) -> list[dict]:
@@ -62,7 +62,7 @@ def inspect(repository: str, *, target: tuple[str, str] | None = None) -> tuple[
               for ref in (p["head"], p["base"])
               if (ref.get("repo") or {}).get("full_name") == repository}
     return tuple(_verify_generated(repository, d)
-                 if (is_run_branch(d.name) or d.reason == "closed PR build; verify snapshot")
+                 if (is_run_branch(d.name) or d.reason in ("closed PR build; verify snapshot", "closed PR doc; verify snapshot"))
                  and d.name not in protected | active | {metadata["default_branch"]}
                  else d for d in decisions)
 
@@ -74,7 +74,16 @@ def _verify_generated(repository: str, decision: BranchDecision) -> BranchDecisi
         base = f"repos/{repository}"
         commit = gh_json("api", f"{base}/commits/{decision.sha}")
         if (commit["sha"] != decision.sha or commit["parents"] != []
-                or commit["commit"]["message"] != f"Update {decision.name} snapshot"):
+                or commit["commit"]["message"] != snapshot_message(decision.name, repository)):
+            return decision
+        if decision.reason == "closed PR doc; verify snapshot":
+            # The parentless commit includes the exact repository and PR target.
+            # Check its generated root manifest without loading a YAML dependency
+            # in the authenticated command handler.
+            payload = gh_json("api", f"{base}/contents/_manifest.yml?ref={decision.sha}")
+            if payload.get("type") == "file" and payload.get("encoding") == "base64":
+                return BranchDecision(decision.name, decision.sha, True,
+                                      "closed PR doc snapshot", decision.merged_pr)
             return decision
         payload = gh_json("api", f"{base}/contents/record.json?ref={decision.sha}")
         if payload["encoding"] != "base64":

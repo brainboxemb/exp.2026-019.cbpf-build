@@ -61,8 +61,8 @@ def cleanup_plan(repository: str, default_branch: str, branches: list[dict],
         pr = merged.get((name, sha))
         if name in {default_branch, "main", "dev", "commands"} or branch["protected"] or name in active:
             reason = "permanent, protected or open pull request"
-        elif target is None and (match := re.fullmatch(r"build/pr-([1-9][0-9]*)", name)) and int(match[1]) in closed:
-            decisions.append(BranchDecision(name, sha, False, "closed PR build; verify snapshot", int(match[1])))
+        elif target is None and (match := re.fullmatch(r"(build|doc)/pr-([1-9][0-9]*)", name)) and int(match[2]) in closed:
+            decisions.append(BranchDecision(name, sha, False, f"closed PR {match[1]}; verify snapshot", int(match[2])))
             continue
         elif target is not None and name in ("run", "build123"):
             decisions.append(BranchDecision(name, sha, True, "explicit retirement of legacy storage"))

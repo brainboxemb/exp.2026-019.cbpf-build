@@ -4,7 +4,7 @@ component: context
 purpose: "Compact module navigation and sorted metadata names."
 id: CR-058
 title: Compact context records
-status: in-progress
+status: done
 requirements: [sys-03, context-03, context-04, context-05]
 ---
 
@@ -26,4 +26,4 @@ requirements: [sys-03, context-03, context-04, context-05]
 
 ## Report
 
-Pending implementation and verification.
+- [51344856395](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51344856395): 354 pytest and 4 Behave passed; verified build/pr-71.\n- Merged PR #71 at 8f9e5d461231f5873584a58388e1e8d220c62957. [51345408177](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51345408177): schema 3 context published to doc/dev, 123 files, 162889 bytes. Direct tested_by links and underscore catalogs verified. No Pages change.

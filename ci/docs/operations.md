@@ -78,7 +78,7 @@ The context command creates `build/context/_catalog.yml` with links to the CI an
 
 To index another checkout, use `python -m ci context --root PATH`. Keep its build/ directory ignored by Git. The command includes tracked and nonignored untracked Python, current documentation and contract YAML files. Hidden paths and generated build/dist files are excluded. It reports the file count, size and duration.
 
-Without a checkout, read `_manifest.yml` and `_catalog.yml` on doc/dev or doc/main. Compare the manifest's source SHA to the branch you intend to change. Follow the relevant catalog entry, then fetch the original source at that SHA. If the index is stale or missing, read the source directly. Regenerate after edits or deletions. A dirty checkout's index is not evidence for a committed revision.
+Without a checkout, read `_manifest.yml` and `_catalog.yml` on doc/dev, doc/main or doc/pr-N. Compare the manifest's source SHA to the branch you intend to change. Follow the relevant catalog entry, then fetch the original source at that SHA. If the index is stale or missing, read the source directly. Regenerate after edits or deletions. A dirty checkout's index is not evidence for a committed revision.
 
 The index shows declared links. A filename match is only a suggested test; a requirement link does not prove that the test passed. Read the actual JUnit result.
 
@@ -155,7 +155,7 @@ python -m ci cleanup --repo OWNER/REPO
 python -m ci cleanup --repo OWNER/REPO --apply
 ```
 
-A topic branch is eligible only when its current head matches a merged same-repository DEV PR and no open PR uses it. Keep MAIN, DEV, commands, the default branch and protected branches. Generated refs have their own rules in [publication](architecture/publication.md). Explicit cleanup removes verified closed PR build snapshots and retired per-attempt run refs. The retired run and build123 refs may be removed by exact named owner request only.
+A topic branch is eligible only when its current head matches a merged same-repository DEV PR and no open PR uses it. Keep MAIN, DEV, commands, the default branch and protected branches. Generated refs have their own rules in [publication](architecture/publication.md). Explicit cleanup removes verified closed PR build and documentation snapshots and retired per-attempt run refs. The retired run and build123 refs may be removed by exact named owner request only.
 
 The command reads all API pages. A Git lease prevents deletion of a changed head; it does not prevent creation of a new PR. Do not create PRs for branches while cleaning them. Configure Git authentication before applying (for example `gh auth setup-git`). Read the decisions and results under build/commands/. Do not run cleanup as part of every build.
 
@@ -208,7 +208,7 @@ Use /ci timing RUN ATTEMPT for actual hosted job and step durations. The native 
 
 Read the latest output directly on build/main, build/dev or build/pr-N. Open record.json first to confirm the exact revision, run, attempt and outcome; then read the original job.json, tests/, reports/, logs/ or other produced files. No checkout or artifact download is needed for these reads.
 
-A reusable storage job runs after each trusted build, even on failure. Verified successful context updates doc/dev or doc/main directly. Each build replaces its entire target branch with one parentless commit, including available output after a failure. No files are carried forward. Historical attempts remain in Actions artifacts. Recover a missed storage operation with /ci build store RUN ATTEMPT. This does not rebuild or publish the website. Closed PR targets are eligible for explicit cleanup.
+A reusable storage job runs after each trusted build, even on failure. Verified successful context updates doc/dev, doc/main or doc/pr-N directly. For a PR, request `/ci job pr PR HEAD_SHA context` or combine context with other workflows. The standard job is unchanged. Closed PR documentation refs are removed by the existing `/ci cleanup apply` command. Each build replaces its entire target branch with one parentless commit, including available output after a failure. No files are carried forward. Historical attempts remain in Actions artifacts. Recover a missed storage operation with /ci build store RUN ATTEMPT. This does not rebuild or publish the website. Closed PR targets are eligible for explicit cleanup.
 
 ## Publication and recovery
 

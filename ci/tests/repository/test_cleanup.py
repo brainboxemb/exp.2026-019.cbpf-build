@@ -157,6 +157,7 @@ def test_targeted_cleanup_selects_only_reviewed_branch(prs):
     ("build/dev", REV, False, [], REV),
     ("build/main", REV, False, [], REV),
     ("build/pr-1", REV, False, [], REV),
+    ("doc/pr-1", REV, False, [], REV),
     ("run", REV, True, [], REV),
     ("build123", REV, True, [], REV),
     ("doc/main", REV, False, [], REV),
@@ -221,3 +222,21 @@ def test_explicit_legacy_retirement(name):
     assert not decision.eligible
     with pytest.raises(ValueError):
         cleanup_plan(REPO, "main", [branch(name, REV)], [], target=(name, "b" * 40))
+
+
+@pytest.mark.parametrize("state,protected,valid,eligible", [
+    ("open", False, True, False), ("closed", False, True, True),
+    ("closed", True, True, False), ("closed", False, False, False)])
+def test_closed_pr_doc_cleanup(state, protected, valid, eligible):
+    """cleanup-01: Keep open and protected PR docs; delete only generated closed PR docs."""
+    from ci.ci_tools.adapters.cleanup import inspect
+    name, sha = "doc/pr-1", "a" * 40
+    message = f"Update {name} snapshot\n\nRepository: {REPO if valid else 'other/repo'}"
+    commit = {"sha": sha, "parents": [], "commit": {"message": message}}
+    payload = {"type": "file", "encoding": "base64", "content": "e30="}
+    with patch("ci.ci_tools.adapters.cleanup.pages",
+               side_effect=[[branch(name, sha, protected)], [pull("topic", state=state)]]), \
+         patch("ci.ci_tools.adapters.cleanup.gh_json",
+               side_effect=[{"full_name": REPO, "default_branch": "main"}, commit, payload]):
+        (decision,) = inspect(REPO)
+    assert decision.eligible is eligible

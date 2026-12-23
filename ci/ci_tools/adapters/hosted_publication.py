@@ -65,6 +65,7 @@ def process_run(repository: str, run: int, attempt: int, output: Path, *,
     Implements hosted-publication-01.
 
     Implements hosted-publication-05.
+    Implements hosted-publication-06.
 
     Storage uses the actual completed build job in the trusted enclosing run.
     Exact recovery stores only build output. Pages never rewrites build or doc refs.
@@ -114,12 +115,18 @@ def process_run(repository: str, run: int, attempt: int, output: Path, *,
             if operation == "basic":
                 if (build is not None and producer["conclusion"] == "success"
                         and producer["event"] in ("push", "workflow_dispatch")
-                        and target in ("build/main", "build/dev")
                         and json.loads((source / "manifest.json").read_text(encoding="utf-8")).get("context_files")):
-                    branch = producer["head_branch"]
+                    branch = target.removeprefix("build/")
+                    pr = None
+                    if branch.startswith("pr-"):
+                        pr = int(branch.removeprefix("pr-"))
+                        if producer["event"] != "workflow_dispatch" or producer.get("requested_pr") != pr:
+                            raise ValueError("PR context requires a trusted explicit source request")
                     update(f"doc/{branch}", lambda root: apply_context(
                         root, source, repository=repository, branch=branch, revision=producer["head_sha"],
-                        run=run, attempt=attempt, run_number=producer["run_number"]), verify=verify_target)
+                        run=run, attempt=attempt, run_number=producer["run_number"],
+                        source_branch=producer["head_branch"], pr=pr), verify=verify_target,
+                        **({"repository": repository} if pr is not None else {}))
             else:
                 request = select_publication(producer, metadata, explicit=True)
                 if request is None:

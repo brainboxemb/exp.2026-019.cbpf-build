@@ -180,20 +180,28 @@ def apply_build_output(root: Path, source: Path, record: dict) -> None:
 
 
 def apply_context(root: Path, source: Path, *, repository: str, branch: str,
-                  revision: str, run: int, attempt: int, run_number: int) -> None:
+                  revision: str, run: int, attempt: int, run_number: int,
+                  source_branch: str | None = None, pr: int | None = None) -> None:
     """Replace one documentation ref using verified context bytes, without HTML."""
     import yaml
 
-    if branch not in ("main", "dev"):
-        raise ValueError("Invalid documentation branch")
+    if pr is None:
+        if branch not in ("main", "dev") or source_branch not in (None, branch):
+            raise ValueError("Invalid documentation branch")
+        source_branch = branch
+    elif (type(pr) is not int or pr < 1 or branch != f"pr-{pr}"
+          or not source_branch or source_branch == "commands"):
+        raise ValueError("Invalid PR documentation identity")
     manifest = _read_json(source / "manifest.json")
     name, evidence, metadata = read_evidence(source)
     native = name == "job.json"
     expected = {"repository": repository, "revision": revision, "source_state": "clean",
-                "run_id": str(run), "run_attempt": str(attempt), "ref": f"refs/heads/{branch}"}
+                "run_id": str(run), "run_attempt": str(attempt), "ref": f"refs/heads/{source_branch}"}
     if (manifest["schema_version"] != (2 if native else 1) or manifest["producer"] != metadata
             or manifest["passed"] is not True or evidence["passed"] is not True
             or metadata.get("event") not in ("push", "workflow_dispatch")
+            or (pr is not None and (not native or metadata.get("event") != "workflow_dispatch"
+                                    or type(metadata.get("pr")) is not int or metadata["pr"] != pr))
             or any(metadata.get(key) != value for key, value in expected.items())
             or fingerprint(_safe_file(source, name)) != manifest["files"][name]):
         raise ValueError("Context producer mismatch")
@@ -234,6 +242,8 @@ def apply_context(root: Path, source: Path, *, repository: str, branch: str,
         raise ValueError("Context inventory or checksum mismatch")
     publication = {"repository": repository, "branch": branch, "revision": revision,
                    "run_id": run, "attempt": attempt, "run_number": run_number}
+    if pr is not None:
+        publication.update(pr=pr, source_branch=source_branch)
     _current_order(publication)
     previous = root / "_manifest.yml"
     if not previous.exists():
@@ -243,7 +253,9 @@ def apply_context(root: Path, source: Path, *, repository: str, branch: str,
         if previous.is_symlink() or not previous.is_file():
             raise ValueError("Not a generated documentation snapshot")
         existing = yaml.safe_load(previous.read_text(encoding="utf-8"))
-        if existing.get("generator") != "ci-context" or existing["publication"]["branch"] != branch:
+        if (existing.get("generator") != "ci-context" or existing["publication"]["branch"] != branch
+                or (pr is not None and (existing["publication"].get("pr") != pr
+                    or existing["publication"].get("repository") != repository))):
             raise ValueError("Documentation snapshot identity mismatch")
         if _current_order(existing["publication"]) > _current_order(publication):
             raise ValueError("Cannot replace a newer documentation snapshot")

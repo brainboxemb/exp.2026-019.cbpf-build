@@ -325,3 +325,68 @@ def test_resolve_explicit_pr(monkeypatch, state, expected):
             build_output.target_branch(REPO, producer, record)
     else:
         assert build_output.target_branch(REPO, producer, record) == expected
+
+
+@pytest.mark.parametrize("state,passed,with_context", [
+    ("open", True, True), ("open", False, True), ("open", True, False),
+    ("closed", True, True)])
+def test_pr_context_snapshot(monkeypatch, tmp_path, remote, state, passed, with_context):
+    """hosted-publication-06: Store only successful current explicit PR context."""
+    import yaml
+
+    source = tmp_path / "evidence"
+    source.mkdir()
+    evidence = {"schema_version": 1, "engine": "woodpecker", "repository": REPO,
+                "run_id": "42", "run_attempt": "1", "event": "workflow_dispatch",
+                "ref": "refs/heads/feature/topic", "revision": REV, "source_state": "clean",
+                "pr": 7, "workflows": ["context"] if with_context else ["ci-pytest"],
+                "passed": passed, "exit_code": 0 if passed else 1,
+                "duration_s": 0.2, "total_s": 0.3, "test_counts": None}
+    (source / "job.json").write_text(json.dumps(evidence))
+    if with_context:
+        context = source / "context"
+        context.mkdir()
+        (context / "_manifest.yml").write_text(yaml.safe_dump({
+            "generator": "ci-context", "schema_version": 3, "source_revision": REV,
+            "source_state": "clean", "entry": "_catalog.yml"}))
+        (context / "_catalog.yml").write_text("products: []")
+    write_manifest(source)
+    producer = native(event="workflow_dispatch", head_branch="feature/topic", requested_pr=7,
+                      conclusion="success" if passed else "failure")
+    pr = {"number": 7, "state": state, "base": {"ref": "dev", "repo": {"full_name": REPO}},
+          "head": {"ref": "feature/topic", "sha": REV, "repo": {"full_name": REPO}}}
+    monkeypatch.setattr(adapter, "read_run", lambda *args: producer)
+    monkeypatch.setattr(build_output, "gh_json", lambda *args: pr)
+    monkeypatch.setattr(adapter, "update_snapshot",
+                        lambda _, branch, mutation, **kw: update_snapshot(str(remote), branch, mutation, **kw))
+    def download(repository, run, attempt, group, destination, **kwargs):
+        if group == "report":
+            for name in ("job.json", "manifest.json"):
+                shutil.copyfile(source / name, destination / name)
+        elif group == "context":
+            shutil.copytree(source / group, destination / group)
+        else:
+            return None
+        return {"name": group, "downloaded_bytes": 10}
+    monkeypatch.setattr(build_output, "download_group", download)
+    monkeypatch.setattr(run_history, "download_group", download)
+    update_snapshot(str(remote), "doc/dev", lambda root: (root / "keep").write_text("DEV"))
+    result = adapter.process_run(REPO, 42, 1, tmp_path / "output")
+    if state == "closed":
+        assert result["status"] == "failed"
+        assert not result["snapshots"]
+        return
+    assert result["status"] == "success", result
+    expected = {"build/pr-7", "doc/pr-7"} if passed and with_context else {"build/pr-7"}
+    assert set(result["snapshots"]) == expected
+    assert git(remote, "show", "doc/dev:keep") == "DEV"
+    if passed and with_context:
+        manifest = yaml.safe_load(git(remote, "show", "doc/pr-7:_manifest.yml"))
+        assert manifest["publication"]["pr"] == 7
+        assert manifest["publication"]["source_branch"] == "feature/topic"
+        assert manifest["publication"]["revision"] == REV
+        assert git(remote, "rev-list", "--count", "doc/pr-7") == "1"
+        assert git(remote, "log", "-1", "--format=%B", "doc/pr-7") == (
+            "Update doc/pr-7 snapshot\n\nRepository: owner/repo")
+    else:
+        assert "doc/pr-7" not in git(remote, "for-each-ref", "--format=%(refname:short)", "refs/heads")
