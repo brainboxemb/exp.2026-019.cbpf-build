@@ -79,7 +79,7 @@ def execute_job(root: Path, output: Path, *, expected_revision: str | None = Non
         raise ValueError("Select a job file or explicit workflows, not both")
     if selection is None:
         request_file = request_file or ".ci/pr.yml"
-        if request_file not in (".ci/pr.yml", ".ci/dev.yml", ".ci/main.yml", ".ci/pr.custom.yml", ".ci/dev.custom.yml"):
+        if request_file not in (".ci/pr.yml", ".ci/dev.yml", ".ci/main.yml", "job.pr.yml", "job.dev.yml"):
             raise ValueError("Unknown job request file")
     root, output = root.resolve(), output.resolve()
     start = perf_counter()
@@ -160,7 +160,7 @@ def job_cli(argv: list[str]) -> int:
     parser.add_argument("--expected-revision")
     parser.add_argument("--pr", type=int)
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--request", choices=(".ci/pr.yml", ".ci/dev.yml", ".ci/main.yml", ".ci/pr.custom.yml", ".ci/dev.custom.yml"))
+    mode.add_argument("--request", choices=(".ci/pr.yml", ".ci/dev.yml", ".ci/main.yml", "job.pr.yml", "job.dev.yml"))
     mode.add_argument("--selection", help="Workflow names and optional test selectors")
     args = parser.parse_args(argv)
     return execute_job(args.root, args.output or output_directory(root=args.root),

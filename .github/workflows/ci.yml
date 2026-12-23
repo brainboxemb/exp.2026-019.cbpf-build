@@ -63,7 +63,7 @@ jobs:
       SOURCE_BRANCH: ${{ inputs.source_branch || github.ref_name }}
       CI_SOURCE_REF: ${{ inputs.source_branch != '' && format('refs/heads/{0}', inputs.source_branch) || github.ref }}
       PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-      JOB_REQUEST: ${{ (github.event_name != 'workflow_dispatch' || inputs.target == 'main') && '.ci/main.yml' || (inputs.pr != '' && (inputs.target == 'custom' && '.ci/pr.custom.yml' || '.ci/pr.yml') || (inputs.target == 'custom' && '.ci/dev.custom.yml' || '.ci/dev.yml')) }}
+      JOB_REQUEST: ${{ (github.event_name != 'workflow_dispatch' || inputs.target == 'main') && '.ci/main.yml' || (inputs.pr != '' && (inputs.target == 'custom' && 'job.pr.yml' || '.ci/pr.yml') || (inputs.target == 'custom' && 'job.dev.yml' || '.ci/dev.yml')) }}
       PR_NUMBER: ${{ inputs.pr }}
       JOB_SELECTION: ${{ inputs.selection }}
       REQUESTED_TARGET: ${{ inputs.target }}
