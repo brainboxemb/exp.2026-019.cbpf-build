@@ -16,7 +16,8 @@ from datetime import datetime, timezone
 import pytest
 
 from ci.ci_tools.storage.snapshot.git import update_snapshot
-from ci.ci_tools.storage.snapshot.content import apply_build_output, apply_pages, remove_preview
+from ci.ci_tools.storage.snapshot.build import apply_build_output
+from ci.ci_tools.publication.pages import apply_pages, remove_preview
 from ci.ci_tools.publication.policy import Publication
 from ci.ci_tools.storage.artifacts import fingerprint
 
@@ -121,7 +122,7 @@ def test_older_page_attempt_cannot_replace_newer_attempt(remote, tmp_path):
 def test_context_readme_publication(tmp_path):
     """The publisher accepts the generator's root README, but not arbitrary files."""
     import yaml
-    from ci.ci_tools.storage.snapshot.content import apply_context
+    from ci.ci_tools.storage.snapshot.context import apply_context
 
     source = tmp_path / "source"
     context = source / "context"
@@ -160,7 +161,7 @@ def test_context_readme_publication(tmp_path):
 def test_functional_context_replaces_previous_layout(tmp_path, schema):
     """context-03: Publish a functional schema, replace old output, and refuse legacy paths."""
     import yaml
-    from ci.ci_tools.storage.snapshot.content import apply_context
+    from ci.ci_tools.storage.snapshot.context import apply_context
     from ci.ci_tools.storage.manifest import write_manifest
 
     manifest_name = "_manifest.yml" if schema == 3 else "manifest.yml"

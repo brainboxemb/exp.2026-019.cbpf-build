@@ -26,7 +26,7 @@ from ...storage.artifact_download import find_artifact, download_group
 from ...repository.github import gh_json
 from ...storage.run_history import completed_build
 from .stage import stage
-from ..publication import read_evidence
+from ...storage.evidence import read_evidence
 
 
 def verify_run(repository: str, run_id: int, attempt: int, revision: str) -> dict:

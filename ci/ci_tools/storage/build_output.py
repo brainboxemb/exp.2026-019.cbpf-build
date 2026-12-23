@@ -17,7 +17,7 @@ from zipfile import BadZipFile
 
 from .artifact_download import download_group
 from ..repository.github import gh_json
-from ..publication.publication import _json, _safe_file
+from .evidence import read_json, safe_file
 from .artifacts import fingerprint
 
 
@@ -67,7 +67,7 @@ def collect_output(repository: str, producer: dict, source: Path, record: dict,
     inventory = {}
     if (source / "manifest.json").is_file():
         try:
-            manifest = _json(source, "manifest.json")
+            manifest = read_json(source, "manifest.json")
             inventory = {**manifest["files"], **manifest.get("context_files", {})}
         except (OSError, ValueError, KeyError, TypeError) as exc:
             errors.append(str(exc))
@@ -88,7 +88,7 @@ def collect_output(repository: str, producer: dict, source: Path, record: dict,
     missing = []
     for name, info in inventory.items():
         try:
-            if fingerprint(_safe_file(source, name)) != info:
+            if fingerprint(safe_file(source, name)) != info:
                 errors.append(f"Retained file checksum mismatch: {name}")
         except (OSError, ValueError):
             missing.append(name)

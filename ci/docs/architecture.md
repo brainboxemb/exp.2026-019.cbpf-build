@@ -17,8 +17,8 @@ Paths are relative to ci/ci_tools/. Organize by functional responsibility, not b
 | commands/ | Parse, authorize and dispatch owner commands. |
 | execution/ | Select jobs and execute native Woodpecker workflows. |
 | repository/ | GitHub communication and merge policy; cleanup/ contains the cleanup policy and operation. |
-| storage/ | Retain and verify build artifacts, evidence and generated refs; snapshot/ contains Git snapshot transport and content assembly. |
-| publication/ | Select, verify and publish retained output; release/ contains release preparation and staging. |
+| storage/ | Retain and verify build artifacts, evidence and generated refs; evidence.py reads retained evidence; snapshot/ contains Git transport, metadata, build and context snapshots. |
+| publication/ | Select, verify and publish retained output; pages.py assembles the website snapshot; release/ contains release preparation and staging. |
 | documentation/ | Generate the source navigation index and traceability. |
 | reporting/ | Record events, render reports and measure timing. |
 
@@ -27,6 +27,7 @@ Paths are relative to ci/ci_tools/. Organize by functional responsibility, not b
 - The CLI dispatches to the responsible functional package.
 - Keep pure decisions separate from side effects within each responsibility. For example, repository/cleanup/policy.py does not call Git or GitHub; operation.py applies the decisions.
 - Use repository/github.py for GitHub operations and storage/snapshot/ for generated ref updates. Keep source build and trusted publication entry points separate.
+- Storage does not import publication. Publication consumes verified storage evidence and uses snapshot transport.
 - Woodpecker owns build execution and step dependencies.
 - The consumer library does not import the CI tool.
 

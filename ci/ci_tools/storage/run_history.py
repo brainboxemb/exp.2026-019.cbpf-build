@@ -18,7 +18,7 @@ from tempfile import TemporaryDirectory
 
 from .artifact_download import download_group
 from ..repository.github import gh_json
-from ..publication.publication import _json, _safe_file, read_evidence
+from .evidence import read_json, safe_file, read_evidence
 from .run_record import compact_build, compact_job, native_record, requested_source
 from .artifacts import fingerprint
 
@@ -74,7 +74,7 @@ def build_record(source: Path, producer: dict, repository: str) -> dict | None:
     """Verify compact report evidence; early failures may have no build record."""
     if not (source / "manifest.json").exists():
         return None
-    manifest = _json(source, "manifest.json")
+    manifest = read_json(source, "manifest.json")
     name, evidence, metadata = read_evidence(source)
     native = name == "job.json"
     if (manifest["schema_version"] != (2 if native else 1) or manifest["producer"] != metadata
@@ -94,7 +94,7 @@ def build_record(source: Path, producer: dict, repository: str) -> dict | None:
     if "reports/test-counts.json" in files:
         selected.append("reports/test-counts.json")
     for name in selected:
-        if fingerprint(_safe_file(source, name)) != files.get(name):
+        if fingerprint(safe_file(source, name)) != files.get(name):
             raise ValueError("Run history checksum mismatch")
     if "requested_pr" in producer and (not native or metadata.get("pr") != (producer["requested_pr"] or None)
                                       or metadata.get("ref") != f"refs/heads/{producer['head_branch']}"):
@@ -115,7 +115,7 @@ def build_record(source: Path, producer: dict, repository: str) -> dict | None:
         if evidence.get("selection") is not None and request is None:
             record["request_mode"] = "selection"
         return record
-    counts = _json(source, selected[1]) if len(selected) == 2 else None
+    counts = read_json(source, selected[1]) if len(selected) == 2 else None
     return {"revision": metadata["revision"], **compact_build(evidence, counts)}
 
 

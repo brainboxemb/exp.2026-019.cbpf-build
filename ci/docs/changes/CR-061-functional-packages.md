@@ -21,6 +21,8 @@ requirements: [sys-01, sys-02, sys-03, sys-08, sys-19]
 
 - Baseline DEV `b2f37764c1927746f845e3361a6a09787e34a922`: [51366361788](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51366361788) successful integrated verification. Architecture updated before moving code.
 
+- Initial package relocation passed all 367 tests and generated PR context and HTML in [51413425662](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51413425662). Removed storage's dependency on publication by moving shared evidence reading into storage/evidence.py and separating Pages, build and context snapshot assembly.
+
 ## Report
 
 Pending implementation and verification.
