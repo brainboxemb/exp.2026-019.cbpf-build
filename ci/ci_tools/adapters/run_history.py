@@ -23,7 +23,7 @@ from ..planning.run_record import compact_build, compact_job, native_record
 from ..reporting.artifacts import fingerprint
 
 
-def read_run(repository: str, run: int, attempt: int) -> dict:
+def read_run(repository: str, run: int, attempt: int, *, build_job: bool = False) -> dict:
     """Read exactly one native completed CI attempt, successful or not."""
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository):
         raise ValueError("Expected OWNER/REPO")
@@ -32,6 +32,39 @@ def read_run(repository: str, run: int, attempt: int) -> dict:
     producer = gh_json("api", f"repos/{repository}/actions/runs/{run}/attempts/{attempt}")
     if producer["id"] != run or producer["run_attempt"] != attempt:
         raise ValueError("Native attempt mismatch")
+    # A trusted controller's native head is the controller, not the selected
+    # source. The run title is set by the trusted workflow before source executes.
+    if producer.get("head_branch") == "commands":
+        if (producer["event"] != "workflow_dispatch"
+                or producer["path"] != ".github/workflows/ci.yml"
+                or producer["repository"]["full_name"] != repository
+                or producer["head_repository"]["full_name"] != repository):
+            raise ValueError("Invalid trusted controller identity")
+        match = re.fullmatch(r"CI source ([0-9a-f]{40}) ([^\\s]+) (0|[1-9][0-9]*)",
+                             producer.get("display_title", ""))
+        if match is None:
+            raise ValueError("Missing trusted source request")
+        revision, branch, pr = match.groups()
+        if (int(pr) == 0 and branch != "dev") or branch == "commands":
+            raise ValueError("Invalid trusted source target")
+        producer = {**producer, "controller_sha": producer["head_sha"],
+                    "head_sha": revision, "head_branch": branch, "requested_pr": int(pr)}
+        build_job = True
+    if build_job:
+        if producer["path"] != ".github/workflows/ci.yml" or producer["event"] not in ("push", "workflow_dispatch"):
+            raise ValueError("Expected trusted build controller")
+        response = gh_json("api", f"repos/{repository}/actions/runs/{run}/attempts/{attempt}/jobs?per_page=100")
+        jobs = response["jobs"]
+        selected = [j for j in jobs if j["name"] in ("Build and test", "Build verification")]
+        if response["total_count"] != len(jobs) or len(selected) != 1:
+            raise ValueError("Expected one native build job")
+        job = selected[0]
+        if (job["status"] != "completed" or job["run_id"] != run
+                or job["run_attempt"] != attempt or type(job["id"]) is not int):
+            raise ValueError("Build job is not complete")
+        producer = {**producer, "controller_sha": producer.get("controller_sha", producer["head_sha"]),
+                    "build_job_id": job["id"], "status": "completed", "conclusion": job["conclusion"],
+                    "updated_at": job["completed_at"]}
     native_record(producer, repository)
     return producer
 
@@ -62,6 +95,9 @@ def build_record(source: Path, producer: dict, repository: str) -> dict | None:
     for name in selected:
         if fingerprint(_safe_file(source, name)) != files.get(name):
             raise ValueError("Run history checksum mismatch")
+    if "requested_pr" in producer and (not native or metadata.get("pr") != (producer["requested_pr"] or None)
+                                      or metadata.get("ref") != f"refs/heads/{producer['head_branch']}"):
+        raise ValueError("Trusted source request mismatch")
     if native:
         record = {"revision": metadata["revision"], **compact_job(evidence)}
         pr = evidence.get("pr")

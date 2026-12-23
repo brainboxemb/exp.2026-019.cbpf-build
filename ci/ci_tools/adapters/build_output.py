@@ -29,11 +29,11 @@ def target_branch(repository: str, producer: dict, record: dict) -> str:
     branch = producer["head_branch"]
     sha = producer["head_sha"]
     base = f"repos/{repository}"
-    if producer["event"] != "pull_request" and branch in ("main", "dev"):
+    if producer["event"] != "pull_request" and branch in ("main", "dev") and not producer.get("requested_pr"):
         if gh_json("api", f"{base}/git/ref/heads/{branch}")["object"]["sha"] != sha:
             raise ValueError("Integrated source changed")
         return f"build/{branch}"
-    pr = (record.get("build") or {}).get("pr")
+    pr = producer.get("requested_pr") or (record.get("build") or {}).get("pr")
     if pr is None:
         candidates = producer.get("pull_requests") or []
         if not candidates and producer["event"] == "workflow_dispatch":

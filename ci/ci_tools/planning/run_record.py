@@ -127,7 +127,8 @@ def native_record(producer: dict, repository: str, build: dict | None = None, *,
     if conclusion not in ("success", "failure", "cancelled", "skipped", "timed_out",
                           "action_required", "neutral", "stale", "startup_failure"):
         raise ValueError("Invalid native conclusion")
-    return {"schema_version": 1, "repository": repository, "run_id": producer["id"],
+    return {**{key: producer[key] for key in ("controller_sha", "build_job_id", "requested_pr") if key in producer},
+            "schema_version": 1, "repository": repository, "run_id": producer["id"],
             "attempt": producer["run_attempt"], "run_number": producer["run_number"],
             "event": producer["event"], "head_sha": producer["head_sha"],
             "head_branch": producer.get("head_branch"), "created_at": created,
