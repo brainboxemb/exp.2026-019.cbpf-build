@@ -149,3 +149,57 @@ def test_cli_accepts_fixed_request_paths(tmp_path, request_file):
     with patch("ci.ci_tools.adapters.job.execute_job", return_value=0) as execute:
         assert job_cli(["--root", str(tmp_path), "--output", str(tmp_path / "out"), "--request", request_file]) == 0
     assert execute.call_args.kwargs["request_file"] == request_file
+
+
+@pytest.mark.parametrize("selection,expected", [
+    ("ci-pytest context", {"PYTEST_SELECTION": "ci/tests"}),
+    ("ci-pytest PYTEST_SELECTION=ci/tests/execution/test_job.py::test_changed_checkout",
+     {"PYTEST_SELECTION": "ci/tests/execution/test_job.py::test_changed_checkout"}),
+    ("library-pytest LIBRARY_SELECTION=tests/test_example.py::test_example[case-1]",
+     {"LIBRARY_SELECTION": "tests/test_example.py::test_example[case-1]"}),
+    ("context", {}),
+])
+def test_explicit_selection(checkout, tmp_path, monkeypatch, selection, expected):
+    """job-04: Run only explicit workflows and retain their effective request."""
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    for name in ("ci-pytest", "library-pytest", "context"):
+        (checkout / f".woodpecker/{name}.yml").write_text("skip_clone: true\nsteps: []\n")
+    # Selection never reads or rewrites any job file.
+    (checkout / "ci/jobs/pr.yml").write_text("invalid job file")
+    output = tmp_path / "run"
+    with patch("ci.ci_tools.adapters.job.subprocess.check_output", side_effect=[REV, ""]), \
+         patch("ci.ci_tools.adapters.job.run_process", return_value=0) as run:
+        assert execute_job(checkout, output, selection=selection) == 0
+    evidence = json.loads((output / "job.json").read_text())
+    assert evidence["request_file"] is None
+    assert evidence["selection"] == selection
+    assert evidence["parameters"] == expected
+    assert evidence["workflows"] == [token for token in selection.split() if "=" not in token]
+    assert all(f"{key}={value}" in run.call_args.args[1] for key, value in expected.items())
+    assert (checkout / "ci/jobs/pr.yml").read_text() == "invalid job file"
+
+
+@pytest.mark.parametrize("selection", [
+    "", "ci-pytest ci-pytest", "../context", "missing", "context JOB_OUTPUT=bad",
+    "context PYTEST_SELECTION=ci/tests", "ci-pytest PYTEST_SELECTION=ci/tests/../src",
+    "ci-pytest PYTEST_SELECTION=ci/tests;echo", "ci-pytest PYTEST_SELECTION=ci/tests PYTEST_SELECTION=ci/tests",
+])
+def test_invalid_explicit_selection(checkout, tmp_path, monkeypatch, selection):
+    """job-04: Invalid selections never invoke Woodpecker."""
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    (checkout / ".woodpecker/ci-pytest.yml").write_text("skip_clone: true\nsteps: []\n")
+    with patch("ci.ci_tools.adapters.job.subprocess.check_output", side_effect=[REV, ""]), \
+         patch("ci.ci_tools.adapters.job.run_process") as run:
+        assert execute_job(checkout, tmp_path / "run", selection=selection) == 1
+    run.assert_not_called()
+
+
+def test_explicit_cli(tmp_path):
+    """job-04: The local CLI selects the same workflows without a job file."""
+    from ci.ci_tools.adapters.job import job_cli
+    with patch("ci.ci_tools.adapters.job.execute_job", return_value=0) as execute:
+        assert job_cli(["--root", str(tmp_path), "--selection", "context"]) == 0
+    assert execute.call_args.kwargs["selection"] == "context"
+    assert execute.call_args.kwargs["request_file"] is None
+    with pytest.raises(SystemExit):
+        job_cli(["--selection", "context", "--request", "ci/jobs/main.yml"])

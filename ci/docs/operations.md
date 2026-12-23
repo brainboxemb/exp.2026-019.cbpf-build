@@ -38,6 +38,21 @@ Edit job.pr.yml or job.dev.yml for explicit custom work. Standard files are ci/j
 | `/ci job dev DEV_SHA` | Standard integrated DEV job. |
 | `/ci job dev DEV_SHA custom` | Explicit custom integrated DEV job. |
 
+To bypass job files, append workflow names and optional selectors after the source SHA. For example:
+
+```text
+/ci job dev DEV_SHA ci-pytest context docs
+/ci job dev DEV_SHA ci-pytest PYTEST_SELECTION=ci/tests/execution
+/ci job pr PR HEAD_SHA ci-pytest PYTEST_SELECTION=ci/tests/execution/test_job.py::test_changed_checkout
+/ci job dev DEV_SHA context
+```
+
+Without a selector the chosen test workflow runs its full directory. Only explicitly named workflows run. The same selection is available locally:
+
+```sh
+python -m ci job --selection 'ci-pytest context PYTEST_SELECTION=ci/tests/execution'
+```
+
 The stable MAIN listener loads the active commands branch; no full promotion is needed. Existing publication and release operations remain separate.
 
 ## MAIN verification
@@ -110,6 +125,8 @@ An owner can submit a single-line command in a GitHub issue or PR comment, or us
 | `/ci job pr PR HEAD_SHA custom` | Execute job.pr.yml. |
 | `/ci job dev DEV_SHA` | Standard DEV job. |
 | `/ci job dev DEV_SHA custom` | Execute job.dev.yml. |
+| `/ci job dev DEV_SHA ci-pytest context docs` | Run exactly those workflows. |
+| `/ci job pr PR HEAD_SHA ci-pytest PYTEST_SELECTION=ci/tests/execution` | Run a selected test directory on the PR. |
 | `/ci job main MAIN_SHA` | Execute the full MAIN verification request. |
 | `/ci merge PR HEAD_SHA preview` | Check whether the exact PR head can be merged. |
 | `/ci merge PR HEAD_SHA apply` | Merge with the required method. DEV merge does not dispatch CI. |

@@ -34,7 +34,7 @@ Run Python source directly from the checkout. Select individual tests with pytes
 - Use the Woodpecker local backend without cloning again.
 - Workflows define the commands, dependencies and product-specific output checks. Python does not select extra work. The GitHub CI workflow does not inspect product formats or stage release output.
 - A DEV merge does not start a job.
-- MAIN promotion and integrated MAIN checks execute the fixed `ci/jobs/main.yml` request. It defines the full verification and package outputs required for publication and release. Ordinary PR and DEV jobs use their own standard requests. Custom work requires the explicit custom mode; merges do not select it.
+- MAIN promotion and integrated MAIN checks execute the fixed `ci/jobs/main.yml` request. It defines the full verification and package outputs required for publication and release. Ordinary PR and DEV jobs use their own standard requests. Custom files require the explicit custom mode. Alternatively select workflows and test selectors directly for PR or DEV; merges never select custom work.
 
 See [Explicit jobs](job.md) for request validation and parameters.
 

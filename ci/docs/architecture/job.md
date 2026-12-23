@@ -20,6 +20,17 @@ A job specifies the work to execute. Woodpecker runs that work; the CI tool reco
 | DEV | ci/jobs/dev.yml | job.dev.yml |
 | MAIN | ci/jobs/main.yml | Not allowed |
 
+- An explicit workflow selection is independent of every job file. Supply one or more names from .woodpecker/ and optional test selectors. The same selection parser is used by the command handler and job adapter. Resolve files only in the requested checkout. No generated job file, implicit workflows or additional scheduler.
+- Test selectors are single directory, file or pytest node ID arguments. The known parameter names and defaults are:
+
+| Workflow | Selector | Default |
+| --- | --- | --- |
+| ci-pytest | PYTEST_SELECTION | ci/tests |
+| ci-behave | BEHAVE_SELECTION | ci/features |
+| library-pytest | LIBRARY_SELECTION | tests |
+
+A selector requires its corresponding workflow. Only paths within that test root are accepted; no shell fragments, pytest option strings or extra arguments. MAIN verification never accepts an explicit selection.
+
 - Standard selection ignores both custom files. Custom selection reads only the target's own file; absence or invalid contents fail the job. The files are independent; no inheritance, overlay or automatic rewrites. A merge never activates a custom job.
 - Root `.woodpecker/<name>.yml` files own commands, step dependencies and tool installation. No replacement custom build.yml, task enum, scheduler or affected-file selection for jobs.
 - `python -m ci job` reads the request, checks names and supplies native CLI arguments. Use the existing checkout and the local backend; native workflows skip cloning.
@@ -36,7 +47,7 @@ A job specifies the work to execute. Woodpecker runs that work; the CI tool reco
 flowchart TD
     A[Owner request] --> B[Stable MAIN listener and active commands ref]
     B --> C[Reviewed controller; read-only build at requested SHA]
-    C --> D[Selected job file]
+    C --> D[Job file or explicit selection]
     E[.woodpecker native workflows] --> F[Job adapter]
     D --> F
     F --> G[Woodpecker CLI]
@@ -46,7 +57,7 @@ flowchart TD
     B --> J[Separate guarded merge]
 ```
 
-Record the selected request path and SHA-256, aggregate invocation timing and exit code, logs, native JUnit files and requested workflow names. Keep job.json and native test evidence in the per-run artifact groups. See [Publication](publication.md) for publication rules.
+Record the selected request path and SHA-256, or explicit selection and its canonical SHA-256, aggregate invocation timing and exit code, logs, native JUnit files and requested workflow names. Keep job.json and native test evidence in the per-run artifact groups. See [Publication](publication.md) for publication rules.
 
 ## Decisions
 

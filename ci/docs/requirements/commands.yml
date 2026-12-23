@@ -16,9 +16,13 @@ requirements:
     parent: sys-21
 
   - id: commands-05
-    text: Accept an optional trailing custom token only for explicit PR or DEV jobs. Dispatch the selected mode at the exact source SHA. MAIN is always standard; arbitrary job paths are not accepted.
+    text: Accept a trailing custom token or an explicit workflow selection only for PR or DEV jobs. Dispatch the selected mode at the exact source SHA. MAIN is always standard; arbitrary job paths are not accepted.
     parent: sys-14
 
   - id: commands-06
     text: Dispatch explicit PR and DEV builds from the fixed reviewed commands ref, passing the source branch, SHA, PR and mode as data. MAIN verification uses the trusted MAIN workflow. Dispatch explicit Pages publication of one exact retained run and attempt to the MAIN publication workflow. Never execute candidate workflow definitions with a write token.
     parent: sys-18
+
+  - id: commands-07
+    text: Accept workflow names and optional test selectors after the exact PR or DEV source SHA. Pass the validated selection as data to the reviewed controller; without a selection use the standard job. Do not interpret arguments as shell or modify job files.
+    parent: sys-14

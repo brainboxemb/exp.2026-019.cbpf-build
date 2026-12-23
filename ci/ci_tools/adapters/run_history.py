@@ -112,6 +112,8 @@ def build_record(source: Path, producer: dict, repository: str) -> dict | None:
                                "ci/jobs/main.yml", "job.pr.yml", "job.dev.yml"):
                 raise ValueError("Invalid recorded request file")
             record["request_file"] = request
+        if evidence.get("selection") is not None and request is None:
+            record["request_mode"] = "selection"
         return record
     counts = _json(source, selected[1]) if len(selected) == 2 else None
     return {"revision": metadata["revision"], **compact_build(evidence, counts)}

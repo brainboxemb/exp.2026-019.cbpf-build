@@ -18,6 +18,7 @@ from pathlib import Path
 from time import perf_counter
 
 from .request import Request, authorize, parse
+from ..planning.job_selection import parse_selection
 from ..adapters.cleanup import inspect, delete_branch
 from ..adapters.github import gh_json, merge_pr
 from ..adapters.release import release
@@ -27,17 +28,22 @@ from ..reporting.recorder import RunRecorder
 from ..reporting.layout import output_directory
 
 
-def dispatch_job(repository: str, branch: str, revision: str, pr: int | None, *, custom: bool = False) -> dict:
+def dispatch_job(repository: str, branch: str, revision: str, pr: int | None, *, custom: bool = False,
+                 selection: str | None = None) -> dict:
     """Request read-only native job execution at the exact reviewed revision."""
-    if branch == "main" and custom:
-        raise ValueError("MAIN custom jobs are not supported")
-    mode = "main" if branch == "main" else "custom" if custom else "job"
+    if (branch == "main" and (custom or selection is not None)) or (custom and selection is not None):
+        raise ValueError("Incompatible job selection")
+    if selection is not None:
+        parse_selection(selection)
+    mode = "main" if branch == "main" else "selection" if selection is not None else "custom" if custom else "job"
     subprocess.run(["gh", "workflow", "run", "ci.yml", "--repo", repository,
                     "--ref", "main" if branch == "main" else "commands", "-f", f"target={mode}",
                     "-f", f"expected_revision={revision}",
-                    *([] if branch == "main" else ["-f", f"source_branch={branch}", "-f", f"pr={pr or ''}"])],
+                    *([] if branch == "main" else ["-f", f"source_branch={branch}", "-f", f"pr={pr or ''}"]),
+                    *([] if selection is None else ["-f", f"selection={selection}"])],
                    check=True, capture_output=True, text=True)
-    return {"branch": branch, "revision": revision, "pr": pr, "mode": "custom" if custom else "standard", "state": "requested"}
+    return {"branch": branch, "revision": revision, "pr": pr, "mode": "selection" if selection is not None else "custom" if custom else "standard",
+            **({"selection": selection} if selection is not None else {}), "state": "requested"}
 
 
 def execute_request(repository: str, request: Request, recorder: RunRecorder) -> dict:
@@ -78,6 +84,9 @@ def execute_request(repository: str, request: Request, recorder: RunRecorder) ->
             recorder.event("branch_decision", **item)
         return result
     if action == "job":
+        tail = args[3:] if args[0] == "pr" else args[2:]
+        options = ({"custom": True} if tail == ("custom",) else
+                   {"selection": " ".join(tail)} if tail else {})
         if args[0] == "pr":
             number, revision = int(args[1]), args[2]
             pr = gh_json("api", f"repos/{repository}/pulls/{number}")
@@ -87,12 +96,12 @@ def execute_request(repository: str, request: Request, recorder: RunRecorder) ->
                     or pr["head"]["repo"]["full_name"] != repository
                     or pr["head"]["sha"] != revision):
                 raise ValueError("Expected current same-repository DEV PR head")
-            return dispatch_job(repository, pr["head"]["ref"], revision, number, custom=True) if len(args) == 4 else dispatch_job(repository, pr["head"]["ref"], revision, number)
+            return dispatch_job(repository, pr["head"]["ref"], revision, number, **options)
         branch, revision = args[:2]
         current = gh_json("api", f"repos/{repository}/git/ref/heads/{branch}")["object"]["sha"]
         if current != revision:
             raise ValueError("Branch revision changed since request")
-        return dispatch_job(repository, branch, revision, None, custom=True) if len(args) == 3 else dispatch_job(repository, branch, revision, None)
+        return dispatch_job(repository, branch, revision, None, **options)
     if action == "merge":
         number, expected, mode = args
         decision = merge_pr(repository, int(number), recorder, dry_run=mode == "preview",

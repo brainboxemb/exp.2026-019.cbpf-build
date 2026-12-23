@@ -1,0 +1,55 @@
+"""Parse explicit native workflow selections without I/O.
+
+---
+kind: implementation
+component: job
+purpose: "Validate selected workflows and test selectors as data."
+context:
+  architecture: ci/docs/architecture/job.md
+  requirements: ci/docs/requirements/job.yml
+---
+"""
+
+import re
+
+
+TEST_SELECTORS = {
+    "PYTEST_SELECTION": ("ci-pytest", "ci/tests"),
+    "BEHAVE_SELECTION": ("ci-behave", "ci/features"),
+    "LIBRARY_SELECTION": ("library-pytest", "tests"),
+}
+
+
+def parse_selection(selection: str) -> tuple[list[str], dict[str, str]]:
+    """Return unique workflow names and effective test parameters.
+
+    Implements job-04.
+    """
+    if len(selection) > 512 or "\n" in selection or "\r" in selection:
+        raise ValueError("Expected one short workflow selection")
+    names = []
+    supplied = {}
+    for token in selection.split():
+        key, separator, value = token.partition("=")
+        if not separator:
+            if key == "custom" or not re.fullmatch(r"[a-z][a-z0-9-]*", key) or key in names:
+                raise ValueError("Select unique workflow names")
+            names.append(key)
+            continue
+        if key not in TEST_SELECTORS or key in supplied:
+            raise ValueError("Unknown or duplicate test selector")
+        root = TEST_SELECTORS[key][1]
+        # One native test argument, not an option string or shell fragment.
+        if not re.fullmatch(r"[A-Za-z0-9_./:\[\],=+-]+", value):
+            raise ValueError("Invalid test selector")
+        path = value.split(":", 1)[0]
+        if (path != root and not path.startswith(root + "/")) or any(
+                part in ("", ".", "..") for part in path.split("/")):
+            raise ValueError("Test selector must stay in its test directory")
+        supplied[key] = value
+    if not names:
+        raise ValueError("Select at least one workflow")
+    if any(TEST_SELECTORS[key][0] not in names for key in supplied):
+        raise ValueError("Test selector requires its workflow")
+    return names, {key: supplied.get(key, root)
+                   for key, (workflow, root) in TEST_SELECTORS.items() if workflow in names}
