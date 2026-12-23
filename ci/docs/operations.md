@@ -28,7 +28,7 @@ python -m pip install -r ci/requirements-config.txt
 python -m ci job
 ```
 
-Edit .ci/pr.custom.yml or .ci/dev.custom.yml for explicit custom work. Standard files are .ci/pr.yml, .ci/dev.yml and .ci/main.yml. Each file independently selects native workflows and parameters. Workflows prepare their own tools. The execution module retains the exact request, exit code, logs and native test evidence under build/runs/. See [Explicit jobs](architecture/job.md). The following owner commands use the independently activated commands branch:
+Edit job.pr.yml or job.dev.yml for explicit custom work. Standard files are .ci/pr.yml, .ci/dev.yml and .ci/main.yml. Each file independently selects native workflows and parameters. Workflows prepare their own tools. The execution module retains the exact request, exit code, logs and native test evidence under build/runs/. See [Explicit jobs](architecture/job.md). The following owner commands use the independently activated commands branch:
 
 | Command | Operation |
 | --- | --- |
@@ -63,7 +63,7 @@ The fixed .ci/main.yml selects full verification, documentation, context and pac
 python -m ci job --request .ci/main.yml
 ```
 
-For ordinary PR and DEV jobs, use .ci/pr.yml and .ci/dev.yml. Select a custom file locally with --request .ci/pr.custom.yml or --request .ci/dev.custom.yml; hosted custom selection requires the explicit custom token. Packaging runs only when selected; its native workflow checks its own output. GitHub CI retains the original results without making a second staged copy. Use the separate stage or release command when reusing verified packages. The Python API is documented in [API](api.yml).
+For ordinary PR and DEV jobs, use .ci/pr.yml and .ci/dev.yml. Select a custom file locally with --request job.pr.yml or --request job.dev.yml; hosted custom selection requires the explicit custom token. Packaging runs only when selected; its native workflow checks its own output. GitHub CI retains the original results without making a second staged copy. Use the separate stage or release command when reusing verified packages. The Python API is documented in [API](api.yml).
 
 ## Find a requirement, code or test
 
@@ -122,9 +122,9 @@ An owner can submit a single-line command in a GitHub issue or PR comment, or us
 | Command | What it does |
 | --- | --- |
 | `/ci job pr PR HEAD_SHA` | Standard PR job. |
-| `/ci job pr PR HEAD_SHA custom` | Execute .ci/pr.custom.yml. |
+| `/ci job pr PR HEAD_SHA custom` | Execute job.pr.yml. |
 | `/ci job dev DEV_SHA` | Standard DEV job. |
-| `/ci job dev DEV_SHA custom` | Execute .ci/dev.custom.yml. |
+| `/ci job dev DEV_SHA custom` | Execute job.dev.yml. |
 | `/ci job dev DEV_SHA ci-pytest context docs` | Run exactly those workflows. |
 | `/ci job pr PR HEAD_SHA ci-pytest PYTEST_SELECTION=ci/tests/execution` | Run a selected test directory on the PR. |
 | `/ci job main MAIN_SHA` | Execute the full MAIN verification request. |

@@ -4,7 +4,7 @@ component: storage
 purpose: "Remove duplicated retained-evidence validation without changing publication policy."
 id: CR-063
 title: Shared evidence validation
-status: in-progress
+status: done
 requirements: [sys-02, hosted-publication-04, hosted-publication-06]
 ---
 
@@ -23,4 +23,4 @@ requirements: [sys-02, hosted-publication-04, hosted-publication-06]
 
 ## Report
 
-Pending verification.
+- [51420826322](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51420826322): 386 tests and scenarios passed, context and HTML generated, verified retained output. Activated reviewed controller 268ebc2c95ef963bc11a4033d6c13d172234744e and merged PR #77 to DEV at c2c0bb09f9d554d6fbc3f9c4c105517cf41a707f.
