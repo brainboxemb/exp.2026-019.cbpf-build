@@ -33,6 +33,7 @@ nav:
       - Explicit jobs: architecture/job.md
       - Commands: architecture/commands.md
       - Publication: architecture/publication.md
+  - Python coding standard: coding-standard.md
   - Operations: operations.md
   - Change requests:
       - CR 034: changes/CR-034-context-tree.md
@@ -68,3 +69,5 @@ nav:
       - CR 064: changes/CR-064-root-custom-jobs.md
 
       - CR 065: changes/CR-065-context-classification.md
+
+      - CR 066: changes/CR-066-python-quality.md
