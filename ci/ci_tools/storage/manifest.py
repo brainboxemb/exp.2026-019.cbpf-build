@@ -29,24 +29,17 @@ def write_manifest(root: Path) -> dict:
     name = "job.json" if (root / "job.json").is_file() else "run.json"
     run = json.loads((root / name).read_text(encoding="utf-8"))
     files = {name: fingerprint(root / name)}
-    for group in GROUPS:
+    context_files = {}
+    for group in (*GROUPS, "context"):
         directory = root / group
+        inventory = context_files if group == "context" else files
         if directory.is_symlink():
             raise ValueError(f"Unexpected symlink: {group}")
         for path in sorted(directory.rglob("*")):
             if path.is_symlink():
                 raise ValueError(f"Unexpected symlink: {path.relative_to(root)}")
             if path.is_file():
-                files[path.relative_to(root).as_posix()] = fingerprint(path)
-    context = root / "context"
-    context_files = {}
-    if context.is_symlink():
-        raise ValueError("Unexpected symlink: context")
-    for path in sorted(context.rglob("*")):
-        if path.is_symlink():
-            raise ValueError("Unexpected symlink in context")
-        if path.is_file():
-            context_files[path.relative_to(root).as_posix()] = fingerprint(path)
+                inventory[path.relative_to(root).as_posix()] = fingerprint(path)
     manifest = {"schema_version": 2 if name == "job.json" else 1,
                 "producer": run if name == "job.json" else run["metadata"],
                 "passed": run["passed"], "files": files,

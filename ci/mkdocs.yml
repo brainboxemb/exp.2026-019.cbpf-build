@@ -62,3 +62,5 @@ nav:
       - CR 061: changes/CR-061-functional-packages.md
 
       - CR 062: changes/CR-062-repository-job-config.md
+
+      - CR 063: changes/CR-063-evidence-validation.md

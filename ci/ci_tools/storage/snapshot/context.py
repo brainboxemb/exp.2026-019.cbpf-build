@@ -12,8 +12,8 @@ context:
 import shutil
 from pathlib import Path, PurePosixPath
 
-from .metadata import read_snapshot_json, producer_order
-from ..evidence import safe_file, read_evidence
+from .metadata import producer_order
+from ..evidence import safe_file, read_evidence, verify_manifest
 from ..artifacts import fingerprint
 
 
@@ -30,18 +30,15 @@ def apply_context(root: Path, source: Path, *, repository: str, branch: str,
     elif (type(pr) is not int or pr < 1 or branch != f"pr-{pr}"
           or not source_branch or source_branch == "commands"):
         raise ValueError("Invalid PR documentation identity")
-    manifest = read_snapshot_json(source / "manifest.json")
     name, evidence, metadata = read_evidence(source)
+    manifest = verify_manifest(source, name, evidence, metadata, successful=True)
     native = name == "job.json"
     expected = {"repository": repository, "revision": revision, "source_state": "clean",
                 "run_id": str(run), "run_attempt": str(attempt), "ref": f"refs/heads/{source_branch}"}
-    if (manifest["schema_version"] != (2 if native else 1) or manifest["producer"] != metadata
-            or manifest["passed"] is not True or evidence["passed"] is not True
-            or metadata.get("event") not in ("push", "workflow_dispatch")
+    if (metadata.get("event") not in ("push", "workflow_dispatch")
             or (pr is not None and (not native or metadata.get("event") != "workflow_dispatch"
                                     or type(metadata.get("pr")) is not int or metadata["pr"] != pr))
-            or any(metadata.get(key) != value for key, value in expected.items())
-            or fingerprint(safe_file(source, name)) != manifest["files"][name]):
+            or any(metadata.get(key) != value for key, value in expected.items())):
         raise ValueError("Context producer mismatch")
     inventory = manifest["context_files"]
     manifest_name = "_manifest.yml" if "context/_manifest.yml" in inventory else "manifest.yml"

@@ -110,11 +110,7 @@ def process_run(repository: str, run: int, attempt: int, output: Path, *,
             if evidence_error is not None or record["output_errors"] or record["missing_files"]:
                 raise ValueError(evidence_error or "; ".join(record["output_errors"]) or
                                  "Missing retained files: " + ", ".join(record["missing_files"]))
-            if operation == "store":
-                report["status"] = "success"
-                return report
             build = record["build"]
-            metadata = read_evidence(source)[2] if build is not None else {}
             if operation == "basic":
                 if (build is not None and producer["conclusion"] == "success"
                         and producer["event"] in ("push", "workflow_dispatch")
@@ -130,7 +126,8 @@ def process_run(repository: str, run: int, attempt: int, output: Path, *,
                         run=run, attempt=attempt, run_number=producer["run_number"],
                         source_branch=producer["head_branch"], pr=pr), verify=verify_target,
                         **({"repository": repository} if pr is not None else {}))
-            else:
+            elif operation == "publish":
+                metadata = read_evidence(source)[2] if build is not None else {}
                 request = select_publication(producer, metadata, explicit=True)
                 if request is None:
                     raise ValueError("Run has no eligible recorded Pages publication target")
