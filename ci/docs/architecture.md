@@ -37,7 +37,8 @@ See [API](api.yml) for interfaces and [Operations](operations.md) for commands.
 
 ## Invariants
 
-- Execute only the work selected in the job file.
+- Repository configuration is in `.ci/`, native workflow files in `.woodpecker/`, and GitHub orchestration in `.github/`. The `ci/` directory owns the CI tool itself.
+- Execute only the work selected in the job file or explicit workflow selection.
 - Source tests do not require wheels.
 - Build jobs have read-only repository access; only reviewed storage, command and Pages jobs may write.
 - Commands and publication listeners on MAIN use the fixed, explicitly activated trusted commands ref; never execute producer source with a write token.
