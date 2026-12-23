@@ -154,3 +154,43 @@ def test_context_readme_publication(tmp_path):
     with pytest.raises(ValueError, match="Unexpected context file"):
         apply_context(root, source, **args)
     assert (root / "README.md").read_text() == "# Navigation"
+
+
+def test_functional_context_replaces_previous_layout(tmp_path):
+    """context-03: Publish schema 2, replace old output, and refuse legacy paths in schema 2."""
+    import yaml
+    from ci.ci_tools.adapters.snapshot_content import apply_context
+    from ci.ci_tools.reporting.manifest import write_manifest
+
+    source = tmp_path / "source"
+    context = source / "context"
+    (context / "ci/modules").mkdir(parents=True)
+    metadata = {"repository": "owner/repo", "revision": "abc", "source_state": "clean",
+                "run_id": "2", "run_attempt": "1", "ref": "refs/heads/dev", "event": "push"}
+    (source / "run.json").write_text(json.dumps({"metadata": metadata, "passed": True}))
+    (context / "manifest.yml").write_text(yaml.safe_dump({
+        "generator": "ci-context", "schema_version": 2, "source_revision": "abc",
+        "source_state": "clean", "entry": "catalog.yml"}))
+    (context / "catalog.yml").write_text("products: []")
+    (context / "ci/catalog.yml").write_text("product: ci")
+    (context / "ci/modules/job.yml").write_text("component: job")
+    root = tmp_path / "published"
+    (root / "tree").mkdir(parents=True)
+    (root / "tree/old.yml").write_text("old")
+    (root / "manifest.yml").write_text(yaml.safe_dump({
+        "generator": "ci-context", "schema_version": 1,
+        "publication": {"branch": "dev", "run_number": 1, "attempt": 1}}))
+    args = dict(repository="owner/repo", branch="dev", revision="abc",
+                run=2, attempt=1, run_number=2)
+    write_manifest(source)
+    apply_context(root, source, **args)
+    assert not (root / "tree").exists()
+    assert (root / "ci/modules/job.yml").read_text() == "component: job"
+    assert yaml.safe_load((root / "manifest.yml").read_text())["schema_version"] == 2
+
+    (context / "tree").mkdir()
+    (context / "tree/old.yml").write_text("not allowed in schema 2")
+    write_manifest(source)
+    with pytest.raises(ValueError, match="Unexpected context file"):
+        apply_context(root, source, **args)
+    assert (root / "ci/modules/job.yml").read_text() == "component: job"

@@ -92,7 +92,10 @@ def _source_record(path, item):
         parts = PurePosixPath(path).parts
         tests = "tests" in parts or "features" in parts
         section = "tests" if tests else "modules"
-        return f"{product}/{section}/{_component(path, item)}.yml"
+        component = _component(path, item)
+        # Keep the component namespace distinct from section catalog pages.
+        filename = component + (".component" if re.fullmatch(r"catalog(?:-[0-9]+)?", component) else "")
+        return f"{product}/{section}/{filename}.yml"
     return f"{product}/architecture/catalog.yml"
 
 
@@ -510,7 +513,7 @@ def _build_index(root, destination, revision, state):
                 "referenced_by": item["backlinks"]}
     for target, items in sorted(grouped.items()):
         product, section, filename = target.split("/")
-        name = PurePosixPath(filename).stem
+        name = PurePosixPath(filename).stem.removesuffix(".component")
         _write(destination, target, {"component": name, "files": items})
         register(product, section, name, target, items[0]["summary"])
     for key, references in sorted(contracts.items()):

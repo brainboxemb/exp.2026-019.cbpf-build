@@ -22,6 +22,8 @@ requirements: [sys-03, context-01, context-02, context-03]
 - Baseline DEV `9e6bc04ed5344c67c64f11bda4e7313f29687686`: [51334793394](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51334793394) succeeded; doc/dev contains 106 source records and 59 contract records. Source layout retained.
 - Updated requirements and architecture before implementation.
 
+- First candidate [51339329402](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51339329402): 347 pytest tests and 4 Behave scenarios passed. Added a direct schema-2 publication/replacement regression test and prevented catalog filename collisions.
+
 ## Report
 
 Pending implementation and verification.
