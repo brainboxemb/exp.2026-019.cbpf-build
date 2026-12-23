@@ -16,9 +16,9 @@ from pathlib import Path
 from zipfile import BadZipFile
 
 from .artifact_download import download_group
-from .github import gh_json
-from .publication import _json, _safe_file
-from ..reporting.artifacts import fingerprint
+from ..repository.github import gh_json
+from ..publication.publication import _json, _safe_file
+from .artifacts import fingerprint
 
 
 def target_branch(repository: str, producer: dict, record: dict) -> str:

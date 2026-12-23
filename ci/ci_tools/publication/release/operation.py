@@ -19,14 +19,14 @@ from tempfile import TemporaryDirectory
 from time import perf_counter
 from zipfile import BadZipFile, ZipFile
 
-from ..reporting.layout import evidence_root
-from ..reporting.artifacts import wheel_manifest
+from ...reporting.layout import evidence_root
+from ...storage.artifacts import wheel_manifest
 
-from .artifact_download import find_artifact, download_group
-from .github import gh_json
-from .run_history import completed_build
+from ...storage.artifact_download import find_artifact, download_group
+from ...repository.github import gh_json
+from ...storage.run_history import completed_build
 from .stage import stage
-from .publication import read_evidence
+from ..publication import read_evidence
 
 
 def verify_run(repository: str, run_id: int, attempt: int, revision: str) -> dict:

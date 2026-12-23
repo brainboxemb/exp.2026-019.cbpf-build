@@ -16,7 +16,7 @@ from pathlib import Path
 from time import perf_counter
 from uuid import uuid4
 
-from ..planning.policy import merge_method
+from .merge_policy import merge_method
 from ..reporting.recorder import RunRecorder
 
 
