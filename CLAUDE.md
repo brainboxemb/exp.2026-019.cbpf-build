@@ -41,7 +41,7 @@ python -m behave ci/features
 
 ## Repository policy
 - Topic PR to DEV: squash; DEV to MAIN: merge commit. For DEV, explicitly select candidate work and merge separately; integrated DEV verification is explicit. MAIN verification runs ci/jobs/main.yml. Use the expected-head guard. Never force-push source branches.
-- Keep CI read-only. Privileged commands and publication use the fixed, explicitly activated trusted commands branch; default-branch listeners never execute unreviewed candidate code. Activate reviewed commands independently, not automatically on DEV merge. See ci/docs/architecture/commands.md. Never evaluate user text as shell.
+- Keep source build jobs read-only. Reusable storage, privileged commands and publication use the fixed, explicitly activated trusted commands branch; trusted workflows never execute unreviewed candidate code with a write token. Activate reviewed commands independently, not automatically on DEV merge. See ci/docs/architecture/commands.md. Never evaluate user text as shell.
 - Preserve behavior, native job evidence and existing regressions. Never change expectations just to get green. Keep independent packages and planning separate from I/O.
 - Follow the operating manual for cleanup, release provenance and remote commands. Do not silently rebuild or reuse a tag. Do not report queued or unrelated runs as success.
 - Every Python file has a module docstring with a short YAML header (kind, component, purpose and relevant context links), per documentation-spec.md section 3. Keep links to existing documents only. The documentation tests enforce this.

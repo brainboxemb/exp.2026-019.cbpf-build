@@ -35,13 +35,14 @@ A job specifies the work to execute. Woodpecker runs that work; the CI tool reco
 ```mermaid
 flowchart TD
     A[Owner request] --> B[Stable MAIN listener and active commands ref]
-    B --> C[Read-only CI at exact requested revision]
+    B --> C[Reviewed controller; read-only build at requested SHA]
     C --> D[Selected job file]
     E[.woodpecker native workflows] --> F[Job adapter]
     D --> F
     F --> G[Woodpecker CLI]
     G --> H[Native reports and files]
     H --> I[Existing artifact retention]
+    I --> K[Reusable build and context storage]
     B --> J[Separate guarded merge]
 ```
 

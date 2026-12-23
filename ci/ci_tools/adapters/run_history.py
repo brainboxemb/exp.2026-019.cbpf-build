@@ -19,7 +19,7 @@ from tempfile import TemporaryDirectory
 from .artifact_download import download_group
 from .github import gh_json
 from .publication import _json, _safe_file, read_evidence
-from ..planning.run_record import compact_build, compact_job, native_record
+from ..planning.run_record import compact_build, compact_job, native_record, requested_source
 from ..reporting.artifacts import fingerprint
 
 
@@ -32,44 +32,42 @@ def read_run(repository: str, run: int, attempt: int, *, build_job: bool = False
     producer = gh_json("api", f"repos/{repository}/actions/runs/{run}/attempts/{attempt}")
     if producer["id"] != run or producer["run_attempt"] != attempt:
         raise ValueError("Native attempt mismatch")
-    # A trusted controller's native head is the controller, not the selected
-    # source. The run title is set by the trusted workflow before source executes.
-    if producer.get("head_branch") == "commands":
-        if (producer["event"] != "workflow_dispatch"
-                or producer["path"] != ".github/workflows/ci.yml"
-                or producer["repository"]["full_name"] != repository
-                or producer["head_repository"]["full_name"] != repository):
-            raise ValueError("Invalid trusted controller identity")
-        match = re.fullmatch(r"CI source ([0-9a-f]{40}) ([^\\s]+) (0|[1-9][0-9]*)",
-                             producer.get("display_title", ""))
-        if match is None:
-            raise ValueError("Missing trusted source request")
-        revision, branch, pr = match.groups()
-        if (int(pr) == 0 and branch != "dev") or branch == "commands":
-            raise ValueError("Invalid trusted source target")
-        producer = {**producer, "controller_sha": producer["head_sha"],
-                    "head_sha": revision, "head_branch": branch, "requested_pr": int(pr)}
-        build_job = True
-    if build_job:
-        if (not re.fullmatch(r"[0-9a-f]{40}", producer.get("controller_sha", producer["head_sha"]))
-                or (not producer.get("controller_sha") and producer.get("head_branch") != "main")):
-            raise ValueError("Invalid build controller revision or ref")
-        if producer["path"] != ".github/workflows/ci.yml" or producer["event"] not in ("push", "workflow_dispatch"):
-            raise ValueError("Expected trusted build controller")
-        response = gh_json("api", f"repos/{repository}/actions/runs/{run}/attempts/{attempt}/jobs?per_page=100")
-        jobs = response["jobs"]
-        selected = [j for j in jobs if j["name"] in ("Build and test", "Build verification")]
-        if response["total_count"] != len(jobs) or len(selected) != 1:
-            raise ValueError("Expected one native build job")
-        job = selected[0]
-        if (job["status"] != "completed" or job["run_id"] != run
-                or job["run_attempt"] != attempt or type(job["id"]) is not int):
-            raise ValueError("Build job is not complete")
-        producer = {**producer, "controller_sha": producer.get("controller_sha", producer["head_sha"]),
-                    "build_job_id": job["id"], "status": "completed", "conclusion": job["conclusion"],
-                    "updated_at": job["completed_at"]}
+    producer = completed_build(repository, producer, build_job=build_job)
     native_record(producer, repository)
     return producer
+
+def completed_build(repository: str, producer: dict, *, build_job: bool = False, api=None) -> dict:
+    """Resolve the actual build result for a trusted controller; preserve old run evidence.
+
+    Implements hosted-publication-05.
+    """
+    api = api or gh_json
+    producer = requested_source(producer, repository)
+    marked_main = (producer.get("head_branch") == "main"
+                   and producer.get("path") == ".github/workflows/ci.yml"
+                   and producer.get("display_title") == f"CI source {producer['head_sha']} main 0")
+    if not (build_job or "controller_sha" in producer or marked_main):
+        return producer
+    if (producer["path"] != ".github/workflows/ci.yml"
+            or producer["event"] not in ("push", "workflow_dispatch")
+            or producer["repository"]["full_name"] != repository
+            or producer["head_repository"]["full_name"] != repository
+            or not re.fullmatch(r"[0-9a-f]{40}", producer.get("controller_sha", producer["head_sha"]))
+            or ("controller_sha" not in producer and producer.get("head_branch") != "main")):
+        raise ValueError("Invalid build controller identity")
+    run, attempt = producer["id"], producer["run_attempt"]
+    response = api("api", f"repos/{repository}/actions/runs/{run}/attempts/{attempt}/jobs?per_page=100")
+    jobs = response["jobs"]
+    selected = [j for j in jobs if j["name"] in ("Build and test", "Build verification")]
+    if response["total_count"] != len(jobs) or len(selected) != 1:
+        raise ValueError("Expected one native build job")
+    job = selected[0]
+    if (job["status"] != "completed" or job["run_id"] != run
+            or job["run_attempt"] != attempt or type(job["id"]) is not int):
+        raise ValueError("Build job is not complete")
+    return {**producer, "controller_sha": producer.get("controller_sha", producer["head_sha"]),
+            "build_job_id": job["id"], "status": "completed", "conclusion": job["conclusion"],
+            "updated_at": job["completed_at"]}
 
 
 def build_record(source: Path, producer: dict, repository: str) -> dict | None:

@@ -17,6 +17,7 @@ from datetime import datetime
 from pathlib import Path
 
 from ..adapters.github import gh_json
+from ..planning.run_record import requested_source
 
 
 def elapsed(start: str | None, end: str | None) -> float | None:
@@ -60,6 +61,7 @@ def collect(repository: str, run_id: int, attempt: int | None = None) -> dict:
             raise ValueError("Incomplete job response")
         page += 1
 
+    source = requested_source(run, repository)
     starts = [job["started_at"] for job in jobs if job.get("started_at")]
     ends = [job["completed_at"] for job in jobs if job.get("completed_at")]
     first = min(starts, default=None)
@@ -67,7 +69,8 @@ def collect(repository: str, run_id: int, attempt: int | None = None) -> dict:
     started = run.get("run_started_at")
     return {
         "repository": repository, "run_id": run_id, "attempt": attempt,
-        "revision": run["head_sha"], "event": run["event"],
+        "revision": source["head_sha"], "event": run["event"],
+        **({"controller_revision": source["controller_sha"]} if "controller_sha" in source else {}),
         "conclusion": run["conclusion"], "url": run["html_url"],
         "created_at": run.get("created_at"), "run_started_at": started,
         "first_job_started_at": first, "last_job_completed_at": last,

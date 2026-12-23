@@ -23,6 +23,8 @@ requirements: [sys-08, sys-02, hosted-publication-03, hosted-publication-05, com
 - Baseline DEV `66a79b03b8a447b38729e22f60220eb1bb3ce663`: [51285799328](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51285799328) succeeded. No corresponding Publication run; build/dev remained on attempt 51167190252. Trigger configuration and default branch checked. Internal GitHub cause is not proven.
 - Owner confirmed automatic build and context storage; Pages independent. Requirements and architecture updated before implementation.
 
+- Implemented native dependency, exact source/controller separation, job-level result validation, context storage and independent Pages command. Retained existing recovery and release paths. Candidate source verification is required before command activation.
+
 ## Report
 
 Pending implementation and verification.

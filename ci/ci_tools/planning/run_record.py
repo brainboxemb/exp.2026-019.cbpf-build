@@ -137,3 +137,23 @@ def native_record(producer: dict, repository: str, build: dict | None = None, *,
             "updated_at": producer["updated_at"],
             "build_evidence": "invalid" if evidence_invalid else ("verified" if build is not None else "unavailable"),
             "build": build}
+
+
+def requested_source(producer: dict, repository: str) -> dict:
+    """Resolve source identity encoded by the trusted dispatch controller."""
+    if producer.get("head_branch") != "commands" or producer.get("path") != ".github/workflows/ci.yml":
+        return producer
+    if (producer["event"] != "workflow_dispatch"
+            or producer["repository"]["full_name"] != repository
+            or producer["head_repository"]["full_name"] != repository
+            or not re.fullmatch(r"[0-9a-f]{40}", producer["head_sha"])):
+        raise ValueError("Invalid trusted controller identity")
+    match = re.fullmatch(r"CI source ([0-9a-f]{40}) ([^\s]+) (0|[1-9][0-9]*)",
+                         producer.get("display_title", ""))
+    if match is None:
+        raise ValueError("Missing trusted source request")
+    revision, branch, pr = match.groups()
+    if (int(pr) == 0 and branch != "dev") or branch == "commands":
+        raise ValueError("Invalid trusted source target")
+    return {**producer, "controller_sha": producer["head_sha"], "head_sha": revision,
+            "head_branch": branch, "requested_pr": int(pr)}

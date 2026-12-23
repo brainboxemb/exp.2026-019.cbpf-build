@@ -7,9 +7,9 @@
 # Triggers: explicit DEV/PR jobs; full MAIN verification on MAIN push/promotion.
 # Inputs: standard/custom selection, expected_revision and optional PR number.
 # Outputs: job evidence, diagnostics and requested products/docs/context.
-# Trust: read-only repository access; no privileged command execution.
+# Trust: read-only build; privileged storage only on trusted controller refs.
 name: CI
-run-name: ${{ github.event_name == 'workflow_dispatch' && format('CI source {0} {1} {2}', inputs.expected_revision, inputs.source_branch || github.ref_name, inputs.pr || '0') || '' }}
+run-name: ${{ github.event_name == 'workflow_dispatch' && format('CI source {0} {1} {2}', inputs.expected_revision, inputs.source_branch || github.ref_name, inputs.pr || '0') || (github.event_name == 'push' && format('CI source {0} main 0', github.sha)) || '' }}
 on:
   push:
     branches: [main]
