@@ -4,7 +4,7 @@ component: execution
 purpose: "Separate repository-owned job definitions from reusable CI software."
 id: CR-062
 title: Repository job configuration
-status: in-progress
+status: done
 requirements: [sys-14, job-01, job-02]
 ---
 
@@ -23,4 +23,7 @@ requirements: [sys-14, job-01, job-02]
 
 ## Report
 
-Pending implementation and verification.
+- [51416890757](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51416890757): 375 tests and scenarios passed; context and HTML generated. Reviewed controller activated at 1a7ba91eee8ee4901f1e0703e752293cbc606275.
+- [51418319427](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51418319427): standard PR job read .ci/pr.yml and passed all 375 tests and scenarios.
+- [51419868140](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51419868140): custom PR job read .ci/pr.custom.yml and passed all 375 tests and scenarios. Verified original build evidence.
+- PR #76 merged to DEV at 26d14330dae8eecf59a8a22e1a1e5dbc3338e4f6. MAIN promotion is independent.

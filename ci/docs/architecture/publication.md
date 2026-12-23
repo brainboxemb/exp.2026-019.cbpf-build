@@ -51,7 +51,7 @@ record.json identifies the native run, attempt, run number, source, target, conc
 
 ## Artifact groups
 
-The retain-results action partitions output into report (job/run JSON, manifest, summaries), products, documentation, context and diagnostics (logs, tests and timings). Names are build-GROUP-RUN-ATTEMPT. The publisher reads each needed group once, verifies regular files and paths and validates the manifest hashes. Missing or invalid output is disclosed in record.json; unverified files are not treated as verified evidence.
+The retain-results action partitions output into report (job/run JSON, manifest, summaries), products, documentation, context and diagnostics (logs, tests and timings). Names are build-GROUP-RUN-ATTEMPT. The publisher reads each needed group once, verifies regular files and paths and validates the manifest hashes. Storage, context, Pages and native release staging share the evidence reader and manifest validation in storage/evidence.py. Each consumer checks its own expected source and destination, while the shared validation checks schema, producer, outcome and original report checksum. Failed build storage remains distinct from successful publication. Missing or invalid output is disclosed in record.json; unverified files are not treated as verified evidence.
 
 ## Execution
 
