@@ -13,7 +13,7 @@ import subprocess
 
 import pytest
 
-from ci.ci_tools.adapters.snapshot import update_snapshot
+from ci.ci_tools.storage.snapshot.git import update_snapshot
 
 
 def git(root, *args):

@@ -15,7 +15,7 @@ from tempfile import TemporaryDirectory
 
 from behave import given, when, then
 
-from ci.ci_tools.adapters.job import load_job
+from ci.ci_tools.execution.job import load_job
 from ci.ci_tools.commands.request import parse
 
 

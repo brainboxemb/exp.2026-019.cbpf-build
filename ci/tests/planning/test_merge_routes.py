@@ -10,7 +10,7 @@ context:
 """
 
 import pytest
-from ci.ci_tools.planning.policy import merge_method
+from ci.ci_tools.repository.merge_policy import merge_method
 
 
 def test_merge_routes():

@@ -17,11 +17,13 @@ from datetime import datetime, timezone
 
 import pytest
 
-from ci.ci_tools.adapters import hosted_publication as adapter, run_history, build_output
-from ci.ci_tools.adapters.snapshot import update_snapshot, export_pages
-from ci.ci_tools.planning.run_record import LEGACY_TASKS
-from ci.ci_tools.reporting.artifacts import wheel_manifest
-from ci.ci_tools.reporting.manifest import write_manifest
+from ci.ci_tools.publication import hosted_publication as adapter
+from ci.ci_tools.storage import run_history
+from ci.ci_tools.storage import build_output
+from ci.ci_tools.storage.snapshot.git import update_snapshot, export_pages
+from ci.ci_tools.storage.run_record import LEGACY_TASKS
+from ci.ci_tools.storage.artifacts import wheel_manifest
+from ci.ci_tools.storage.manifest import write_manifest
 
 REPO = "owner/repo"
 REV = "a" * 40

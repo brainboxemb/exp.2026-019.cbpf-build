@@ -5,8 +5,8 @@ kind: tests
 component: run-record
 purpose: "Verify compact run metadata and preservation of failed native attempts."
 tests:
-  - ci/ci_tools/planning/run_record.py
-  - ci/ci_tools/adapters/run_history.py
+  - ci/ci_tools/storage/run_record.py
+  - ci/ci_tools/storage/run_history.py
 context:
   architecture: ci/docs/architecture/publication.md
 ---
@@ -14,8 +14,8 @@ context:
 
 import pytest
 
-from ci.ci_tools.planning.run_record import compact_build, native_record, test_counts as parse_counts
-from ci.ci_tools.adapters import run_history
+from ci.ci_tools.storage.run_record import compact_build, native_record, test_counts as parse_counts
+from ci.ci_tools.storage import run_history
 
 REPO = "owner/repo"
 
@@ -78,7 +78,7 @@ def test_invalid_test_counts_rejected():
 def test_native_job_record_verifies_provenance_and_hash(tmp_path):
     """Retain aggregate job evidence, not invented individual task outcomes."""
     import json
-    from ci.ci_tools.reporting.manifest import write_manifest
+    from ci.ci_tools.storage.manifest import write_manifest
 
     evidence = {"schema_version": 1, "engine": "woodpecker", "repository": REPO,
                 "run_id": "42", "run_attempt": "1", "event": "push",

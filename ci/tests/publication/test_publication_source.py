@@ -11,8 +11,8 @@ context:
 
 import pytest
 
-from ci.ci_tools.adapters import publication_source as adapter
-from ci.ci_tools.planning.publication import Publication
+from ci.ci_tools.publication import publication_source as adapter
+from ci.ci_tools.publication.policy import Publication
 
 REPO = "owner/repo"
 REV = "a" * 40

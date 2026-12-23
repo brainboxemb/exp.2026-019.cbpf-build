@@ -13,11 +13,11 @@ import json
 
 import pytest
 
-from ci.ci_tools.adapters.publication import stage_publication
-from ci.ci_tools.planning.publication import Publication
-from ci.ci_tools.planning.run_record import LEGACY_TASKS
-from ci.ci_tools.reporting.artifacts import wheel_manifest
-from ci.ci_tools.reporting.manifest import write_manifest
+from ci.ci_tools.publication.publication import stage_publication
+from ci.ci_tools.publication.policy import Publication
+from ci.ci_tools.storage.run_record import LEGACY_TASKS
+from ci.ci_tools.storage.artifacts import wheel_manifest
+from ci.ci_tools.storage.manifest import write_manifest
 
 REV = "a" * 40
 REPO = "owner/repo"
