@@ -3,6 +3,7 @@
 # owns build selection, route policy, execution, logs and timing.
 # See ci/README.md for the same commands on a developer machine.
 name: CI
+run-name: ${{ github.ref_name == 'main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && format('CI source {0} main 0', github.sha) || '' }}
 
 # Verify PR candidates and the exact integrated DEV/MAIN revisions.
 # DEV PRs select affected work; promotion and integrated revisions check both.
@@ -30,6 +31,14 @@ on:
         default: '2'
       expected_revision:
         description: Optional exact commit requested by CI commands
+        type: string
+        default: ''
+      source_branch:
+        description: Exact source branch (trusted controller input)
+        type: string
+        default: ''
+      pr:
+        description: Explicit PR number (trusted controller input)
         type: string
         default: ''
       benchmark:
@@ -198,3 +207,12 @@ jobs:
           path: build/artifacts/diagnostics/
           if-no-files-found: ignore
           retention-days: 30
+
+  storage:
+    needs: build
+    if: always() && needs.build.result != 'skipped' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    permissions:
+      contents: write
+      actions: read
+      pull-requests: read
+    uses: ./.github/workflows/storage.yml

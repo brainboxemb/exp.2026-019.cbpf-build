@@ -1,25 +1,22 @@
 # ---
 # kind: workflow
 # component: publication
-# purpose: Store verified retained output and deploy eligible Pages snapshots.
+# purpose: Deploy explicitly requested verified Pages snapshots.
 # context: ci/docs/architecture/publication.md
 # ---
-# Trigger: completed CI run or owner storage/publication/redeploy.
+# Trigger: owner or trusted command dispatch for Pages/redeploy.
 # Input: exact run/attempt or existing Pages snapshot; never producer source.
 # Output: verified storage refs, publication.json and optional Pages deployment.
 # Trust: stable MAIN listener; explicitly activated commands source, never producer code.
 name: Publication
 
 on:
-  workflow_run:
-    workflows: [CI]
-    types: [completed]
   workflow_dispatch:
     inputs:
       operation:
-        description: Publish or store a retained run, or redeploy Pages
+        description: Publish a retained run, or redeploy Pages
         type: choice
-        options: [publish, store, redeploy]
+        options: [publish, redeploy]
         default: publish
       run:
         description: Exact producer run ID (publish only)
@@ -40,13 +37,10 @@ permissions:
 
 jobs:
   storage:
-    name: Store verified output
+    name: Prepare verified Pages output
     if: >-
       github.ref == 'refs/heads/main' &&
-      ((github.event_name == 'workflow_run' &&
-        github.event.workflow_run.head_repository.full_name == github.repository) ||
-       (github.event_name == 'workflow_dispatch' &&
-        github.actor_id == format('{0}', github.event.repository.owner.id)))
+      (github.actor_id == format('{0}', github.event.repository.owner.id) || github.actor == 'github-actions[bot]')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
