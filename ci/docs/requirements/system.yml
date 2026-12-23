@@ -22,7 +22,7 @@ requirements:
     text: A hosted verification request for an exact Git revision must reject a checkout of a different revision.
     parent: uc02-02
   - id: sys-08
-    text: Report the actual result and revision of hosted CI work, including available diagnostics when it fails.
+    text: Report the actual result and source revision of hosted CI work, including available diagnostics when it fails. Store output and eligible context after the build job through a native workflow_call dependency in the trusted workflow. Pages deployment is explicit and independent.
     parent: uc02-02
   - id: sys-09
     text: Record the requested workflows, exact source revision and observed invocation duration. Hosted job and step timings are read from GitHub.

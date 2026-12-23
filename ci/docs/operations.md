@@ -118,6 +118,7 @@ An owner can submit a single-line command in a GitHub issue or PR comment, or us
 | `/ci cleanup branch NAME HEAD_SHA preview` | Preview removal of one reviewed topic branch. |
 | `/ci cleanup branch NAME HEAD_SHA apply` | Remove only that exact reviewed topic branch, even if unmerged. |
 | `/ci timing RUN ATTEMPT` | Read completed hosted job and step timings. |
+| `/ci publish RUN ATTEMPT` | Explicitly publish Pages from the exact successful retained build. |
 | `/ci build store RUN ATTEMPT` | Store the available output of exactly one completed CI attempt on its matching build branch. |
 | `/ci release prepare RUN ATTEMPT MAIN_SHA v0.1.0` | Verify and download retained MAIN output. |
 | `/ci release draft RUN ATTEMPT MAIN_SHA v0.1.0` | Create a draft release for an existing verified tag. |
@@ -190,10 +191,10 @@ Use /ci timing RUN ATTEMPT for actual hosted job and step durations. The native 
 
 Read the latest output directly on build/main, build/dev or build/pr-N. Open record.json first to confirm the exact revision, run, attempt and outcome; then read the original job.json, tests/, reports/, logs/ or other produced files. No checkout or artifact download is needed for these reads.
 
-Each build replaces its entire target branch with one parentless commit, including available output after a failure. No files are carried forward. Historical attempts remain in Actions artifacts. Recover a missed storage operation with /ci build store RUN ATTEMPT. This does not rebuild or publish the website. Closed PR targets are eligible for explicit cleanup.
+A reusable storage job runs after each trusted build, even on failure. Verified successful context updates doc/dev or doc/main directly. Each build replaces its entire target branch with one parentless commit, including available output after a failure. No files are carried forward. Historical attempts remain in Actions artifacts. Recover a missed storage operation with /ci build store RUN ATTEMPT. This does not rebuild or publish the website. Closed PR targets are eligible for explicit cleanup.
 
 ## Publication and recovery
 
 For the branch and artifact layout, read [publication](architecture/publication.md). The publisher runs on trusted MAIN after native CI completes. A repository administrator enables Settings → Pages → Source: GitHub Actions. The publisher does not change this setting.
 
-If publication was missed or failed, use Actions → Publication → Run workflow (MAIN). Choose publish with the exact source run ID and attempt. To redeploy the existing website snapshot without downloading producer artifacts or building again, choose redeploy. Verify storage and Pages deployment separately.
+Pages is separate from build and context storage. Request /ci publish RUN ATTEMPT with the exact successful retained run and attempt. To redeploy the existing website snapshot without downloading producer artifacts or building again, choose redeploy. Verify storage and Pages deployment separately.

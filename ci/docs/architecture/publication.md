@@ -56,20 +56,19 @@ The retain-results action partitions output into report (job/run JSON, manifest,
 
 ```mermaid
 flowchart TD
-    A[CI completes] --> B[Trusted publication listener]
-    R[Exact owner recovery] --> B
-    B --> C[Validate native run and artifacts]
-    C --> D[Resolve PR or environment]
-    D --> E[Replace only matching build branch]
-    E --> F{Eligible successful publication?}
-    F -->|Yes| G[Update doc branch and/or website]
-    F -->|No| H[Retain build output only]
+    A[Trusted CI controller] --> B[Read-only build job]
+    B --> C[workflow_call: storage, always after build]
+    R[Exact owner recovery] --> C
+    C --> D[Validate completed build job and artifacts]
+    D --> E[Replace matching build branch]
+    E --> F[Update verified doc context if present]
+    P[Explicit Pages request] --> G[Validate retained output and deploy Pages]
 ```
 
-The stable MAIN listener checks out the fixed reviewed commands ref, not producer source. It records that revision. CI itself is read-only. Exact recovery uses the same storage path and can be requested without website publication. If a completion event is missed, recover the exact run; do not rebuild or scan history.
+For explicit PR and DEV jobs the controller is the reviewed commands ref; the requested source SHA and branch are separate inputs. MAIN runs its trusted workflow. Only the build job checks out requested source. Storage reads the completed build job via the native API and records its actual conclusion even while the enclosing run is in progress. It checks out reviewed commands code, never candidate source. No polling, completion trigger or scheduled reconciliation. Exact recovery reads the same native attempt without rebuilding.
 
 ## Independent publication
 
-Successful eligible output may update doc/main or doc/dev (verified context) and gh-pages (selected verified products and HTML). Failed or incomplete output must not overwrite those successful publications. Product and context provenance are independently checked against the current source, and older publication snapshots cannot replace newer ones. Explicit TEST publication requires an open verified PR and recorded intent. Release preparation uses the exact successful full MAIN attempt and its original artifact hashes, never an arbitrary latest snapshot.
+Storage directly updates doc/main or doc/dev if successful verified context exists. Pages independently updates gh-pages from a separately requested successful retained run (selected verified products and HTML). Failed or incomplete output must not overwrite those successful publications. Product and context provenance are independently checked against the current source, and older publication snapshots cannot replace newer ones. Explicit TEST publication requires an open verified PR and recorded intent. Release preparation uses the exact successful full MAIN attempt and its original artifact hashes, never an arbitrary latest snapshot.
 
 See [Operations](../operations.md#build-output) for direct access and recovery. Storage success and Pages deployment success are separate outcomes.

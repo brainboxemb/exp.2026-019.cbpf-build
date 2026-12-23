@@ -13,8 +13,8 @@ purpose: "Stable remote command listener, independently activated implementation
 | `.github/workflows/commands.yml` on MAIN | Receive owner comments/manual requests, enforce authorization, check out the active command implementation and retain evidence. |
 | `commands` branch | Active reviewed Python repository operations and publication implementation. |
 | `ci/ci_tools/commands/` | Parse, authorize and dispatch repository operations. |
-| `.github/workflows/ci.yml` | Read-only job execution at the requested revision. |
-| `.github/workflows/publication.yml` on MAIN | Separate trusted publication of retained evidence using the fixed commands ref. |
+| `.github/workflows/ci.yml` | Trusted controller for read-only job execution at the requested revision and reusable storage. |
+| `.github/workflows/publication.yml` on MAIN | Explicit Pages publication of retained evidence using the fixed commands ref. |
 
 GitHub requires the issue_comment listener on its default branch. It does not require the implementation to live there. The listener always checks out refs/heads/commands, once, at depth one, without persisted Git credentials. The resulting immutable SHA identifies the implementation used by that invocation. Do not select the handler branch from a comment, PR or user-supplied path.
 
@@ -34,7 +34,7 @@ flowchart TD
     D --> G[Command evidence with handler revision]
 ```
 
-The write token is scoped to the command execution step. Target PR source executes only in the separate read-only CI workflow. Its native workflow_dispatch event may be attributed to the GitHub Actions bot; that event is not a new privileged command. The original owner request is checked by the listener and Python. No arbitrary shell evaluation or rerun of an old write request. Targeted cleanup accepts a validated branch name, exact SHA and preview/apply mode; the cleanup planner decides eligibility and the adapter performs the guarded deletion.
+The write token is scoped to the command execution step. Explicit PR and DEV dispatches use the fixed commands ref as the controller; only the read-only build job checks out target source. The reusable storage job checks out reviewed code. No candidate workflow definition receives write permissions. Its native workflow_dispatch event may be attributed to the GitHub Actions bot; that event is not a new privileged command. The original owner request is checked by the listener and Python. No arbitrary shell evaluation or rerun of an old write request. Targeted cleanup accepts a validated branch name, exact SHA and preview/apply mode; the cleanup planner decides eligibility and the adapter performs the guarded deletion.
 
 ## Decisions
 
