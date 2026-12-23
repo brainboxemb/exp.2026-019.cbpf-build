@@ -34,7 +34,7 @@ flowchart TD
     D --> G[Command evidence with handler revision]
 ```
 
-The write token is scoped to the command execution step. Explicit PR and DEV dispatches use the fixed commands ref as the controller; only the read-only build job checks out target source. The reusable storage job checks out reviewed code. No candidate workflow definition receives write permissions. Its native workflow_dispatch event may be attributed to the GitHub Actions bot; that event is not a new privileged command. The original owner request is checked by the listener and Python. No arbitrary shell evaluation or rerun of an old write request. Targeted cleanup accepts a validated branch name, exact SHA and preview/apply mode; the cleanup planner decides eligibility and the adapter performs the guarded deletion.
+The write token is scoped to the command execution step. Explicit PR and DEV dispatches use the fixed commands ref as the controller; only the read-only build job checks out target source. The reusable storage job checks out reviewed code. No candidate workflow definition receives write permissions. Its native workflow_dispatch event may be attributed to the GitHub Actions bot; that event is not a new privileged command. The original owner request is checked by the listener and Python. No arbitrary shell evaluation or rerun of an old write request. Targeted cleanup accepts a validated branch name, exact SHA and preview/apply mode; repository/cleanup/policy.py decides eligibility and operation.py performs the guarded deletion.
 
 ## Decisions
 

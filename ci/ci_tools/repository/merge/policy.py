@@ -2,7 +2,7 @@
 
 ---
 kind: implementation
-component: policy
+component: merge
 purpose: "Repository merge route policy."
 context:
   architecture: ci/docs/architecture/execution.md

@@ -20,14 +20,17 @@ from tempfile import TemporaryDirectory
 from time import perf_counter
 from zipfile import BadZipFile
 
-from .build_output import collect_output, target_branch
-from .github import gh_json
-from .publication import stage_publication, read_evidence
-from .publication_source import verify_source
-from .run_history import read_attempt_evidence, read_run
-from .snapshot import export_pages, update_snapshot
-from .snapshot_content import apply_build_output, apply_context, apply_pages
-from ..planning.publication import Publication
+from ..storage.build_output import collect_output, target_branch
+from ..repository.github import gh_json
+from .pages.stage import stage_publication
+from ..storage.evidence import read_evidence
+from .pages.source import verify_source
+from ..storage.run_history import read_attempt_evidence, read_run
+from ..storage.snapshot.git import export_pages, update_snapshot
+from ..storage.snapshot.build import apply_build_output
+from ..storage.snapshot.context import apply_context
+from .pages.snapshot import apply_pages
+from .pages.policy import Publication
 
 
 def select_publication(producer: dict, metadata: dict, *, explicit: bool) -> Publication | None:

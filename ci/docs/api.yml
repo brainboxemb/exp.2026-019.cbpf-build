@@ -31,18 +31,18 @@ cli:
 
 python:
   # No stable third-party Python compatibility contract has been declared.
-  - module: adapters.job
+  - module: execution.job
     name: execute_job
     signature: 'execute_job(root: Path, output: Path, *, expected_revision: str | None = None, pr: int | None = None, request_file: str | None = None, selection: str | None = None) -> int'
     description: Run the requested native workflows and retain their observed evidence.
-    source: ci/ci_tools/adapters/job.py
+    source: ci/ci_tools/execution/job.py
   - module: reporting.recorder
     name: RunRecorder
     signature: "RunRecorder(output: Path) -> None"
     description: Create a fresh run directory and record events.
     source: ci/ci_tools/reporting/recorder.py
-  - module: reporting.context
+  - module: documentation.context
     name: generate
     signature: "generate(root: Path) -> dict"
     description: Generate the navigation index without importing source.
-    source: ci/ci_tools/reporting/context.py
+    source: ci/ci_tools/documentation/context.py

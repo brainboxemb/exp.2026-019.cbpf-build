@@ -12,8 +12,8 @@ context:
 import json
 import pytest
 
-from ci.ci_tools.reporting.artifacts import fingerprint
-from ci.ci_tools.reporting.manifest import write_manifest
+from ci.ci_tools.storage.artifacts import fingerprint
+from ci.ci_tools.storage.manifest import write_manifest
 from ci.ci_tools.reporting.layout import evidence_root
 
 

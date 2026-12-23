@@ -4,6 +4,9 @@
 kind: tests
 component: cleanup
 purpose: "Test branch cleanup policy and actual Git deletion against a local remote."
+tests:
+  - ci/ci_tools/repository/cleanup/operation.py
+  - ci/ci_tools/repository/cleanup/policy.py
 context:
   architecture: ci/docs/architecture/execution.md
   requirements: ci/docs/requirements/cleanup.yml
@@ -15,8 +18,8 @@ from unittest.mock import patch
 
 import pytest
 
-from ci.ci_tools.adapters.cleanup import cleanup_cli, delete_branch, pages
-from ci.ci_tools.planning.cleanup import BranchDecision, cleanup_plan
+from ci.ci_tools.repository.cleanup.operation import cleanup_cli, delete_branch, pages
+from ci.ci_tools.repository.cleanup.policy import BranchDecision, cleanup_plan
 
 REPO = "owner/repo"
 
@@ -59,7 +62,7 @@ def test_policy(name, sha, protected, prs, eligible):
 
 
 def test_pagination():
-    with patch("ci.ci_tools.adapters.cleanup.gh_json", side_effect=[[{}] * 100, [{}]]) as api:
+    with patch("ci.ci_tools.repository.cleanup.operation.gh_json", side_effect=[[{}] * 100, [{}]]) as api:
         assert len(pages("repos/owner/repo/pulls?state=all")) == 101
         assert api.call_count == 2
 
@@ -68,8 +71,8 @@ def test_preview_never_deletes(tmp_path, monkeypatch):
     """cleanup-04: Preview never invokes deletion."""
     monkeypatch.chdir(tmp_path)
     decision = BranchDecision("topic", "a", True, "merged", 1)
-    with patch("ci.ci_tools.adapters.cleanup.inspect", return_value=(decision,)), \
-         patch("ci.ci_tools.adapters.cleanup.delete_branch") as delete:
+    with patch("ci.ci_tools.repository.cleanup.operation.inspect", return_value=(decision,)), \
+         patch("ci.ci_tools.repository.cleanup.operation.delete_branch") as delete:
         assert cleanup_cli(["--repo", REPO]) == 0
         delete.assert_not_called()
     assert len(list(tmp_path.glob("build/commands/*/cleanup.json"))) == 1
@@ -114,7 +117,7 @@ def test_explicit_run_retention(old, protected, active, valid, eligible):
     import base64
     import json
     from datetime import datetime, timedelta, timezone
-    from ci.ci_tools.adapters.cleanup import inspect
+    from ci.ci_tools.repository.cleanup.operation import inspect
 
     name, sha = "runs/42-1", "a" * 40
     record = {"schema_version": 1, "repository": REPO, "run_id": 42 if valid else 7,
@@ -123,9 +126,9 @@ def test_explicit_run_retention(old, protected, active, valid, eligible):
     content = base64.b64encode(json.dumps(record).encode()).decode()
     commit = {"sha": sha, "parents": [], "commit": {"message": f"Update {name} snapshot"}}
     pulls = [pull(name, state="open", merged=False)] if active else []
-    with patch("ci.ci_tools.adapters.cleanup.pages",
+    with patch("ci.ci_tools.repository.cleanup.operation.pages",
                side_effect=[[branch(name, sha, protected)], pulls]), \
-         patch("ci.ci_tools.adapters.cleanup.gh_json", side_effect=[
+         patch("ci.ci_tools.repository.cleanup.operation.gh_json", side_effect=[
              {"full_name": REPO, "default_branch": "main"}, commit,
              {"encoding": "base64", "content": content}]):
         (decision,) = inspect(REPO)
@@ -189,8 +192,8 @@ def test_local_targeted_cleanup(tmp_path, monkeypatch, apply):
     """sys-19: The local CLI previews or applies only the explicitly selected ref."""
     monkeypatch.chdir(tmp_path)
     decision = BranchDecision("obsolete", REV, True, "explicit discard")
-    with patch("ci.ci_tools.adapters.cleanup.inspect", return_value=(decision,)) as inspect, \
-         patch("ci.ci_tools.adapters.cleanup.delete_branch") as delete:
+    with patch("ci.ci_tools.repository.cleanup.operation.inspect", return_value=(decision,)) as inspect, \
+         patch("ci.ci_tools.repository.cleanup.operation.delete_branch") as delete:
         argv = ["--repo", REPO, "--branch", "obsolete", REV]
         assert cleanup_cli(argv + (["--apply"] if apply else [])) == 0
     inspect.assert_called_once_with(REPO, target=("obsolete", REV))
@@ -202,13 +205,13 @@ def test_closed_pr_build_cleanup(state, eligible):
     """cleanup-01: Build output for closed PRs is removable only after snapshot verification."""
     import base64
     import json
-    from ci.ci_tools.adapters.cleanup import inspect
+    from ci.ci_tools.repository.cleanup.operation import inspect
     name, sha = "build/pr-1", "a" * 40
     record = {"schema_version": 1, "repository": REPO, "target": name}
     commit = {"sha": sha, "parents": [], "commit": {"message": f"Update {name} snapshot"}}
     payload = {"encoding": "base64", "content": base64.b64encode(json.dumps(record).encode()).decode()}
-    with patch("ci.ci_tools.adapters.cleanup.pages", side_effect=[[branch(name, sha)], [pull("topic", state=state)]]), \
-         patch("ci.ci_tools.adapters.cleanup.gh_json", side_effect=[{"full_name": REPO, "default_branch": "main"}, commit, payload]):
+    with patch("ci.ci_tools.repository.cleanup.operation.pages", side_effect=[[branch(name, sha)], [pull("topic", state=state)]]), \
+         patch("ci.ci_tools.repository.cleanup.operation.gh_json", side_effect=[{"full_name": REPO, "default_branch": "main"}, commit, payload]):
         (decision,) = inspect(REPO)
     assert decision.eligible is eligible
 
@@ -229,14 +232,14 @@ def test_explicit_legacy_retirement(name):
     ("closed", True, True, False), ("closed", False, False, False)])
 def test_closed_pr_doc_cleanup(state, protected, valid, eligible):
     """cleanup-01: Keep open and protected PR docs; delete only generated closed PR docs."""
-    from ci.ci_tools.adapters.cleanup import inspect
+    from ci.ci_tools.repository.cleanup.operation import inspect
     name, sha = "doc/pr-1", "a" * 40
     message = f"Update {name} snapshot\n\nRepository: {REPO if valid else 'other/repo'}"
     commit = {"sha": sha, "parents": [], "commit": {"message": message}}
     payload = {"type": "file", "encoding": "base64", "content": "e30="}
-    with patch("ci.ci_tools.adapters.cleanup.pages",
+    with patch("ci.ci_tools.repository.cleanup.operation.pages",
                side_effect=[[branch(name, sha, protected)], [pull("topic", state=state)]]), \
-         patch("ci.ci_tools.adapters.cleanup.gh_json",
+         patch("ci.ci_tools.repository.cleanup.operation.gh_json",
                side_effect=[{"full_name": REPO, "default_branch": "main"}, commit, payload]):
         (decision,) = inspect(REPO)
     assert decision.eligible is eligible

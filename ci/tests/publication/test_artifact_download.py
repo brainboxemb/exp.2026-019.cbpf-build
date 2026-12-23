@@ -14,7 +14,7 @@ from zipfile import ZipFile, ZipInfo
 
 import pytest
 
-from ci.ci_tools.adapters import artifact_download as adapter
+from ci.ci_tools.storage import artifact_download as adapter
 
 
 def test_exact_name_download(monkeypatch, tmp_path):
@@ -80,7 +80,7 @@ def test_missing_expired_or_ambiguous(monkeypatch, tmp_path, entries):
 def test_native_job_report_is_allowed(tmp_path):
     """The report group includes the actual native job record."""
     from zipfile import ZipFile
-    from ci.ci_tools.adapters.artifact_download import unpack
+    from ci.ci_tools.storage.artifact_download import unpack
 
     archive = tmp_path / "report.zip"
     with ZipFile(archive, "w") as file:

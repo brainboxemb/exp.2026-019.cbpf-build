@@ -272,7 +272,7 @@ def _use_case_path(path):
 
 
 def _use_case_yaml(record, text, groups):
-    from ..planning.yaml_loader import UniqueLoader
+    from ..execution.yaml_loader import UniqueLoader
 
     source = record["source"]
     match = re.fullmatch(_UC_GROUP, PurePosixPath(source).stem)
@@ -323,7 +323,7 @@ def _contract_path(source, identity):
 
 def _requirement_yaml(record, text):
     # Reuse the existing safe, duplicate-key rejecting YAML loader.
-    from ..planning.yaml_loader import UniqueLoader
+    from ..execution.yaml_loader import UniqueLoader
 
     data = yaml.load(text, Loader=UniqueLoader)
     stem = PurePosixPath(record["source"]).stem

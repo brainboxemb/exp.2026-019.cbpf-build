@@ -17,7 +17,7 @@ import subprocess
 import pytest
 import yaml
 
-from ci.ci_tools.reporting.context import generate
+from ci.ci_tools.documentation.context import generate
 
 
 def git(root, *args):
@@ -167,7 +167,7 @@ def test_current_repository_context(tmp_path):
     assert measured["source_files"] > 30
     manifest = read(root, "_manifest.yml")
     assert manifest["source_revision"]
-    assert any(item["source"] == "ci/ci_tools/reporting/context.py" and item["interfaces"]
+    assert any(item["source"] == "ci/ci_tools/documentation/context.py" and item["interfaces"]
                for item in read(root, "ci/modules/context.yml")["files"])
     print("CONTEXT_MEASUREMENT " + json.dumps(measured))
 

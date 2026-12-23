@@ -4,6 +4,8 @@
 kind: tests
 component: publication-source
 purpose: "Verify native identity and freshness before and after selective preparation."
+tests:
+  - ci/ci_tools/publication/pages/source.py
 context:
   architecture: ci/docs/architecture/publication.md
 ---
@@ -11,8 +13,8 @@ context:
 
 import pytest
 
-from ci.ci_tools.adapters import publication_source as adapter
-from ci.ci_tools.planning.publication import Publication
+from ci.ci_tools.publication.pages import source as adapter
+from ci.ci_tools.publication.pages.policy import Publication
 
 REPO = "owner/repo"
 REV = "a" * 40

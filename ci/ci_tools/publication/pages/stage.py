@@ -20,41 +20,11 @@ import shutil
 from pathlib import Path, PurePosixPath
 from tempfile import TemporaryDirectory
 
-from ..planning.publication import Publication
-from ..planning.run_record import LEGACY_TASKS, compact_build, compact_job
-from ..reporting.artifacts import fingerprint
-from ..reporting.manifest import GROUPS
-
-
-def _safe_file(root: Path, name: str) -> Path:
-    """Reject traversal, ambiguous separators, symlinks and special files."""
-    path = PurePosixPath(name)
-    if (path.is_absolute() or path.as_posix() != name or ".." in path.parts
-            or not path.parts or any(p.casefold() == ".git" for p in path.parts)
-            or "\\" in name or ":" in name):
-        raise ValueError("Invalid manifest path")
-    current = root
-    for part in path.parts:
-        current = current / part
-        if current.is_symlink():
-            raise ValueError("Symlink in retained output")
-    if not current.is_file():
-        raise ValueError(f"Missing retained file: {name}")
-    return current
-
-
-def _json(root: Path, name: str) -> dict:
-    value = json.loads(_safe_file(root, name).read_text(encoding="utf-8"))
-    if not isinstance(value, dict):
-        raise ValueError("Expected evidence object")
-    return value
-
-
-def read_evidence(root: Path) -> tuple[str, dict, dict]:
-    """Read retained job evidence or a schema-1 build record."""
-    name = "job.json" if (root / "job.json").exists() else "run.json"
-    evidence = _json(root, name)
-    return name, evidence, evidence if name == "job.json" else evidence["metadata"]
+from .policy import Publication
+from ...storage.run_record import LEGACY_TASKS, compact_build, compact_job
+from ...storage.artifacts import fingerprint
+from ...storage.manifest import GROUPS
+from ...storage.evidence import read_json, safe_file, read_evidence
 
 
 def stage_publication(source: Path, destination: Path, request: Publication,
@@ -73,7 +43,7 @@ def stage_publication(source: Path, destination: Path, request: Publication,
         raise ValueError("Expected verified source revision")
     if destination.exists() or destination.is_symlink():
         raise FileExistsError(destination)
-    manifest = _json(source, "manifest.json")
+    manifest = read_json(source, "manifest.json")
     evidence_name, evidence, metadata = read_evidence(source)
     native = evidence_name == "job.json"
     expected = {"repository": repository, "run_id": str(run), "run_attempt": str(attempt),
@@ -138,10 +108,10 @@ def stage_publication(source: Path, destination: Path, request: Publication,
             raise ValueError("Expected two verified package wheels")
 
     for name in selected:
-        if fingerprint(_safe_file(source, name)) != inventory.get(name):
+        if fingerprint(safe_file(source, name)) != inventory.get(name):
             raise ValueError(f"Retained file checksum mismatch: {name}")
 
-    counts = (_json(source, "reports/test-counts.json")
+    counts = (read_json(source, "reports/test-counts.json")
               if "reports/test-counts.json" in selected else None)
     if not native:
         build = compact_build(evidence, counts)
@@ -159,7 +129,7 @@ def stage_publication(source: Path, destination: Path, request: Publication,
             relative = name.replace("products/", "downloads/", 1) if name.startswith("products/") else name
             target = candidate / relative
             target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(_safe_file(source, name), target)
+            shutil.copyfile(safe_file(source, name), target)
             if fingerprint(target) != inventory[name]:
                 raise ValueError("Copied output checksum mismatch")
         (candidate / "manifest.json").write_text(json.dumps(public, indent=2) + "\n", encoding="utf-8")

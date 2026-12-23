@@ -4,6 +4,8 @@
 kind: tests
 component: snapshot
 purpose: "Verify snapshot updates and leases against a real local bare Git remote."
+tests:
+  - ci/ci_tools/storage/snapshot/git.py
 context:
   architecture: ci/docs/architecture/publication.md
 ---
@@ -13,7 +15,7 @@ import subprocess
 
 import pytest
 
-from ci.ci_tools.adapters.snapshot import update_snapshot
+from ci.ci_tools.storage.snapshot.git import update_snapshot
 
 
 def git(root, *args):

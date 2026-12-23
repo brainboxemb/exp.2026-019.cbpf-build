@@ -17,7 +17,7 @@ from pathlib import Path, PurePosixPath
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
-from .github import gh_json
+from ..repository.github import gh_json
 
 
 def find_artifact(repository: str, run: int, name: str) -> dict | None:

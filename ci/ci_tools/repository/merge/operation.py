@@ -1,9 +1,9 @@
-"""Explicit PR merge using the shared route policy and authenticated gh CLI.
+"""Execute an explicitly requested guarded pull request merge.
 
 ---
 kind: implementation
-component: github
-purpose: "Explicit PR merge using the shared route policy and authenticated gh CLI."
+component: merge
+purpose: "Execute an explicitly requested guarded pull request merge."
 context:
   architecture: ci/docs/architecture/execution.md
 ---
@@ -16,15 +16,9 @@ from pathlib import Path
 from time import perf_counter
 from uuid import uuid4
 
-from ..planning.policy import merge_method
-from ..reporting.recorder import RunRecorder
-
-
-def gh_json(*args: str) -> dict:
-    """Execute a GitHub read or write and return its actual response."""
-    return json.loads(subprocess.run(
-        ["gh", *args], check=True, capture_output=True, text=True
-    ).stdout)
+from .policy import merge_method
+from ..github import gh_json
+from ...reporting.recorder import RunRecorder
 
 
 def merge_pr(repository: str, number: int, recorder: RunRecorder, *, dry_run: bool,

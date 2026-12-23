@@ -16,10 +16,10 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import perf_counter
 
-from ..planning.run_record import LEGACY_TASKS
-from ..reporting.artifacts import wheel_manifest, fingerprint
-from .publication import _json, _safe_file, read_evidence
-from ..planning.run_record import compact_job
+from ...storage.run_record import LEGACY_TASKS
+from ...storage.artifacts import wheel_manifest, fingerprint
+from ...storage.evidence import read_json, safe_file, read_evidence
+from ...storage.run_record import compact_job
 
 
 def stage(source: Path, destination: Path, revision: str) -> dict:
@@ -36,12 +36,12 @@ def stage(source: Path, destination: Path, revision: str) -> dict:
     files = wheel_manifest(source)
     if native:
         compact_job(report)
-        manifest = _json(source, "manifest.json")
+        manifest = read_json(source, "manifest.json")
         if (report["passed"] is not True or report["exit_code"] != 0
                 or report.get("request_file") != "ci/main-job.yml"
                 or manifest["schema_version"] != 2 or manifest["producer"] != metadata
                 or manifest["passed"] is not True
-                or fingerprint(_safe_file(source, evidence_name)) != manifest["files"].get(evidence_name)
+                or fingerprint(safe_file(source, evidence_name)) != manifest["files"].get(evidence_name)
                 or files != {key: value for key, value in manifest["files"].items()
                              if key.startswith("products/") and key.endswith(".whl")}):
             raise ValueError("A successful full job and matching wheel inventory are required")

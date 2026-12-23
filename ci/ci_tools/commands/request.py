@@ -12,7 +12,7 @@ context:
 import re
 from dataclasses import dataclass
 
-from ..planning.job_selection import parse_selection
+from ..execution.job_selection import parse_selection
 
 
 @dataclass(frozen=True)

@@ -58,3 +58,5 @@ nav:
       - CR 059: changes/CR-059-pr-context.md
 
       - CR 060: changes/CR-060-context-refactor.md
+
+      - CR 061: changes/CR-061-functional-packages.md

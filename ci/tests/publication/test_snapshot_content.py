@@ -4,6 +4,10 @@
 kind: tests
 component: snapshot-content
 purpose: "Exercise partial updates and bounded run history with actual Git snapshots."
+tests:
+  - ci/ci_tools/storage/snapshot/build.py
+  - ci/ci_tools/storage/snapshot/context.py
+  - ci/ci_tools/publication/pages/snapshot.py
 context:
   architecture: ci/docs/architecture/publication.md
 ---
@@ -15,10 +19,11 @@ from datetime import datetime, timezone
 
 import pytest
 
-from ci.ci_tools.adapters.snapshot import update_snapshot
-from ci.ci_tools.adapters.snapshot_content import apply_build_output, apply_pages, remove_preview
-from ci.ci_tools.planning.publication import Publication
-from ci.ci_tools.reporting.artifacts import fingerprint
+from ci.ci_tools.storage.snapshot.git import update_snapshot
+from ci.ci_tools.storage.snapshot.build import apply_build_output
+from ci.ci_tools.publication.pages.snapshot import apply_pages, remove_preview
+from ci.ci_tools.publication.pages.policy import Publication
+from ci.ci_tools.storage.artifacts import fingerprint
 
 
 def git(root, *args):
@@ -121,7 +126,7 @@ def test_older_page_attempt_cannot_replace_newer_attempt(remote, tmp_path):
 def test_context_readme_publication(tmp_path):
     """The publisher accepts the generator's root README, but not arbitrary files."""
     import yaml
-    from ci.ci_tools.adapters.snapshot_content import apply_context
+    from ci.ci_tools.storage.snapshot.context import apply_context
 
     source = tmp_path / "source"
     context = source / "context"
@@ -160,8 +165,8 @@ def test_context_readme_publication(tmp_path):
 def test_functional_context_replaces_previous_layout(tmp_path, schema):
     """context-03: Publish a functional schema, replace old output, and refuse legacy paths."""
     import yaml
-    from ci.ci_tools.adapters.snapshot_content import apply_context
-    from ci.ci_tools.reporting.manifest import write_manifest
+    from ci.ci_tools.storage.snapshot.context import apply_context
+    from ci.ci_tools.storage.manifest import write_manifest
 
     manifest_name = "_manifest.yml" if schema == 3 else "manifest.yml"
     catalog_name = "_catalog.yml" if schema == 3 else "catalog.yml"

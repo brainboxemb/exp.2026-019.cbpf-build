@@ -16,7 +16,7 @@ from collections.abc import Callable
 from pathlib import Path, PurePosixPath
 from tempfile import TemporaryDirectory
 
-from ..planning.storage import is_build_branch, is_doc_branch, snapshot_message
+from ..refs import is_build_branch, is_doc_branch, snapshot_message
 
 
 def _git(root: Path, *args: str) -> str:
