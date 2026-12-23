@@ -74,8 +74,9 @@ The context generator derives an index from the exact source checkout, without i
 - Use cases: one record per numbered source group; derived system requirements and explicitly declared tests.
 - Requirements: one record per ID, with authored definition, parent/child relations and source/test references.
 - Architecture: one compact catalog of current authored architecture, design, API and operations documents; read those originals for details.
-- Modules and tests: one record per declared component, containing original source paths, public symbols and relevant contract references. Module records link directly to declared tests and distinguish filename-only candidates.
-- No source-tree replica, CR index or copied Markdown. Product-local IDs stay separate. Source revision and generated schema are in manifest.yml.
+- Modules: one record per component with original source paths, one short purpose, public signatures, requirement IDs, relevant document paths and unique test paths. Test modules declare tests paths; software records derive tested_by. Keep requirement_tests and candidate_tests separate. Implements/verifies reference contract IDs; depends_on references software files and derives used_by. Existing parent fields express derives_from. Detailed contracts, test locations and full docstrings are read from requirement/test records or source.
+- Tests: detailed test records per component.
+- No source-tree replica, CR index or copied Markdown. Product-local IDs stay separate. Generated navigation uses _catalog.yml (including numbered pages with the same prefix); source revision and schema are in _manifest.yml.
 
 Storage verifies the context manifest and file hashes before replacing the target doc branch. The versioned layout is validated; an earlier retained context can still be recovered without being treated as the new schema.
 

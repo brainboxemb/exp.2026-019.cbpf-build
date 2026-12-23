@@ -4,7 +4,7 @@ component: context
 purpose: "Functional context index instead of source-tree navigation."
 id: CR-057
 title: Functional context index
-status: in-progress
+status: done
 requirements: [sys-03, context-01, context-02, context-03]
 ---
 
@@ -26,4 +26,4 @@ requirements: [sys-03, context-01, context-02, context-03]
 
 ## Report
 
-Pending implementation and verification.
+- [51339650457](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51339650457): 348 pytest and 4 Behave passed.\n- Merged PR #70 at fea62626636e5c372c7dd83ea20042a0a16e8250. [51340046038](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51340046038) generated and published schema 2 to doc/dev. 121 files, 214109 bytes in the published snapshot. No Pages change.

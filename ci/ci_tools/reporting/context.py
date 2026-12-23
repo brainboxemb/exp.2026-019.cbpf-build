@@ -56,13 +56,13 @@ def _header(text):
     if len(markers) < 2:
         return {}
     raw = "\n".join(lines[markers[0] + 1:markers[1]])
-    if not re.search(r"^(kind|component|purpose|context|subject|catalog):", raw, re.M):
+    if not re.search(r"^(kind|component|purpose|context|subject|catalog|tests|implements|verifies|depends_on):", raw, re.M):
         return {}
     data = yaml.safe_load(raw)
     if not isinstance(data, dict):
         raise ValueError("Invalid context header")
     return {key: data[key] for key in ("kind", "component", "catalog", "purpose",
-            "subject", "context", "scope") if key in data}
+            "subject", "context", "scope", "tests", "implements", "verifies", "depends_on") if key in data}
 
 
 def _summary(text):
@@ -87,16 +87,14 @@ def _source_record(path, item):
     if _use_case_path(path):
         return f"{product}/use-cases/{PurePosixPath(path).name}"
     if _requirement_path(path):
-        return f"{product}/requirements/catalog.yml"
+        return f"{product}/requirements/_catalog.yml"
     if path.endswith(".py"):
         parts = PurePosixPath(path).parts
         tests = "tests" in parts or "features" in parts
         section = "tests" if tests else "modules"
         component = _component(path, item)
-        # Keep the component namespace distinct from section catalog pages.
-        filename = component + (".component" if re.fullmatch(r"catalog(?:-[0-9]+)?", component) else "")
-        return f"{product}/{section}/{filename}.yml"
-    return f"{product}/architecture/catalog.yml"
+        return f"{product}/{section}/{component}.yml"
+    return f"{product}/architecture/_catalog.yml"
 
 
 def _relation(record, role, target, *, anchor=""):
@@ -130,12 +128,14 @@ def _metadata_links(record):
                 _relation(record, "context:" + str(key), target[0], anchor=target[1])
     for key in ("catalog", "subject"):
         value = header.get(key)
-        if isinstance(value, str):
-            path, _, symbol = value.partition("::")
-            if "/" in path or path.endswith((".py", ".md", ".yml", ".yaml")):
-                target = _relative(record["source"], path, repository_relative=True)
-                if target:
-                    _relation(record, key, target[0], anchor=symbol or target[1])
+        values = value if key == "subject" and isinstance(value, list) else [value]
+        for entry in values:
+            if isinstance(entry, str):
+                path, _, symbol = entry.partition("::")
+                if "/" in path or path.endswith((".py", ".md", ".yml", ".yaml")):
+                    target = _relative(record["source"], path, repository_relative=True)
+                    if target:
+                        _relation(record, key, target[0], anchor=symbol or target[1])
 
 
 def _contract(record, identity, role, line, **extra):
@@ -400,6 +400,66 @@ def _entries(root):
     return result
 
 
+def _relation_values(item, role):
+    value = item["metadata"][role]
+    values = value if isinstance(value, list) else [value]
+    if (not values or any(not isinstance(v, str) or not v.strip() for v in values)
+            or len(set(values)) != len(values)):
+        raise ValueError("Invalid " + role + " relation: " + item["source"])
+    return values
+
+
+def _typed_contracts(item):
+    for relation, role, section in (("implements", "source_reference", "modules"),
+                                    ("verifies", "declared_test", "tests")):
+        if relation not in item["metadata"]:
+            continue
+        path = item["source"]
+        if not path.endswith(".py") or _source_record(path, item).split("/")[1] != section:
+            raise ValueError("Invalid relation source: " + relation + ": " + path)
+        for identity in _relation_values(item, relation):
+            if not re.fullmatch(_REQ_ID, identity) or (relation == "implements" and re.fullmatch(_UC_ID, identity)):
+                raise ValueError("Invalid " + relation + " target: " + identity)
+            _contract(item, identity, role, 1)
+
+
+def _compact_module(item):
+    """Emit only navigation essentials; detailed contracts live in their own records.
+
+    Implements context-04.
+    Implements context-05.
+    """
+    result = {"source": item["source"], "purpose": item["summary"]}
+    signatures = []
+    for symbol in item["symbols"]:
+        signature = symbol["signature"]
+        name = symbol["name"]
+        if "." in name:
+            signature = name.rsplit(".", 1)[0] + "." + signature
+        signatures.append(signature)
+    documents = sorted({
+        link["target"] + ("#" + link["anchor"] if link["anchor"] else "")
+        for link in item["links"] if link["role"] not in ("test_candidate", "depends_on", "tests")
+    } | {link["source"] + ("#" + link["anchor"] if link["anchor"] else "")
+         for link in item["backlinks"] if link["role"] == "api_reference"})
+    requirements = sorted({contract["id"] for contract in item["contracts"]
+                           if contract["role"] == "source_reference"})
+    direct = sorted({link["source"] for link in item["backlinks"]
+                     if link["role"] == "tests"})
+    declared = sorted({test["source"] for test in item["declared_tests"]} - set(direct))
+    candidates = sorted(set(item["candidate_tests"]) - set(declared) - set(direct))
+    dependencies = sorted({link["target"] + ("::" + link["anchor"] if link["anchor"] else "")
+                           for link in item["links"] if link["role"] == "depends_on"})
+    users = sorted({link["source"] for link in item["backlinks"] if link["role"] == "depends_on"})
+    for key, values in (("interfaces", signatures), ("implements", requirements),
+                        ("documents", documents), ("tested_by", direct),
+                        ("depends_on", dependencies), ("used_by", users),
+                        ("requirement_tests", declared), ("candidate_tests", candidates)):
+        if values:
+            result[key] = values
+    return result
+
+
 def _build_index(root, destination, revision, state):
     paths = _entries(root)
     modules = defaultdict(list)
@@ -434,6 +494,7 @@ def _build_index(root, destination, revision, state):
         else:
             _markdown(item, text, modules)
         _metadata_links(item)
+        _typed_contracts(item)
         if isinstance(item["metadata"].get("purpose"), str):
             item["summary"] = item["metadata"]["purpose"]
         for contract in item["contracts"]:
@@ -454,6 +515,25 @@ def _build_index(root, destination, revision, state):
                     raise ValueError("Use-case children must be system requirements")
             elif any(r["role"] == "parent" for r in references) and not identity.startswith("sys-"):
                 raise ValueError("Module requirement parent must be a system requirement")
+    # Typed software links are distinct from general navigation metadata.
+    for path, item in records.items():
+        for role in ("tests", "depends_on"):
+            if role not in item["metadata"]:
+                continue
+            section = _source_record(path, item).split("/")[1]
+            if not path.endswith(".py") or section != ("tests" if role == "tests" else "modules"):
+                raise ValueError("Invalid relation source: " + role + ": " + path)
+            values = _relation_values(item, role)
+            for value in values:
+                target, _, symbol = value.partition("::")
+                if (target not in records or not target.endswith(".py")
+                        or _product(target) != _product(path)
+                        or _source_record(target, records[target]).split("/")[1] != "modules"
+                        or target == path):
+                    raise ValueError("Invalid " + role + " target: " + value)
+                if symbol and not any(member["name"] == symbol for member in records[target]["symbols"]):
+                    raise ValueError("Invalid " + role + " symbol: " + value)
+                _relation(item, role, target, anchor=symbol)
     # Resolve links to functional records only after all definitions are known.
     case_groups = {definition["record"]: _source_record(path, item)
                    for path, item in records.items() if _use_case_path(path)
@@ -513,8 +593,9 @@ def _build_index(root, destination, revision, state):
                 "referenced_by": item["backlinks"]}
     for target, items in sorted(grouped.items()):
         product, section, filename = target.split("/")
-        name = PurePosixPath(filename).stem.removesuffix(".component")
-        _write(destination, target, {"component": name, "files": items})
+        name = PurePosixPath(filename).stem
+        files = [_compact_module(item) for item in items] if section == "modules" else items
+        _write(destination, target, {"component": name, "files": files})
         register(product, section, name, target, items[0]["summary"])
     for key, references in sorted(contracts.items()):
         if key in case_groups:
@@ -531,7 +612,7 @@ def _build_index(root, destination, revision, state):
             entries = sections[product][section]
             if not entries:
                 continue
-            catalog = f"{product}/{section}/catalog.yml"
+            catalog = f"{product}/{section}/_catalog.yml"
             items = [entries[name] for name in sorted(entries)]
             section_links[section] = {"record": catalog, "count": len(items)}
             if len(items) <= _PAGE_SIZE:
@@ -540,17 +621,17 @@ def _build_index(root, destination, revision, state):
                 pages = []
                 for start in range(0, len(items), _PAGE_SIZE):
                     chunk = items[start:start + _PAGE_SIZE]
-                    page = catalog.replace("catalog.yml", f"catalog-{start // _PAGE_SIZE + 1:04}.yml")
+                    page = catalog.replace("_catalog.yml", f"_catalog-{start // _PAGE_SIZE + 1:04}.yml")
                     _write(destination, page, {"section": section, "entries": chunk})
                     pages.append({"first": chunk[0].get("name", chunk[0].get("source")),
                                   "last": chunk[-1].get("name", chunk[-1].get("source")), "path": page})
                 _write(destination, catalog, {"section": section, "pages": pages})
-        product_catalog = f"{product}/catalog.yml"
+        product_catalog = f"{product}/_catalog.yml"
         _write(destination, product_catalog, {"product": product, "sections": section_links})
         products.append({"name": product, "record": product_catalog})
-    _write(destination, "catalog.yml", {"products": products})
-    _write(destination, "manifest.yml", {"schema_version": 2, "generator": _GENERATOR,
-           "source_revision": revision, "source_state": state, "entry": "catalog.yml",
+    _write(destination, "_catalog.yml", {"products": products})
+    _write(destination, "_manifest.yml", {"schema_version": 3, "generator": _GENERATOR,
+           "source_revision": revision, "source_state": state, "entry": "_catalog.yml",
            "source_files": len(records), "contract_ids": len(contracts)})
     return len(records)
 
@@ -574,8 +655,10 @@ def generate(root: Path) -> dict:
         raise ValueError("Context output must not be a symlink")
     build.mkdir(exist_ok=True)
     if output.exists():
-        manifest = output / "manifest.yml"
-        if not manifest.is_file() or yaml.safe_load(manifest.read_text(encoding="utf-8")).get("generator") != _GENERATOR:
+        manifest = output / "_manifest.yml"
+        if not manifest.exists():
+            manifest = output / "manifest.yml"
+        if manifest.is_symlink() or not manifest.is_file() or yaml.safe_load(manifest.read_text(encoding="utf-8")).get("generator") != _GENERATOR:
             raise ValueError("Refusing to overwrite an unrelated context directory")
     with tempfile.TemporaryDirectory(prefix="context-", dir=build) as temp:
         staging = Path(temp) / "generated"

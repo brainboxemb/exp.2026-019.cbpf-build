@@ -11,3 +11,11 @@ requirements:
   - id: context-03
     text: Generate a functional index per owning product with direct module, test, requirement, use-case and architecture entry points. Group related source and test modules by declared component, with original source paths, public signatures, declared contract links and separately labelled filename-based test candidates. Do not generate a mirrored source tree, historical change records or full Markdown copies.
     parent: sys-03
+
+  - id: context-04
+    text: Name generated navigation files _catalog.yml and generation metadata _manifest.yml. Keep module records to source paths, one purpose, compact public signatures, requirement IDs, relevant document paths and unique declared or candidate test paths. Detailed contract and test locations remain in the requirement and test records; do not copy source docstrings, metadata or duplicate links into module records.
+    parent: sys-03
+
+  - id: context-05
+    text: A test module may declare software files through tests, independently of requirement IDs. Derive tested_by in the software module record. Support typed implements and verifies relations to requirement IDs and depends_on between software files. Keep requirement-derived tests and filename candidates distinct. Reject invalid typed relation targets before replacing the index.
+    parent: sys-03
