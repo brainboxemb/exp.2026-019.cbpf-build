@@ -156,23 +156,26 @@ def test_context_readme_publication(tmp_path):
     assert (root / "README.md").read_text() == "# Navigation"
 
 
-def test_functional_context_replaces_previous_layout(tmp_path):
-    """context-03: Publish schema 2, replace old output, and refuse legacy paths in schema 2."""
+@pytest.mark.parametrize("schema", [2, 3])
+def test_functional_context_replaces_previous_layout(tmp_path, schema):
+    """context-03: Publish a functional schema, replace old output, and refuse legacy paths."""
     import yaml
     from ci.ci_tools.adapters.snapshot_content import apply_context
     from ci.ci_tools.reporting.manifest import write_manifest
 
+    manifest_name = "_manifest.yml" if schema == 3 else "manifest.yml"
+    catalog_name = "_catalog.yml" if schema == 3 else "catalog.yml"
     source = tmp_path / "source"
     context = source / "context"
     (context / "ci/modules").mkdir(parents=True)
     metadata = {"repository": "owner/repo", "revision": "abc", "source_state": "clean",
                 "run_id": "2", "run_attempt": "1", "ref": "refs/heads/dev", "event": "push"}
     (source / "run.json").write_text(json.dumps({"metadata": metadata, "passed": True}))
-    (context / "manifest.yml").write_text(yaml.safe_dump({
-        "generator": "ci-context", "schema_version": 2, "source_revision": "abc",
-        "source_state": "clean", "entry": "catalog.yml"}))
-    (context / "catalog.yml").write_text("products: []")
-    (context / "ci/catalog.yml").write_text("product: ci")
+    (context / manifest_name).write_text(yaml.safe_dump({
+        "generator": "ci-context", "schema_version": schema, "source_revision": "abc",
+        "source_state": "clean", "entry": catalog_name}))
+    (context / catalog_name).write_text("products: []")
+    (context / "ci" / catalog_name).write_text("product: ci")
     (context / "ci/modules/job.yml").write_text("component: job")
     root = tmp_path / "published"
     (root / "tree").mkdir(parents=True)
@@ -186,7 +189,7 @@ def test_functional_context_replaces_previous_layout(tmp_path):
     apply_context(root, source, **args)
     assert not (root / "tree").exists()
     assert (root / "ci/modules/job.yml").read_text() == "component: job"
-    assert yaml.safe_load((root / "manifest.yml").read_text())["schema_version"] == 2
+    assert yaml.safe_load((root / manifest_name).read_text())["schema_version"] == schema
 
     (context / "tree").mkdir()
     (context / "tree/old.yml").write_text("not allowed in schema 2")

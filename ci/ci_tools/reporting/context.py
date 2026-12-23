@@ -128,12 +128,14 @@ def _metadata_links(record):
                 _relation(record, "context:" + str(key), target[0], anchor=target[1])
     for key in ("catalog", "subject"):
         value = header.get(key)
-        if isinstance(value, str):
-            path, _, symbol = value.partition("::")
-            if "/" in path or path.endswith((".py", ".md", ".yml", ".yaml")):
-                target = _relative(record["source"], path, repository_relative=True)
-                if target:
-                    _relation(record, key, target[0], anchor=symbol or target[1])
+        values = value if key == "subject" and isinstance(value, list) else [value]
+        for entry in values:
+            if isinstance(entry, str):
+                path, _, symbol = entry.partition("::")
+                if "/" in path or path.endswith((".py", ".md", ".yml", ".yaml")):
+                    target = _relative(record["source"], path, repository_relative=True)
+                    if target:
+                        _relation(record, key, target[0], anchor=symbol or target[1])
 
 
 def _contract(record, identity, role, line, **extra):
@@ -402,6 +404,7 @@ def _compact_module(item):
     """Emit only navigation essentials; detailed contracts live in their own records.
 
     Implements context-04.
+    Implements context-05.
     """
     result = {"source": item["source"], "purpose": item["summary"]}
     signatures = []
@@ -418,11 +421,13 @@ def _compact_module(item):
          for link in item["backlinks"] if link["role"] == "api_reference"})
     requirements = sorted({contract["id"] for contract in item["contracts"]
                            if contract["role"] == "source_reference"})
-    declared = sorted({test["source"] for test in item["declared_tests"]})
-    candidates = sorted(set(item["candidate_tests"]) - set(declared))
+    direct = sorted({link["source"] for link in item["backlinks"]
+                     if link["role"] == "subject"})
+    declared = sorted({test["source"] for test in item["declared_tests"]} - set(direct))
+    candidates = sorted(set(item["candidate_tests"]) - set(declared) - set(direct))
     for key, values in (("interfaces", signatures), ("requirements", requirements),
-                        ("documents", documents), ("declared_tests", declared),
-                        ("candidate_tests", candidates)):
+                        ("documents", documents), ("tests", direct),
+                        ("requirement_tests", declared), ("candidate_tests", candidates)):
         if values:
             result[key] = values
     return result
@@ -482,6 +487,25 @@ def _build_index(root, destination, revision, state):
                     raise ValueError("Use-case children must be system requirements")
             elif any(r["role"] == "parent" for r in references) and not identity.startswith("sys-"):
                 raise ValueError("Module requirement parent must be a system requirement")
+    # Explicit test subjects are independent of requirement coverage.
+    # Validate the original paths, not guessed filename matches.
+    for path, item in records.items():
+        if not path.endswith(".py") or _source_record(path, item).split("/")[1] != "tests":
+            continue
+        if "subject" not in item["metadata"]:
+            continue
+        value = item["metadata"]["subject"]
+        values = value if isinstance(value, list) else [value]
+        links = [link for link in item["links"] if link["role"] == "subject"]
+        if (not values or any(not isinstance(v, str) or not v for v in values)
+                or len(links) != len(values)):
+            raise ValueError("Invalid test subject: " + path)
+        for link in links:
+            target = link["target"]
+            if (target not in records or not target.endswith(".py")
+                    or _product(target) != _product(path)
+                    or _source_record(target, records[target]).split("/")[1] != "modules"):
+                raise ValueError("Invalid test subject: " + target)
     # Resolve links to functional records only after all definitions are known.
     case_groups = {definition["record"]: _source_record(path, item)
                    for path, item in records.items() if _use_case_path(path)
