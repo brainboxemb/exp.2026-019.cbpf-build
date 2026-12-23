@@ -87,7 +87,7 @@ Only for what is not done. No label means built and conforming.
 - A CR is needed for a behavior change, a public API change or an architecture change. Not for a small correction without contract change.
 
 ## 8. Derived overviews and checks
-The existing context generator should show: modules with their files, requirements per module, system requirements no module requirement points to, requirements without code or test, unknown ids in code, and all labels.
+The functional context index groups source and test modules by their declared component per product. It points directly to original architecture and API documents, numbered use-case groups and individual requirements; it does not mirror source directories or index historical change requests. Read the product catalog, then the relevant component or contract record. The existing context generator should show: modules with their files, requirements per module, system requirements no module requirement points to, requirements without code or test, unknown ids in code, and all labels.
 
 The existing context generator loads use-case and requirement YAML files and rejects: invalid YAML, duplicate id, unknown field, unknown status, unknown parent.
 

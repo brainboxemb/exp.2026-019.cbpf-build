@@ -200,6 +200,11 @@ def apply_context(root: Path, source: Path, *, repository: str, branch: str,
     inventory = manifest["context_files"]
     if not {"context/manifest.yml", "context/catalog.yml"} <= set(inventory):
         raise ValueError("Incomplete context inventory")
+    context = yaml.safe_load(_safe_file(source, "context/manifest.yml").read_text(encoding="utf-8"))
+    if (not isinstance(context, dict) or context.get("generator") != "ci-context"
+            or context.get("schema_version") not in (1, 2) or context.get("source_revision") != revision
+            or context.get("source_state") != "clean" or context.get("entry") != "catalog.yml"):
+        raise ValueError("Context source identity mismatch")
     actual = {}
     for path in (source / "context").rglob("*"):
         if path.is_symlink():
@@ -207,18 +212,23 @@ def apply_context(root: Path, source: Path, *, repository: str, branch: str,
         if path.is_file():
             name = path.relative_to(source).as_posix()
             relative = path.relative_to(source / "context")
-            if not (relative.as_posix() in ("manifest.yml", "catalog.yml", "README.md")
-                    or (relative.parts[0] in ("tree", "contracts") and path.suffix == ".yml")
-                    or (relative.parts[0] == "docs" and path.suffix == ".md")):
+            if context["schema_version"] == 1:
+                allowed = (relative.as_posix() in ("manifest.yml", "catalog.yml", "README.md")
+                           or (relative.parts[0] in ("tree", "contracts") and path.suffix == ".yml")
+                           or (relative.parts[0] == "docs" and path.suffix == ".md"))
+            else:
+                parts = relative.parts
+                allowed = (relative.as_posix() in ("manifest.yml", "catalog.yml")
+                           or (parts[0] in ("ci", "consumer") and (
+                               (len(parts) == 2 and parts[1] == "catalog.yml")
+                               or (len(parts) == 3 and parts[1] in (
+                                   "modules", "tests", "architecture", "requirements", "use-cases")
+                                   and path.suffix == ".yml"))))
+            if not allowed:
                 raise ValueError("Unexpected context file")
             actual[name] = fingerprint(path)
     if actual != inventory:
         raise ValueError("Context inventory or checksum mismatch")
-    context = yaml.safe_load(_safe_file(source, "context/manifest.yml").read_text(encoding="utf-8"))
-    if (not isinstance(context, dict) or context.get("generator") != "ci-context"
-            or context.get("schema_version") != 1 or context.get("source_revision") != revision
-            or context.get("source_state") != "clean" or context.get("entry") != "catalog.yml"):
-        raise ValueError("Context source identity mismatch")
     publication = {"repository": repository, "branch": branch, "revision": revision,
                    "run_id": run, "attempt": attempt, "run_number": run_number}
     _current_order(publication)
