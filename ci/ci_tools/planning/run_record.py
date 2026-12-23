@@ -127,7 +127,8 @@ def native_record(producer: dict, repository: str, build: dict | None = None, *,
     if conclusion not in ("success", "failure", "cancelled", "skipped", "timed_out",
                           "action_required", "neutral", "stale", "startup_failure"):
         raise ValueError("Invalid native conclusion")
-    return {"schema_version": 1, "repository": repository, "run_id": producer["id"],
+    return {**{key: producer[key] for key in ("controller_sha", "build_job_id", "requested_pr") if key in producer},
+            "schema_version": 1, "repository": repository, "run_id": producer["id"],
             "attempt": producer["run_attempt"], "run_number": producer["run_number"],
             "event": producer["event"], "head_sha": producer["head_sha"],
             "head_branch": producer.get("head_branch"), "created_at": created,
@@ -136,3 +137,23 @@ def native_record(producer: dict, repository: str, build: dict | None = None, *,
             "updated_at": producer["updated_at"],
             "build_evidence": "invalid" if evidence_invalid else ("verified" if build is not None else "unavailable"),
             "build": build}
+
+
+def requested_source(producer: dict, repository: str) -> dict:
+    """Resolve source identity encoded by the trusted dispatch controller."""
+    if producer.get("head_branch") != "commands" or producer.get("path") != ".github/workflows/ci.yml":
+        return producer
+    if (producer["event"] != "workflow_dispatch"
+            or producer["repository"]["full_name"] != repository
+            or producer["head_repository"]["full_name"] != repository
+            or not re.fullmatch(r"[0-9a-f]{40}", producer["head_sha"])):
+        raise ValueError("Invalid trusted controller identity")
+    match = re.fullmatch(r"CI source ([0-9a-f]{40}) ([^\s]+) (0|[1-9][0-9]*)",
+                         producer.get("display_title", ""))
+    if match is None:
+        raise ValueError("Missing trusted source request")
+    revision, branch, pr = match.groups()
+    if (int(pr) == 0 and branch != "dev") or branch == "commands":
+        raise ValueError("Invalid trusted source target")
+    return {**producer, "controller_sha": producer["head_sha"], "head_sha": revision,
+            "head_branch": branch, "requested_pr": int(pr)}

@@ -19,11 +19,11 @@ from tempfile import TemporaryDirectory
 from .artifact_download import download_group
 from .github import gh_json
 from .publication import _json, _safe_file, read_evidence
-from ..planning.run_record import compact_build, compact_job, native_record
+from ..planning.run_record import compact_build, compact_job, native_record, requested_source
 from ..reporting.artifacts import fingerprint
 
 
-def read_run(repository: str, run: int, attempt: int) -> dict:
+def read_run(repository: str, run: int, attempt: int, *, build_job: bool = False) -> dict:
     """Read exactly one native completed CI attempt, successful or not."""
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository):
         raise ValueError("Expected OWNER/REPO")
@@ -32,8 +32,42 @@ def read_run(repository: str, run: int, attempt: int) -> dict:
     producer = gh_json("api", f"repos/{repository}/actions/runs/{run}/attempts/{attempt}")
     if producer["id"] != run or producer["run_attempt"] != attempt:
         raise ValueError("Native attempt mismatch")
+    producer = completed_build(repository, producer, build_job=build_job)
     native_record(producer, repository)
     return producer
+
+def completed_build(repository: str, producer: dict, *, build_job: bool = False, api=None) -> dict:
+    """Resolve the actual build result for a trusted controller; preserve old run evidence.
+
+    Implements hosted-publication-05.
+    """
+    api = api or gh_json
+    producer = requested_source(producer, repository)
+    marked_main = (producer.get("head_branch") == "main"
+                   and producer.get("path") == ".github/workflows/ci.yml"
+                   and producer.get("display_title") == f"CI source {producer['head_sha']} main 0")
+    if not (build_job or "controller_sha" in producer or marked_main):
+        return producer
+    if (producer["path"] != ".github/workflows/ci.yml"
+            or producer["event"] not in ("push", "workflow_dispatch")
+            or producer["repository"]["full_name"] != repository
+            or producer["head_repository"]["full_name"] != repository
+            or not re.fullmatch(r"[0-9a-f]{40}", producer.get("controller_sha", producer["head_sha"]))
+            or ("controller_sha" not in producer and producer.get("head_branch") != "main")):
+        raise ValueError("Invalid build controller identity")
+    run, attempt = producer["id"], producer["run_attempt"]
+    response = api("api", f"repos/{repository}/actions/runs/{run}/attempts/{attempt}/jobs?per_page=100")
+    jobs = response["jobs"]
+    selected = [j for j in jobs if j["name"] in ("Build and test", "Build verification")]
+    if response["total_count"] != len(jobs) or len(selected) != 1:
+        raise ValueError("Expected one native build job")
+    job = selected[0]
+    if (job["status"] != "completed" or job["run_id"] != run
+            or job["run_attempt"] != attempt or type(job["id"]) is not int):
+        raise ValueError("Build job is not complete")
+    return {**producer, "controller_sha": producer.get("controller_sha", producer["head_sha"]),
+            "build_job_id": job["id"], "status": "completed", "conclusion": job["conclusion"],
+            "updated_at": job["completed_at"]}
 
 
 def build_record(source: Path, producer: dict, repository: str) -> dict | None:
@@ -62,6 +96,9 @@ def build_record(source: Path, producer: dict, repository: str) -> dict | None:
     for name in selected:
         if fingerprint(_safe_file(source, name)) != files.get(name):
             raise ValueError("Run history checksum mismatch")
+    if "requested_pr" in producer and (not native or metadata.get("pr") != (producer["requested_pr"] or None)
+                                      or metadata.get("ref") != f"refs/heads/{producer['head_branch']}"):
+        raise ValueError("Trusted source request mismatch")
     if native:
         record = {"revision": metadata["revision"], **compact_job(evidence)}
         pr = evidence.get("pr")

@@ -33,9 +33,9 @@ def dispatch_job(repository: str, branch: str, revision: str, pr: int | None, *,
         raise ValueError("MAIN custom jobs are not supported")
     mode = "main" if branch == "main" else "custom" if custom else "job"
     subprocess.run(["gh", "workflow", "run", "ci.yml", "--repo", repository,
-                    "--ref", branch, "-f", f"target={mode}",
+                    "--ref", "main" if branch == "main" else "commands", "-f", f"target={mode}",
                     "-f", f"expected_revision={revision}",
-                    *([] if branch == "main" else ["-f", f"pr={pr or ''}"])],
+                    *([] if branch == "main" else ["-f", f"source_branch={branch}", "-f", f"pr={pr or ''}"])],
                    check=True, capture_output=True, text=True)
     return {"branch": branch, "revision": revision, "pr": pr, "mode": "custom" if custom else "standard", "state": "requested"}
 
@@ -48,7 +48,13 @@ def execute_request(repository: str, request: Request, recorder: RunRecorder) ->
     action, args = request.action, request.args
     if action == "build":
         subprocess.run(["gh", "auth", "setup-git"], check=True, capture_output=True)
-        return process_run(repository, int(args[1]), int(args[2]), recorder.output / "storage", store_only=True)
+        return process_run(repository, int(args[1]), int(args[2]), recorder.output / "storage", operation="store")
+    if action == "publish":
+        run, attempt = args
+        subprocess.run(["gh", "workflow", "run", "publication.yml", "--repo", repository,
+                        "--ref", "main", "-f", "operation=publish", "-f", f"run={run}",
+                        "-f", f"attempt={attempt}"], check=True, capture_output=True, text=True)
+        return {"run_id": int(run), "attempt": int(attempt), "state": "requested"}
     if action == "timing":
         return collect(repository, int(args[0]), int(args[1]))
     if action == "cleanup":

@@ -23,11 +23,13 @@ Run Python source directly from the checkout. Select individual tests with pytes
 | ci/jobs/{pr,dev,main}.yml | Standard job requests. |
 | job.pr.yml, job.dev.yml | Optional explicit custom requests for PR and DEV. |
 | .woodpecker/*.yml | Define commands, dependencies and tool installation. |
-| .github/workflows/ci.yml | Authorize and route jobs, verify the revision, check out source and invoke the job. |
+| .github/workflows/ci.yml | Trusted build controller: validate source identity and invoke the read-only build job. |
+| .github/workflows/storage.yml | Reusable trusted storage and context job; called after build, also on failure. |
+| .github/workflows/publication.yml | Explicit Pages preparation and deployment. |
 | .github/actions/setup-woodpecker/action.yml | Install the pinned, checksum-verified CLI on the Linux x64 runner. |
 | .github/actions/retain-results/action.yml | Retain actual job output as independent native artifacts. |
 
-- A PR job or DEV job starts only on an explicit request.
+- A PR job or DEV job starts only on an explicit request. Dispatch the reviewed commands workflow; its build job checks out the selected source SHA, not the controller SHA.
 - Check out the exact requested revision once, at depth one.
 - Use the Woodpecker local backend without cloning again.
 - Workflows define the commands, dependencies and product-specific output checks. Python does not select extra work. The GitHub CI workflow does not inspect product formats or stage release output.
@@ -58,7 +60,7 @@ flowchart TD
 - Do not infer individual step results from an aggregate exit code.
 - Record failed runs as well as successful runs.
 - A dispatch request is not a passed job.
-- Artifact retention is separate from publication. Completed jobs are exposed at the matching build/main, build/dev or build/pr-N ref; publication of successful products remains separate.
+- The storage job uses needs and always() after the read-only build job. It retains output at the matching build/main, build/dev or build/pr-N ref and updates verified context independently. Pages requires a separate request.
 
 ## Branch cleanup
 

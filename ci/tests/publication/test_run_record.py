@@ -107,3 +107,34 @@ def test_run_record_native_identity_and_verified_job():
         native_record(producer(), REPO, {}, evidence_invalid=True)
 
 
+
+
+@pytest.mark.parametrize("conclusion", ["success", "failure", "cancelled"])
+def test_trusted_controller_records_completed_build_not_workflow(monkeypatch, conclusion):
+    """hosted-publication-05: Read native build conclusion while storage is still running."""
+    controller = producer(event="workflow_dispatch", head_branch="commands", head_sha="b" * 40,
+                          status="in_progress", conclusion=None,
+                          display_title="CI source " + "a" * 40 + " feature/topic 7")
+    job = {"name": "Build and test", "id": 99, "run_id": 42, "run_attempt": 1,
+           "status": "completed", "conclusion": conclusion, "completed_at": controller["updated_at"]}
+    monkeypatch.setattr(run_history, "gh_json", lambda *args: {"jobs": [job], "total_count": 1}
+                        if "/jobs?" in args[-1] else controller)
+    native = run_history.read_run(REPO, 42, 1, build_job=True)
+    record = native_record(native, REPO)
+    assert record["head_sha"] == "a" * 40
+    assert record["head_branch"] == "feature/topic"
+    assert record["requested_pr"] == 7
+    assert record["controller_sha"] == "b" * 40
+    assert record["build_job_id"] == 99
+    assert record["conclusion"] == conclusion
+
+
+@pytest.mark.parametrize("jobs", [[], [{"name": "Build and test", "status": "in_progress",
+                                      "run_id": 42, "run_attempt": 1, "id": 99}]])
+def test_incomplete_build_cannot_publish(monkeypatch, jobs):
+    """hosted-publication-05: A missing or unfinished build job is not completed evidence."""
+    controller = producer(head_branch="main", status="in_progress", conclusion=None)
+    monkeypatch.setattr(run_history, "gh_json", lambda *args: {"jobs": jobs, "total_count": len(jobs)}
+                        if "/jobs?" in args[-1] else controller)
+    with pytest.raises(ValueError):
+        run_history.read_run(REPO, 42, 1, build_job=True)

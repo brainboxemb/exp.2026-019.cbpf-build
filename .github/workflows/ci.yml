@@ -7,8 +7,9 @@
 # Triggers: explicit DEV/PR jobs; full MAIN verification on MAIN push/promotion.
 # Inputs: standard/custom selection, expected_revision and optional PR number.
 # Outputs: job evidence, diagnostics and requested products/docs/context.
-# Trust: read-only repository access; no privileged command execution.
+# Trust: read-only build; privileged storage only on trusted controller refs.
 name: CI
+run-name: ${{ github.event_name == 'workflow_dispatch' && format('CI source {0} {1} {2}', inputs.expected_revision, inputs.source_branch || github.ref_name, inputs.pr || '0') || (github.event_name == 'push' && format('CI source {0} main 0', github.sha)) || '' }}
 on:
   push:
     branches: [main]
@@ -25,6 +26,10 @@ on:
         description: Exact source SHA
         type: string
         required: true
+      source_branch:
+        description: Source branch for a trusted explicit request
+        type: string
+        default: ''
       pr:
         description: PR number for an explicit PR job
         type: string
@@ -43,11 +48,16 @@ jobs:
        (github.actor_id == format('{0}', github.event.repository.owner.id) ||
         github.actor == 'github-actions[bot]'))
     name: Build and test
+    permissions:
+      contents: read
+      pull-requests: read
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
       RUN_OUTPUT: build/runs/${{ github.run_id }}-${{ github.run_attempt }}
       EXPECTED_REVISION: ${{ github.event_name == 'workflow_dispatch' && inputs.expected_revision || github.sha }}
+      SOURCE_BRANCH: ${{ inputs.source_branch || github.ref_name }}
+      CI_SOURCE_REF: ${{ inputs.source_branch != '' && format('refs/heads/{0}', inputs.source_branch) || github.ref }}
       PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
       JOB_REQUEST: ${{ (github.event_name != 'workflow_dispatch' || inputs.target == 'main') && 'ci/jobs/main.yml' || (inputs.pr != '' && (inputs.target == 'custom' && 'job.pr.yml' || 'ci/jobs/pr.yml') || (inputs.target == 'custom' && 'job.dev.yml' || 'ci/jobs/dev.yml')) }}
       PR_NUMBER: ${{ inputs.pr }}
@@ -56,12 +66,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REQUESTED_TARGET: ${{ inputs.target }}
-          REQUESTED_BRANCH: ${{ github.ref_name }}
+          REQUESTED_BRANCH: ${{ env.SOURCE_BRANCH }}
           SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
         run: |
           set -euo pipefail
           [[ "$EXPECTED_REVISION" =~ ^[0-9a-f]{40}$ ]]
           if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            if [[ "$GITHUB_REF_NAME" == commands ]]; then test -n "$REQUESTED_BRANCH"; test "$REQUESTED_BRANCH" != commands; else test "$REQUESTED_BRANCH" = "$GITHUB_REF_NAME"; fi
             case "$REQUESTED_TARGET" in job|custom|main) ;; *) exit 1 ;; esac
             if [[ "$REQUESTED_TARGET" == main ]]; then test -z "$PR_NUMBER"; fi
           fi
@@ -109,3 +120,12 @@ jobs:
         if: always() && steps.checkout.outcome == 'success'
         with:
           source: ${{ env.RUN_OUTPUT }}
+
+  storage:
+    needs: job
+    if: always() && needs.job.result != 'skipped' && ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/commands') || (github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')))
+    permissions:
+      contents: write
+      actions: read
+      pull-requests: read
+    uses: ./.github/workflows/storage.yml

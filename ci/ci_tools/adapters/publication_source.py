@@ -16,6 +16,7 @@ from time import perf_counter
 
 from .artifact_download import download_group
 from .github import gh_json
+from .run_history import completed_build
 from .publication import stage_publication
 from ..planning.publication import Publication
 
@@ -28,6 +29,9 @@ def verify_source(repository: str, run: int, attempt: int,
         raise ValueError("Expected OWNER/REPO")
     base = f"repos/{repository}"
     producer = gh_json("api", f"{base}/actions/runs/{run}/attempts/{attempt}")
+    if producer["id"] != run or producer["run_attempt"] != attempt:
+        raise ValueError("Expected exact successful CI producer")
+    producer = completed_build(repository, producer, api=gh_json)
     if not (producer["id"] == run and producer["run_attempt"] == attempt
             and producer["status"] == "completed" and producer["conclusion"] == "success"
             and producer["path"] == ".github/workflows/ci.yml"
@@ -47,7 +51,7 @@ def verify_source(repository: str, run: int, attempt: int,
         revision = pr["merge_commit_sha"]
     else:
         if (producer["event"] not in ("push", "workflow_dispatch")
-                or producer["head_branch"] != request.environment):
+                or producer["head_branch"] != request.environment or producer.get("requested_pr")):
             raise ValueError("Expected integrated permanent branch")
         ref = gh_json("api", f"{base}/git/ref/heads/{request.environment}")
         revision = ref["object"]["sha"]

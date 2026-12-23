@@ -37,7 +37,7 @@ See [API](api.yml) for interfaces and [Operations](operations.md) for commands.
 
 - Execute only the work selected in the job file.
 - Source tests do not require wheels.
-- CI jobs have read-only repository access.
+- Build jobs have read-only repository access; only reviewed storage, command and Pages jobs may write.
 - Commands and publication listeners on MAIN use the fixed, explicitly activated trusted commands ref; never execute producer source with a write token.
 - Bind jobs and merges to exact source revisions.
 - Verify source identity and file hashes before publishing.

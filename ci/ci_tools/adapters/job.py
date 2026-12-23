@@ -76,7 +76,7 @@ def execute_job(root: Path, output: Path, *, expected_revision: str | None = Non
     evidence = {"schema_version": 1, "engine": "woodpecker",
                 "repository": os.getenv("GITHUB_REPOSITORY", "local"),
                 "event": os.getenv("GITHUB_EVENT_NAME", "local"),
-                "ref": os.getenv("GITHUB_REF", "local"),
+                "ref": os.getenv("CI_SOURCE_REF", os.getenv("GITHUB_REF", "local")),
                 "run_id": os.getenv("GITHUB_RUN_ID", "local"),
                 "run_attempt": os.getenv("GITHUB_RUN_ATTEMPT", "local"),
                 "pr": pr, "request_file": request_file, "revision": None, "workflows": [], "parameters": {},

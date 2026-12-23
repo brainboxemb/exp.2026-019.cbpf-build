@@ -24,6 +24,7 @@ from ..reporting.artifacts import wheel_manifest
 
 from .artifact_download import find_artifact, download_group
 from .github import gh_json
+from .run_history import completed_build
 from .stage import stage
 from .publication import read_evidence
 
@@ -31,6 +32,9 @@ from .publication import read_evidence
 def verify_run(repository: str, run_id: int, attempt: int, revision: str) -> dict:
     """Require the native CI workflow's successful MAIN build for this revision."""
     run = gh_json("api", f"repos/{repository}/actions/runs/{run_id}/attempts/{attempt}")
+    if run["id"] != run_id or run["run_attempt"] != attempt:
+        raise ValueError("Release requires the exact successful permanent MAIN CI run")
+    run = completed_build(repository, run, api=gh_json)
     if not (run["id"] == run_id and run["run_attempt"] == attempt
             and run["head_sha"] == revision and run["head_branch"] == "main"
             and run["event"] in ("push", "workflow_dispatch") and run["status"] == "completed"

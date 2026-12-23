@@ -59,15 +59,19 @@ def _pages_enabled(repository: str) -> bool:
 
 
 def process_run(repository: str, run: int, attempt: int, output: Path, *,
-                explicit: bool = False, store_only: bool = False) -> dict:
-    """Store the latest output for one target and publish eligible successful results.
+                operation: str = "basic", within_run: bool = False) -> dict:
+    """Store build/context output or publish Pages independently.
 
     Implements hosted-publication-01.
 
-    A single report download supplies history and publication. Storage writes
-    use the same parentless snapshot adapter. A final source check runs before
-    each permanent or Pages push. Record partial successes for recovery.
+    Implements hosted-publication-05.
+
+    Storage uses the actual completed build job in the trusted enclosing run.
+    Exact recovery stores only build output. Pages never rewrites build or doc refs.
+    Recheck source identity before each leased update.
     """
+    if operation not in ("basic", "store", "publish") or (within_run and operation != "basic"):
+        raise ValueError("Invalid publication operation")
     output.mkdir(parents=True, exist_ok=False)
     report = {"repository": repository, "run_id": run, "attempt": attempt,
               "artifacts": [], "snapshots": {}, "pages_state": "not requested",
@@ -81,7 +85,8 @@ def process_run(repository: str, run: int, attempt: int, output: Path, *,
         report["snapshots"][branch] = {"sha": sha, "duration_s": perf_counter() - begin}
 
     try:
-        producer = read_run(repository, run, attempt)
+        producer = (read_run(repository, run, attempt, build_job=True) if within_run
+                    else read_run(repository, run, attempt))
         with TemporaryDirectory() as directory:
             source = Path(directory) / "source"
             source.mkdir()
@@ -96,53 +101,29 @@ def process_run(repository: str, run: int, attempt: int, output: Path, *,
                 if target_branch(repository, producer, record) != target:
                     raise ValueError("Build target changed before update")
 
-            update(target, lambda root: apply_build_output(root, source, record), verify=verify_target)
+            if operation != "publish":
+                update(target, lambda root: apply_build_output(root, source, record), verify=verify_target)
             if evidence_error is not None or record["output_errors"] or record["missing_files"]:
                 raise ValueError(evidence_error or "; ".join(record["output_errors"]) or
                                  "Missing retained files: " + ", ".join(record["missing_files"]))
-            if store_only:
+            if operation == "store":
                 report["status"] = "success"
                 return report
             build = record["build"]
             metadata = read_evidence(source)[2] if build is not None else {}
-            request = select_publication(producer, metadata, explicit=explicit)
-            context_ready = (
-                build is not None and producer["conclusion"] == "success"
-                and producer["event"] in ("push", "workflow_dispatch")
-                and producer["head_branch"] in ("main", "dev")
-                and bool(json.loads((source / "manifest.json").read_text(encoding="utf-8"))
-                         .get("context_files"))
-            )
-            if context_ready:
-                branch = producer["head_branch"]
-                context_request = Publication(branch, "full")
-                current = gh_json("api", f"repos/{repository}/git/ref/heads/{branch}")["object"]["sha"]
-                if current != producer["head_sha"] and not explicit:
-                    report["pages_state"] = "superseded"
-                    report["status"] = "success"
-                    return report
-                context_identity = verify_source(repository, run, attempt, context_request)
-                context_revision, context_number = context_identity
-
-                def verify_context():
-                    if verify_source(repository, run, attempt, context_request) != context_identity:
-                        raise ValueError("Source changed before documentation update")
-
-                update(f"doc/{branch}", lambda root: apply_context(
-                    root, source, repository=repository, branch=branch, revision=context_revision,
-                    run=run, attempt=attempt, run_number=context_number), verify=verify_context)
-            if request is None:
-                if explicit and not context_ready:
-                    raise ValueError("Run has no eligible recorded publication target")
+            if operation == "basic":
+                if (build is not None and producer["conclusion"] == "success"
+                        and producer["event"] in ("push", "workflow_dispatch")
+                        and target in ("build/main", "build/dev")
+                        and json.loads((source / "manifest.json").read_text(encoding="utf-8")).get("context_files")):
+                    branch = producer["head_branch"]
+                    update(f"doc/{branch}", lambda root: apply_context(
+                        root, source, repository=repository, branch=branch, revision=producer["head_sha"],
+                        run=run, attempt=attempt, run_number=producer["run_number"]), verify=verify_target)
             else:
-                # A superseded integrated run remains visible in history.
-                # Do not download heavy output or overwrite current products.
-                if request.environment != "test" and not explicit:
-                    current = gh_json("api", f"repos/{repository}/git/ref/heads/{request.environment}")["object"]["sha"]
-                    if current != producer["head_sha"]:
-                        report["pages_state"] = "superseded"
-                        report["status"] = "success"
-                        return report
+                request = select_publication(producer, metadata, explicit=True)
+                if request is None:
+                    raise ValueError("Run has no eligible recorded Pages publication target")
                 identity = verify_source(repository, run, attempt, request)
                 revision, number = identity
                 staged = Path(directory) / "publication"
@@ -196,31 +177,33 @@ def hosted_cli(argv: list[str]) -> int:
     """
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n---\n", 1)[0])
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--basic", action="store_true", help="Store the completed build job in this trusted CI run.")
     args = parser.parse_args(argv)
     event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
     repository = event["repository"]["full_name"]
     kind = os.environ["GITHUB_EVENT_NAME"]
-    if os.environ["GITHUB_REF"] != "refs/heads/main":
-        raise ValueError("Publisher must execute the trusted MAIN listener")
-    if kind == "workflow_run":
-        producer = event["workflow_run"]
-        if event["action"] != "completed" or producer["head_repository"]["full_name"] != repository:
-            raise ValueError("Expected completed same-repository CI event")
-        report = process_run(repository, producer["id"], producer["run_attempt"], args.output)
-    elif kind == "workflow_dispatch":
-        if event["sender"]["id"] != event["repository"]["owner"]["id"]:
-            raise ValueError("Only owner may request publication")
+    ref = os.environ["GITHUB_REF"]
+    if args.basic:
+        if not ((ref == "refs/heads/commands" and kind == "workflow_dispatch")
+                or (ref == "refs/heads/main" and kind in ("push", "workflow_dispatch"))):
+            raise ValueError("Basic storage requires the trusted CI controller")
+        report = process_run(repository, int(os.environ["GITHUB_RUN_ID"]),
+                             int(os.environ["GITHUB_RUN_ATTEMPT"]), args.output,
+                             operation="basic", within_run=True)
+    else:
+        if ref != "refs/heads/main" or kind != "workflow_dispatch":
+            raise ValueError("Pages requires an explicit MAIN request")
+        sender = event["sender"]
+        if sender["id"] != event["repository"]["owner"]["id"] and sender.get("login") != "github-actions[bot]":
+            raise ValueError("Only owner or trusted command dispatch may request Pages")
         inputs = event["inputs"]
         if inputs["operation"] == "redeploy":
             report = redeploy(repository, args.output)
-        elif inputs["operation"] in ("publish", "store"):
+        elif inputs["operation"] == "publish":
             report = process_run(repository, int(inputs["run"]), int(inputs["attempt"]),
-                                 args.output, explicit=inputs["operation"] == "publish",
-                                 store_only=inputs["operation"] == "store")
+                                 args.output, operation="publish")
         else:
             raise ValueError("Unknown publication operation")
-    else:
-        raise ValueError("Unsupported publisher event")
     print(json.dumps(report, indent=2))
     if os.getenv("GITHUB_OUTPUT"):
         with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as file:
