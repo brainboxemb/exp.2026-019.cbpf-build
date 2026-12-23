@@ -198,12 +198,15 @@ def apply_context(root: Path, source: Path, *, repository: str, branch: str,
             or fingerprint(_safe_file(source, name)) != manifest["files"][name]):
         raise ValueError("Context producer mismatch")
     inventory = manifest["context_files"]
-    if not {"context/manifest.yml", "context/catalog.yml"} <= set(inventory):
+    manifest_name = "_manifest.yml" if "context/_manifest.yml" in inventory else "manifest.yml"
+    catalog_name = "_catalog.yml" if manifest_name.startswith("_") else "catalog.yml"
+    if not {f"context/{manifest_name}", f"context/{catalog_name}"} <= set(inventory):
         raise ValueError("Incomplete context inventory")
-    context = yaml.safe_load(_safe_file(source, "context/manifest.yml").read_text(encoding="utf-8"))
+    context = yaml.safe_load(_safe_file(source, f"context/{manifest_name}").read_text(encoding="utf-8"))
     if (not isinstance(context, dict) or context.get("generator") != "ci-context"
-            or context.get("schema_version") not in (1, 2) or context.get("source_revision") != revision
-            or context.get("source_state") != "clean" or context.get("entry") != "catalog.yml"):
+            or context.get("schema_version") not in (1, 2, 3) or context.get("source_revision") != revision
+            or context.get("source_state") != "clean" or context.get("entry") != catalog_name
+            or (context["schema_version"] == 3) != manifest_name.startswith("_")):
         raise ValueError("Context source identity mismatch")
     actual = {}
     for path in (source / "context").rglob("*"):
@@ -218,9 +221,9 @@ def apply_context(root: Path, source: Path, *, repository: str, branch: str,
                            or (relative.parts[0] == "docs" and path.suffix == ".md"))
             else:
                 parts = relative.parts
-                allowed = (relative.as_posix() in ("manifest.yml", "catalog.yml")
+                allowed = (relative.as_posix() in (manifest_name, catalog_name)
                            or (parts[0] in ("ci", "consumer") and (
-                               (len(parts) == 2 and parts[1] == "catalog.yml")
+                               (len(parts) == 2 and parts[1] == catalog_name)
                                or (len(parts) == 3 and parts[1] in (
                                    "modules", "tests", "architecture", "requirements", "use-cases")
                                    and path.suffix == ".yml"))))
@@ -232,7 +235,9 @@ def apply_context(root: Path, source: Path, *, repository: str, branch: str,
     publication = {"repository": repository, "branch": branch, "revision": revision,
                    "run_id": run, "attempt": attempt, "run_number": run_number}
     _current_order(publication)
-    previous = root / "manifest.yml"
+    previous = root / "_manifest.yml"
+    if not previous.exists():
+        previous = root / "manifest.yml"
     entries = [path for path in root.iterdir() if path.name != ".git"]
     if entries:
         if previous.is_symlink() or not previous.is_file():
@@ -255,4 +260,4 @@ def apply_context(root: Path, source: Path, *, repository: str, branch: str,
         if fingerprint(target) != inventory[name]:
             raise ValueError("Copied context checksum mismatch")
     context["publication"] = publication
-    previous.write_text(yaml.safe_dump(context, sort_keys=False, allow_unicode=True), encoding="utf-8")
+    (root / manifest_name).write_text(yaml.safe_dump(context, sort_keys=False, allow_unicode=True), encoding="utf-8")

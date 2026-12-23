@@ -87,16 +87,14 @@ def _source_record(path, item):
     if _use_case_path(path):
         return f"{product}/use-cases/{PurePosixPath(path).name}"
     if _requirement_path(path):
-        return f"{product}/requirements/catalog.yml"
+        return f"{product}/requirements/_catalog.yml"
     if path.endswith(".py"):
         parts = PurePosixPath(path).parts
         tests = "tests" in parts or "features" in parts
         section = "tests" if tests else "modules"
         component = _component(path, item)
-        # Keep the component namespace distinct from section catalog pages.
-        filename = component + (".component" if re.fullmatch(r"catalog(?:-[0-9]+)?", component) else "")
-        return f"{product}/{section}/{filename}.yml"
-    return f"{product}/architecture/catalog.yml"
+        return f"{product}/{section}/{component}.yml"
+    return f"{product}/architecture/_catalog.yml"
 
 
 def _relation(record, role, target, *, anchor=""):
@@ -400,6 +398,36 @@ def _entries(root):
     return result
 
 
+def _compact_module(item):
+    """Emit only navigation essentials; detailed contracts live in their own records.
+
+    Implements context-04.
+    """
+    result = {"source": item["source"], "purpose": item["summary"]}
+    signatures = []
+    for symbol in item["symbols"]:
+        signature = symbol["signature"]
+        name = symbol["name"]
+        if "." in name:
+            signature = name.rsplit(".", 1)[0] + "." + signature
+        signatures.append(signature)
+    documents = sorted({
+        link["target"] + ("#" + link["anchor"] if link["anchor"] else "")
+        for link in item["links"] if link["role"] != "test_candidate"
+    } | {link["source"] + ("#" + link["anchor"] if link["anchor"] else "")
+         for link in item["backlinks"] if link["role"] == "api_reference"})
+    requirements = sorted({contract["id"] for contract in item["contracts"]
+                           if contract["role"] == "source_reference"})
+    declared = sorted({test["source"] for test in item["declared_tests"]})
+    candidates = sorted(set(item["candidate_tests"]) - set(declared))
+    for key, values in (("interfaces", signatures), ("requirements", requirements),
+                        ("documents", documents), ("declared_tests", declared),
+                        ("candidate_tests", candidates)):
+        if values:
+            result[key] = values
+    return result
+
+
 def _build_index(root, destination, revision, state):
     paths = _entries(root)
     modules = defaultdict(list)
@@ -513,8 +541,9 @@ def _build_index(root, destination, revision, state):
                 "referenced_by": item["backlinks"]}
     for target, items in sorted(grouped.items()):
         product, section, filename = target.split("/")
-        name = PurePosixPath(filename).stem.removesuffix(".component")
-        _write(destination, target, {"component": name, "files": items})
+        name = PurePosixPath(filename).stem
+        files = [_compact_module(item) for item in items] if section == "modules" else items
+        _write(destination, target, {"component": name, "files": files})
         register(product, section, name, target, items[0]["summary"])
     for key, references in sorted(contracts.items()):
         if key in case_groups:
@@ -531,7 +560,7 @@ def _build_index(root, destination, revision, state):
             entries = sections[product][section]
             if not entries:
                 continue
-            catalog = f"{product}/{section}/catalog.yml"
+            catalog = f"{product}/{section}/_catalog.yml"
             items = [entries[name] for name in sorted(entries)]
             section_links[section] = {"record": catalog, "count": len(items)}
             if len(items) <= _PAGE_SIZE:
@@ -540,17 +569,17 @@ def _build_index(root, destination, revision, state):
                 pages = []
                 for start in range(0, len(items), _PAGE_SIZE):
                     chunk = items[start:start + _PAGE_SIZE]
-                    page = catalog.replace("catalog.yml", f"catalog-{start // _PAGE_SIZE + 1:04}.yml")
+                    page = catalog.replace("_catalog.yml", f"_catalog-{start // _PAGE_SIZE + 1:04}.yml")
                     _write(destination, page, {"section": section, "entries": chunk})
                     pages.append({"first": chunk[0].get("name", chunk[0].get("source")),
                                   "last": chunk[-1].get("name", chunk[-1].get("source")), "path": page})
                 _write(destination, catalog, {"section": section, "pages": pages})
-        product_catalog = f"{product}/catalog.yml"
+        product_catalog = f"{product}/_catalog.yml"
         _write(destination, product_catalog, {"product": product, "sections": section_links})
         products.append({"name": product, "record": product_catalog})
-    _write(destination, "catalog.yml", {"products": products})
-    _write(destination, "manifest.yml", {"schema_version": 2, "generator": _GENERATOR,
-           "source_revision": revision, "source_state": state, "entry": "catalog.yml",
+    _write(destination, "_catalog.yml", {"products": products})
+    _write(destination, "_manifest.yml", {"schema_version": 3, "generator": _GENERATOR,
+           "source_revision": revision, "source_state": state, "entry": "_catalog.yml",
            "source_files": len(records), "contract_ids": len(contracts)})
     return len(records)
 
@@ -574,8 +603,10 @@ def generate(root: Path) -> dict:
         raise ValueError("Context output must not be a symlink")
     build.mkdir(exist_ok=True)
     if output.exists():
-        manifest = output / "manifest.yml"
-        if not manifest.is_file() or yaml.safe_load(manifest.read_text(encoding="utf-8")).get("generator") != _GENERATOR:
+        manifest = output / "_manifest.yml"
+        if not manifest.exists():
+            manifest = output / "manifest.yml"
+        if manifest.is_symlink() or not manifest.is_file() or yaml.safe_load(manifest.read_text(encoding="utf-8")).get("generator") != _GENERATOR:
             raise ValueError("Refusing to overwrite an unrelated context directory")
     with tempfile.TemporaryDirectory(prefix="context-", dir=build) as temp:
         staging = Path(temp) / "generated"
