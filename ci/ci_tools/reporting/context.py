@@ -86,6 +86,8 @@ def _source_record(path, item):
     product = _product(path)
     if _use_case_path(path):
         return f"{product}/use-cases/{PurePosixPath(path).name}"
+    if _requirement_path(path):
+        return f"{product}/requirements/catalog.yml"
     if path.endswith(".py"):
         parts = PurePosixPath(path).parts
         tests = "tests" in parts or "features" in parts
@@ -503,7 +505,7 @@ def _build_index(root, destination, revision, state):
         elif not _requirement_path(path):
             # Current authored documents are links, not individual mirror records.
             sections[product]["architecture"][path] = {
-                "source": path, "summary": item["summary"],
+                "source": path, "summary": item["metadata"].get("purpose") or item.get("description") or item["summary"],
                 "kind": item["metadata"].get("kind", "document"),
                 "referenced_by": item["backlinks"]}
     for target, items in sorted(grouped.items()):
