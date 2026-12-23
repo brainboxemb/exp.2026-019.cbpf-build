@@ -20,7 +20,8 @@ from time import perf_counter
 from .request import Request, authorize, parse
 from ..execution.job_selection import parse_selection
 from ..repository.cleanup.operation import inspect, delete_branch
-from ..repository.github import gh_json, merge_pr
+from ..repository.github import gh_json
+from ..repository.merge.operation import merge_pr
 from ..publication.release.operation import release
 from ..publication.hosted_publication import process_run
 from ..reporting.hosted import collect

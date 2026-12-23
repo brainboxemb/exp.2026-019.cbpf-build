@@ -22,15 +22,15 @@ from zipfile import BadZipFile
 
 from ..storage.build_output import collect_output, target_branch
 from ..repository.github import gh_json
-from .publication import stage_publication
+from .pages.stage import stage_publication
 from ..storage.evidence import read_evidence
-from .publication_source import verify_source
+from .pages.source import verify_source
 from ..storage.run_history import read_attempt_evidence, read_run
 from ..storage.snapshot.git import export_pages, update_snapshot
 from ..storage.snapshot.build import apply_build_output
 from ..storage.snapshot.context import apply_context
-from .pages import apply_pages
-from .policy import Publication
+from .pages.snapshot import apply_pages
+from .pages.policy import Publication
 
 
 def select_publication(producer: dict, metadata: dict, *, explicit: bool) -> Publication | None:

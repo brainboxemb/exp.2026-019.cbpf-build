@@ -49,10 +49,10 @@ def main() -> int:
         from .reporting.hosted import timing_cli
         return timing_cli(sys.argv[2:])
     if command == ["merge"]:
-        from .repository.github import merge_cli
+        from .repository.merge.operation import merge_cli
         return merge_cli(sys.argv[2:])
     if command == ["check-route"]:
-        from .repository.merge_policy import merge_method
+        from .repository.merge.policy import merge_method
         try:
             print(merge_method(os.environ["SOURCE"], os.environ["TARGET"],
                                same_repository=os.environ["SAME_REPO"] == "true"))

@@ -15,8 +15,8 @@ import shutil
 from pathlib import Path, PurePosixPath
 
 from .policy import Publication
-from ..storage.snapshot.metadata import read_snapshot_json, producer_order
-from ..storage.artifacts import fingerprint
+from ...storage.snapshot.metadata import read_snapshot_json, producer_order
+from ...storage.artifacts import fingerprint
 
 
 def _directory(root: Path, relative: str) -> Path:
