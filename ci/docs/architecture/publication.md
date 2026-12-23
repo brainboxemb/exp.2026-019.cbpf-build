@@ -70,7 +70,7 @@ For explicit PR and DEV jobs the controller is the reviewed commands ref; the re
 
 ## Functional navigation index
 
-The context generator derives an index from the exact source checkout, without importing code or rendering HTML. It reads source records and contract declarations, validates contract and typed software references, resolves reverse links, then writes the functional index. Validation completes before index output replaces the previous snapshot. The root catalog links to the product catalogs (ci and consumer). Each product catalog has five functional entry points: use cases, requirements, architecture, modules and tests.
+The context generator derives an index from the exact source checkout, without importing code or rendering HTML. Source paths are classified by product and functional section. The same classification determines input selection, permitted typed relationships and output location. The generator reads source records and contract declarations, validates contract and typed software references, resolves reverse links, then writes the functional index. Validation completes before index output replaces the previous snapshot. The root catalog links to the product catalogs (ci and consumer). Each product catalog has five functional entry points: use cases, requirements, architecture, modules and tests.
 
 - Use cases: one record per numbered source group; derived system requirements and explicitly declared tests.
 - Requirements: one record per ID, with authored definition, parent/child relations and source/test references.
