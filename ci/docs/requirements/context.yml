@@ -15,3 +15,7 @@ requirements:
   - id: context-04
     text: Name generated navigation files _catalog.yml and generation metadata _manifest.yml. Keep module records to source paths, one purpose, compact public signatures, requirement IDs, relevant document paths and unique declared or candidate test paths. Detailed contract and test locations remain in the requirement and test records; do not copy source docstrings, metadata or duplicate links into module records.
     parent: sys-03
+
+  - id: context-05
+    text: A test module may declare one or more original software files as its subject, independently of requirement IDs. Derive the reverse test links in the software module record. Distinguish direct subjects, shared requirement links and filename-only candidates; reject invalid test subject paths before replacing the index.
+    parent: sys-03
