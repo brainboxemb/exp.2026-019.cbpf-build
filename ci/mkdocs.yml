@@ -56,3 +56,5 @@ nav:
       - CR 057: changes/CR-057-functional-context.md
       - CR 058: changes/CR-058-compact-context.md
       - CR 059: changes/CR-059-pr-context.md
+
+      - CR 060: changes/CR-060-context-refactor.md

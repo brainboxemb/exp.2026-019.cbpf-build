@@ -460,7 +460,8 @@ def _compact_module(item):
     return result
 
 
-def _build_index(root, destination, revision, state):
+def _read_records(root: Path) -> tuple[dict, dict]:
+    """Read source files and collect their authored contracts."""
     paths = _entries(root)
     modules = defaultdict(list)
     test_names = defaultdict(list)
@@ -502,6 +503,11 @@ def _build_index(root, destination, revision, state):
             contracts[key].append({"source": path, **contract})
             contract["record"] = key
         records[path] = item
+    return records, contracts
+
+
+def _validate_contracts(contracts: dict) -> None:
+    """Reject invalid contract definitions and parent relationships."""
     for key, references in contracts.items():
         identity = references[0]["id"]
         if re.fullmatch(_REQ_ID, identity):
@@ -515,6 +521,10 @@ def _build_index(root, destination, revision, state):
                     raise ValueError("Use-case children must be system requirements")
             elif any(r["role"] == "parent" for r in references) and not identity.startswith("sys-"):
                 raise ValueError("Module requirement parent must be a system requirement")
+
+
+def _validate_software_links(records: dict) -> None:
+    """Resolve declared software relationships against existing source symbols."""
     # Typed software links are distinct from general navigation metadata.
     for path, item in records.items():
         for role in ("tests", "depends_on"):
@@ -534,6 +544,10 @@ def _build_index(root, destination, revision, state):
                 if symbol and not any(member["name"] == symbol for member in records[target]["symbols"]):
                     raise ValueError("Invalid " + role + " symbol: " + value)
                 _relation(item, role, target, anchor=symbol)
+
+
+def _resolve_links(records: dict) -> tuple[dict, dict]:
+    """Derive record paths and reverse links from validated references."""
     # Resolve links to functional records only after all definitions are known.
     case_groups = {definition["record"]: _source_record(path, item)
                    for path, item in records.items() if _use_case_path(path)
@@ -546,6 +560,12 @@ def _build_index(root, destination, revision, state):
                 link["record"] = record_paths[target]
                 records[target]["backlinks"].append({
                     "source": path, "role": link["role"], "anchor": link["anchor"]})
+    return case_groups, record_paths
+
+
+def _write_records(destination: Path, records: dict, contracts: dict,
+                   case_groups: dict, record_paths: dict) -> dict:
+    """Write component and contract records and collect their catalog entries."""
     sections = defaultdict(lambda: defaultdict(dict))
     grouped = defaultdict(list)
 
@@ -605,6 +625,11 @@ def _build_index(root, destination, revision, state):
         definition = next((r for r in references if r["role"] == "definition"), {})
         register(key.split("/")[0], "requirements", identity, key,
                  definition.get("text", "").split("\n", 1)[0][:120])
+    return sections
+
+
+def _write_catalogs(destination: Path, sections: dict, records: dict) -> None:
+    """Write section, product and root catalogs in deterministic order."""
     products = []
     for product in sorted({_product(path) for path in records}):
         section_links = {}
@@ -630,6 +655,15 @@ def _build_index(root, destination, revision, state):
         _write(destination, product_catalog, {"product": product, "sections": section_links})
         products.append({"name": product, "record": product_catalog})
     _write(destination, "_catalog.yml", {"products": products})
+
+
+def _build_index(root: Path, destination: Path, revision: str, state: str) -> int:
+    records, contracts = _read_records(root)
+    _validate_contracts(contracts)
+    _validate_software_links(records)
+    case_groups, record_paths = _resolve_links(records)
+    sections = _write_records(destination, records, contracts, case_groups, record_paths)
+    _write_catalogs(destination, sections, records)
     _write(destination, "_manifest.yml", {"schema_version": 3, "generator": _GENERATOR,
            "source_revision": revision, "source_state": state, "entry": "_catalog.yml",
            "source_files": len(records), "contract_ids": len(contracts)})
