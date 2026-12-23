@@ -27,8 +27,8 @@ def job(context, name):
     context.root = Path(directory.name)
     (context.root / ".woodpecker").mkdir()
     (context.root / ".woodpecker/tests.yml").write_text("skip_clone: true\nsteps: []\n")
-    (context.root / "ci/jobs").mkdir(parents=True)
-    (context.root / "ci/jobs/pr.yml").write_text(f"workflows: [{name}]\nparameters: {{}}\n")
+    (context.root / ".ci").mkdir(parents=True)
+    (context.root / ".ci/pr.yml").write_text(f"workflows: [{name}]\nparameters: {{}}\n")
 
 
 @when("the request is resolved")
