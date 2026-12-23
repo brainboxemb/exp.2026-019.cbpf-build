@@ -7,6 +7,7 @@ purpose: "Verify compact run metadata and preservation of failed native attempts
 tests:
   - ci/ci_tools/storage/run_record.py
   - ci/ci_tools/storage/run_history.py
+  - ci/ci_tools/storage/evidence.py
 context:
   architecture: ci/docs/architecture/publication.md
 ---
@@ -141,3 +142,47 @@ def test_incomplete_build_cannot_publish(monkeypatch, jobs):
                         if "/jobs?" in args[-1] else controller)
     with pytest.raises(ValueError):
         run_history.read_run(REPO, 42, 1, build_job=True)
+
+
+@pytest.mark.parametrize("native", [False, True])
+@pytest.mark.parametrize("change", ["none", "schema", "producer", "outcome", "checksum"])
+def test_shared_manifest_validation(tmp_path, native, change):
+    """hosted-publication-04: Reject inconsistent manifest or report evidence for either schema."""
+    import json
+    from ci.ci_tools.storage.evidence import read_evidence, verify_manifest
+    from ci.ci_tools.storage.manifest import write_manifest
+
+    name = "job.json" if native else "run.json"
+    metadata = {"revision": "a" * 40, "repository": REPO}
+    report = {**metadata, "passed": True} if native else {"metadata": metadata, "passed": True}
+    (tmp_path / name).write_text(json.dumps(report))
+    manifest = write_manifest(tmp_path)
+    if change == "schema":
+        manifest["schema_version"] = 99
+    elif change == "producer":
+        manifest["producer"] = {}
+    elif change == "outcome":
+        manifest["passed"] = False
+    elif change == "checksum":
+        manifest["files"][name]["sha256"] = "0" * 64
+    (tmp_path / "manifest.json").write_text(json.dumps(manifest))
+    args = read_evidence(tmp_path)
+    if change == "none":
+        assert verify_manifest(tmp_path, *args, successful=True) == manifest
+    else:
+        with pytest.raises(ValueError):
+            verify_manifest(tmp_path, *args, successful=True)
+
+
+def test_failed_evidence_is_valid_for_storage_not_publication(tmp_path):
+    """hosted-publication-04: Preserve verified failure without authorizing publication."""
+    import json
+    from ci.ci_tools.storage.evidence import read_evidence, verify_manifest
+    from ci.ci_tools.storage.manifest import write_manifest
+
+    (tmp_path / "job.json").write_text(json.dumps({"passed": False}))
+    manifest = write_manifest(tmp_path)
+    args = read_evidence(tmp_path)
+    assert verify_manifest(tmp_path, *args) == manifest
+    with pytest.raises(ValueError):
+        verify_manifest(tmp_path, *args, successful=True)
