@@ -8,7 +8,7 @@ purpose: "Explicit job execution and separate merge operations using Woodpecker.
 
 ## Purpose
 
-Repository-owned job definitions live in the root `.ci/` directory, alongside `.woodpecker/` and `.github/`. The `ci/` directory contains the reusable CI tool, its tests and documentation. A job specifies the work to execute. Woodpecker runs that work; the CI tool records the result.
+Repository-owned standard job definitions live in `.ci/`, alongside `.woodpecker/` and `.github/`. Optional custom requests `job.pr.yml` and `job.dev.yml` live directly in the repository root, and are selected only explicitly. The `ci/` directory contains the reusable CI tool, its tests and documentation. A job specifies the work to execute. Woodpecker runs that work; the CI tool records the result.
 
 ## Rules
 
@@ -16,8 +16,8 @@ Repository-owned job definitions live in the root `.ci/` directory, alongside `.
 
 | Target | Standard | Explicit custom |
 | --- | --- | --- |
-| PR | .ci/pr.yml | .ci/pr.custom.yml |
-| DEV | .ci/dev.yml | .ci/dev.custom.yml |
+| PR | .ci/pr.yml | job.pr.yml |
+| DEV | .ci/dev.yml | job.dev.yml |
 | MAIN | .ci/main.yml | Not allowed |
 
 - An explicit workflow selection is independent of every job file. Supply one or more names from .woodpecker/ and optional test selectors. The same selection parser is used by the command handler and job execution module. Resolve files only in the requested checkout. No generated job file, implicit workflows or additional scheduler.

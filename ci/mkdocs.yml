@@ -64,3 +64,5 @@ nav:
       - CR 062: changes/CR-062-repository-job-config.md
 
       - CR 063: changes/CR-063-evidence-validation.md
+
+      - CR 064: changes/CR-064-root-custom-jobs.md

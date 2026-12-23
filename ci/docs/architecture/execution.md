@@ -21,7 +21,7 @@ Run Python source directly from the checkout. Select individual tests with pytes
 | File | Responsibility |
 | --- | --- |
 | .ci/{pr,dev,main}.yml | Standard job requests. |
-| .ci/pr.custom.yml, .ci/dev.custom.yml | Optional explicit custom requests for PR and DEV. |
+| job.pr.yml, job.dev.yml | Optional explicit custom requests for PR and DEV. |
 | .woodpecker/*.yml | Define commands, dependencies and tool installation. |
 | .github/workflows/ci.yml | Trusted build controller: validate source identity and invoke the read-only build job. |
 | .github/workflows/storage.yml | Reusable trusted storage and context job; called after build, also on failure. |

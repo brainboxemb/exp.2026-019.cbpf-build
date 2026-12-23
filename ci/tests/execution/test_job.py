@@ -114,14 +114,14 @@ def test_main_request_uses_separate_native_selection(checkout, tmp_path, monkeyp
     (".ci/pr.yml", "selected"),
     (".ci/dev.yml", "other"),
     (".ci/main.yml", "other"),
-    (".ci/pr.custom.yml", "other"),
-    (".ci/dev.custom.yml", "selected"),
+    ("job.pr.yml", "other"),
+    ("job.dev.yml", "selected"),
 ])
 def test_target_request_is_independent(checkout, tmp_path, monkeypatch, request_file, workflow):
     """job-03: Execute exactly the selected independent request, not another target."""
     monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
     for name, selected in ((".ci/dev.yml", "other"), (".ci/main.yml", "other"),
-                           (".ci/pr.custom.yml", "other"), (".ci/dev.custom.yml", "selected")):
+                           ("job.pr.yml", "other"), ("job.dev.yml", "selected")):
         (checkout / name).write_text(f"workflows: [{selected}]\nparameters: {{}}\n")
     with patch("ci.ci_tools.execution.job.subprocess.check_output", side_effect=[REV, ""]), \
          patch("ci.ci_tools.execution.job.run_process", return_value=0) as run:
@@ -138,11 +138,11 @@ def test_missing_custom_does_not_fall_back(checkout, tmp_path, monkeypatch):
     monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
     with patch("ci.ci_tools.execution.job.subprocess.check_output", side_effect=[REV, ""]), \
          patch("ci.ci_tools.execution.job.run_process") as run:
-        assert execute_job(checkout, tmp_path / "run", request_file=".ci/pr.custom.yml") == 1
+        assert execute_job(checkout, tmp_path / "run", request_file="job.pr.yml") == 1
     run.assert_not_called()
 
 
-@pytest.mark.parametrize("request_file", [".ci/pr.yml", ".ci/dev.yml", ".ci/main.yml", ".ci/pr.custom.yml", ".ci/dev.custom.yml"])
+@pytest.mark.parametrize("request_file", [".ci/pr.yml", ".ci/dev.yml", ".ci/main.yml", "job.pr.yml", "job.dev.yml"])
 def test_cli_accepts_fixed_request_paths(tmp_path, request_file):
     """job-03: CLI exposes the same five request files as the hosted workflow."""
     from ci.ci_tools.execution.job import job_cli
