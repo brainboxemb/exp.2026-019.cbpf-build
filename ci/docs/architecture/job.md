@@ -8,7 +8,7 @@ purpose: "Explicit job execution and separate merge operations using Woodpecker.
 
 ## Purpose
 
-A job specifies the work to execute. Woodpecker runs that work; the CI tool records the result.
+Repository-owned job definitions live in the root `.ci/` directory, alongside `.woodpecker/` and `.github/`. The `ci/` directory contains the reusable CI tool, its tests and documentation. A job specifies the work to execute. Woodpecker runs that work; the CI tool records the result.
 
 ## Rules
 
@@ -16,9 +16,9 @@ A job specifies the work to execute. Woodpecker runs that work; the CI tool reco
 
 | Target | Standard | Explicit custom |
 | --- | --- | --- |
-| PR | ci/jobs/pr.yml | job.pr.yml |
-| DEV | ci/jobs/dev.yml | job.dev.yml |
-| MAIN | ci/jobs/main.yml | Not allowed |
+| PR | .ci/pr.yml | .ci/pr.custom.yml |
+| DEV | .ci/dev.yml | .ci/dev.custom.yml |
+| MAIN | .ci/main.yml | Not allowed |
 
 - An explicit workflow selection is independent of every job file. Supply one or more names from .woodpecker/ and optional test selectors. The same selection parser is used by the command handler and job execution module. Resolve files only in the requested checkout. No generated job file, implicit workflows or additional scheduler.
 - Test selectors are single directory, file or pytest node ID arguments. The known parameter names and defaults are:
@@ -39,7 +39,7 @@ A selector requires its corresponding workflow. Only paths within that test root
 - PR request: an owner asks for an exact open same-repository PR head, not an implicit synthetic merge candidate. Report PR identity and actual tested revision. Refuse a changed head before dispatch and a different checkout.
 - Merge: separate owner command, expected head and existing route/merge method, native branch protection. No automatic DEV verification or build after the merge.
 - DEV job: explicit owner request for the exact integrated DEV revision. No automatic DEV push or PR build.
-- MAIN verification uses the fixed ci/jobs/main.yml request and the same execution module. Do not publish partial test output as complete products.
+- MAIN verification uses the fixed .ci/main.yml request and the same execution module. Do not publish partial test output as complete products.
 
 ## How modules work together
 

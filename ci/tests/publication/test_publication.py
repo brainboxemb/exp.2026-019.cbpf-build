@@ -122,7 +122,8 @@ def test_invalid_destination(environment, profile, pr):
 
 
 @pytest.mark.parametrize("invalid", [False, True])
-def test_native_main_publication(tmp_path, invalid):
+@pytest.mark.parametrize("request_file", ["ci/main-job.yml", "ci/jobs/main.yml", ".ci/main.yml"])
+def test_native_main_publication(tmp_path, invalid, request_file):
     """Stage successful native MAIN output without fabricating task evidence."""
     request = Publication("main", "full")
     source, output = tmp_path / "source", tmp_path / "output"
@@ -130,7 +131,7 @@ def test_native_main_publication(tmp_path, invalid):
     metadata = json.loads((source / "run.json").read_text())["metadata"]
     (source / "run.json").unlink()
     evidence = {**metadata, "schema_version": 1, "engine": "woodpecker",
-                "request_file": "job.yml" if invalid else "ci/main-job.yml",
+                "request_file": "job.yml" if invalid else request_file,
                 "workflows": ["ci-pytest", "ci-behave", "library-pytest", "docs", "context", "packages"],
                 "passed": True, "exit_code": 0, "duration_s": 1.0, "total_s": 1.2,
                 "test_counts": {"passed": 10, "failed": 0, "errors": 0, "skipped": 0}}

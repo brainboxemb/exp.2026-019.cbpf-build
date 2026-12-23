@@ -32,7 +32,7 @@ from ..reporting.summary import junit_counts, job_summary
 from ..storage.manifest import write_manifest
 
 
-def load_job(root: Path, request_file: str = "ci/jobs/pr.yml") -> tuple[list[Path], dict[str, str]]:
+def load_job(root: Path, request_file: str = ".ci/pr.yml") -> tuple[list[Path], dict[str, str]]:
     """Validate the request and resolve only the named native workflows.
 
     Implements job-01.
@@ -78,8 +78,8 @@ def execute_job(root: Path, output: Path, *, expected_revision: str | None = Non
     if selection is not None and request_file is not None:
         raise ValueError("Select a job file or explicit workflows, not both")
     if selection is None:
-        request_file = request_file or "ci/jobs/pr.yml"
-        if request_file not in ("ci/jobs/pr.yml", "ci/jobs/dev.yml", "ci/jobs/main.yml", "job.pr.yml", "job.dev.yml"):
+        request_file = request_file or ".ci/pr.yml"
+        if request_file not in (".ci/pr.yml", ".ci/dev.yml", ".ci/main.yml", ".ci/pr.custom.yml", ".ci/dev.custom.yml"):
             raise ValueError("Unknown job request file")
     root, output = root.resolve(), output.resolve()
     start = perf_counter()
@@ -138,7 +138,7 @@ def execute_job(root: Path, output: Path, *, expected_revision: str | None = Non
         reports.mkdir(exist_ok=True)
         counts = junit_counts(sorted((output / "tests").rglob("*.xml")))
         evidence["test_counts"] = dict(zip(("passed", "failed", "errors", "skipped"), counts)) if counts is not None else None
-        if request_file == "ci/jobs/main.yml" and evidence["ref"] == "refs/heads/main" and evidence["event"] in ("push", "workflow_dispatch"):
+        if request_file == ".ci/main.yml" and evidence["ref"] == "refs/heads/main" and evidence["event"] in ("push", "workflow_dispatch"):
             evidence.update(publication_environment="main", publication_policy="full")
         if os.getenv("PR_HEAD_SHA"):
             evidence["pr_head"] = os.environ["PR_HEAD_SHA"]
@@ -160,7 +160,7 @@ def job_cli(argv: list[str]) -> int:
     parser.add_argument("--expected-revision")
     parser.add_argument("--pr", type=int)
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--request", choices=("ci/jobs/pr.yml", "ci/jobs/dev.yml", "ci/jobs/main.yml", "job.pr.yml", "job.dev.yml"))
+    mode.add_argument("--request", choices=(".ci/pr.yml", ".ci/dev.yml", ".ci/main.yml", ".ci/pr.custom.yml", ".ci/dev.custom.yml"))
     mode.add_argument("--selection", help="Workflow names and optional test selectors")
     args = parser.parse_args(argv)
     return execute_job(args.root, args.output or output_directory(root=args.root),

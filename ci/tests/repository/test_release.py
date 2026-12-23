@@ -160,14 +160,15 @@ def test_split_artifact_preparation_only_fetches_report_and_products(tmp_path, a
     assert len(report["artifacts"]) == 2
 
 
-def test_native_main_release(tmp_path, artifact, monkeypatch):
+@pytest.mark.parametrize("request_file", ["ci/main-job.yml", "ci/jobs/main.yml", ".ci/main.yml"])
+def test_native_main_release(tmp_path, artifact, monkeypatch, request_file):
     """Read the exact native job record and verify retained wheel hashes."""
     from ci.ci_tools.publication.release import operation as module
     from ci.ci_tools.storage.manifest import write_manifest
 
     (artifact / "run.json").unlink()
     evidence = {"schema_version": 1, "engine": "woodpecker",
-                "request_file": "ci/main-job.yml", "repository": REPO,
+                "request_file": request_file, "repository": REPO,
                 "ref": "refs/heads/main", "event": "push", "revision": REV,
                 "source_state": "clean", "run_id": "42", "run_attempt": "1",
                 "workflows": ["ci-pytest", "ci-behave", "library-pytest", "docs", "context", "packages"],

@@ -38,7 +38,7 @@ def stage(source: Path, destination: Path, revision: str) -> dict:
         compact_job(report)
         manifest = read_json(source, "manifest.json")
         if (report["passed"] is not True or report["exit_code"] != 0
-                or report.get("request_file") != "ci/main-job.yml"
+                or report.get("request_file") not in ("ci/main-job.yml", "ci/jobs/main.yml", ".ci/main.yml")
                 or manifest["schema_version"] != 2 or manifest["producer"] != metadata
                 or manifest["passed"] is not True
                 or fingerprint(safe_file(source, evidence_name)) != manifest["files"].get(evidence_name)
