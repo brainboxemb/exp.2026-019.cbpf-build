@@ -74,9 +74,9 @@ git grep -n "job-01" -- ci/docs ci/ci_tools ci/tests
 python -m ci context
 ```
 
-The context command creates `build/context/catalog.yml` and smaller indexes for each directory. It does not import the source, run tests or build HTML. To look up a CI requirement directly, open `build/context/contracts/ci/<ID>.yml`. Consumer requirements use `contracts/<ID>.yml`. Source records are under `tree/<source-path>.yml`.
+The context command creates `build/context/catalog.yml` with links to the CI and consumer product catalogs. It does not import source, run tests or build HTML. Open `ci/modules/<component>.yml` for source, interfaces and relevant tests; `ci/requirements/<ID>.yml` for a specific CI requirement; `ci/use-cases/<group>.yml` for use cases; or `ci/architecture/catalog.yml` for original design documents. Consumer records use the same structure under `consumer/`. Paths are relative to the generated index. Historical change requests remain in source only.
 
-To index another checkout, use `python -m ci context --root PATH`. Keep its build/ directory ignored by Git. The command includes tracked and nonignored untracked Python, Markdown and requirement YAML files. Hidden paths and generated build/dist files are excluded. It reports the file count, size and duration.
+To index another checkout, use `python -m ci context --root PATH`. Keep its build/ directory ignored by Git. The command includes tracked and nonignored untracked Python, current documentation and contract YAML files. Hidden paths and generated build/dist files are excluded. It reports the file count, size and duration.
 
 Without a checkout, read `manifest.yml` and `catalog.yml` on doc/dev or doc/main. Compare the manifest's source SHA to the branch you intend to change. Follow the relevant catalog entry, then fetch the original source at that SHA. If the index is stale or missing, read the source directly. Regenerate after edits or deletions. A dirty checkout's index is not evidence for a committed revision.
 

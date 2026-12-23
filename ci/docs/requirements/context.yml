@@ -7,3 +7,7 @@ requirements:
   - id: context-02
     text: Index numbered use-case groups and derive their links to system requirements and explicitly declared integration tests, separately for each owning product. Reject invalid use-case definitions and parent references before replacing generated output.
     parent: sys-03
+
+  - id: context-03
+    text: Generate a functional index per owning product with direct module, test, requirement, use-case and architecture entry points. Group related source and test modules by declared component, with original source paths, public signatures, declared contract links and separately labelled filename-based test candidates. Do not generate a mirrored source tree, historical change records or full Markdown copies.
+    parent: sys-03

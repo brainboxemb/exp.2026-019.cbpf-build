@@ -67,6 +67,18 @@ flowchart TD
 
 For explicit PR and DEV jobs the controller is the reviewed commands ref; the requested source SHA and branch are separate inputs. MAIN runs its trusted workflow. Only the build job checks out requested source. Storage reads the completed build job via the native API and records its actual conclusion even while the enclosing run is in progress. It checks out reviewed commands code, never candidate source. No polling, completion trigger or scheduled reconciliation. Exact recovery reads the same native attempt without rebuilding.
 
+## Functional navigation index
+
+The context generator derives an index from the exact source checkout, without importing code or rendering HTML. The root catalog links to the product catalogs (ci and consumer). Each product catalog has five functional entry points: use cases, requirements, architecture, modules and tests.
+
+- Use cases: one record per numbered source group; derived system requirements and explicitly declared tests.
+- Requirements: one record per ID, with authored definition, parent/child relations and source/test references.
+- Architecture: one compact catalog of current authored architecture, design, API and operations documents; read those originals for details.
+- Modules and tests: one record per declared component, containing original source paths, public symbols and relevant contract references. Module records link directly to declared tests and distinguish filename-only candidates.
+- No source-tree replica, CR index or copied Markdown. Product-local IDs stay separate. Source revision and generated schema are in manifest.yml.
+
+Storage verifies the context manifest and file hashes before replacing the target doc branch. The versioned layout is validated; an earlier retained context can still be recovered without being treated as the new schema.
+
 ## Independent publication
 
 Storage directly updates doc/main or doc/dev if successful verified context exists. Pages independently updates gh-pages from a separately requested successful retained run (selected verified products and HTML). Failed or incomplete output must not overwrite those successful publications. Product and context provenance are independently checked against the current source, and older publication snapshots cannot replace newer ones. Explicit TEST publication requires an open verified PR and recorded intent. Release preparation uses the exact successful full MAIN attempt and its original artifact hashes, never an arbitrary latest snapshot.

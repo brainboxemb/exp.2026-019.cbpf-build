@@ -1,0 +1,27 @@
+---
+kind: change_request
+component: context
+purpose: "Functional context index instead of source-tree navigation."
+id: CR-057
+title: Functional context index
+status: in-progress
+requirements: [sys-03, context-01, context-02, context-03]
+---
+
+# CR 057 — Functional context index
+
+## Plan
+
+- Keep authored documentation, source locations, exact revision and existing contract validation. Replace generated tree and contract directories with product-local functional entry points.
+- Group modules and tests by declared component; retain original paths, signatures, contract links and distinguish explicit tests from candidates. Keep use-case group and direct requirement ID lookup. Index current architecture as links, not copies; omit historical CRs.
+- Validate the new schema in context publication; keep compatibility with retained schema 1 evidence. No changes to CI selection, website or source layout.
+- Review context generation, documentation and snapshot tests. Update only output-layout expectations, preserve validation and recovery assertions, add component and schema checks. Run full source suite and verify a context-only DEV job.
+
+## Progress
+
+- Baseline DEV `9e6bc04ed5344c67c64f11bda4e7313f29687686`: [51334793394](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51334793394) succeeded; doc/dev contains 106 source records and 59 contract records. Source layout retained.
+- Updated requirements and architecture before implementation.
+
+## Report
+
+Pending implementation and verification.
