@@ -137,7 +137,7 @@ def execute_job(root: Path, output: Path, *, expected_revision: str | None = Non
         reports = output / "reports"
         reports.mkdir(exist_ok=True)
         counts = junit_counts(sorted((output / "tests").rglob("*.xml")))
-        evidence["test_counts"] = dict(zip(("passed", "failed", "errors", "skipped"), counts)) if counts is not None else None
+        evidence["test_counts"] = dict(zip(("passed", "failed", "errors", "skipped"), counts, strict=True)) if counts is not None else None
         if request_file == ".ci/main.yml" and evidence["ref"] == "refs/heads/main" and evidence["event"] in ("push", "workflow_dispatch"):
             evidence.update(publication_environment="main", publication_policy="full")
         if os.getenv("PR_HEAD_SHA"):

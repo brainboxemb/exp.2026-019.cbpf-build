@@ -62,7 +62,7 @@ def test_independent_pages_and_preview_cleanup(remote, tmp_path):
     for i, request in enumerate((Publication("main", "full"), Publication("dev", "full"),
                                  Publication("test", "report", 1), Publication("test", "documentation", 2))):
         source = staged(tmp_path / f"stage-{i}", request)
-        update_snapshot(str(remote), "gh-pages", lambda root: apply_pages(root, source, request))
+        update_snapshot(str(remote), "gh-pages", lambda root, source=source, request=request: apply_pages(root, source, request))
     update_snapshot(str(remote), "gh-pages", lambda root: remove_preview(root, 1))
     listing = git(remote, "ls-tree", "-r", "--name-only", "gh-pages")
     assert "main/documentation/index.html" in listing

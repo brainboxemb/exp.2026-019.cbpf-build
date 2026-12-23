@@ -9,10 +9,9 @@ context:
 ---
 """
 
-GENERATED_BRANCHES = frozenset({"build", "build123", "run", "gh-pages", "doc/main", "doc/dev", "build/main", "build/dev"})
-
-
 import re
+
+GENERATED_BRANCHES = frozenset({"build", "build123", "run", "gh-pages", "doc/main", "doc/dev", "build/main", "build/dev"})
 
 
 def run_branch(run: int, attempt: int) -> str:

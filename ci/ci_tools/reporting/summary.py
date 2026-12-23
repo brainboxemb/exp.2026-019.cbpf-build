@@ -64,7 +64,7 @@ def junit_counts(files: list[Path]) -> tuple[int, int, int, int] | None:
                 values = (total - failed - errors - skipped, failed, errors, skipped)
                 if min(values) < 0:
                     return None
-                counts = [a + b for a, b in zip(counts, values)]
+                counts = [a + b for a, b in zip(counts, values, strict=True)]
         except (OSError, ValueError, KeyError, ElementTree.ParseError):
             return None
     return tuple(counts)

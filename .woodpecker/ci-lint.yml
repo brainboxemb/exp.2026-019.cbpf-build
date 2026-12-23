@@ -10,6 +10,20 @@ steps:
     image: bash
     commands:
       - python -m pip install ruff==0.17.8
+      # Temporary review-only migration patch; never mutate the checkout.
+      - |
+        scratch=$(mktemp -d)
+        cp -R ci "$scratch/ci"
+        git -C "$scratch" init -q
+        git -C "$scratch" add ci
+        cd "$scratch"
+        python -m ruff check --fix --config ci/pyproject.toml ci || true
+        python -m ruff format --config ci/pyproject.toml ci
+        printf '%s\n' RUFF_PATCH_BEGIN
+        git diff --no-color --no-ext-diff -- ci
+        printf '%s\n' RUFF_PATCH_END
+        cd -
+        rm -rf "$scratch"
       - |
         status=0
         python -m ruff check --config ci/pyproject.toml ci --statistics || status=1
