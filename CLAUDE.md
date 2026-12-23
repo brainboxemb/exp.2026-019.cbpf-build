@@ -16,7 +16,7 @@ EXP-019 is the repository-local Python CI tool. This repository owns its documen
 - Navigation without checkout: read `manifest.yml` and `catalog.yml` on `doc/dev` or `doc/main`. Check the exact source SHA. If absent or stale, read targeted source and docs directly. Locally run `python -m ci context`; open `build/context/catalog.yml`.
 - Architecture and requirements describe the intended design, not migration history, progress or earlier implementations. Put change rationale and verification results in the CR. Mark only actual implementation gaps using the specification's exception labels.
 - Change requests: next unused number in the owning product's docs/changes/ using the software-change template; never reuse existing numbers. For CI, use ci/docs/changes/. No separate approval for explicitly authorized work. Requirement IDs are product-local; use contracts/ci/ for CI in the generated index.
-- Standard jobs in `ci/jobs/` and explicit custom `job.pr.yml` / `job.dev.yml` select native `.woodpecker/` workflows; `python -m ci job` invokes Woodpecker. See [Explicit jobs](ci/docs/architecture/job.md).
+- Standard jobs in `ci/jobs/` and explicit custom `job.pr.yml` / `job.dev.yml` select native `.woodpecker/` workflows; PR and DEV also accept explicit workflow names and test selectors in the owner command; `python -m ci job` invokes Woodpecker. See [Explicit jobs](ci/docs/architecture/job.md).
 - Use-case IDs include the group number; system requirements link via parent. For this project this supersedes the older system-parent restriction in the generic write-requirements skill. Integration tests may name a use-case ID as described in the specification.
 
 ## Develop and test the CI tool

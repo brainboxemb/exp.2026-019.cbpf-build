@@ -52,3 +52,4 @@ nav:
       - CR 053: changes/CR-053-build-target-storage.md
       - CR 054: changes/CR-054-job-selection.md
       - CR 055: changes/CR-055-reusable-build-storage.md
+      - CR 056: changes/CR-056-explicit-workflows.md
