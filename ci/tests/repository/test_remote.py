@@ -53,7 +53,9 @@ def test_valid_commands(body):
     f"/ci cleanup branch feature/a {REV} delete",
     "/ci build main all --repo other/repo", "/ci timing -1 1",
     "/ci cleanup preview\n/ci cleanup apply",
-    f"/ci job main {REV} custom", f"/ci job dev {REV} other", f"/ci job pr 1 {REV} path.yml",
+    f"/ci job main {REV} custom", f"/ci job main {REV} ci-pytest", f"/ci job dev {REV} custom docs", f"/ci job pr 1 {REV} path.yml",
+    f"/ci job dev {REV} ci-pytest ci-pytest", f"/ci job dev {REV} docs PYTEST_SELECTION=ci/tests",
+    f"/ci job dev {REV} ci-pytest PYTEST_SELECTION=ci/tests/../src", f"/ci job dev {REV} ci-pytest PYTEST_SELECTION=--help",
     "/ci job pr 1", f"/ci job pr 0 {REV}", f"/ci job other {REV}", "/ci merge 1 apply",
     "/ci release publish 42 1 " + REV + " v0.1.0",
     "/ci release prepare 42 1 " + REV + " ../../path",
@@ -258,3 +260,23 @@ def test_pages_dispatch_is_independent(tmp_path):
     for command in ("/ci publish 0 1", "/ci publish 42 0", "/ci publish 42 1 extra"):
         with pytest.raises(ValueError):
             parse(command)
+
+
+@pytest.mark.parametrize("target,pr", [("dev", None), ("feature/example", 1)])
+def test_explicit_workflow_dispatch(tmp_path, target, pr):
+    """commands-07: Forward only the explicit workflow names and test selector."""
+    selection = "ci-pytest context PYTEST_SELECTION=ci/tests/execution"
+    command = f"/ci job dev {REV} {selection}" if pr is None else f"/ci job pr 1 {REV} {selection}"
+    response = {"object": {"sha": REV}} if pr is None else {
+        "number": pr, "state": "open", "head": {"ref": target, "sha": REV, "repo": {"full_name": REPO}},
+        "base": {"ref": "dev", "repo": {"full_name": REPO}}}
+    with patch("ci.ci_tools.commands.dispatcher.gh_json", return_value=response), \
+         patch("ci.ci_tools.commands.dispatcher.subprocess.run") as run:
+        result = execute_request(REPO, parse(command), RunRecorder(tmp_path / "run"))
+    assert result["mode"] == "selection"
+    assert result["selection"] == selection
+    assert run.call_args.args[0] == [
+        "gh", "workflow", "run", "ci.yml", "--repo", REPO, "--ref", "commands",
+        "-f", "target=selection", "-f", "expected_revision=" + REV,
+        "-f", f"source_branch={target}", "-f", f"pr={pr or ''}",
+        "-f", "selection=" + selection]

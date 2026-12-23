@@ -25,6 +25,7 @@ import yaml
 
 from .process import run_process
 from ..planning.yaml_loader import UniqueLoader
+from ..planning.job_selection import parse_selection
 from ..reporting.layout import output_directory
 from ..reporting.recorder import RunRecorder
 from ..reporting.summary import junit_counts, job_summary
@@ -54,22 +55,32 @@ def load_job(root: Path, request_file: str = "ci/jobs/pr.yml") -> tuple[list[Pat
         or not isinstance(v, str) or "\x00" in v for k, v in parameters.items()
     ):
         raise ValueError("Parameters must be non-reserved uppercase names and string values")
+    return workflow_paths(root, names), parameters
+
+
+def workflow_paths(root: Path, names: list[str]) -> list[Path]:
+    """Resolve validated workflow names in the requested checkout."""
     directory = root / ".woodpecker"
     paths = [directory / (name + ".yml") for name in names]
     if directory.is_symlink() or any(not p.is_file() or p.is_symlink() for p in paths):
         raise ValueError("Unknown or linked Woodpecker workflow")
-    return paths, parameters
+    return paths
 
 
 def execute_job(root: Path, output: Path, *, expected_revision: str | None = None,
-                pr: int | None = None, request_file: str = "ci/jobs/pr.yml") -> int:
+                pr: int | None = None, request_file: str | None = None,
+                selection: str | None = None) -> int:
     """Run only the selected workflows and retain their actual aggregate evidence.
 
     Implements job-01.
     Implements job-02.
     """
-    if request_file not in ("ci/jobs/pr.yml", "ci/jobs/dev.yml", "ci/jobs/main.yml", "job.pr.yml", "job.dev.yml"):
-        raise ValueError("Unknown job request file")
+    if selection is not None and request_file is not None:
+        raise ValueError("Select a job file or explicit workflows, not both")
+    if selection is None:
+        request_file = request_file or "ci/jobs/pr.yml"
+        if request_file not in ("ci/jobs/pr.yml", "ci/jobs/dev.yml", "ci/jobs/main.yml", "job.pr.yml", "job.dev.yml"):
+            raise ValueError("Unknown job request file")
     root, output = root.resolve(), output.resolve()
     start = perf_counter()
     recorder = RunRecorder(output)
@@ -88,9 +99,17 @@ def execute_job(root: Path, output: Path, *, expected_revision: str | None = Non
             ["git", "status", "--porcelain"], cwd=root, text=True).strip() else "clean")
         if expected_revision is not None and revision != expected_revision:
             raise ValueError("Checkout revision does not match request")
-        paths, parameters = load_job(root, request_file)
+        if selection is None:
+            paths, parameters = load_job(root, request_file)
+            request_bytes = (root / request_file).read_bytes()
+        else:
+            evidence["selection"] = selection
+            names, parameters = parse_selection(selection)
+            paths = workflow_paths(root, names)
+            request_bytes = json.dumps({"workflows": names, "parameters": parameters},
+                                       sort_keys=True, separators=(",", ":")).encode("utf-8")
         evidence.update(workflows=[p.stem for p in paths], parameters=parameters,
-                        job_sha256=hashlib.sha256((root / request_file).read_bytes()).hexdigest())
+                        job_sha256=hashlib.sha256(request_bytes).hexdigest())
         command = ["woodpecker-cli", "exec", "--backend-engine", "local",
                    "--repo-path", str(root), "--pipeline-event", "manual"]
         for key, value in {**parameters, "JOB_OUTPUT": output.as_posix()}.items():
@@ -140,7 +159,10 @@ def job_cli(argv: list[str]) -> int:
     parser.add_argument("--output", type=Path)
     parser.add_argument("--expected-revision")
     parser.add_argument("--pr", type=int)
-    parser.add_argument("--request", choices=("ci/jobs/pr.yml", "ci/jobs/dev.yml", "ci/jobs/main.yml", "job.pr.yml", "job.dev.yml"), default="ci/jobs/pr.yml")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--request", choices=("ci/jobs/pr.yml", "ci/jobs/dev.yml", "ci/jobs/main.yml", "job.pr.yml", "job.dev.yml"))
+    mode.add_argument("--selection", help="Workflow names and optional test selectors")
     args = parser.parse_args(argv)
     return execute_job(args.root, args.output or output_directory(root=args.root),
-                       expected_revision=args.expected_revision, pr=args.pr, request_file=args.request)
+                       expected_revision=args.expected_revision, pr=args.pr, request_file=args.request,
+                       selection=args.selection)
