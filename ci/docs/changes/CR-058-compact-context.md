@@ -1,0 +1,25 @@
+---
+kind: change_request
+component: context
+purpose: "Compact module navigation and sorted metadata names."
+id: CR-058
+title: Compact context records
+status: in-progress
+requirements: [sys-03, context-03, context-04]
+---
+
+# CR 058 — Compact context records
+
+## Plan
+
+- Prefix all generated catalogs and the context manifest with an underscore. Use schema 3 and preserve publication compatibility for earlier snapshots.
+- Emit a concise module record per component: source path, short purpose, public signatures, requirement IDs, original document links and deduplicated test paths. Keep precise traceability and test case details in the existing requirement and test records. Do not copy entire module metadata or docstrings.
+- Update the navigation instructions, requirements and tests. Verify the full suite, then generate context on integrated DEV and compare the actual module record size.
+
+## Progress
+
+- Baseline DEV `fea62626636e5c372c7dd83ea20042a0a16e8250`: [51339650457](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51339650457) passed 348 pytest and 4 Behave; [51340046038](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51340046038) published schema 2. Updated contract and navigation instructions.
+
+## Report
+
+Pending implementation and verification.

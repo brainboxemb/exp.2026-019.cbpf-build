@@ -74,11 +74,11 @@ git grep -n "job-01" -- ci/docs ci/ci_tools ci/tests
 python -m ci context
 ```
 
-The context command creates `build/context/catalog.yml` with links to the CI and consumer product catalogs. It does not import source, run tests or build HTML. Open `ci/modules/<component>.yml` for source, interfaces and relevant tests; `ci/requirements/<ID>.yml` for a specific CI requirement; `ci/use-cases/<group>.yml` for use cases; or `ci/architecture/catalog.yml` for original design documents. Consumer records use the same structure under `consumer/`. Paths are relative to the generated index. Historical change requests remain in source only.
+The context command creates `build/context/_catalog.yml` with links to the CI and consumer product catalogs. It does not import source, run tests or build HTML. Open `ci/modules/<component>.yml` for compact source, signatures and relevant test paths; `ci/requirements/<ID>.yml` for a specific CI requirement; `ci/use-cases/<group>.yml` for use cases; or `ci/architecture/_catalog.yml` for original design documents. Consumer records use the same structure under `consumer/`. Paths are relative to the generated index. Historical change requests remain in source only.
 
 To index another checkout, use `python -m ci context --root PATH`. Keep its build/ directory ignored by Git. The command includes tracked and nonignored untracked Python, current documentation and contract YAML files. Hidden paths and generated build/dist files are excluded. It reports the file count, size and duration.
 
-Without a checkout, read `manifest.yml` and `catalog.yml` on doc/dev or doc/main. Compare the manifest's source SHA to the branch you intend to change. Follow the relevant catalog entry, then fetch the original source at that SHA. If the index is stale or missing, read the source directly. Regenerate after edits or deletions. A dirty checkout's index is not evidence for a committed revision.
+Without a checkout, read `_manifest.yml` and `_catalog.yml` on doc/dev or doc/main. Compare the manifest's source SHA to the branch you intend to change. Follow the relevant catalog entry, then fetch the original source at that SHA. If the index is stale or missing, read the source directly. Regenerate after edits or deletions. A dirty checkout's index is not evidence for a committed revision.
 
 The index shows declared links. A filename match is only a suggested test; a requirement link does not prove that the test passed. Read the actual JUnit result.
 
