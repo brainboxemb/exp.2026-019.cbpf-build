@@ -18,7 +18,7 @@ from tempfile import TemporaryDirectory
 
 from .artifact_download import download_group
 from ..repository.github import gh_json
-from .evidence import read_json, safe_file, read_evidence
+from .evidence import read_json, safe_file, read_evidence, verify_manifest
 from .run_record import compact_build, compact_job, native_record, requested_source
 from .artifacts import fingerprint
 
@@ -74,12 +74,10 @@ def build_record(source: Path, producer: dict, repository: str) -> dict | None:
     """Verify compact report evidence; early failures may have no build record."""
     if not (source / "manifest.json").exists():
         return None
-    manifest = read_json(source, "manifest.json")
     name, evidence, metadata = read_evidence(source)
+    manifest = verify_manifest(source, name, evidence, metadata)
     native = name == "job.json"
-    if (manifest["schema_version"] != (2 if native else 1) or manifest["producer"] != metadata
-            or manifest["passed"] != evidence["passed"]
-            or metadata.get("repository") != repository
+    if (metadata.get("repository") != repository
             or metadata.get("run_id") != str(producer["id"])
             or metadata.get("run_attempt") != str(producer["run_attempt"])
             or metadata.get("event") != producer["event"]
@@ -90,12 +88,9 @@ def build_record(source: Path, producer: dict, repository: str) -> dict | None:
     if producer["event"] == "pull_request" and metadata.get("pr_head", producer["head_sha"]) != producer["head_sha"]:
         raise ValueError("Run history PR head mismatch")
     files = manifest["files"]
-    selected = [name]
-    if "reports/test-counts.json" in files:
-        selected.append("reports/test-counts.json")
-    for name in selected:
-        if fingerprint(safe_file(source, name)) != files.get(name):
-            raise ValueError("Run history checksum mismatch")
+    counts_name = "reports/test-counts.json"
+    if counts_name in files and fingerprint(safe_file(source, counts_name)) != files[counts_name]:
+        raise ValueError("Run history checksum mismatch")
     if "requested_pr" in producer and (not native or metadata.get("pr") != (producer["requested_pr"] or None)
                                       or metadata.get("ref") != f"refs/heads/{producer['head_branch']}"):
         raise ValueError("Trusted source request mismatch")
@@ -116,7 +111,7 @@ def build_record(source: Path, producer: dict, repository: str) -> dict | None:
         if evidence.get("selection") is not None and request is None:
             record["request_mode"] = "selection"
         return record
-    counts = read_json(source, selected[1]) if len(selected) == 2 else None
+    counts = read_json(source, counts_name) if counts_name in files else None
     return {"revision": metadata["revision"], **compact_build(evidence, counts)}
 
 

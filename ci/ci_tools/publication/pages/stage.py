@@ -24,7 +24,7 @@ from .policy import Publication
 from ...storage.run_record import LEGACY_TASKS, compact_build, compact_job
 from ...storage.artifacts import fingerprint
 from ...storage.manifest import GROUPS
-from ...storage.evidence import read_json, safe_file, read_evidence
+from ...storage.evidence import MAIN_REQUEST_FILES, read_json, safe_file, read_evidence, relative_path, verify_manifest
 
 
 def stage_publication(source: Path, destination: Path, request: Publication,
@@ -43,16 +43,14 @@ def stage_publication(source: Path, destination: Path, request: Publication,
         raise ValueError("Expected verified source revision")
     if destination.exists() or destination.is_symlink():
         raise FileExistsError(destination)
-    manifest = read_json(source, "manifest.json")
     evidence_name, evidence, metadata = read_evidence(source)
+    manifest = verify_manifest(source, evidence_name, evidence, metadata, successful=True)
     native = evidence_name == "job.json"
     expected = {"repository": repository, "run_id": str(run), "run_attempt": str(attempt),
                 "revision": revision, "source_state": "clean",
                 "publication_environment": request.environment,
                 "publication_policy": request.profile}
-    if (manifest["schema_version"] != (2 if native else 1) or manifest["producer"] != metadata
-            or manifest["passed"] is not True or evidence["passed"] is not True
-            or any(metadata.get(k) != v for k, v in expected.items())):
+    if any(metadata.get(k) != v for k, v in expected.items()):
         raise ValueError("Publication provenance or result mismatch")
     if request.environment == "test":
         if (metadata.get("event") != "pull_request"
@@ -67,7 +65,7 @@ def stage_publication(source: Path, destination: Path, request: Publication,
         # not a successful ordinary development job.
         build = compact_job(evidence)
         if (request.profile != "full" or request.environment != "main"
-                or evidence.get("request_file") not in ("ci/main-job.yml", "ci/jobs/main.yml", ".ci/main.yml")
+                or evidence.get("request_file") not in MAIN_REQUEST_FILES
                 or evidence["exit_code"] != 0):
             raise ValueError("Expected complete MAIN verification job")
         planned = evidence["workflows"]
@@ -89,11 +87,8 @@ def stage_publication(source: Path, destination: Path, request: Publication,
     if "reports/test-counts.json" in inventory:
         selected.add("reports/test-counts.json")
     for name in inventory:
-        path = PurePosixPath(name)
-        if (path.is_absolute() or path.as_posix() != name or ".." in path.parts
-                or "\\" in name or ":" in name or not path.parts
-                or any(p.casefold() == ".git" for p in path.parts)
-                or (name != evidence_name and (len(path.parts) < 2 or path.parts[0] not in GROUPS))):
+        path = relative_path(name)
+        if name != evidence_name and (len(path.parts) < 2 or path.parts[0] not in GROUPS):
             raise ValueError("Invalid manifest path")
         if path.parts[0] in ("products", "documentation") and path.parts[0] in request.groups:
             selected.add(name)
@@ -107,7 +102,7 @@ def stage_publication(source: Path, destination: Path, request: Publication,
                 or (not native and {name: inventory[name] for name in products} != evidence.get("wheels"))):
             raise ValueError("Expected two verified package wheels")
 
-    for name in selected:
+    for name in selected - {evidence_name}:
         if fingerprint(safe_file(source, name)) != inventory.get(name):
             raise ValueError(f"Retained file checksum mismatch: {name}")
 
