@@ -16,9 +16,9 @@ Paths are relative to ci/ci_tools/. Organize by functional responsibility, not b
 | --- | --- |
 | commands/ | Parse, authorize and dispatch owner commands. |
 | execution/ | Select jobs and execute native Woodpecker workflows. |
-| repository/ | GitHub communication and merge policy; cleanup/ contains the cleanup policy and operation. |
+| repository/ | GitHub communication; merge/ and cleanup/ contain their respective policy and operation. |
 | storage/ | Retain and verify build artifacts, evidence and generated refs; evidence.py reads retained evidence; snapshot/ contains Git transport, metadata, build and context snapshots. |
-| publication/ | Select, verify and publish retained output; pages.py assembles the website snapshot; release/ contains release preparation and staging. |
+| publication/ | Select, verify and publish retained output; pages/ contains policy, source validation, staging and website snapshot assembly; release/ contains release preparation and staging. |
 | documentation/ | Generate the source navigation index and traceability. |
 | reporting/ | Record events, render reports and measure timing. |
 

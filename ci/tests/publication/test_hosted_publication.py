@@ -4,6 +4,8 @@
 kind: tests
 component: hosted-publication
 purpose: "Exercise trusted publication orchestration with real generated Git refs."
+tests:
+  - ci/ci_tools/publication/hosted_publication.py
 context:
   architecture: ci/docs/architecture/publication.md
   requirements: ci/docs/requirements/hosted-publication.yml

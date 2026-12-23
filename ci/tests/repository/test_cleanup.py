@@ -4,6 +4,9 @@
 kind: tests
 component: cleanup
 purpose: "Test branch cleanup policy and actual Git deletion against a local remote."
+tests:
+  - ci/ci_tools/repository/cleanup/operation.py
+  - ci/ci_tools/repository/cleanup/policy.py
 context:
   architecture: ci/docs/architecture/execution.md
   requirements: ci/docs/requirements/cleanup.yml

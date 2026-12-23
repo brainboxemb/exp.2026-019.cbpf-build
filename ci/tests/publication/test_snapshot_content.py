@@ -4,6 +4,10 @@
 kind: tests
 component: snapshot-content
 purpose: "Exercise partial updates and bounded run history with actual Git snapshots."
+tests:
+  - ci/ci_tools/storage/snapshot/build.py
+  - ci/ci_tools/storage/snapshot/context.py
+  - ci/ci_tools/publication/pages/snapshot.py
 context:
   architecture: ci/docs/architecture/publication.md
 ---
@@ -17,8 +21,8 @@ import pytest
 
 from ci.ci_tools.storage.snapshot.git import update_snapshot
 from ci.ci_tools.storage.snapshot.build import apply_build_output
-from ci.ci_tools.publication.pages import apply_pages, remove_preview
-from ci.ci_tools.publication.policy import Publication
+from ci.ci_tools.publication.pages.snapshot import apply_pages, remove_preview
+from ci.ci_tools.publication.pages.policy import Publication
 from ci.ci_tools.storage.artifacts import fingerprint
 
 

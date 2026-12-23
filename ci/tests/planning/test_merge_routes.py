@@ -2,15 +2,17 @@
 
 ---
 kind: tests
-component: policy
+component: merge
 purpose: "Verify allowed merge routes."
+tests:
+  - ci/ci_tools/repository/merge/policy.py
 context:
   architecture: ci/docs/architecture/execution.md
 ---
 """
 
 import pytest
-from ci.ci_tools.repository.merge_policy import merge_method
+from ci.ci_tools.repository.merge.policy import merge_method
 
 
 def test_merge_routes():

@@ -4,6 +4,9 @@
 kind: tests
 component: publication
 purpose: "Test selective staging using actual files; no build tools or network."
+tests:
+  - ci/ci_tools/publication/pages/stage.py
+  - ci/ci_tools/publication/pages/policy.py
 context:
   architecture: ci/docs/architecture/publication.md
 ---
@@ -13,8 +16,8 @@ import json
 
 import pytest
 
-from ci.ci_tools.publication.publication import stage_publication
-from ci.ci_tools.publication.policy import Publication
+from ci.ci_tools.publication.pages.stage import stage_publication
+from ci.ci_tools.publication.pages.policy import Publication
 from ci.ci_tools.storage.run_record import LEGACY_TASKS
 from ci.ci_tools.storage.artifacts import wheel_manifest
 from ci.ci_tools.storage.manifest import write_manifest

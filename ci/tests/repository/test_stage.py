@@ -4,6 +4,8 @@
 kind: tests
 component: stage
 purpose: "Verify artifact reuse with actual filesystem operations and no build processes."
+tests:
+  - ci/ci_tools/publication/release/stage.py
 context:
   architecture: ci/docs/architecture/publication.md
 ---

@@ -4,6 +4,8 @@
 kind: tests
 component: release
 purpose: "Exercise release preparation with mocked GitHub reads and actual wheel staging."
+tests:
+  - ci/ci_tools/publication/release/operation.py
 context:
   architecture: ci/docs/architecture/publication.md
 ---

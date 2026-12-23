@@ -23,6 +23,8 @@ requirements: [sys-01, sys-02, sys-03, sys-08, sys-19]
 
 - Initial package relocation passed all 367 tests and generated PR context and HTML in [51413425662](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51413425662). Removed storage's dependency on publication by moving shared evidence reading into storage/evidence.py and separating Pages, build and context snapshot assembly.
 
+- Grouped the independent multi-module merge and Pages operations in subpackages and declared direct software links in their existing test modules. GitHub transport now contains only gh_json. No test assertions changed.
+
 ## Report
 
 Pending implementation and verification.
