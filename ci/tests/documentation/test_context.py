@@ -92,7 +92,7 @@ def test_explicit_and_candidate_links(checkout):
     source = read(checkout, "consumer/modules/geometry.yml")["files"][0]
     assert source["purpose"] == "Own shape construction."
     assert source["interfaces"] == ["make_shape()"]
-    assert source["requirements"] == ["REQ_SHAPE"]
+    assert source["implements"] == ["REQ_SHAPE"]
     assert "docs/design.md" in source["documents"]
     assert "docs/requirements.md" in source["documents"]
     requirement = read(checkout, "consumer/requirements/REQ_SHAPE.yml")["references"]
@@ -102,7 +102,7 @@ def test_explicit_and_candidate_links(checkout):
     assert any(link["source"] == "src/pkg/shape.py" for link in document["referenced_by"])
     assert source["requirement_tests"] == ["tests/unit/test_shape.py"]
     assert "candidate_tests" not in source
-    assert set(source) == {"source", "purpose", "interfaces", "requirements", "documents", "requirement_tests"}
+    assert set(source) == {"source", "purpose", "interfaces", "implements", "documents", "requirement_tests"}
     assert read(checkout, "consumer/_catalog.yml")["sections"]["modules"]["record"] == "consumer/modules/_catalog.yml"
 
 
@@ -370,11 +370,11 @@ def test_compact_module_candidate_and_legacy_replacement(checkout):
     assert not list(index.rglob("catalog.yml"))
     source = read(checkout, "consumer/modules/shape.yml")["files"][0]
     assert source["candidate_tests"] == ["tests/unit/test_shape.py"]
-    assert "tests" not in source and "requirement_tests" not in source
+    assert "tested_by" not in source and "requirement_tests" not in source
     assert read(checkout, "_manifest.yml")["entry"] == "_catalog.yml"
 
 
-def test_direct_test_subject_without_requirements(checkout):
+def test_direct_software_test_without_requirements(checkout):
     """context-05: Trace unit tests directly to multiple software files without requirements."""
     write(checkout, "src/pkg/shape.py", '"""Shape module."""\ndef make_shape():\n    pass\n')
     write(checkout, "src/pkg/other.py", '"""Other module."""\n')
@@ -384,7 +384,7 @@ def test_direct_test_subject_without_requirements(checkout):
 kind: tests
 component: shape
 purpose: Verify software items.
-subject:
+tests:
   - src/pkg/shape.py::make_shape
   - src/pkg/other.py
 ---
@@ -396,15 +396,15 @@ def test_shape():
     generate(checkout)
     for name in ("shape", "other"):
         record = read(checkout, f"consumer/modules/{name}.yml")["files"][0]
-        assert record["tests"] == ["tests/unit/test_shape.py"]
-        assert "requirements" not in record and "candidate_tests" not in record
+        assert record["tested_by"] == ["tests/unit/test_shape.py"]
+        assert "implements" not in record and "candidate_tests" not in record
     test = read(checkout, "consumer/tests/shape.yml")["files"][0]
     assert [(link["target"], link["anchor"]) for link in test["links"]
-            if link["role"] == "subject"] == [
+            if link["role"] == "tests"] == [
                 ("src/pkg/shape.py", "make_shape"), ("src/pkg/other.py", "")]
 
 
-def test_invalid_test_subject_preserves_index(checkout):
+def test_invalid_software_test_preserves_index(checkout):
     """context-05: A nonexistent software subject cannot publish misleading traceability."""
     generate(checkout)
     before = (checkout / "build/context/_manifest.yml").read_bytes()
@@ -414,11 +414,11 @@ def test_invalid_test_subject_preserves_index(checkout):
 kind: tests
 component: shape
 purpose: Verify software.
-subject: src/pkg/missing.py
+tests: src/pkg/missing.py
 ---
 """
 ''')
-    with pytest.raises(ValueError, match="Invalid test subject"):
+    with pytest.raises(ValueError, match="Invalid tests target"):
         generate(checkout)
     assert (checkout / "build/context/_manifest.yml").read_bytes() == before
 
@@ -429,4 +429,42 @@ def test_run_record_direct_traceability():
     generate(root)
     for component in ("run-record", "run-history"):
         record = read(root, f"ci/modules/{component}.yml")["files"][0]
-        assert "ci/tests/publication/test_run_record.py" in record["tests"]
+        assert "ci/tests/publication/test_run_record.py" in record["tested_by"]
+
+
+def test_typed_contracts_and_dependencies(checkout):
+    """context-05: Typed contracts and dependencies resolve to their declared targets."""
+    write(checkout, "docs/requirements/system.yml",
+          "requirements:\n  - id: sys-01\n    text: Shape behavior\n")
+    write(checkout, "src/pkg/shape.py", '''"""Shape.
+
+---
+kind: implementation
+component: shape
+purpose: Shape behavior.
+implements: [sys-01]
+depends_on: [src/pkg/other.py]
+---
+"""
+''')
+    write(checkout, "src/pkg/other.py", '"""Other."""\n')
+    write(checkout, "tests/unit/test_shape.py", '''"""Shape tests.
+
+---
+kind: tests
+component: shape
+purpose: Verify shape.
+verifies: [sys-01]
+tests: [src/pkg/shape.py]
+---
+"""
+''')
+    generate(checkout)
+    shape = read(checkout, "consumer/modules/shape.yml")["files"][0]
+    other = read(checkout, "consumer/modules/other.yml")["files"][0]
+    assert shape["implements"] == ["sys-01"]
+    assert shape["depends_on"] == ["src/pkg/other.py"]
+    assert other["used_by"] == ["src/pkg/shape.py"]
+    assert shape["tested_by"] == ["tests/unit/test_shape.py"]
+    refs = read(checkout, "consumer/requirements/sys-01.yml")["references"]
+    assert {r["role"] for r in refs} == {"definition", "source_reference", "declared_test"}
