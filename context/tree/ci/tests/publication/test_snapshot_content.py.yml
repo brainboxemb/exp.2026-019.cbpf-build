@@ -1,0 +1,68 @@
+source: ci/tests/publication/test_snapshot_content.py
+sha256: 81eb90d664064dd63f7a9d02732fd2d7ecc7804d6e6ca776ccc15dbd7597d636
+summary: Exercise partial updates and bounded run history with actual Git snapshots.
+metadata: {}
+symbols:
+- name: git
+  line: 15
+  kind: function
+  summary: ''
+  description: ''
+  signature: git(root, *args)
+- name: remote
+  line: 21
+  kind: function
+  summary: ''
+  description: ''
+  signature: remote(tmp_path)
+- name: staged
+  line: 27
+  kind: function
+  summary: ''
+  description: ''
+  signature: staged(root, request, number=1, attempt=1)
+- name: test_independent_pages_and_preview_cleanup
+  line: 47
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_independent_pages_and_preview_cleanup(remote, tmp_path)
+- name: test_reuse_build_and_refuse_stale_replacement
+  line: 62
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_reuse_build_and_refuse_stale_replacement(remote, tmp_path)
+- name: test_failed_build_copy_never_replaces_ref
+  line: 78
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_failed_build_copy_never_replaces_ref(remote, tmp_path)
+- name: test_run_history_retains_attempts_and_prunes_by_time
+  line: 89
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_run_history_retains_attempts_and_prunes_by_time(remote)
+- name: test_older_page_attempt_cannot_replace_newer_attempt
+  line: 104
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_older_page_attempt_cannot_replace_newer_attempt(remote, tmp_path)
+- name: test_context_readme_publication
+  line: 114
+  kind: function
+  summary: The publisher accepts the generator's root README, but not arbitrary files.
+  description: The publisher accepts the generator's root README, but not arbitrary
+    files.
+  signature: test_context_readme_publication(tmp_path)
+links: []
+backlinks:
+- source: ci/ci_tools/adapters/snapshot_content.py
+  record: tree/ci/ci_tools/adapters/snapshot_content.py.yml
+  role: test_candidate
+  anchor: ''
+contracts: []
+description: Exercise partial updates and bounded run history with actual Git snapshots.

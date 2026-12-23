@@ -1,0 +1,31 @@
+source: ci/ci_tools/cli.py
+sha256: d3513d539ab41467c07cc1f964264b4e1f4b4f8dcabd1beaa7bb95849fccce28
+summary: Single local/hosted build entry point.
+metadata: {}
+symbols:
+- name: main
+  line: 22
+  kind: function
+  summary: Dispatch the repository-local build, setup and repository maintenance commands.
+  description: Dispatch the repository-local build, setup and repository maintenance
+    commands.
+  signature: main() -> int
+- name: build_main
+  line: 80
+  kind: function
+  summary: Execute a selected build scope and retain its observed results.
+  description: Execute a selected build scope and retain its observed results.
+  signature: 'build_main(argv: list[str]) -> int'
+links:
+- role: test_candidate
+  target: ci/tests/execution/test_cli.py
+  anchor: ''
+  record: tree/ci/tests/execution/test_cli.py.yml
+  summary: Exercise the actual CLI with stubbed external process boundaries.
+backlinks:
+- source: ci/docs/reference/execution.md
+  record: tree/ci/docs/reference/execution.md.yml
+  role: api_reference
+  anchor: ''
+contracts: []
+description: Single local/hosted build entry point.

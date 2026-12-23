@@ -1,0 +1,1600 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+      
+        <link rel="prev" href="../architecture/">
+      
+      
+        <link rel="next" href="../verification/">
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.6.23">
+    
+    
+      
+        <title>Operations - EXP 019 — Repository-local CI</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.84d31ad4.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/_mkdocstrings.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#operating-the-repository" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="EXP 019 — Repository-local CI" class="md-header__button md-logo" aria-label="EXP 019 — Repository-local CI" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            EXP 019 — Repository-local CI
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Operations
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/brainboxemb/exp.2026-019.cbpf-build" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="EXP 019 — Repository-local CI" class="md-nav__button md-logo" aria-label="EXP 019 — Repository-local CI" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    EXP 019 — Repository-local CI
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/brainboxemb/exp.2026-019.cbpf-build" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Overview
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../requirements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Requirements
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Architecture
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    Operations
+    
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    Operations
+    
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#local-build" class="md-nav__link">
+    <span class="md-ellipsis">
+      Local build
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#local-engineering-context" class="md-nav__link">
+    <span class="md-ellipsis">
+      Local engineering context
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#development-workflow" class="md-nav__link">
+    <span class="md-ellipsis">
+      Development workflow
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Development workflow">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#purpose" class="md-nav__link">
+    <span class="md-ellipsis">
+      Purpose
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#normal-change-topic-branch-to-dev" class="md-nav__link">
+    <span class="md-ellipsis">
+      Normal change: topic branch to DEV
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#promotion-dev-to-main" class="md-nav__link">
+    <span class="md-ellipsis">
+      Promotion: DEV to MAIN
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#agent-operating-contract" class="md-nav__link">
+    <span class="md-ellipsis">
+      Agent operating contract
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#remote-agent-invocation" class="md-nav__link">
+    <span class="md-ellipsis">
+      Remote agent invocation
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#merge-policy" class="md-nav__link">
+    <span class="md-ellipsis">
+      Merge policy
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#remote-commands" class="md-nav__link">
+    <span class="md-ellipsis">
+      Remote commands
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Remote commands">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#purpose_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      Purpose
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#authentication-and-execution-boundary" class="md-nav__link">
+    <span class="md-ellipsis">
+      Authentication and execution boundary
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#results" class="md-nav__link">
+    <span class="md-ellipsis">
+      Results
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#branch-cleanup" class="md-nav__link">
+    <span class="md-ellipsis">
+      Branch cleanup
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Branch cleanup">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#purpose_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      Purpose
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reusing-build-output" class="md-nav__link">
+    <span class="md-ellipsis">
+      Reusing build output
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#release-preparation" class="md-nav__link">
+    <span class="md-ellipsis">
+      Release preparation
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Release preparation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#purpose_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      Purpose
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#intended-release-contract" class="md-nav__link">
+    <span class="md-ellipsis">
+      Intended release contract
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#repository-local-release-command" class="md-nav__link">
+    <span class="md-ellipsis">
+      Repository-local release command
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#website-alternative" class="md-nav__link">
+    <span class="md-ellipsis">
+      Website alternative
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../verification/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Verification
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Storage
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    Python reference
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            Python reference
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Build model and selection
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/execution/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Execution and native tools
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/reporting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Evidence and reporting
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/repository/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Repository operations
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/publication/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Publication and generated storage
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/library/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Example library
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    History
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            History
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../history/results/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Measured results
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../history/target-publication-design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Earlier design
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../history/context-tree-design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Context tree change request
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../history/context-publication-design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Documentation snapshot change request
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../history/038-engineering-documentation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Engineering documentation change request
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#local-build" class="md-nav__link">
+    <span class="md-ellipsis">
+      Local build
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#local-engineering-context" class="md-nav__link">
+    <span class="md-ellipsis">
+      Local engineering context
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#development-workflow" class="md-nav__link">
+    <span class="md-ellipsis">
+      Development workflow
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Development workflow">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#purpose" class="md-nav__link">
+    <span class="md-ellipsis">
+      Purpose
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#normal-change-topic-branch-to-dev" class="md-nav__link">
+    <span class="md-ellipsis">
+      Normal change: topic branch to DEV
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#promotion-dev-to-main" class="md-nav__link">
+    <span class="md-ellipsis">
+      Promotion: DEV to MAIN
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#agent-operating-contract" class="md-nav__link">
+    <span class="md-ellipsis">
+      Agent operating contract
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#remote-agent-invocation" class="md-nav__link">
+    <span class="md-ellipsis">
+      Remote agent invocation
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#merge-policy" class="md-nav__link">
+    <span class="md-ellipsis">
+      Merge policy
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#remote-commands" class="md-nav__link">
+    <span class="md-ellipsis">
+      Remote commands
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Remote commands">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#purpose_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      Purpose
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#authentication-and-execution-boundary" class="md-nav__link">
+    <span class="md-ellipsis">
+      Authentication and execution boundary
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#results" class="md-nav__link">
+    <span class="md-ellipsis">
+      Results
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#branch-cleanup" class="md-nav__link">
+    <span class="md-ellipsis">
+      Branch cleanup
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Branch cleanup">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#purpose_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      Purpose
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reusing-build-output" class="md-nav__link">
+    <span class="md-ellipsis">
+      Reusing build output
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#release-preparation" class="md-nav__link">
+    <span class="md-ellipsis">
+      Release preparation
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Release preparation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#purpose_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      Purpose
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#intended-release-contract" class="md-nav__link">
+    <span class="md-ellipsis">
+      Intended release contract
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#repository-local-release-command" class="md-nav__link">
+    <span class="md-ellipsis">
+      Repository-local release command
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#website-alternative" class="md-nav__link">
+    <span class="md-ellipsis">
+      Website alternative
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="operating-the-repository">Operating the repository</h1>
+<p>This is the practical manual. The <a href="../architecture/">architecture</a> explains the design, and the <a href="../verification/">verification specification</a> describes the checks. Commands run from the repository root with Python 3.12.</p>
+<h2 id="local-build">Local build</h2>
+<p>Install the configuration dependency, then select an existing named target from root <code>build.yml</code>:</p>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>ci/requirements-config.txt
+python<span class="w"> </span>-m<span class="w"> </span>ci<span class="w"> </span>build<span class="w"> </span>ci<span class="w"> </span>--prepare
+python<span class="w"> </span>-m<span class="w"> </span>ci<span class="w"> </span>build<span class="w"> </span>library<span class="w"> </span>--prepare
+python<span class="w"> </span>-m<span class="w"> </span>ci<span class="w"> </span>build<span class="w"> </span>docs<span class="w"> </span>--prepare
+</code></pre></div>
+<p>The existing <code>--scope ci|library|docs|all</code> interface remains available, as does <code>--scope changed --changed PATH</code>. Use <code>--workers 1</code> for a sequential reference or <code>--workers 2</code> for parallel execution. A local invocation does not publish to GitHub. All invocation evidence is under <code>build/runs/</code>. Root <code>job.yml</code> is not implemented; do not create an unused configuration.</p>
+<h2 id="local-engineering-context">Local engineering context</h2>
+<p>After checkout, generate the compact navigation tree without building software, running tests or rendering the site:</p>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>ci/requirements-config.txt
+python<span class="w"> </span>-m<span class="w"> </span>ci<span class="w"> </span>context
+</code></pre></div>
+<p>Open <code>build/context/catalog.yml</code>, then the relevant directory catalog or the direct <code>tree/&lt;source-path&gt;.yml</code> record. A known requirement ID can be read directly at <code>contracts/&lt;ID&gt;.yml</code>. All paths in these records are relative to the generated context root or the source root as indicated by their field. <code>source</code> and <code>target</code> refer to source paths; <code>record</code>, <code>catalog</code> and page <code>path</code> refer to generated files. Use the actual source for changes; the index is navigation, not a second specification. Regenerate after edits or deletions. The manifest identifies the base commit and dirty state; a dirty tree is not evidence for the committed revision.</p>
+<p>To index another Git working tree, invoke the same command from this tool's checkout with <code>--root PATH</code>. The output is that tree's <code>build/context/</code>. Ensure <code>build/</code> is ignored in that repository. The generated context is YAML. The command reports files scanned, output count, bytes and duration as a compact JSON summary, not the whole index. Git-tracked and nonignored untracked Python and Markdown files are included; hidden paths and build/dist directories are excluded. Explicit YAML context links, supported MyST need/record_case relationships, MkDocs source directives and simple relative Markdown links are indexed. Same-stem test candidates are not verified coverage. Unsupported syntax or absent relationships must not be treated as proof of no dependency.</p>
+<p>For a connector-only agent, read <code>catalog.yml</code> from <code>doc/dev</code> or <code>doc/main</code>. Read the relevant child catalog and source/document record. Markdown is copied to <code>docs/&lt;original-source-path&gt;</code>; follow the record's <code>document</code> field. Fetch Python source using the exact <code>source_revision</code> from <code>manifest.yml</code>, not the moving branch tip. A snapshot can lag source while CI runs; compare source revision to the intended branch before using it. Integrated pushes and successful documentation-only requests produce the context artifact. Trusted MAIN publishes it without a producer checkout. To refresh documentation without building wheels, use the existing <code>/ci build dev docs</code> or <code>/ci build main docs</code> command, or run CI with target <code>docs</code>. No local checkout is required for reading the published snapshot.</p>
+<h2 id="development-workflow">Development workflow</h2>
+<h3 id="purpose">Purpose</h3>
+<p>Use GitHub pull requests as the development boundary. The same procedure applies to a human using the GitHub website, a terminal agent with GitHub CLI, or an agent with a GitHub connector. GitHub hosts the branches, PRs and CI results; repository-local Python owns the build, selection, merge policy and cleanup decisions.</p>
+<h3 id="normal-change-topic-branch-to-dev">Normal change: topic branch to DEV</h3>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>GitHub website</th>
+<th>Terminal / agent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Start</td>
+<td>Open DEV and create a topic branch from it</td>
+<td><code>git switch dev &amp;&amp; git pull --ff-only &amp;&amp; git switch -c feature/example</code></td>
+</tr>
+<tr>
+<td>2. Implement</td>
+<td>Edit the topic branch</td>
+<td>Read AGENTS.md; modify only relevant files; add tests</td>
+</tr>
+<tr>
+<td>3. Test</td>
+<td>Inspect candidate CI when available</td>
+<td><code>python -m ci --scope ci --prepare</code> or the appropriate scope</td>
+</tr>
+<tr>
+<td>4. Open PR</td>
+<td>Pull requests → New pull request; base DEV, compare topic</td>
+<td><code>gh pr create --base dev --head feature/example --title "Describe change" --body "Purpose, changes and tests"</code></td>
+</tr>
+<tr>
+<td>5. Verify</td>
+<td>PR Checks → Build and test; inspect run logs and evidence artifact</td>
+<td><code>gh pr checks PR_NUMBER</code>; inspect actual run and artifact</td>
+</tr>
+<tr>
+<td>6. Merge</td>
+<td>Select <strong>Squash and merge</strong></td>
+<td><code>python -m ci merge PR_NUMBER --repo OWNER/REPO</code></td>
+</tr>
+<tr>
+<td>7. Confirm</td>
+<td>Actions → successful DEV push build</td>
+<td>Confirm the integrated SHA and its successful push run</td>
+</tr>
+<tr>
+<td>8. Cleanup</td>
+<td>Delete merged topic branch if unchanged and no open PR uses it</td>
+<td><code>python -m ci cleanup --repo OWNER/REPO</code>; then <code>--apply</code></td>
+</tr>
+</tbody>
+</table>
+<p>For a connector-based agent, use the native repository operations to read DEV, create the topic branch, commit changes, create the PR, inspect its exact head and check results, and squash-merge with an expected-head guard. Do not claim that a local shell command ran if the connector performed the equivalent operation. If a capability is unavailable, state that rather than bypassing safeguards.</p>
+<h3 id="promotion-dev-to-main">Promotion: DEV to MAIN</h3>
+<ol>
+<li>Confirm the latest DEV push build passed.</li>
+<li>Open a PR with base MAIN and compare DEV; do not make a separate promotion topic branch.</li>
+<li>Check the full candidate build, including artifact staging, and record its run.</li>
+<li>Choose <strong>Create a merge commit</strong> in GitHub or use the same local merge command. Never squash DEV into MAIN.</li>
+<li>Check the permanent MAIN push build and record its exact commit. Release is a separate operation; see <a href="./#release-preparation">release procedure</a>.</li>
+</ol>
+<div class="highlight"><pre><span></span><code>gh<span class="w"> </span>pr<span class="w"> </span>create<span class="w"> </span>--base<span class="w"> </span>main<span class="w"> </span>--head<span class="w"> </span>dev<span class="w"> </span>--title<span class="w"> </span><span class="s2">"Promote DEV to MAIN"</span><span class="w"> </span>--body<span class="w"> </span><span class="s2">"Verified DEV revision and evidence"</span>
+python<span class="w"> </span>-m<span class="w"> </span>ci<span class="w"> </span>merge<span class="w"> </span>PR_NUMBER<span class="w"> </span>--repo<span class="w"> </span>OWNER/REPO<span class="w"> </span>--dry-run
+python<span class="w"> </span>-m<span class="w"> </span>ci<span class="w"> </span>merge<span class="w"> </span>PR_NUMBER<span class="w"> </span>--repo<span class="w"> </span>OWNER/REPO
+</code></pre></div>
+<h3 id="agent-operating-contract">Agent operating contract</h3>
+<p>Read AGENTS.md, the architecture and the applicable verification case first. Use the existing planner and native test tools. A behavior change requires a matching test and an update to its verification case. Preserve failed run evidence, fix the cause, and repeat only the necessary checks. Do not infer success from a queued run or a successful unrelated commit. Record the PR, head SHA, test counts and permanent branch run before reporting completion. Keep MAIN and DEV; never force-push them. Branch cleanup is a separate operation. A release must have a verified MAIN source and exact build provenance.</p>
+<p>The merge command is the preferred terminal route. Website merges and connector merges must follow the same policy; the command is not server-side enforcement. Do not add a separate merge bot.</p>
+<h3 id="remote-agent-invocation">Remote agent invocation</h3>
+<p>An agent without shell access uses <a href="./#remote-commands">remote commands</a> by placing an owner-authored <code>/ci ...</code> comment. Read the resulting Actions run and command evidence. A build or post-merge verification request is asynchronous in GitHub; its command success does not prove that the separately dispatched CI run passed. Verify the exact target revision before reporting success.</p>
+<h2 id="merge-policy">Merge policy</h2>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Target</th>
+<th>Method</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Topic branch</td>
+<td>DEV</td>
+<td>Squash merge</td>
+</tr>
+<tr>
+<td>DEV (same repository)</td>
+<td>MAIN</td>
+<td>Merge commit</td>
+</tr>
+</tbody>
+</table>
+<p>Use the same tested Python route policy in CI and the explicit merge command.
+From the repository root, with authenticated GitHub CLI:</p>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>ci<span class="w"> </span>merge<span class="w"> </span><span class="m">1</span><span class="w"> </span>--repo<span class="w"> </span>brainboxemb/exp.2026-019.cbpf-build<span class="w"> </span>--dry-run
+python<span class="w"> </span>-m<span class="w"> </span>ci<span class="w"> </span>merge<span class="w"> </span><span class="m">1</span><span class="w"> </span>--repo<span class="w"> </span>brainboxemb/exp.2026-019.cbpf-build
+</code></pre></div>
+<p>The command selects the method, checks PR state and the named CI job, binds the API merge to the observed head SHA, and retains a decision/result log. Dry-run performs no write. It never uses admin bypass or deletes branches. Branch deletion is a separate <a href="./#branch-cleanup">cleanup command</a>.</p>
+<p>This is a repository-local command, not server-side enforcement: other GitHub clients can bypass it without rulesets. The expected head guard does not lock the target branch. Native GitHub protections, if configured later, remain authoritative. There is no automatic promotion.</p>
+<p>For the exact steps in the GitHub website, terminal or agent connector, see <a href="./#development-workflow">development workflow</a>. Promotion is not a release; see <a href="./#release-preparation">release procedure</a>.</p>
+<h2 id="remote-commands">Remote commands</h2>
+<p><strong>Independent command implementation:</strong> the listener remains on MAIN, but the reviewed handler is loaded from the fixed <code>commands</code> branch. The listener records its actual checkout SHA and retains <code>handler-revision.txt</code>. Activate command changes independently of product promotion by a reviewed fast-forward of <code>commands</code>; never select a handler ref in a comment. The handler from CR-048 supports <code>/ci job pr PR_NUMBER HEAD_SHA</code>, <code>/ci job dev DEV_SHA</code>, and independent DEV merge without dispatching a new build. The active branch is trusted privileged code, not a PR checkout.</p>
+<h3 id="purpose_1">Purpose</h3>
+<p>A connector-based agent can create GitHub comments but cannot run Python on a runner or call workflow_dispatch directly. The commands workflow converts an explicit owner request into a call to existing Python functions. Developers can also use Actions → CI commands → Run workflow (MAIN).</p>
+<pre class="mermaid"><code>flowchart TD
+    A[Owner comment or manual input] --&gt; B[Trusted MAIN workflow]
+    B --&gt; C[Identity and command validation]
+    C --&gt; D[Existing Python adapter]
+    D --&gt; E[JSON evidence and result comment]
+    D --&gt; F[Read-only CI dispatch if required]</code></pre>
+<table>
+<thead>
+<tr>
+<th>Comment</th>
+<th>Operation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/ci cleanup preview</code></td>
+<td>Inspect eligible remote branches, no deletion</td>
+</tr>
+<tr>
+<td><code>/ci cleanup apply</code></td>
+<td>Apply existing exact-head cleanup policy</td>
+</tr>
+<tr>
+<td><code>/ci merge PR HEAD_SHA preview</code></td>
+<td>Check route, candidate status and exact head</td>
+</tr>
+<tr>
+<td><code>/ci merge PR HEAD_SHA apply</code></td>
+<td>Merge with the required method, then request full CI</td>
+</tr>
+<tr>
+<td><code>/ci build dev library</code></td>
+<td>Request library-only CI on current DEV</td>
+</tr>
+<tr>
+<td><code>/ci build main docs</code></td>
+<td>Request documentation-only CI on current MAIN</td>
+</tr>
+<tr>
+<td><code>/ci timing RUN ATTEMPT</code></td>
+<td>Collect completed hosted timing</td>
+</tr>
+<tr>
+<td><code>/ci release prepare RUN ATTEMPT MAIN_SHA v0.1.0</code></td>
+<td>Download and verify retained MAIN output</td>
+</tr>
+<tr>
+<td><code>/ci release draft RUN ATTEMPT MAIN_SHA v0.1.0</code></td>
+<td>Create draft for an existing verified tag, with provenance notes</td>
+</tr>
+</tbody>
+</table>
+<p>The command must be a single line. PR and run numbers are positive integers;
+SHAs are full 40-character hashes. No arbitrary shell, flags, paths, branch
+names, repository names or user-supplied scripts. The repository is taken
+from the actual GitHub event. Draft creation does not publish or create tags.</p>
+<h3 id="authentication-and-execution-boundary">Authentication and execution boundary</h3>
+<p>This personal-repository experiment authorizes only the GitHub repository
+owner's numeric user ID. Both the workflow condition and Python check the
+native event; external comments, bot identities, edited comments and reruns
+cannot execute commands. No organization-wide access or extra secret is
+required. The trusted commands implementation executes with a repository-scoped token. Build
+requests dispatch the normal read-only CI workflow on DEV/MAIN; they never
+execute topic or DEV code in the privileged command job.</p>
+<p>GitHub suppresses most secondary workflow triggers from GITHUB_TOKEN writes.
+After a remote MAIN merge the command explicitly dispatches full CI with the
+resulting commit SHA. CI checks the requested SHA before building; if the
+branch moved, it fails rather than testing another revision. Release accepts
+a full successful MAIN push or dispatch, and verifies the exact run evidence.
+A successful dispatch only means requested, not passed. If dispatch fails
+after a successful merge, the report records the merge SHA and error; request
+a fresh full build, do not repeat the merge.</p>
+<h3 id="results">Results</h3>
+<p>The run retains command.json and operation evidence for 30 days. An issue/PR
+comment links to the run; it does not include arbitrary process output.
+Submit commands one at a time, because GitHub concurrency may replace a
+pending run. Do not rerun mutating command events; submit a new request.
+The listener must exist on MAIN before comment triggering works. Handler updates do not need MAIN promotion.</p>
+<p>The command grammar above is the implemented interface. A future root job request needs a reviewed contract; it is not interpreted as shell or as an existing remote command.</p>
+<h2 id="branch-cleanup">Branch cleanup</h2>
+<h3 id="purpose_2">Purpose</h3>
+<p>Remove completed topic branches without losing unmerged commits. Squash merges
+do not preserve the source commit as an ancestor of DEV; use GitHub PR merge
+evidence for the exact current branch head instead.</p>
+<table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MAIN, DEV, default or protected branch</td>
+<td>Keep</td>
+</tr>
+<tr>
+<td>Generated build, run and gh-pages branches</td>
+<td>Keep; content has separate retention</td>
+</tr>
+<tr>
+<td>Branch used by an open PR as source or target</td>
+<td>Keep</td>
+</tr>
+<tr>
+<td>No merged same-repository DEV PR for current head</td>
+<td>Keep</td>
+</tr>
+<tr>
+<td>Current head matches a merged DEV PR</td>
+<td>Eligible</td>
+</tr>
+</tbody>
+</table>
+<p>The inventory includes all API pages. Preview is the default, with no mutation.
+Apply is a separate explicit command, using an exact Git push lease so a branch
+that moved after inspection cannot be deleted. Git authentication must already
+be configured (for example via <code>gh auth setup-git</code>). Native server protections
+remain authoritative. Do not run automatic cleanup on every build.</p>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>ci<span class="w"> </span>cleanup<span class="w"> </span>--repo<span class="w"> </span>brainboxemb/exp.2026-019.cbpf-build
+python<span class="w"> </span>-m<span class="w"> </span>ci<span class="w"> </span>cleanup<span class="w"> </span>--repo<span class="w"> </span>brainboxemb/exp.2026-019.cbpf-build<span class="w"> </span>--apply
+</code></pre></div>
+<p>The report and events under build/commands/ record each branch, SHA, PR, decision,
+actual deletion status and duration. An open PR created after the inventory
+is not locked by a Git lease; do not run cleanup concurrently with creating
+PRs for completed branches. The policy assumes DEV is not rewritten.</p>
+<p>Tests exercise mocked GitHub records and a local bare Git remote, including
+an attempted deletion of an advanced branch. There is no separate hosted job.</p>
+<h2 id="reusing-build-output">Reusing build output</h2>
+<p>A build and a later distribution action are different operations. The
+distribution action should consume already built and tested wheel files,
+not start another build.</p>
+<pre class="mermaid"><code>flowchart LR
+    A[Full build and tests] --&gt; B[Wheels + run.json + hashes]
+    B --&gt; C[Check source revision, clean checkout and full success]
+    C --&gt; D[Copy existing wheels and verify hashes]
+    D --&gt; E[Staged output + stage.json]</code></pre>
+<p>The build recorder inventories actual wheels with SHA-256 and size.
+The explicit stage command takes a trusted run directory, checks the exact
+expected revision, clean initial source checkout, complete passing task
+results and wheel manifest. It stages one wheel per package and the original
+run report. An existing output directory is not overwritten. A failed
+verification leaves no staged directory.</p>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>ci<span class="w"> </span>stage<span class="w"> </span>--source<span class="w"> </span>build/runs/RUN_ID-ATTEMPT<span class="w"> </span>--revision<span class="w"> </span>COMMIT_SHA<span class="w"> </span>--output<span class="w"> </span>build/staged
+</code></pre></div>
+<p>The same command works on extracted retained artifacts. It does not invoke
+pip, build or tests, and does not publish to PyPI or GitHub Releases. The
+promotion PR runs it as a small real-output smoke test. No test result is
+reused to waive required CI checks; the required permanent MAIN build still
+runs. Hashes detect accidental damage, not authenticity. Use only a trusted
+producer and isolated checkout; the initial cleanliness check is not a
+concurrent working-tree lock. This is the first local staging slice, not a
+distributed cache or release service.</p>
+<h2 id="release-preparation">Release preparation</h2>
+<h3 id="purpose_3">Purpose</h3>
+<p>A release makes an already verified product version available to users. It is not the same operation as a pull request, promotion or documentation build. Never start a new software build just to distribute a verified artifact.</p>
+<pre class="mermaid"><code>flowchart TD
+    A[DEV verified] --&gt; B[Promotion PR]
+    B --&gt; C[MAIN merge commit]
+    C --&gt; D[Permanent MAIN build]
+    D --&gt; E[Retained wheels and evidence]
+    E --&gt; F[Validate exact revision and hashes]
+    F --&gt; G[Draft GitHub release]
+    G --&gt; H[Review and publish]</code></pre>
+<h3 id="intended-release-contract">Intended release contract</h3>
+<ul>
+<li>Source: a successful full MAIN CI run (push or explicitly dispatched after a remote merge), not a feature PR artifact.</li>
+<li>Identity: an explicit version tag tied to the exact MAIN commit. A tag must not be moved or reused for a different commit.</li>
+<li>Inputs: both versioned wheels, successful full-build evidence, hashes and release notes.</li>
+<li>Distribution: create a draft GitHub Release from the verified retained files; publish explicitly after checking the version, commit and assets.</li>
+<li>Evidence: keep the producer run ID and attempt, commit SHA, artifact names, checksums and release URL.</li>
+<li>Failure: refuse stale, partial, failed or mismatched evidence. Do not rebuild silently if the retained artifact is missing or expired.</li>
+</ul>
+<h3 id="repository-local-release-command">Repository-local release command</h3>
+<p>The command downloads the report and product groups from the named successful
+permanent MAIN CI run (or the legacy single artifact), using GitHub CLI, verifies its source run, attempt and revision, stages the existing
+wheels and checks that the tag matches the library wheel's actual version.
+It records the source and checksums in <code>release.json</code>. Preparation is local:
+no tag, release or GitHub mutation is created.</p>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>ci<span class="w"> </span>release<span class="w"> </span>--repo<span class="w"> </span>OWNER/REPO<span class="w"> </span>--run<span class="w"> </span>RUN_ID<span class="w"> </span>--attempt<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--revision<span class="w"> </span>MAIN_SHA<span class="w"> </span>--tag<span class="w"> </span>v0.1.0<span class="w"> </span>--output<span class="w"> </span>build/release-v0.1.0
+</code></pre></div>
+<p>For a draft, first create the version tag at the exact verified commit
+(GitHub or Git CLI). Never move an existing tag. With a reviewed notes file,
+use a new output directory and add <code>--draft --notes RELEASE_NOTES.md</code>.
+The command checks the existing tag's target, then uses native
+<code>gh release create --verify-tag --draft</code> with the two wheels and provenance
+reports. Publish the draft explicitly in GitHub Releases after review.
+The command does not create tags or publish releases.</p>
+<h3 id="website-alternative">Website alternative</h3>
+<ol>
+<li>Select the successful full <strong>push</strong> or <strong>workflow_dispatch</strong> run for the exact MAIN revision in GitHub Actions.</li>
+<li>Download its build-report and build-products artifacts into the same empty directory (or its older build-evidence artifact) and extract them. Verify the run and attempt identity.</li>
+<li>Run <code>python -m ci stage --source EXTRACTED --revision MAIN_SHA --output build/release-stage</code>.</li>
+<li>Review the staged wheel versions, checksums and original run report.</li>
+<li>In GitHub Releases, use <strong>Draft a new release</strong>, choose the verified existing version tag, add notes and upload the verified wheel files and evidence.</li>
+<li>Review before publishing. Do not use the mutable current branch as an unverified substitute for the intended commit.</li>
+</ol>
+<p>No public release is created during ordinary CI. The release command is
+tested using mocked GitHub reads/writes and actual local wheel staging.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      <script id="__config" type="application/json">{"base": "..", "features": ["navigation.sections", "navigation.top", "content.code.copy"], "search": "../assets/javascripts/workers/search.973d3a69.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.f55a23d4.min.js"></script>
+      
+    
+  </body>
+</html>

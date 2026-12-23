@@ -1,0 +1,38 @@
+directory: ci/ci_tools/reporting
+entries:
+- name: __init__.py
+  record: tree/ci/ci_tools/reporting/__init__.py.yml
+  summary: Reporting responsibilities.
+  source: ci/ci_tools/reporting/__init__.py
+- name: artifacts.py
+  record: tree/ci/ci_tools/reporting/artifacts.py.yml
+  summary: Describe and verify the actual wheel files produced by a build.
+  source: ci/ci_tools/reporting/artifacts.py
+- name: context.py
+  record: tree/ci/ci_tools/reporting/context.py.yml
+  summary: Generate scoped navigation from authored Python and Markdown without imports.
+  source: ci/ci_tools/reporting/context.py
+- name: hosted.py
+  record: tree/ci/ci_tools/reporting/hosted.py.yml
+  summary: Read and retain completed GitHub Actions timing evidence.
+  source: ci/ci_tools/reporting/hosted.py
+- name: layout.py
+  record: tree/ci/ci_tools/reporting/layout.py.yml
+  summary: Canonical per-invocation output paths.
+  source: ci/ci_tools/reporting/layout.py
+- name: manifest.py
+  record: tree/ci/ci_tools/reporting/manifest.py.yml
+  summary: Inventory completed build output for selective publication and provenance.
+  source: ci/ci_tools/reporting/manifest.py
+- name: partition.py
+  record: tree/ci/ci_tools/reporting/partition.py.yml
+  summary: Partition build evidence into independent upload groups without duplication.
+  source: ci/ci_tools/reporting/partition.py
+- name: recorder.py
+  record: tree/ci/ci_tools/reporting/recorder.py.yml
+  summary: Persist structured events, individual process logs and a final summary.
+  source: ci/ci_tools/reporting/recorder.py
+- name: summary.py
+  record: tree/ci/ci_tools/reporting/summary.py.yml
+  summary: Render recorded build and command evidence as Markdown for GitHub Actions.
+  source: ci/ci_tools/reporting/summary.py

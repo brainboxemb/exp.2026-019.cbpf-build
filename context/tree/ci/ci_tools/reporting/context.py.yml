@@ -1,0 +1,31 @@
+source: ci/ci_tools/reporting/context.py
+sha256: 63f61872cfc52a9c18409ac5a61bfc4ed70b8025b53060b8bf6c18230cb8ef4e
+summary: Generate scoped navigation from authored Python and Markdown without imports.
+metadata: {}
+symbols:
+- name: generate
+  line: 340
+  kind: function
+  summary: Replace only generated context output after a complete source scan.
+  description: Replace only generated context output after a complete source scan.
+  signature: 'generate(root: Path) -> dict'
+- name: context_cli
+  line: 369
+  kind: function
+  summary: Generate the local navigation tree and print only compact measurements.
+  description: Generate the local navigation tree and print only compact measurements.
+  signature: 'context_cli(argv: list[str]) -> int'
+links:
+- role: test_candidate
+  target: ci/tests/documentation/test_context.py
+  anchor: ''
+  record: tree/ci/tests/documentation/test_context.py.yml
+  summary: Exercise context generation on a working tree without importing its source.
+backlinks:
+- source: ci/docs/reference/reporting.md
+  record: tree/ci/docs/reference/reporting.md.yml
+  role: api_reference
+  anchor: ''
+contracts: []
+description: Generate scoped navigation from authored Python and Markdown without
+  imports.

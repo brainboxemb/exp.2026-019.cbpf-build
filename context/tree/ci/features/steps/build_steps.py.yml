@@ -1,0 +1,81 @@
+source: ci/features/steps/build_steps.py
+sha256: 15b2c2c3f55507f27842288c834a6584c2afd59b45ce2864a8bdfd4e55742cfb
+summary: Drive the real planner/executor with a small process stub.
+metadata: {}
+symbols:
+- name: ProcessStub
+  line: 15
+  kind: class
+  summary: ''
+  description: ''
+  signature: ProcessStub()
+- name: ProcessStub.run
+  line: 20
+  kind: function
+  summary: ''
+  description: ''
+  signature: run(self, task, log)
+- name: scope
+  line: 27
+  kind: function
+  summary: ''
+  description: ''
+  signature: scope(context, scope)
+- name: changed
+  line: 32
+  kind: function
+  summary: ''
+  description: ''
+  signature: changed(context, path)
+- name: fail
+  line: 37
+  kind: function
+  summary: ''
+  description: ''
+  signature: fail(context, task)
+- name: named_target
+  line: 42
+  kind: function
+  summary: ''
+  description: ''
+  signature: named_target(context, name)
+- name: run
+  line: 47
+  kind: function
+  summary: ''
+  description: ''
+  signature: run(context)
+- name: calls
+  line: 56
+  kind: function
+  summary: ''
+  description: ''
+  signature: calls(context, tasks)
+- name: no_calls
+  line: 61
+  kind: function
+  summary: ''
+  description: ''
+  signature: no_calls(context)
+- name: passed
+  line: 66
+  kind: function
+  summary: ''
+  description: ''
+  signature: passed(context)
+- name: failed
+  line: 71
+  kind: function
+  summary: ''
+  description: ''
+  signature: failed(context)
+- name: blocked
+  line: 76
+  kind: function
+  summary: ''
+  description: ''
+  signature: blocked(context, tasks)
+links: []
+backlinks: []
+contracts: []
+description: Drive the real planner/executor with a small process stub.

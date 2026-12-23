@@ -1,0 +1,96 @@
+{
+  "metadata": {
+    "revision": "ebf3f5de3bc07be8dfc83cb7eff268872333bbcd",
+    "source_state": "clean",
+    "run_id": "51290593492",
+    "run_attempt": "1",
+    "workers": "2",
+    "repository": "brainboxemb/exp.2026-019.cbpf-build",
+    "event": "push",
+    "ref": "refs/heads/main",
+    "checkout_depth": "1",
+    "selection_reason": "full build outside DEV pull requests",
+    "target": "main",
+    "target_mode": "automatic",
+    "build_policy": "full",
+    "documentation_policy": "full",
+    "publication_policy": "full",
+    "publication_environment": "main",
+    "publication_state": "planned only"
+  },
+  "request": {
+    "scope": "all",
+    "changed_paths": []
+  },
+  "plan": {
+    "tasks": [
+      "ci-build",
+      "ci-unit",
+      "ci-bdd",
+      "library-build",
+      "library-test",
+      "docs-build"
+    ]
+  },
+  "passed": true,
+  "timing_s": {
+    "planning": 0.013229606000003002,
+    "setup": 5.721288702999999,
+    "execution": 5.7595109839999985,
+    "total": 11.499632177999999
+  },
+  "results": [
+    {
+      "task": "ci-build",
+      "status": "passed",
+      "duration_s": 0.5005735189999996,
+      "exit_code": 0,
+      "reason": null
+    },
+    {
+      "task": "ci-unit",
+      "status": "passed",
+      "duration_s": 3.4917189099999995,
+      "exit_code": 0,
+      "reason": null
+    },
+    {
+      "task": "ci-bdd",
+      "status": "passed",
+      "duration_s": 0.21145403699999932,
+      "exit_code": 0,
+      "reason": null
+    },
+    {
+      "task": "library-build",
+      "status": "passed",
+      "duration_s": 0.41124373800000313,
+      "exit_code": 0,
+      "reason": null
+    },
+    {
+      "task": "library-test",
+      "status": "passed",
+      "duration_s": 0.17299745399999722,
+      "exit_code": 0,
+      "reason": null
+    },
+    {
+      "task": "docs-build",
+      "status": "passed",
+      "duration_s": 1.179239158999998,
+      "exit_code": 0,
+      "reason": null
+    }
+  ],
+  "wheels": {
+    "products/ci/ci_tools-0.1.0-py3-none-any.whl": {
+      "size": 66071,
+      "sha256": "9f79c1a8e5190cf4371a3f963c00f8fa1c4207200c0bb7fdf2b1838530272ac6"
+    },
+    "products/library/cbpf_build_demo_library-0.1.0-py3-none-any.whl": {
+      "size": 1540,
+      "sha256": "d3063a06983027b1cbd23c8c03d70e881cbf1a1b329416bf140190ca20f3f6ea"
+    }
+  }
+}

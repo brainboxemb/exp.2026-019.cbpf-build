@@ -1,0 +1,41 @@
+source: ci/docs/reference/execution.md
+sha256: 51fd2aa93be8124242099d977717e32002461bebc6a1a2196b7c0d5287dbe615
+summary: Execution and native tools
+metadata: {}
+symbols: []
+links:
+- role: api_reference
+  target: ci/ci_tools/cli.py
+  anchor: ''
+  record: tree/ci/ci_tools/cli.py.yml
+  summary: Single local/hosted build entry point.
+- role: api_reference
+  target: ci/ci_tools/execution/ports.py
+  anchor: ''
+  record: tree/ci/ci_tools/execution/ports.py.yml
+  summary: Injectable external process boundary.
+- role: api_reference
+  target: ci/ci_tools/execution/executor.py
+  anchor: ''
+  record: tree/ci/ci_tools/execution/executor.py.yml
+  summary: Execute selected tasks with a real or mocked process runner.
+- role: api_reference
+  target: ci/ci_tools/execution/benchmark.py
+  anchor: ''
+  record: tree/ci/ci_tools/execution/benchmark.py.yml
+  summary: Compare sequential and concurrent execution of the same prepared workload.
+- role: api_reference
+  target: ci/ci_tools/adapters/project.py
+  anchor: ''
+  record: tree/ci/ci_tools/adapters/project.py.yml
+  summary: Real native commands for this repository's two Python packages.
+- role: api_reference
+  target: ci/ci_tools/adapters/process.py
+  anchor: ''
+  record: tree/ci/ci_tools/adapters/process.py.yml
+  summary: Real subprocess adapter, streaming stdout and stderr to console and disk.
+backlinks: []
+contracts: []
+description: The CLI composes the planner, tool setup, native command adapter, dependency
+  executor and recorder. The process protocol is the test seam.
+document: docs/ci/docs/reference/execution.md

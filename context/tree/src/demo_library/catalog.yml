@@ -1,0 +1,6 @@
+directory: src/demo_library
+entries:
+- name: __init__.py
+  record: tree/src/demo_library/__init__.py.yml
+  summary: Small consumer fixture, not the CBPF implementation.
+  source: src/demo_library/__init__.py

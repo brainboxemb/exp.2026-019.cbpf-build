@@ -1,0 +1,46 @@
+source: ci/docs/reference/build.md
+sha256: 6c42c61f2cd36cb07eba317abfd3d1f08f0b95228d3a0a078464f14bc33224ce
+summary: Build model and selection
+metadata: {}
+symbols: []
+links:
+- role: api_reference
+  target: ci/ci_tools/model.py
+  anchor: ''
+  record: tree/ci/ci_tools/model.py.yml
+  summary: Shared build requests, plans and observed results.
+- role: api_reference
+  target: ci/ci_tools/planning/targets.py
+  anchor: ''
+  record: tree/ci/ci_tools/planning/targets.py.yml
+  summary: Validate permanent build policy and select named task sets.
+- role: api_reference
+  target: ci/ci_tools/planning/planner.py
+  anchor: ''
+  record: tree/ci/ci_tools/planning/planner.py.yml
+  summary: Pure task selection without external processes.
+- role: api_reference
+  target: ci/ci_tools/planning/policy.py
+  anchor: ''
+  record: tree/ci/ci_tools/planning/policy.py.yml
+  summary: Small explicit project policy, not a generic build configuration language.
+- role: api_reference
+  target: ci/ci_tools/adapters/targets.py
+  anchor: ''
+  record: tree/ci/ci_tools/adapters/targets.py.yml
+  summary: Resolve event defaults and enforce trusted candidate comparison.
+- role: api_reference
+  target: ci/ci_tools/adapters/changes.py
+  anchor: ''
+  record: tree/ci/ci_tools/adapters/changes.py.yml
+  summary: Read the actual PR candidate's changed paths with native Git.
+backlinks:
+- source: ci/docs/index.md
+  record: tree/ci/docs/index.md.yml
+  role: markdown_link
+  anchor: ''
+contracts: []
+description: The data model and pure policy establish the selected plan. The Git adapters
+  read the verified candidate and root configuration; the planner does not execute
+  build tools.
+document: docs/ci/docs/reference/build.md

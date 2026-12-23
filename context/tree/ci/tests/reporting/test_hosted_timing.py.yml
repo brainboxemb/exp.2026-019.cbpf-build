@@ -1,0 +1,27 @@
+source: ci/tests/reporting/test_hosted_timing.py
+sha256: 3ac4d84636757c01b8bf1d763340dfe0aa0e8779b46811cfcf03e0b2361b92d2
+summary: Test the timing collector against mocked native GitHub API responses.
+metadata: {}
+symbols:
+- name: test_collect_exact_attempt_and_job_step_intervals
+  line: 10
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_collect_exact_attempt_and_job_step_intervals()
+- name: test_incomplete_attempt_is_not_reported
+  line: 33
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_incomplete_attempt_is_not_reported()
+- name: test_elapsed_rejects_reversed_timestamps
+  line: 40
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_elapsed_rejects_reversed_timestamps()
+links: []
+backlinks: []
+contracts: []
+description: Test the timing collector against mocked native GitHub API responses.

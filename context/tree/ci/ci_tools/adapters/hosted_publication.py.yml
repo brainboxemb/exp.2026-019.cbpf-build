@@ -1,0 +1,53 @@
+source: ci/ci_tools/adapters/hosted_publication.py
+sha256: 7adb4bc60a125400e03de3b62926f546dde4d9b69a2084a59449656935aa5367
+summary: 'Trusted hosted publication: consume evidence, update snapshots, never rebuild.'
+metadata: {}
+symbols:
+- name: select_publication
+  line: 25
+  kind: function
+  summary: Normal PRs never publish; explicit requests may select recorded TEST intent.
+  description: Normal PRs never publish; explicit requests may select recorded TEST
+    intent.
+  signature: 'select_publication(producer: dict, metadata: dict, *, explicit: bool)
+    -> Publication | None'
+- name: process_run
+  line: 53
+  kind: function
+  summary: Store one native attempt and publish only its eligible recorded target.
+  description: 'Store one native attempt and publish only its eligible recorded target.
+
+
+    A single report download supplies history and publication. Storage writes
+
+    use the same parentless snapshot adapter. A final source check runs before
+
+    each permanent or Pages push. Record partial successes for recovery.'
+  signature: 'process_run(repository: str, run: int, attempt: int, output: Path, *,
+    explicit: bool=False) -> dict'
+- name: redeploy
+  line: 155
+  kind: function
+  summary: Export the latest already committed Pages snapshot, without a build.
+  description: Export the latest already committed Pages snapshot, without a build.
+  signature: 'redeploy(repository: str, output: Path) -> dict'
+- name: hosted_cli
+  line: 177
+  kind: function
+  summary: Consume only trusted native event identities; no shell or build input.
+  description: Consume only trusted native event identities; no shell or build input.
+  signature: 'hosted_cli(argv: list[str]) -> int'
+links:
+- role: test_candidate
+  target: ci/tests/publication/test_hosted_publication.py
+  anchor: ''
+  record: tree/ci/tests/publication/test_hosted_publication.py.yml
+  summary: Exercise trusted publication orchestration with real generated Git refs.
+backlinks:
+- source: ci/docs/reference/publication.md
+  record: tree/ci/docs/reference/publication.md.yml
+  role: api_reference
+  anchor: ''
+contracts: []
+description: 'Trusted hosted publication: consume evidence, update snapshots, never
+  rebuild.'

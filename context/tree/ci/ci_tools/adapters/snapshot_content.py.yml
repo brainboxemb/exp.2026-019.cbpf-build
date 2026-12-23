@@ -1,0 +1,67 @@
+source: ci/ci_tools/adapters/snapshot_content.py
+sha256: e27ce1ae4a92e2de9bc02e9b6b3e6fd53f685fadb8c4dac8ffde9d014463996b
+summary: Assemble bounded generated snapshot content, independently of transport.
+metadata: {}
+symbols:
+- name: pages_index
+  line: 94
+  kind: function
+  summary: Regenerate the small overview from the current snapshot only.
+  description: Regenerate the small overview from the current snapshot only.
+  signature: 'pages_index(root: Path) -> None'
+- name: apply_pages
+  line: 113
+  kind: function
+  summary: Update one environment/PR and preserve all other published content.
+  description: Update one environment/PR and preserve all other published content.
+  signature: 'apply_pages(root: Path, staged: Path, request: Publication) -> None'
+- name: remove_preview
+  line: 120
+  kind: function
+  summary: Remove only the specified TEST directory; caller verifies PR is closed.
+  description: Remove only the specified TEST directory; caller verifies PR is closed.
+  signature: 'remove_preview(root: Path, pr: int) -> bool'
+- name: apply_build
+  line: 130
+  kind: function
+  summary: Keep only verified reusable products and documentation for MAIN/DEV.
+  description: 'Keep only verified reusable products and documentation for MAIN/DEV.
+
+
+    The prepared website is already validated. Copy canonical product names
+
+    and hashes from that isolated directory; do not download artifacts twice.'
+  signature: 'apply_build(root: Path, staged: Path, request: Publication) -> None'
+- name: apply_run
+  line: 168
+  kind: function
+  summary: Upsert one compact attempt and prune old records by native timestamp.
+  description: 'Upsert one compact attempt and prune old records by native timestamp.
+
+
+    Git history remains one commit; historical records are explicit files.
+
+    The trusted writer supplies the current UTC time and native run record.'
+  signature: 'apply_run(root: Path, record: dict, *, now: datetime, retention_days:
+    int=30) -> None'
+- name: apply_context
+  line: 192
+  kind: function
+  summary: Replace one documentation ref using verified context bytes, without HTML.
+  description: Replace one documentation ref using verified context bytes, without
+    HTML.
+  signature: 'apply_context(root: Path, source: Path, *, repository: str, branch:
+    str, revision: str, run: int, attempt: int, run_number: int) -> None'
+links:
+- role: test_candidate
+  target: ci/tests/publication/test_snapshot_content.py
+  anchor: ''
+  record: tree/ci/tests/publication/test_snapshot_content.py.yml
+  summary: Exercise partial updates and bounded run history with actual Git snapshots.
+backlinks:
+- source: ci/docs/reference/publication.md
+  record: tree/ci/docs/reference/publication.md.yml
+  role: api_reference
+  anchor: ''
+contracts: []
+description: Assemble bounded generated snapshot content, independently of transport.

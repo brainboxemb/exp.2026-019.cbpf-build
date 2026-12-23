@@ -1,0 +1,61 @@
+source: ci/ci_tools/model.py
+sha256: 689e555844cd5af89e0e34bd64ede2ca0685d384a808e92a2567cab4951de8cf
+summary: Shared build requests, plans and observed results.
+metadata: {}
+symbols:
+- name: Task
+  line: 7
+  kind: class
+  summary: The six supported task identities in this two-package experiment.
+  description: The six supported task identities in this two-package experiment.
+  signature: Task(StrEnum)
+- name: Scope
+  line: 18
+  kind: class
+  summary: Legacy explicit or change-based task selection scope.
+  description: Legacy explicit or change-based task selection scope.
+  signature: Scope(StrEnum)
+- name: Status
+  line: 28
+  kind: class
+  summary: Observed process success, failure or dependency-blocked outcome.
+  description: Observed process success, failure or dependency-blocked outcome.
+  signature: Status(StrEnum)
+- name: BuildRequest
+  line: 37
+  kind: class
+  summary: Explicit scope and repository-relative changed paths.
+  description: Explicit scope and repository-relative changed paths.
+  signature: BuildRequest()
+- name: BuildPlan
+  line: 44
+  kind: class
+  summary: Ordered selection without external commands.
+  description: Ordered selection without external commands.
+  signature: BuildPlan()
+- name: TaskResult
+  line: 50
+  kind: class
+  summary: Actual task outcome and elapsed wall-clock seconds.
+  description: Actual task outcome and elapsed wall-clock seconds.
+  signature: TaskResult()
+- name: BuildResult
+  line: 60
+  kind: class
+  summary: Outcomes include failures and dependency-blocked tasks.
+  description: Outcomes include failures and dependency-blocked tasks.
+  signature: BuildResult()
+- name: BuildResult.passed
+  line: 65
+  kind: function
+  summary: True only if every selected task passed; an empty plan is a skip.
+  description: True only if every selected task passed; an empty plan is a skip.
+  signature: passed(self) -> bool
+links: []
+backlinks:
+- source: ci/docs/reference/build.md
+  record: tree/ci/docs/reference/build.md.yml
+  role: api_reference
+  anchor: ''
+contracts: []
+description: Shared build requests, plans and observed results.

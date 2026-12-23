@@ -1,0 +1,30 @@
+directory: ci/tests/publication
+entries:
+- name: test_artifact_download.py
+  record: tree/ci/tests/publication/test_artifact_download.py.yml
+  summary: Check selective download and archive extraction without remote writes.
+  source: ci/tests/publication/test_artifact_download.py
+- name: test_hosted_publication.py
+  record: tree/ci/tests/publication/test_hosted_publication.py.yml
+  summary: Exercise trusted publication orchestration with real generated Git refs.
+  source: ci/tests/publication/test_hosted_publication.py
+- name: test_publication.py
+  record: tree/ci/tests/publication/test_publication.py.yml
+  summary: Test selective staging using actual files; no build tools or network.
+  source: ci/tests/publication/test_publication.py
+- name: test_publication_source.py
+  record: tree/ci/tests/publication/test_publication_source.py.yml
+  summary: Verify native identity and freshness before and after selective preparation.
+  source: ci/tests/publication/test_publication_source.py
+- name: test_run_record.py
+  record: tree/ci/tests/publication/test_run_record.py.yml
+  summary: Verify compact run metadata and preservation of failed native attempts.
+  source: ci/tests/publication/test_run_record.py
+- name: test_snapshot.py
+  record: tree/ci/tests/publication/test_snapshot.py.yml
+  summary: Verify snapshot updates and leases against a real local bare Git remote.
+  source: ci/tests/publication/test_snapshot.py
+- name: test_snapshot_content.py
+  record: tree/ci/tests/publication/test_snapshot_content.py.yml
+  summary: Exercise partial updates and bounded run history with actual Git snapshots.
+  source: ci/tests/publication/test_snapshot_content.py

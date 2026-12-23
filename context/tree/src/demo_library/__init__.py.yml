@@ -1,0 +1,22 @@
+source: src/demo_library/__init__.py
+sha256: a3b1d50c322a8691eccad16e6a68922a346e53650f5dfc6b28d06ddcfa3ec1c4
+summary: Small consumer fixture, not the CBPF implementation.
+metadata: {}
+symbols:
+- name: volume
+  line: 6
+  kind: function
+  summary: Calculate the volume of a box in cubic millimetres.
+  description: 'Calculate the volume of a box in cubic millimetres.
+
+
+    Dimensions must be finite and strictly positive.'
+  signature: 'volume(x: float, y: float, z: float) -> float'
+links: []
+backlinks:
+- source: ci/docs/reference/library.md
+  record: tree/ci/docs/reference/library.md.yml
+  role: api_reference
+  anchor: ''
+contracts: []
+description: Small consumer fixture, not the CBPF implementation.

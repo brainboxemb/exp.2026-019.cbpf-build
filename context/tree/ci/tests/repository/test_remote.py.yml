@@ -1,0 +1,75 @@
+source: ci/tests/repository/test_remote.py
+sha256: 4a7e3a94cef71e9da211407cf7d559be91535b60c70470f72ab2a4b97ae09a33
+summary: Exercise the actual remote request boundary without GitHub writes.
+metadata: {}
+symbols:
+- name: event
+  line: 16
+  kind: function
+  summary: ''
+  description: ''
+  signature: event(body, *, user_id=42, user_type='User', action='created')
+- name: test_valid_commands
+  line: 30
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_valid_commands(body)
+- name: test_invalid_commands
+  line: 41
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_invalid_commands(body)
+- name: test_rejected_requests_do_not_execute
+  line: 53
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_rejected_requests_do_not_execute(tmp_path, payload, attempt)
+- name: test_manual_request
+  line: 62
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_manual_request(tmp_path)
+- name: test_build_dispatches_exact_revision
+  line: 71
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_build_dispatches_exact_revision(tmp_path)
+- name: test_merge_preview_does_not_dispatch
+  line: 82
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_merge_preview_does_not_dispatch(tmp_path)
+- name: test_merge_requests_full_verification
+  line: 92
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_merge_requests_full_verification(tmp_path)
+- name: test_merge_dispatch_failure_retains_merge_sha
+  line: 102
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_merge_dispatch_failure_retains_merge_sha(tmp_path)
+- name: test_cleanup_preview_has_no_mutation
+  line: 112
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_cleanup_preview_has_no_mutation(tmp_path)
+- name: test_release_prepare_never_creates_draft
+  line: 124
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_release_prepare_never_creates_draft(tmp_path)
+links: []
+backlinks: []
+contracts: []
+description: Exercise the actual remote request boundary without GitHub writes.

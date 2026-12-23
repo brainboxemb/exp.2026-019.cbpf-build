@@ -1,0 +1,22 @@
+directory: ci/docs/history
+entries:
+- name: 038-engineering-documentation.md
+  record: tree/ci/docs/history/038-engineering-documentation.md.yml
+  summary: CR 038 — Apply the EXP-020 documentation method to EXP-019
+  source: ci/docs/history/038-engineering-documentation.md
+- name: context-publication-design.md
+  record: tree/ci/docs/history/context-publication-design.md.yml
+  summary: CR 034 — Publish independent documentation snapshots
+  source: ci/docs/history/context-publication-design.md
+- name: context-tree-design.md
+  record: tree/ci/docs/history/context-tree-design.md.yml
+  summary: CR 034 — Local engineering context tree
+  source: ci/docs/history/context-tree-design.md
+- name: results.md
+  record: tree/ci/docs/history/results.md.yml
+  summary: Experiment results
+  source: ci/docs/history/results.md
+- name: target-publication-design.md
+  record: tree/ci/docs/history/target-publication-design.md.yml
+  summary: 'Historical change request: named targets and publication'
+  source: ci/docs/history/target-publication-design.md

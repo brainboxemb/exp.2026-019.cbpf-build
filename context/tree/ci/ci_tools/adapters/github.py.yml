@@ -1,0 +1,33 @@
+source: ci/ci_tools/adapters/github.py
+sha256: e204b67187ef0ff077310ad47bbcbd190e91f80da2178fd8930bd1085d81263d
+summary: Explicit PR merge using the shared route policy and authenticated gh CLI.
+metadata: {}
+symbols:
+- name: gh_json
+  line: 14
+  kind: function
+  summary: Execute a GitHub read or write and return its actual response.
+  description: Execute a GitHub read or write and return its actual response.
+  signature: 'gh_json(*args: str) -> dict'
+- name: merge_pr
+  line: 21
+  kind: function
+  summary: Inspect one PR; reject unverified work and bind the merge to its head.
+  description: Inspect one PR; reject unverified work and bind the merge to its head.
+  signature: 'merge_pr(repository: str, number: int, recorder: RunRecorder, *, dry_run:
+    bool, expected_head: str | None=None) -> dict'
+- name: merge_cli
+  line: 47
+  kind: function
+  summary: Merge a named PR only when explicitly requested; retain local evidence.
+  description: Merge a named PR only when explicitly requested; retain local evidence.
+  signature: 'merge_cli(argv: list[str]) -> int'
+links: []
+backlinks:
+- source: ci/docs/reference/repository.md
+  record: tree/ci/docs/reference/repository.md.yml
+  role: api_reference
+  anchor: ''
+contracts: []
+description: Explicit PR merge using the shared route policy and authenticated gh
+  CLI.

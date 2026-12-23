@@ -1,0 +1,42 @@
+Command: ('/opt/hostedtoolcache/Python/3.12.16/x64/bin/python', '-m', 'build', '--wheel', '--no-isolation', '--outdir', '/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/build/runs/51290593492-1/products/library', '.')
+Working directory: /home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build
+
+* Getting build dependencies for wheel...
+running egg_info
+creating src/cbpf_build_demo_library.egg-info
+writing src/cbpf_build_demo_library.egg-info/PKG-INFO
+writing dependency_links to src/cbpf_build_demo_library.egg-info/dependency_links.txt
+writing top-level names to src/cbpf_build_demo_library.egg-info/top_level.txt
+writing manifest file 'src/cbpf_build_demo_library.egg-info/SOURCES.txt'
+reading manifest file 'src/cbpf_build_demo_library.egg-info/SOURCES.txt'
+writing manifest file 'src/cbpf_build_demo_library.egg-info/SOURCES.txt'
+* Building wheel...
+running bdist_wheel
+running build
+running build_py
+creating build/lib/demo_library
+copying src/demo_library/__init__.py -> build/lib/demo_library
+running egg_info
+writing src/cbpf_build_demo_library.egg-info/PKG-INFO
+writing dependency_links to src/cbpf_build_demo_library.egg-info/dependency_links.txt
+writing top-level names to src/cbpf_build_demo_library.egg-info/top_level.txt
+reading manifest file 'src/cbpf_build_demo_library.egg-info/SOURCES.txt'
+writing manifest file 'src/cbpf_build_demo_library.egg-info/SOURCES.txt'
+installing to build/bdist.linux-x86_64/wheel
+running install
+running install_lib
+creating build/bdist.linux-x86_64/wheel
+creating build/bdist.linux-x86_64/wheel/demo_library
+copying build/lib/demo_library/__init__.py -> build/bdist.linux-x86_64/wheel/./demo_library
+running install_egg_info
+Copying src/cbpf_build_demo_library.egg-info to build/bdist.linux-x86_64/wheel/./cbpf_build_demo_library-0.1.0-py3.12.egg-info
+running install_scripts
+creating build/bdist.linux-x86_64/wheel/cbpf_build_demo_library-0.1.0.dist-info/WHEEL
+creating '/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/build/runs/51290593492-1/products/library/.tmp-x65dt5md/cbpf_build_demo_library-0.1.0-py3-none-any.whl' and adding 'build/bdist.linux-x86_64/wheel' to it
+adding 'demo_library/__init__.py'
+adding 'cbpf_build_demo_library-0.1.0.dist-info/METADATA'
+adding 'cbpf_build_demo_library-0.1.0.dist-info/WHEEL'
+adding 'cbpf_build_demo_library-0.1.0.dist-info/top_level.txt'
+adding 'cbpf_build_demo_library-0.1.0.dist-info/RECORD'
+removing build/bdist.linux-x86_64/wheel
+Successfully built cbpf_build_demo_library-0.1.0-py3-none-any.whl

@@ -1,0 +1,38 @@
+source: ci/tests/documentation/test_documentation.py
+sha256: ca254f3d8c14ae477d17cf1bbf953c1bb66d8d172fc706dc16a8aabb24c58a6b
+summary: Check source-owned interface documentation and the verification inventory.
+metadata: {}
+symbols:
+- name: public_members
+  line: 15
+  kind: function
+  summary: Yield declared public classes, functions and class methods.
+  description: Yield declared public classes, functions and class methods.
+  signature: public_members(node)
+- name: test_public_interfaces_have_source_docstrings
+  line: 26
+  kind: function
+  summary: Every public declaration in the two packages has its own description.
+  description: Every public declaration in the two packages has its own description.
+  signature: test_public_interfaces_have_source_docstrings()
+- name: test_verification_describes_every_test_module
+  line: 40
+  kind: function
+  summary: Every tooling test module belongs to the single verification specification.
+  description: Every tooling test module belongs to the single verification specification.
+  signature: test_verification_describes_every_test_module()
+- name: test_reference_covers_all_implementation_modules
+  line: 51
+  kind: function
+  summary: The rendered reference names each implementation module once.
+  description: The rendered reference names each implementation module once.
+  signature: test_reference_covers_all_implementation_modules()
+links: []
+backlinks: []
+contracts: []
+description: 'Check source-owned interface documentation and the verification inventory.
+
+
+  These structural checks deliberately do not attempt to judge prose quality.
+
+  Strict MkDocs generation exercises the actual reference renderer separately.'

@@ -1,0 +1,42 @@
+source: ci/docs/history/target-publication-design.md
+sha256: e789aaab520efd7ae1b4fdb408b9614eaa60fd77d033ea2358670f7dd2986f99
+summary: 'Historical change request: named targets and publication'
+metadata: {}
+symbols: []
+links:
+- role: markdown_link
+  target: ci/docs/architecture.md
+  anchor: ''
+  record: tree/ci/docs/architecture.md.yml
+  summary: Architecture
+- role: markdown_link
+  target: ci/docs/storage.md
+  anchor: ''
+  record: tree/ci/docs/storage.md.yml
+  summary: Output, storage and publication
+- role: markdown_link
+  target: ci/docs/operations.md
+  anchor: ''
+  record: tree/ci/docs/operations.md.yml
+  summary: Operating the repository
+- role: markdown_link
+  target: ci/docs/storage.md
+  anchor: ''
+  record: tree/ci/docs/storage.md.yml
+  summary: Output, storage and publication
+- role: markdown_link
+  target: ci/docs/storage.md
+  anchor: ''
+  record: tree/ci/docs/storage.md.yml
+  summary: Output, storage and publication
+- role: markdown_link
+  target: ci/docs/history/results.md
+  anchor: ''
+  record: tree/ci/docs/history/results.md.yml
+  summary: Experiment results
+backlinks: []
+contracts: []
+description: This is the retained earlier design, not the current operating specification.
+  Paths, proposed interfaces and implementation status are historical. See [architecture](../architecture.md),
+  [storage](../storage.md) and [operating manual](../operations.md).
+document: docs/ci/docs/history/target-publication-design.md

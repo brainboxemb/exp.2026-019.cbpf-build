@@ -1,0 +1,37 @@
+{
+  "suites": [
+    {
+      "suite": "CI unit tests",
+      "task": "ci-unit",
+      "evidence": "passed",
+      "counts": {
+        "passed": 241,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "suite": "Behave scenarios",
+      "task": "ci-bdd",
+      "evidence": "passed",
+      "counts": {
+        "passed": 11,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "suite": "Library tests",
+      "task": "library-test",
+      "evidence": "passed",
+      "counts": {
+        "passed": 6,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    }
+  ]
+}

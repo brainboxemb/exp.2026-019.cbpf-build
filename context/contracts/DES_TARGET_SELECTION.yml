@@ -1,0 +1,7 @@
+id: DES_TARGET_SELECTION
+references:
+- source: ci/docs/architecture.md
+  id: DES_TARGET_SELECTION
+  role: definition
+  line: 110
+  kind: design

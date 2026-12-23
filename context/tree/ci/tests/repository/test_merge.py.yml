@@ -1,0 +1,39 @@
+source: ci/tests/repository/test_merge.py
+sha256: b9a7499f39b6f3ca18a050a18da2e85b7054bde7e693a8b803db0eb65f189d19
+summary: Verify the real merge entry point without writing to GitHub.
+metadata: {}
+symbols:
+- name: ready_pr
+  line: 11
+  kind: function
+  summary: ''
+  description: ''
+  signature: ready_pr(**overrides)
+- name: test_merge_method
+  line: 26
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_merge_method(tmp_path, source, target, method)
+- name: test_refused_merge_never_writes
+  line: 49
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_refused_merge_never_writes(tmp_path, changes)
+- name: test_dry_run_never_writes
+  line: 56
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_dry_run_never_writes(tmp_path)
+- name: test_expected_head_prevents_stale_merge
+  line: 63
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_expected_head_prevents_stale_merge(tmp_path)
+links: []
+backlinks: []
+contracts: []
+description: Verify the real merge entry point without writing to GitHub.

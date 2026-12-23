@@ -1,0 +1,38 @@
+source: ci/tests/repository/test_stage.py
+sha256: 1a53de71a43b054823a7399777a718cd29eb45f48014cb18d0e9470bfd916252
+summary: Verify artifact reuse with actual filesystem operations and no build processes.
+metadata: {}
+symbols:
+- name: successful_run
+  line: 14
+  kind: function
+  summary: ''
+  description: ''
+  signature: successful_run(tmp_path)
+- name: test_reuse_verified_files_without_processes
+  line: 27
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_reuse_verified_files_without_processes(successful_run, tmp_path)
+- name: test_invalid_result_never_stages
+  line: 42
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_invalid_result_never_stages(successful_run, tmp_path, change)
+- name: test_existing_destination_is_not_overwritten
+  line: 67
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_existing_destination_is_not_overwritten(successful_run, tmp_path)
+links: []
+backlinks:
+- source: ci/ci_tools/adapters/stage.py
+  record: tree/ci/ci_tools/adapters/stage.py.yml
+  role: test_candidate
+  anchor: ''
+contracts: []
+description: Verify artifact reuse with actual filesystem operations and no build
+  processes.

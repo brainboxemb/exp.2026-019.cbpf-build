@@ -1,0 +1,9 @@
+Command: ('/opt/hostedtoolcache/Python/3.12.16/x64/bin/python', '-m', 'pytest', '-q', '-c', 'ci/pyproject.toml', 'ci/tests', '--junitxml', '/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/build/runs/51290593492-1/tests/ci-unit.xml')
+Working directory: /home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build
+
+........................................................................ [ 29%]
+........................................................................ [ 59%]
+........................................................................ [ 89%]
+.........................                                                [100%]
+- generated xml file: /home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/build/runs/51290593492-1/tests/ci-unit.xml -
+241 passed in 3.21s

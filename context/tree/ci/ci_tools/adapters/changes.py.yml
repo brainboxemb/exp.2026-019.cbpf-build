@@ -1,0 +1,30 @@
+source: ci/ci_tools/adapters/changes.py
+sha256: 01f4f945ac55c40098fbc7b7c81f2288ca5066d5a51ce45d34970e6787661f7e
+summary: Read the actual PR candidate's changed paths with native Git.
+metadata: {}
+symbols:
+- name: select_request
+  line: 11
+  kind: function
+  summary: Select changed work only for a verified DEV PR merge checkout.
+  description: 'Select changed work only for a verified DEV PR merge checkout.
+
+
+    All other events use a full build. Missing or inconsistent Git evidence
+
+    also uses a full build, never an empty affected set.'
+  signature: 'select_request(root: Path, revision: str, env: Mapping[str, str]) ->
+    tuple[BuildRequest, dict[str, str]]'
+links:
+- role: test_candidate
+  target: ci/tests/planning/test_changes.py
+  anchor: ''
+  record: tree/ci/tests/planning/test_changes.py.yml
+  summary: Check event selection with real Git history and controlled failures.
+backlinks:
+- source: ci/docs/reference/build.md
+  record: tree/ci/docs/reference/build.md.yml
+  role: api_reference
+  anchor: ''
+contracts: []
+description: Read the actual PR candidate's changed paths with native Git.

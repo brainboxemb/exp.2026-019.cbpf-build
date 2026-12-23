@@ -1,0 +1,183 @@
+Command: ('/opt/hostedtoolcache/Python/3.12.16/x64/bin/python', '-m', 'build', '--wheel', '--no-isolation', '--outdir', '/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/build/runs/51290593492-1/products/ci', 'ci')
+Working directory: /home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build
+
+* Getting build dependencies for wheel...
+running egg_info
+creating ci_tools.egg-info
+writing ci_tools.egg-info/PKG-INFO
+writing dependency_links to ci_tools.egg-info/dependency_links.txt
+writing entry points to ci_tools.egg-info/entry_points.txt
+writing requirements to ci_tools.egg-info/requires.txt
+writing top-level names to ci_tools.egg-info/top_level.txt
+writing manifest file 'ci_tools.egg-info/SOURCES.txt'
+reading manifest file 'ci_tools.egg-info/SOURCES.txt'
+writing manifest file 'ci_tools.egg-info/SOURCES.txt'
+* Building wheel...
+running bdist_wheel
+running build
+running build_py
+creating build/lib/ci_tools
+copying ci_tools/__init__.py -> build/lib/ci_tools
+copying ci_tools/model.py -> build/lib/ci_tools
+copying ci_tools/cli.py -> build/lib/ci_tools
+creating build/lib/ci_tools/execution
+copying ci_tools/execution/benchmark.py -> build/lib/ci_tools/execution
+copying ci_tools/execution/executor.py -> build/lib/ci_tools/execution
+copying ci_tools/execution/__init__.py -> build/lib/ci_tools/execution
+copying ci_tools/execution/ports.py -> build/lib/ci_tools/execution
+creating build/lib/ci_tools/adapters
+copying ci_tools/adapters/changes.py -> build/lib/ci_tools/adapters
+copying ci_tools/adapters/process.py -> build/lib/ci_tools/adapters
+copying ci_tools/adapters/run_history.py -> build/lib/ci_tools/adapters
+copying ci_tools/adapters/project.py -> build/lib/ci_tools/adapters
+copying ci_tools/adapters/publication_source.py -> build/lib/ci_tools/adapters
+copying ci_tools/adapters/cleanup.py -> build/lib/ci_tools/adapters
+copying ci_tools/adapters/stage.py -> build/lib/ci_tools/adapters
+copying ci_tools/adapters/__init__.py -> build/lib/ci_tools/adapters
+copying ci_tools/adapters/targets.py -> build/lib/ci_tools/adapters
+copying ci_tools/adapters/hosted_publication.py -> build/lib/ci_tools/adapters
+copying ci_tools/adapters/github.py -> build/lib/ci_tools/adapters
+copying ci_tools/adapters/artifact_download.py -> build/lib/ci_tools/adapters
+copying ci_tools/adapters/release.py -> build/lib/ci_tools/adapters
+copying ci_tools/adapters/snapshot_content.py -> build/lib/ci_tools/adapters
+copying ci_tools/adapters/publication.py -> build/lib/ci_tools/adapters
+copying ci_tools/adapters/snapshot.py -> build/lib/ci_tools/adapters
+creating build/lib/ci_tools/reporting
+copying ci_tools/reporting/partition.py -> build/lib/ci_tools/reporting
+copying ci_tools/reporting/summary.py -> build/lib/ci_tools/reporting
+copying ci_tools/reporting/artifacts.py -> build/lib/ci_tools/reporting
+copying ci_tools/reporting/__init__.py -> build/lib/ci_tools/reporting
+copying ci_tools/reporting/recorder.py -> build/lib/ci_tools/reporting
+copying ci_tools/reporting/layout.py -> build/lib/ci_tools/reporting
+copying ci_tools/reporting/hosted.py -> build/lib/ci_tools/reporting
+copying ci_tools/reporting/manifest.py -> build/lib/ci_tools/reporting
+copying ci_tools/reporting/context.py -> build/lib/ci_tools/reporting
+creating build/lib/ci_tools/planning
+copying ci_tools/planning/planner.py -> build/lib/ci_tools/planning
+copying ci_tools/planning/storage.py -> build/lib/ci_tools/planning
+copying ci_tools/planning/policy.py -> build/lib/ci_tools/planning
+copying ci_tools/planning/cleanup.py -> build/lib/ci_tools/planning
+copying ci_tools/planning/__init__.py -> build/lib/ci_tools/planning
+copying ci_tools/planning/targets.py -> build/lib/ci_tools/planning
+copying ci_tools/planning/run_record.py -> build/lib/ci_tools/planning
+copying ci_tools/planning/publication.py -> build/lib/ci_tools/planning
+creating build/lib/ci_tools/commands
+copying ci_tools/commands/dispatcher.py -> build/lib/ci_tools/commands
+copying ci_tools/commands/__init__.py -> build/lib/ci_tools/commands
+copying ci_tools/commands/request.py -> build/lib/ci_tools/commands
+running egg_info
+writing ci_tools.egg-info/PKG-INFO
+writing dependency_links to ci_tools.egg-info/dependency_links.txt
+writing entry points to ci_tools.egg-info/entry_points.txt
+writing requirements to ci_tools.egg-info/requires.txt
+writing top-level names to ci_tools.egg-info/top_level.txt
+reading manifest file 'ci_tools.egg-info/SOURCES.txt'
+writing manifest file 'ci_tools.egg-info/SOURCES.txt'
+installing to build/bdist.linux-x86_64/wheel
+running install
+running install_lib
+creating build/bdist.linux-x86_64/wheel
+creating build/bdist.linux-x86_64/wheel/ci_tools
+creating build/bdist.linux-x86_64/wheel/ci_tools/execution
+copying build/lib/ci_tools/execution/benchmark.py -> build/bdist.linux-x86_64/wheel/./ci_tools/execution
+copying build/lib/ci_tools/execution/executor.py -> build/bdist.linux-x86_64/wheel/./ci_tools/execution
+copying build/lib/ci_tools/execution/__init__.py -> build/bdist.linux-x86_64/wheel/./ci_tools/execution
+copying build/lib/ci_tools/execution/ports.py -> build/bdist.linux-x86_64/wheel/./ci_tools/execution
+creating build/bdist.linux-x86_64/wheel/ci_tools/adapters
+copying build/lib/ci_tools/adapters/changes.py -> build/bdist.linux-x86_64/wheel/./ci_tools/adapters
+copying build/lib/ci_tools/adapters/process.py -> build/bdist.linux-x86_64/wheel/./ci_tools/adapters
+copying build/lib/ci_tools/adapters/run_history.py -> build/bdist.linux-x86_64/wheel/./ci_tools/adapters
+copying build/lib/ci_tools/adapters/project.py -> build/bdist.linux-x86_64/wheel/./ci_tools/adapters
+copying build/lib/ci_tools/adapters/publication_source.py -> build/bdist.linux-x86_64/wheel/./ci_tools/adapters
+copying build/lib/ci_tools/adapters/cleanup.py -> build/bdist.linux-x86_64/wheel/./ci_tools/adapters
+copying build/lib/ci_tools/adapters/stage.py -> build/bdist.linux-x86_64/wheel/./ci_tools/adapters
+copying build/lib/ci_tools/adapters/__init__.py -> build/bdist.linux-x86_64/wheel/./ci_tools/adapters
+copying build/lib/ci_tools/adapters/targets.py -> build/bdist.linux-x86_64/wheel/./ci_tools/adapters
+copying build/lib/ci_tools/adapters/hosted_publication.py -> build/bdist.linux-x86_64/wheel/./ci_tools/adapters
+copying build/lib/ci_tools/adapters/github.py -> build/bdist.linux-x86_64/wheel/./ci_tools/adapters
+copying build/lib/ci_tools/adapters/artifact_download.py -> build/bdist.linux-x86_64/wheel/./ci_tools/adapters
+copying build/lib/ci_tools/adapters/release.py -> build/bdist.linux-x86_64/wheel/./ci_tools/adapters
+copying build/lib/ci_tools/adapters/snapshot_content.py -> build/bdist.linux-x86_64/wheel/./ci_tools/adapters
+copying build/lib/ci_tools/adapters/publication.py -> build/bdist.linux-x86_64/wheel/./ci_tools/adapters
+copying build/lib/ci_tools/adapters/snapshot.py -> build/bdist.linux-x86_64/wheel/./ci_tools/adapters
+copying build/lib/ci_tools/__init__.py -> build/bdist.linux-x86_64/wheel/./ci_tools
+copying build/lib/ci_tools/model.py -> build/bdist.linux-x86_64/wheel/./ci_tools
+creating build/bdist.linux-x86_64/wheel/ci_tools/reporting
+copying build/lib/ci_tools/reporting/partition.py -> build/bdist.linux-x86_64/wheel/./ci_tools/reporting
+copying build/lib/ci_tools/reporting/summary.py -> build/bdist.linux-x86_64/wheel/./ci_tools/reporting
+copying build/lib/ci_tools/reporting/artifacts.py -> build/bdist.linux-x86_64/wheel/./ci_tools/reporting
+copying build/lib/ci_tools/reporting/__init__.py -> build/bdist.linux-x86_64/wheel/./ci_tools/reporting
+copying build/lib/ci_tools/reporting/recorder.py -> build/bdist.linux-x86_64/wheel/./ci_tools/reporting
+copying build/lib/ci_tools/reporting/layout.py -> build/bdist.linux-x86_64/wheel/./ci_tools/reporting
+copying build/lib/ci_tools/reporting/hosted.py -> build/bdist.linux-x86_64/wheel/./ci_tools/reporting
+copying build/lib/ci_tools/reporting/manifest.py -> build/bdist.linux-x86_64/wheel/./ci_tools/reporting
+copying build/lib/ci_tools/reporting/context.py -> build/bdist.linux-x86_64/wheel/./ci_tools/reporting
+creating build/bdist.linux-x86_64/wheel/ci_tools/planning
+copying build/lib/ci_tools/planning/planner.py -> build/bdist.linux-x86_64/wheel/./ci_tools/planning
+copying build/lib/ci_tools/planning/storage.py -> build/bdist.linux-x86_64/wheel/./ci_tools/planning
+copying build/lib/ci_tools/planning/policy.py -> build/bdist.linux-x86_64/wheel/./ci_tools/planning
+copying build/lib/ci_tools/planning/cleanup.py -> build/bdist.linux-x86_64/wheel/./ci_tools/planning
+copying build/lib/ci_tools/planning/__init__.py -> build/bdist.linux-x86_64/wheel/./ci_tools/planning
+copying build/lib/ci_tools/planning/targets.py -> build/bdist.linux-x86_64/wheel/./ci_tools/planning
+copying build/lib/ci_tools/planning/run_record.py -> build/bdist.linux-x86_64/wheel/./ci_tools/planning
+copying build/lib/ci_tools/planning/publication.py -> build/bdist.linux-x86_64/wheel/./ci_tools/planning
+creating build/bdist.linux-x86_64/wheel/ci_tools/commands
+copying build/lib/ci_tools/commands/dispatcher.py -> build/bdist.linux-x86_64/wheel/./ci_tools/commands
+copying build/lib/ci_tools/commands/__init__.py -> build/bdist.linux-x86_64/wheel/./ci_tools/commands
+copying build/lib/ci_tools/commands/request.py -> build/bdist.linux-x86_64/wheel/./ci_tools/commands
+copying build/lib/ci_tools/cli.py -> build/bdist.linux-x86_64/wheel/./ci_tools
+running install_egg_info
+Copying ci_tools.egg-info to build/bdist.linux-x86_64/wheel/./ci_tools-0.1.0-py3.12.egg-info
+running install_scripts
+creating build/bdist.linux-x86_64/wheel/ci_tools-0.1.0.dist-info/WHEEL
+creating '/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/build/runs/51290593492-1/products/ci/.tmp-j0xqd32l/ci_tools-0.1.0-py3-none-any.whl' and adding 'build/bdist.linux-x86_64/wheel' to it
+adding 'ci_tools/__init__.py'
+adding 'ci_tools/cli.py'
+adding 'ci_tools/model.py'
+adding 'ci_tools/adapters/__init__.py'
+adding 'ci_tools/adapters/artifact_download.py'
+adding 'ci_tools/adapters/changes.py'
+adding 'ci_tools/adapters/cleanup.py'
+adding 'ci_tools/adapters/github.py'
+adding 'ci_tools/adapters/hosted_publication.py'
+adding 'ci_tools/adapters/process.py'
+adding 'ci_tools/adapters/project.py'
+adding 'ci_tools/adapters/publication.py'
+adding 'ci_tools/adapters/publication_source.py'
+adding 'ci_tools/adapters/release.py'
+adding 'ci_tools/adapters/run_history.py'
+adding 'ci_tools/adapters/snapshot.py'
+adding 'ci_tools/adapters/snapshot_content.py'
+adding 'ci_tools/adapters/stage.py'
+adding 'ci_tools/adapters/targets.py'
+adding 'ci_tools/commands/__init__.py'
+adding 'ci_tools/commands/dispatcher.py'
+adding 'ci_tools/commands/request.py'
+adding 'ci_tools/execution/__init__.py'
+adding 'ci_tools/execution/benchmark.py'
+adding 'ci_tools/execution/executor.py'
+adding 'ci_tools/execution/ports.py'
+adding 'ci_tools/planning/__init__.py'
+adding 'ci_tools/planning/cleanup.py'
+adding 'ci_tools/planning/planner.py'
+adding 'ci_tools/planning/policy.py'
+adding 'ci_tools/planning/publication.py'
+adding 'ci_tools/planning/run_record.py'
+adding 'ci_tools/planning/storage.py'
+adding 'ci_tools/planning/targets.py'
+adding 'ci_tools/reporting/__init__.py'
+adding 'ci_tools/reporting/artifacts.py'
+adding 'ci_tools/reporting/context.py'
+adding 'ci_tools/reporting/hosted.py'
+adding 'ci_tools/reporting/layout.py'
+adding 'ci_tools/reporting/manifest.py'
+adding 'ci_tools/reporting/partition.py'
+adding 'ci_tools/reporting/recorder.py'
+adding 'ci_tools/reporting/summary.py'
+adding 'ci_tools-0.1.0.dist-info/METADATA'
+adding 'ci_tools-0.1.0.dist-info/WHEEL'
+adding 'ci_tools-0.1.0.dist-info/entry_points.txt'
+adding 'ci_tools-0.1.0.dist-info/top_level.txt'
+adding 'ci_tools-0.1.0.dist-info/RECORD'
+removing build/bdist.linux-x86_64/wheel
+Successfully built ci_tools-0.1.0-py3-none-any.whl

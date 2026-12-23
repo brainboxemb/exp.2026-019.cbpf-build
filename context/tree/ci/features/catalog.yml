@@ -1,0 +1,6 @@
+directory: ci/features
+entries:
+- name: steps/
+  catalog: tree/ci/features/steps/catalog.yml
+  contents:
+  - 'build_steps.py: Drive the real planner/executor with a small process stub.'

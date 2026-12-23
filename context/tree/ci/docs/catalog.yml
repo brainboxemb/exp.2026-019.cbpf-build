@@ -1,0 +1,44 @@
+directory: ci/docs
+entries:
+- name: architecture.md
+  record: tree/ci/docs/architecture.md.yml
+  summary: Architecture
+  source: ci/docs/architecture.md
+- name: history/
+  catalog: tree/ci/docs/history/catalog.yml
+  contents:
+  - '038-engineering-documentation.md: CR 038 — Apply the EXP-020 documentation method
+    to EXP-019'
+  - 'context-publication-design.md: CR 034 — Publish independent documentation snapshots'
+  - 'context-tree-design.md: CR 034 — Local engineering context tree'
+  - 'results.md: Experiment results'
+  - 'target-publication-design.md: Historical change request: named targets and publication'
+- name: index.md
+  record: tree/ci/docs/index.md.yml
+  summary: Repository-local Python build tooling
+  source: ci/docs/index.md
+- name: operations.md
+  record: tree/ci/docs/operations.md.yml
+  summary: Operating the repository
+  source: ci/docs/operations.md
+- name: reference/
+  catalog: tree/ci/docs/reference/catalog.yml
+  contents:
+  - 'build.md: Build model and selection'
+  - 'execution.md: Execution and native tools'
+  - 'library.md: Example library API'
+  - 'publication.md: Publication and generated storage'
+  - 'reporting.md: Evidence and reporting'
+  - 'repository.md: Repository operations'
+- name: requirements.md
+  record: tree/ci/docs/requirements.md.yml
+  summary: Specify the observable contract for named build policy.
+  source: ci/docs/requirements.md
+- name: storage.md
+  record: tree/ci/docs/storage.md.yml
+  summary: Output, storage and publication
+  source: ci/docs/storage.md
+- name: verification.md
+  record: tree/ci/docs/verification.md.yml
+  summary: Verification specification
+  source: ci/docs/verification.md

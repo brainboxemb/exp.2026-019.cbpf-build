@@ -1,0 +1,26 @@
+source: ci/ci_tools/execution/ports.py
+sha256: f586da07f5000a7aff115985f2e93a35c8c6cde9233e2ddd8d86ccb1debea569
+summary: Injectable external process boundary.
+metadata: {}
+symbols:
+- name: TaskRunner
+  line: 8
+  kind: class
+  summary: Run a selected task and return its actual exit code.
+  description: Run a selected task and return its actual exit code.
+  signature: TaskRunner(Protocol)
+- name: TaskRunner.run
+  line: 10
+  kind: function
+  summary: Execute one selected task, retain its log and return the native exit code.
+  description: Execute one selected task, retain its log and return the native exit
+    code.
+  signature: 'run(self, task: Task, log: Path) -> int'
+links: []
+backlinks:
+- source: ci/docs/reference/execution.md
+  record: tree/ci/docs/reference/execution.md.yml
+  role: api_reference
+  anchor: ''
+contracts: []
+description: Injectable external process boundary.

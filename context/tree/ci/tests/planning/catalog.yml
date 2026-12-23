@@ -1,0 +1,14 @@
+directory: ci/tests/planning
+entries:
+- name: test_changes.py
+  record: tree/ci/tests/planning/test_changes.py.yml
+  summary: Check event selection with real Git history and controlled failures.
+  source: ci/tests/planning/test_changes.py
+- name: test_planner.py
+  record: tree/ci/tests/planning/test_planner.py.yml
+  summary: Verify the explicit scopes, affected-path rules and allowed merge routes.
+  source: ci/tests/planning/test_planner.py
+- name: test_targets.py
+  record: tree/ci/tests/planning/test_targets.py.yml
+  summary: Detect invalid configuration, incorrect task selection and unsafe PR fallback.
+  source: ci/tests/planning/test_targets.py

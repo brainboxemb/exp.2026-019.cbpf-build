@@ -1,0 +1,4081 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+      
+        <link rel="prev" href="../execution/">
+      
+      
+        <link rel="next" href="../repository/">
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.6.23">
+    
+    
+      
+        <title>Evidence and reporting - EXP 019 — Repository-local CI</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.84d31ad4.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#evidence-and-reporting" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="EXP 019 — Repository-local CI" class="md-header__button md-logo" aria-label="EXP 019 — Repository-local CI" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            EXP 019 — Repository-local CI
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Evidence and reporting
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/brainboxemb/exp.2026-019.cbpf-build" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="EXP 019 — Repository-local CI" class="md-nav__button md-logo" aria-label="EXP 019 — Repository-local CI" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    EXP 019 — Repository-local CI
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/brainboxemb/exp.2026-019.cbpf-build" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Overview
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../requirements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Requirements
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Architecture
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../operations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Operations
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../verification/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Verification
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Storage
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    Python reference
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            Python reference
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Build model and selection
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../execution/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Execution and native tools
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    Evidence and reporting
+    
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    Evidence and reporting
+    
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#reportinglayout" class="md-nav__link">
+    <span class="md-ellipsis">
+      reporting.layout
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="reporting.layout">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.layout" class="md-nav__link">
+    <span class="md-ellipsis">
+      layout
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="layout">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.layout.evidence_root" class="md-nav__link">
+    <span class="md-ellipsis">
+      evidence_root
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.layout.output_directory" class="md-nav__link">
+    <span class="md-ellipsis">
+      output_directory
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reportingrecorder" class="md-nav__link">
+    <span class="md-ellipsis">
+      reporting.recorder
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="reporting.recorder">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.recorder" class="md-nav__link">
+    <span class="md-ellipsis">
+      recorder
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="recorder">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.recorder.LOGGER" class="md-nav__link">
+    <span class="md-ellipsis">
+      LOGGER
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.recorder.BuildPlan" class="md-nav__link">
+    <span class="md-ellipsis">
+      BuildPlan
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.recorder.BuildRequest" class="md-nav__link">
+    <span class="md-ellipsis">
+      BuildRequest
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.recorder.BuildResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      BuildResult
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="BuildResult">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.recorder.BuildResult.passed" class="md-nav__link">
+    <span class="md-ellipsis">
+      passed
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.recorder.RunRecorder" class="md-nav__link">
+    <span class="md-ellipsis">
+      RunRecorder
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="RunRecorder">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.recorder.RunRecorder.event" class="md-nav__link">
+    <span class="md-ellipsis">
+      event
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.recorder.RunRecorder.finish" class="md-nav__link">
+    <span class="md-ellipsis">
+      finish
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.recorder.RunRecorder.task_log" class="md-nav__link">
+    <span class="md-ellipsis">
+      task_log
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.recorder.Task" class="md-nav__link">
+    <span class="md-ellipsis">
+      Task
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.recorder.wheel_manifest" class="md-nav__link">
+    <span class="md-ellipsis">
+      wheel_manifest
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reportingartifacts" class="md-nav__link">
+    <span class="md-ellipsis">
+      reporting.artifacts
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="reporting.artifacts">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.artifacts" class="md-nav__link">
+    <span class="md-ellipsis">
+      artifacts
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="artifacts">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.artifacts.fingerprint" class="md-nav__link">
+    <span class="md-ellipsis">
+      fingerprint
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.artifacts.wheel_manifest" class="md-nav__link">
+    <span class="md-ellipsis">
+      wheel_manifest
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reportingmanifest" class="md-nav__link">
+    <span class="md-ellipsis">
+      reporting.manifest
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="reporting.manifest">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.manifest" class="md-nav__link">
+    <span class="md-ellipsis">
+      manifest
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="manifest">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.manifest.GROUPS" class="md-nav__link">
+    <span class="md-ellipsis">
+      GROUPS
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.manifest.fingerprint" class="md-nav__link">
+    <span class="md-ellipsis">
+      fingerprint
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.manifest.write_manifest" class="md-nav__link">
+    <span class="md-ellipsis">
+      write_manifest
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reportingsummary" class="md-nav__link">
+    <span class="md-ellipsis">
+      reporting.summary
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="reporting.summary">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      summary
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="summary">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.summary.Task" class="md-nav__link">
+    <span class="md-ellipsis">
+      Task
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.summary.build_summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      build_summary
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.summary.cell" class="md-nav__link">
+    <span class="md-ellipsis">
+      cell
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.summary.command_summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      command_summary
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.summary.duration" class="md-nav__link">
+    <span class="md-ellipsis">
+      duration
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.summary.evidence_root" class="md-nav__link">
+    <span class="md-ellipsis">
+      evidence_root
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.summary.junit_counts" class="md-nav__link">
+    <span class="md-ellipsis">
+      junit_counts
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.summary.read_json" class="md-nav__link">
+    <span class="md-ellipsis">
+      read_json
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.summary.report" class="md-nav__link">
+    <span class="md-ellipsis">
+      report
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.summary.report_cli" class="md-nav__link">
+    <span class="md-ellipsis">
+      report_cli
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.summary.table" class="md-nav__link">
+    <span class="md-ellipsis">
+      table
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.summary.test_evidence" class="md-nav__link">
+    <span class="md-ellipsis">
+      test_evidence
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.summary.write_manifest" class="md-nav__link">
+    <span class="md-ellipsis">
+      write_manifest
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reportingpartition" class="md-nav__link">
+    <span class="md-ellipsis">
+      reporting.partition
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="reporting.partition">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.partition" class="md-nav__link">
+    <span class="md-ellipsis">
+      partition
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="partition">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.partition.partition" class="md-nav__link">
+    <span class="md-ellipsis">
+      partition
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.partition.partition_cli" class="md-nav__link">
+    <span class="md-ellipsis">
+      partition_cli
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reportinghosted" class="md-nav__link">
+    <span class="md-ellipsis">
+      reporting.hosted
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="reporting.hosted">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.hosted" class="md-nav__link">
+    <span class="md-ellipsis">
+      hosted
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="hosted">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.hosted.collect" class="md-nav__link">
+    <span class="md-ellipsis">
+      collect
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.hosted.elapsed" class="md-nav__link">
+    <span class="md-ellipsis">
+      elapsed
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.hosted.gh_json" class="md-nav__link">
+    <span class="md-ellipsis">
+      gh_json
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.hosted.interval" class="md-nav__link">
+    <span class="md-ellipsis">
+      interval
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.hosted.timing_cli" class="md-nav__link">
+    <span class="md-ellipsis">
+      timing_cli
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reportingcontext" class="md-nav__link">
+    <span class="md-ellipsis">
+      reporting.context
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="reporting.context">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.context" class="md-nav__link">
+    <span class="md-ellipsis">
+      context
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="context">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.context._FENCE" class="md-nav__link">
+    <span class="md-ellipsis">
+      _FENCE
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.context._GENERATOR" class="md-nav__link">
+    <span class="md-ellipsis">
+      _GENERATOR
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.context._ID" class="md-nav__link">
+    <span class="md-ellipsis">
+      _ID
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.context._LINK" class="md-nav__link">
+    <span class="md-ellipsis">
+      _LINK
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.context._NEED" class="md-nav__link">
+    <span class="md-ellipsis">
+      _NEED
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.context._PAGE_SIZE" class="md-nav__link">
+    <span class="md-ellipsis">
+      _PAGE_SIZE
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.context._build_tree" class="md-nav__link">
+    <span class="md-ellipsis">
+      _build_tree
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.context._catalog" class="md-nav__link">
+    <span class="md-ellipsis">
+      _catalog
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.context._contract" class="md-nav__link">
+    <span class="md-ellipsis">
+      _contract
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.context._entries" class="md-nav__link">
+    <span class="md-ellipsis">
+      _entries
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.context._git" class="md-nav__link">
+    <span class="md-ellipsis">
+      _git
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.context._header" class="md-nav__link">
+    <span class="md-ellipsis">
+      _header
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.context._markdown" class="md-nav__link">
+    <span class="md-ellipsis">
+      _markdown
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.context._metadata_links" class="md-nav__link">
+    <span class="md-ellipsis">
+      _metadata_links
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.context._module_names" class="md-nav__link">
+    <span class="md-ellipsis">
+      _module_names
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.context._python" class="md-nav__link">
+    <span class="md-ellipsis">
+      _python
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.context._record" class="md-nav__link">
+    <span class="md-ellipsis">
+      _record
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.context._relation" class="md-nav__link">
+    <span class="md-ellipsis">
+      _relation
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.context._relative" class="md-nav__link">
+    <span class="md-ellipsis">
+      _relative
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.context._summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      _summary
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.context._write" class="md-nav__link">
+    <span class="md-ellipsis">
+      _write
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.context.context_cli" class="md-nav__link">
+    <span class="md-ellipsis">
+      context_cli
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.context.generate" class="md-nav__link">
+    <span class="md-ellipsis">
+      generate
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../repository/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Repository operations
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../publication/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Publication and generated storage
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../library/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Example library
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    History
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            History
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../history/results/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Measured results
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../history/target-publication-design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Earlier design
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../history/context-tree-design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Context tree change request
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../history/context-publication-design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Documentation snapshot change request
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../history/038-engineering-documentation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Engineering documentation change request
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#reportinglayout" class="md-nav__link">
+    <span class="md-ellipsis">
+      reporting.layout
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="reporting.layout">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.layout" class="md-nav__link">
+    <span class="md-ellipsis">
+      layout
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="layout">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.layout.evidence_root" class="md-nav__link">
+    <span class="md-ellipsis">
+      evidence_root
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.layout.output_directory" class="md-nav__link">
+    <span class="md-ellipsis">
+      output_directory
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reportingrecorder" class="md-nav__link">
+    <span class="md-ellipsis">
+      reporting.recorder
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="reporting.recorder">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.recorder" class="md-nav__link">
+    <span class="md-ellipsis">
+      recorder
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="recorder">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.recorder.LOGGER" class="md-nav__link">
+    <span class="md-ellipsis">
+      LOGGER
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.recorder.BuildPlan" class="md-nav__link">
+    <span class="md-ellipsis">
+      BuildPlan
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.recorder.BuildRequest" class="md-nav__link">
+    <span class="md-ellipsis">
+      BuildRequest
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.recorder.BuildResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      BuildResult
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="BuildResult">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.recorder.BuildResult.passed" class="md-nav__link">
+    <span class="md-ellipsis">
+      passed
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.recorder.RunRecorder" class="md-nav__link">
+    <span class="md-ellipsis">
+      RunRecorder
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="RunRecorder">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.recorder.RunRecorder.event" class="md-nav__link">
+    <span class="md-ellipsis">
+      event
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.recorder.RunRecorder.finish" class="md-nav__link">
+    <span class="md-ellipsis">
+      finish
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.recorder.RunRecorder.task_log" class="md-nav__link">
+    <span class="md-ellipsis">
+      task_log
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.recorder.Task" class="md-nav__link">
+    <span class="md-ellipsis">
+      Task
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.recorder.wheel_manifest" class="md-nav__link">
+    <span class="md-ellipsis">
+      wheel_manifest
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reportingartifacts" class="md-nav__link">
+    <span class="md-ellipsis">
+      reporting.artifacts
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="reporting.artifacts">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.artifacts" class="md-nav__link">
+    <span class="md-ellipsis">
+      artifacts
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="artifacts">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.artifacts.fingerprint" class="md-nav__link">
+    <span class="md-ellipsis">
+      fingerprint
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.artifacts.wheel_manifest" class="md-nav__link">
+    <span class="md-ellipsis">
+      wheel_manifest
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reportingmanifest" class="md-nav__link">
+    <span class="md-ellipsis">
+      reporting.manifest
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="reporting.manifest">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.manifest" class="md-nav__link">
+    <span class="md-ellipsis">
+      manifest
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="manifest">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.manifest.GROUPS" class="md-nav__link">
+    <span class="md-ellipsis">
+      GROUPS
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.manifest.fingerprint" class="md-nav__link">
+    <span class="md-ellipsis">
+      fingerprint
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.manifest.write_manifest" class="md-nav__link">
+    <span class="md-ellipsis">
+      write_manifest
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reportingsummary" class="md-nav__link">
+    <span class="md-ellipsis">
+      reporting.summary
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="reporting.summary">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      summary
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="summary">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.summary.Task" class="md-nav__link">
+    <span class="md-ellipsis">
+      Task
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.summary.build_summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      build_summary
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.summary.cell" class="md-nav__link">
+    <span class="md-ellipsis">
+      cell
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.summary.command_summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      command_summary
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.summary.duration" class="md-nav__link">
+    <span class="md-ellipsis">
+      duration
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.summary.evidence_root" class="md-nav__link">
+    <span class="md-ellipsis">
+      evidence_root
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.summary.junit_counts" class="md-nav__link">
+    <span class="md-ellipsis">
+      junit_counts
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.summary.read_json" class="md-nav__link">
+    <span class="md-ellipsis">
+      read_json
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.summary.report" class="md-nav__link">
+    <span class="md-ellipsis">
+      report
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.summary.report_cli" class="md-nav__link">
+    <span class="md-ellipsis">
+      report_cli
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.summary.table" class="md-nav__link">
+    <span class="md-ellipsis">
+      table
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.summary.test_evidence" class="md-nav__link">
+    <span class="md-ellipsis">
+      test_evidence
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.summary.write_manifest" class="md-nav__link">
+    <span class="md-ellipsis">
+      write_manifest
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reportingpartition" class="md-nav__link">
+    <span class="md-ellipsis">
+      reporting.partition
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="reporting.partition">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.partition" class="md-nav__link">
+    <span class="md-ellipsis">
+      partition
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="partition">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.partition.partition" class="md-nav__link">
+    <span class="md-ellipsis">
+      partition
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.partition.partition_cli" class="md-nav__link">
+    <span class="md-ellipsis">
+      partition_cli
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reportinghosted" class="md-nav__link">
+    <span class="md-ellipsis">
+      reporting.hosted
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="reporting.hosted">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.hosted" class="md-nav__link">
+    <span class="md-ellipsis">
+      hosted
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="hosted">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.hosted.collect" class="md-nav__link">
+    <span class="md-ellipsis">
+      collect
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.hosted.elapsed" class="md-nav__link">
+    <span class="md-ellipsis">
+      elapsed
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.hosted.gh_json" class="md-nav__link">
+    <span class="md-ellipsis">
+      gh_json
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.hosted.interval" class="md-nav__link">
+    <span class="md-ellipsis">
+      interval
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.hosted.timing_cli" class="md-nav__link">
+    <span class="md-ellipsis">
+      timing_cli
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reportingcontext" class="md-nav__link">
+    <span class="md-ellipsis">
+      reporting.context
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="reporting.context">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.context" class="md-nav__link">
+    <span class="md-ellipsis">
+      context
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="context">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.context._FENCE" class="md-nav__link">
+    <span class="md-ellipsis">
+      _FENCE
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.context._GENERATOR" class="md-nav__link">
+    <span class="md-ellipsis">
+      _GENERATOR
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.context._ID" class="md-nav__link">
+    <span class="md-ellipsis">
+      _ID
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.context._LINK" class="md-nav__link">
+    <span class="md-ellipsis">
+      _LINK
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.context._NEED" class="md-nav__link">
+    <span class="md-ellipsis">
+      _NEED
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.context._PAGE_SIZE" class="md-nav__link">
+    <span class="md-ellipsis">
+      _PAGE_SIZE
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.context._build_tree" class="md-nav__link">
+    <span class="md-ellipsis">
+      _build_tree
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.context._catalog" class="md-nav__link">
+    <span class="md-ellipsis">
+      _catalog
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.context._contract" class="md-nav__link">
+    <span class="md-ellipsis">
+      _contract
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.context._entries" class="md-nav__link">
+    <span class="md-ellipsis">
+      _entries
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.context._git" class="md-nav__link">
+    <span class="md-ellipsis">
+      _git
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.context._header" class="md-nav__link">
+    <span class="md-ellipsis">
+      _header
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.context._markdown" class="md-nav__link">
+    <span class="md-ellipsis">
+      _markdown
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.context._metadata_links" class="md-nav__link">
+    <span class="md-ellipsis">
+      _metadata_links
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.context._module_names" class="md-nav__link">
+    <span class="md-ellipsis">
+      _module_names
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.context._python" class="md-nav__link">
+    <span class="md-ellipsis">
+      _python
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.context._record" class="md-nav__link">
+    <span class="md-ellipsis">
+      _record
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.context._relation" class="md-nav__link">
+    <span class="md-ellipsis">
+      _relation
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.context._relative" class="md-nav__link">
+    <span class="md-ellipsis">
+      _relative
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.context._summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      _summary
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.context._write" class="md-nav__link">
+    <span class="md-ellipsis">
+      _write
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.context.context_cli" class="md-nav__link">
+    <span class="md-ellipsis">
+      context_cli
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.reporting.context.generate" class="md-nav__link">
+    <span class="md-ellipsis">
+      generate
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="evidence-and-reporting">Evidence and reporting</h1>
+<p>The recorder captures observed output. The reporting modules derive inventory, counts, timing and transport groups without rerunning tasks.</p>
+<h2 id="reportinglayout">reporting.layout</h2>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+<h3 id="ci.ci_tools.reporting.layout" class="doc doc-heading">
+            <code>layout</code>
+
+
+</h3>
+
+    <div class="doc doc-contents first">
+
+        <p>Canonical per-invocation output paths.</p>
+
+
+
+
+
+
+
+
+
+
+  <div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.reporting.layout.evidence_root" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">evidence_root</span><span class="p">(</span><span class="n">output</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Read current flat artifacts and the earlier nested artifact format.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.reporting.layout.output_directory" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">output_directory</span><span class="p">(</span><span class="n">kind</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'runs'</span><span class="p">,</span> <span class="n">root</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Choose one hosted attempt directory or a unique local invocation.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div><h2 id="reportingrecorder">reporting.recorder</h2>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+<h3 id="ci.ci_tools.reporting.recorder" class="doc doc-heading">
+            <code>recorder</code>
+
+
+</h3>
+
+    <div class="doc doc-contents first">
+
+        <p>Persist structured events, individual process logs and a final summary.</p>
+
+
+
+
+
+
+
+
+
+
+  <div class="doc doc-children">
+
+
+
+
+
+
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="ci.ci_tools.reporting.recorder.LOGGER" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">LOGGER</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="s1">'ci'</span><span class="p">)</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h4 id="ci.ci_tools.reporting.recorder.BuildPlan" class="doc doc-heading">
+            <code>BuildPlan</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+
+        <p>Ordered selection without external commands.</p>
+
+
+
+
+
+
+
+
+
+
+
+  <div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h4 id="ci.ci_tools.reporting.recorder.BuildRequest" class="doc doc-heading">
+            <code>BuildRequest</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+
+        <p>Explicit scope and repository-relative changed paths.</p>
+
+
+
+
+
+
+
+
+
+
+
+  <div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h4 id="ci.ci_tools.reporting.recorder.BuildResult" class="doc doc-heading">
+            <code>BuildResult</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+
+        <p>Outcomes include failures and dependency-blocked tasks.</p>
+
+
+
+
+
+
+
+
+
+
+
+  <div class="doc doc-children">
+
+
+
+
+
+
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h5 id="ci.ci_tools.reporting.recorder.BuildResult.passed" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">passed</span><span class="p">:</span> <span class="nb">bool</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+</h5>
+
+
+    <div class="doc doc-contents ">
+
+        <p>True only if every selected task passed; an empty plan is a skip.</p>
+
+    </div>
+
+</div>
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h4 id="ci.ci_tools.reporting.recorder.RunRecorder" class="doc doc-heading">
+            <code>RunRecorder</code>
+
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+
+        <p>Own a separate output directory for each invocation.</p>
+
+
+
+
+
+
+
+
+
+
+
+  <div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="ci.ci_tools.reporting.recorder.RunRecorder.event" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">event</span><span class="p">(</span><span class="n">event_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">fields</span><span class="p">:</span> <span class="nb">object</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span></code>
+
+</h5>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Append a UTC timestamped event immediately.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="ci.ci_tools.reporting.recorder.RunRecorder.finish" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">finish</span><span class="p">(</span><span class="n">request</span><span class="p">:</span> <span class="n">BuildRequest</span><span class="p">,</span> <span class="n">plan</span><span class="p">:</span> <span class="n">BuildPlan</span><span class="p">,</span> <span class="n">result</span><span class="p">:</span> <span class="n">BuildResult</span><span class="p">,</span> <span class="n">planning_s</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">execution_s</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">total_s</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">metadata</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">setup_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span></code>
+
+</h5>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Write a machine-readable run summary after resolving tasks.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="ci.ci_tools.reporting.recorder.RunRecorder.task_log" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">task_log</span><span class="p">(</span><span class="n">task</span><span class="p">:</span> <span class="n">Task</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span></code>
+
+</h5>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return the unique process log path for one selected task.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h4 id="ci.ci_tools.reporting.recorder.Task" class="doc doc-heading">
+            <code>Task</code>
+
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="enum.StrEnum">StrEnum</span></code></p>
+
+
+        <p>The six supported task identities in this two-package experiment.</p>
+
+
+
+
+
+
+
+
+
+
+
+  <div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.reporting.recorder.wheel_manifest" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">wheel_manifest</span><span class="p">(</span><span class="n">output</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">dict</span><span class="p">]</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Inventory the two package output locations, not arbitrary build files.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div><h2 id="reportingartifacts">reporting.artifacts</h2>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+<h3 id="ci.ci_tools.reporting.artifacts" class="doc doc-heading">
+            <code>artifacts</code>
+
+
+</h3>
+
+    <div class="doc doc-contents first">
+
+        <p>Describe and verify the actual wheel files produced by a build.</p>
+
+
+
+
+
+
+
+
+
+
+  <div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.reporting.artifacts.fingerprint" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">fingerprint</span><span class="p">(</span><span class="n">file</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return file size and SHA-256 without loading the complete wheel.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.reporting.artifacts.wheel_manifest" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">wheel_manifest</span><span class="p">(</span><span class="n">output</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">dict</span><span class="p">]</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Inventory the two package output locations, not arbitrary build files.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div><h2 id="reportingmanifest">reporting.manifest</h2>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+<h3 id="ci.ci_tools.reporting.manifest" class="doc doc-heading">
+            <code>manifest</code>
+
+
+</h3>
+
+    <div class="doc doc-contents first">
+
+        <p>Inventory completed build output for selective publication and provenance.</p>
+
+
+
+
+
+
+
+
+
+
+  <div class="doc doc-children">
+
+
+
+
+
+
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="ci.ci_tools.reporting.manifest.GROUPS" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">GROUPS</span> <span class="o">=</span> <span class="p">(</span><span class="s1">'products'</span><span class="p">,</span> <span class="s1">'documentation'</span><span class="p">,</span> <span class="s1">'tests'</span><span class="p">,</span> <span class="s1">'reports'</span><span class="p">,</span> <span class="s1">'logs'</span><span class="p">,</span> <span class="s1">'timing'</span><span class="p">)</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.reporting.manifest.fingerprint" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">fingerprint</span><span class="p">(</span><span class="n">file</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return file size and SHA-256 without loading the complete wheel.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.reporting.manifest.write_manifest" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">write_manifest</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Record actual regular files after reporting; refuse symlinks.</p>
+<p>Auxiliary promotion staging and benchmark samples are not primary
+publication products. The manifest is not a signature: later publication
+verifies producer identity and selected bytes independently.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div><h2 id="reportingsummary">reporting.summary</h2>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+<h3 id="ci.ci_tools.reporting.summary" class="doc doc-heading">
+            <code>summary</code>
+
+
+</h3>
+
+    <div class="doc doc-contents first">
+
+        <p>Render recorded build and command evidence as Markdown for GitHub Actions.</p>
+
+
+
+
+
+
+
+
+
+
+  <div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h4 id="ci.ci_tools.reporting.summary.Task" class="doc doc-heading">
+            <code>Task</code>
+
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="enum.StrEnum">StrEnum</span></code></p>
+
+
+        <p>The six supported task identities in this two-package experiment.</p>
+
+
+
+
+
+
+
+
+
+
+
+  <div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.reporting.summary.build_summary" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">build_summary</span><span class="p">(</span><span class="n">output</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">records</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Describe the selected tasks, observed results and test evidence.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.reporting.summary.cell" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">cell</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="nb">object</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Render external data as plain text in a Markdown table.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.reporting.summary.command_summary" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">command_summary</span><span class="p">(</span><span class="n">output</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Describe actual remote operation results, not an assumed downstream outcome.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.reporting.summary.duration" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">duration</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Report observed seconds without inventing missing intervals.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.reporting.summary.evidence_root" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">evidence_root</span><span class="p">(</span><span class="n">output</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Read current flat artifacts and the earlier nested artifact format.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.reporting.summary.junit_counts" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">junit_counts</span><span class="p">(</span><span class="n">files</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Path</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Sum leaf JUnit suites, avoiding double counting aggregate suites.</p>
+<p>Counts are passed, failed, errors and skipped. Missing or malformed
+reports do not become zero tests or successful tests.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.reporting.summary.read_json" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">read_json</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span> <span class="o">|</span> <span class="kc">None</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Read an existing evidence object, or mark unavailable evidence.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.reporting.summary.report" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">report</span><span class="p">(</span><span class="n">output</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">job_status</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'local'</span><span class="p">,</span> <span class="n">github_summary</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Save identical Markdown locally and optionally in the native job summary.</p>
+<p>Job status is a snapshot before report generation and artifact upload.
+Missing evidence is reported explicitly even after an early step failure.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.reporting.summary.report_cli" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">report_cli</span><span class="p">(</span><span class="n">argv</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">int</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Render existing evidence without running any build or external command.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.reporting.summary.table" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">table</span><span class="p">(</span><span class="n">headers</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span> <span class="n">rows</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Create one Markdown table with escaped data cells.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.reporting.summary.test_evidence" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">test_evidence</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">report</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Summarize test evidence without persisting individual test names or logs.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.reporting.summary.write_manifest" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">write_manifest</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Record actual regular files after reporting; refuse symlinks.</p>
+<p>Auxiliary promotion staging and benchmark samples are not primary
+publication products. The manifest is not a signature: later publication
+verifies producer identity and selected bytes independently.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div><h2 id="reportingpartition">reporting.partition</h2>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+<h3 id="ci.ci_tools.reporting.partition" class="doc doc-heading">
+            <code>partition</code>
+
+
+</h3>
+
+    <div class="doc doc-contents first">
+
+        <p>Partition build evidence into independent upload groups without duplication.</p>
+
+
+
+
+
+
+
+
+
+
+  <div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.reporting.partition.partition" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">partition</span><span class="p">(</span><span class="n">source</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">destination</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Keep canonical relative paths in every artifact, including diagnostics.</p>
+<p>A report-only download contains manifest, run record and summaries, not
+the site, wheels or raw diagnostic files. All other output is retained
+in diagnostics, including early failures and optional benchmarks.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.reporting.partition.partition_cli" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">partition_cli</span><span class="p">(</span><span class="n">argv</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">int</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Prepare disjoint artifact directories for native Actions upload.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div><h2 id="reportinghosted">reporting.hosted</h2>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+<h3 id="ci.ci_tools.reporting.hosted" class="doc doc-heading">
+            <code>hosted</code>
+
+
+</h3>
+
+    <div class="doc doc-contents first">
+
+        <p>Read and retain completed GitHub Actions timing evidence.</p>
+
+
+
+
+
+
+
+
+
+
+  <div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.reporting.hosted.collect" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">collect</span><span class="p">(</span><span class="n">repository</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">run_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">attempt</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Read the selected completed attempt and its exact job/step intervals.</p>
+<p>No remote write occurs. The first job start is a scheduling-delay proxy,
+not a separately measured runner queue. Job durations can overlap.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.reporting.hosted.elapsed" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">elapsed</span><span class="p">(</span><span class="n">start</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">end</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return observed seconds; do not invent missing timestamps.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.reporting.hosted.gh_json" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">gh_json</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Execute a GitHub read or write and return its actual response.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.reporting.hosted.interval" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">interval</span><span class="p">(</span><span class="n">record</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Retain the source timestamps as well as their derived duration.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.reporting.hosted.timing_cli" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">timing_cli</span><span class="p">(</span><span class="n">argv</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">int</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Save completed hosted timings locally; no extra workflow is required.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div><h2 id="reportingcontext">reporting.context</h2>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+<h3 id="ci.ci_tools.reporting.context" class="doc doc-heading">
+            <code>context</code>
+
+
+</h3>
+
+    <div class="doc doc-contents first">
+
+        <p>Generate scoped navigation from authored Python and Markdown without imports.</p>
+
+
+
+
+
+
+
+
+
+
+  <div class="doc doc-children">
+
+
+
+
+
+
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="ci.ci_tools.reporting.context._FENCE" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">_FENCE</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="s1">'^</span><span class="se">\\</span><span class="s1">s*('</span> <span class="o">+</span> <span class="nb">chr</span><span class="p">(</span><span class="mi">96</span><span class="p">)</span> <span class="o">+</span> <span class="s1">'{3,}|~{3,})(.*)$'</span><span class="p">)</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="ci.ci_tools.reporting.context._GENERATOR" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">_GENERATOR</span> <span class="o">=</span> <span class="s1">'ci-context'</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="ci.ci_tools.reporting.context._ID" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">_ID</span> <span class="o">=</span> <span class="s1">'[A-Za-z][A-Za-z0-9_-]*'</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="ci.ci_tools.reporting.context._LINK" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">_LINK</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="s1">'</span><span class="se">\\</span><span class="s1">[[^</span><span class="se">\\</span><span class="s1">]]+</span><span class="se">\\</span><span class="s1">]</span><span class="se">\\</span><span class="s1">(([^)</span><span class="se">\\</span><span class="s1">s]+)</span><span class="se">\\</span><span class="s1">)'</span><span class="p">)</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="ci.ci_tools.reporting.context._NEED" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">_NEED</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="s1">':need:'</span> <span class="o">+</span> <span class="nb">chr</span><span class="p">(</span><span class="mi">96</span><span class="p">)</span> <span class="o">+</span> <span class="s1">'('</span> <span class="o">+</span> <span class="n">_ID</span> <span class="o">+</span> <span class="s1">')'</span> <span class="o">+</span> <span class="nb">chr</span><span class="p">(</span><span class="mi">96</span><span class="p">))</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="ci.ci_tools.reporting.context._PAGE_SIZE" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">_PAGE_SIZE</span> <span class="o">=</span> <span class="mi">100</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.reporting.context._build_tree" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">_build_tree</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">destination</span><span class="p">,</span> <span class="n">revision</span><span class="p">,</span> <span class="n">state</span><span class="p">)</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.reporting.context._catalog" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">_catalog</span><span class="p">(</span><span class="n">path</span><span class="p">)</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.reporting.context._contract" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">_contract</span><span class="p">(</span><span class="n">record</span><span class="p">,</span> <span class="n">identity</span><span class="p">,</span> <span class="n">role</span><span class="p">,</span> <span class="n">line</span><span class="p">,</span> <span class="o">**</span><span class="n">extra</span><span class="p">)</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.reporting.context._entries" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">_entries</span><span class="p">(</span><span class="n">root</span><span class="p">)</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.reporting.context._git" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">_git</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">)</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.reporting.context._header" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">_header</span><span class="p">(</span><span class="n">text</span><span class="p">)</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.reporting.context._markdown" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">_markdown</span><span class="p">(</span><span class="n">record</span><span class="p">,</span> <span class="n">text</span><span class="p">,</span> <span class="n">modules</span><span class="p">)</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.reporting.context._metadata_links" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">_metadata_links</span><span class="p">(</span><span class="n">record</span><span class="p">)</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.reporting.context._module_names" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">_module_names</span><span class="p">(</span><span class="n">path</span><span class="p">)</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.reporting.context._python" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">_python</span><span class="p">(</span><span class="n">record</span><span class="p">,</span> <span class="n">text</span><span class="p">)</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.reporting.context._record" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">_record</span><span class="p">(</span><span class="n">path</span><span class="p">)</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.reporting.context._relation" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">_relation</span><span class="p">(</span><span class="n">record</span><span class="p">,</span> <span class="n">role</span><span class="p">,</span> <span class="n">target</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">anchor</span><span class="o">=</span><span class="s1">''</span><span class="p">)</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.reporting.context._relative" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">_relative</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">repository_relative</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.reporting.context._summary" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">_summary</span><span class="p">(</span><span class="n">text</span><span class="p">)</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.reporting.context._write" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">_write</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.reporting.context.context_cli" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">context_cli</span><span class="p">(</span><span class="n">argv</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">int</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Generate the local navigation tree and print only compact measurements.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.reporting.context.generate" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">generate</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Replace only generated context output after a complete source scan.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      <script id="__config" type="application/json">{"base": "../..", "features": ["navigation.sections", "navigation.top", "content.code.copy"], "search": "../../assets/javascripts/workers/search.973d3a69.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.f55a23d4.min.js"></script>
+      
+    
+  </body>
+</html>

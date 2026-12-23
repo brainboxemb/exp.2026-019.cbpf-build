@@ -1,0 +1,37 @@
+source: ci/tests/reporting/test_manifest.py
+sha256: e6e1000858bc4cc939f5ab94ffde28584722077b33ae1c83637c5697c400b45b
+summary: Verify the publication inventory against actual files and canonical paths.
+metadata: {}
+symbols:
+- name: create_run
+  line: 12
+  kind: function
+  summary: ''
+  description: ''
+  signature: create_run(root)
+- name: test_manifest_inventory_and_report
+  line: 24
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_manifest_inventory_and_report(tmp_path)
+- name: test_manifest_rejects_symlink
+  line: 39
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_manifest_rejects_symlink(tmp_path)
+- name: test_legacy_evidence_root
+  line: 50
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_legacy_evidence_root(tmp_path)
+links: []
+backlinks:
+- source: ci/ci_tools/reporting/manifest.py
+  record: tree/ci/ci_tools/reporting/manifest.py.yml
+  role: test_candidate
+  anchor: ''
+contracts: []
+description: Verify the publication inventory against actual files and canonical paths.

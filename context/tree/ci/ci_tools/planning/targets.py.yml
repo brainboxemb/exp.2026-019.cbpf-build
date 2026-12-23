@@ -1,0 +1,97 @@
+source: ci/ci_tools/planning/targets.py
+sha256: e49ffdac166b5dd90c98c227443857ce4b884a92322ab60784d3287bd48c7df6
+summary: Validate permanent build policy and select named task sets.
+metadata:
+  kind: implementation
+  component: build-selection
+  purpose: Validate permanent build policy and select named task sets.
+  subject: ci.ci_tools.planning.targets
+  context:
+    requirements: ci/docs/requirements.md
+    design: ci/docs/architecture.md#des_target_selection
+    verification: ci/docs/verification.md#test-specification
+symbols:
+- name: UniqueLoader
+  line: 28
+  kind: class
+  summary: Use PyYAML's safe constructors, rejecting duplicate mapping keys.
+  description: Use PyYAML's safe constructors, rejecting duplicate mapping keys.
+  signature: UniqueLoader(yaml.SafeLoader)
+- name: Target
+  line: 46
+  kind: class
+  summary: Independent software, documentation and publication policies.
+  description: Independent software, documentation and publication policies.
+  signature: Target()
+- name: Configuration
+  line: 55
+  kind: class
+  summary: Validated named targets and automatic event defaults.
+  description: Validated named targets and automatic event defaults.
+  signature: Configuration()
+- name: load
+  line: 61
+  kind: function
+  summary: Validate the complete small schema before any task execution.
+  description: 'Validate the complete small schema before any task execution.
+
+
+    Contract: :need:`REQ_TARGET_CONFIGURATION`.'
+  signature: 'load(text: str) -> Configuration'
+- name: select
+  line: 115
+  kind: function
+  summary: Reuse the existing path policy; select documentation separately.
+  description: 'Reuse the existing path policy; select documentation separately.
+
+
+    Contract: :need:`REQ_TARGET_SELECTION`.'
+  signature: 'select(target: Target, comparison: BuildRequest) -> BuildPlan'
+- name: event_key
+  line: 133
+  kind: function
+  summary: Map automatic events, including exact integrated-revision dispatches.
+  description: Map automatic events, including exact integrated-revision dispatches.
+  signature: 'event_key(env: Mapping[str, str]) -> str'
+links:
+- role: test_candidate
+  target: ci/tests/planning/test_targets.py
+  anchor: ''
+  record: tree/ci/tests/planning/test_targets.py.yml
+  summary: Detect invalid configuration, incorrect task selection and unsafe PR fallback.
+- role: context:requirements
+  target: ci/docs/requirements.md
+  anchor: ''
+  record: tree/ci/docs/requirements.md.yml
+  summary: Specify the observable contract for named build policy.
+- role: context:design
+  target: ci/docs/architecture.md
+  anchor: des_target_selection
+  record: tree/ci/docs/architecture.md.yml
+  summary: Architecture
+- role: context:verification
+  target: ci/docs/verification.md
+  anchor: test-specification
+  record: tree/ci/docs/verification.md.yml
+  summary: Verification specification
+backlinks:
+- source: ci/docs/reference/build.md
+  record: tree/ci/docs/reference/build.md.yml
+  role: api_reference
+  anchor: ''
+- source: ci/tests/planning/test_targets.py
+  record: tree/ci/tests/planning/test_targets.py.yml
+  role: subject
+  anchor: ''
+contracts:
+- id: REQ_TARGET_CONFIGURATION
+  role: source_reference
+  line: 61
+  symbol: load
+  record: contracts/REQ_TARGET_CONFIGURATION.yml
+- id: REQ_TARGET_SELECTION
+  role: source_reference
+  line: 115
+  symbol: select
+  record: contracts/REQ_TARGET_SELECTION.yml
+description: Small, validated repository target configuration; no workflow DSL.

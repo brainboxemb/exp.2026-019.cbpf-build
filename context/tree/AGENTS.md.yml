@@ -1,0 +1,51 @@
+source: AGENTS.md
+sha256: ddd158c0dcdb427fa0678cc3a0ae32247e82b151ae034c27a9c44d82a1c962b8
+summary: Agent entry point
+metadata: {}
+symbols: []
+links:
+- role: markdown_link
+  target: .agents/skills/software-change/SKILL.md
+  anchor: ''
+- role: markdown_link
+  target: .agents/skills/write-document/SKILL.md
+  anchor: ''
+- role: markdown_link
+  target: .agents/skills/write-test/SKILL.md
+  anchor: ''
+- role: markdown_link
+  target: .agents/skills/document-code/SKILL.md
+  anchor: ''
+- role: markdown_link
+  target: .agents/skills/skill-authoring/SKILL.md
+  anchor: ''
+- role: markdown_link
+  target: ci/docs/requirements.md
+  anchor: ''
+  record: tree/ci/docs/requirements.md.yml
+  summary: Specify the observable contract for named build policy.
+- role: markdown_link
+  target: ci/docs/architecture.md
+  anchor: ''
+  record: tree/ci/docs/architecture.md.yml
+  summary: Architecture
+- role: markdown_link
+  target: ci/docs/verification.md
+  anchor: ''
+  record: tree/ci/docs/verification.md.yml
+  summary: Verification specification
+- role: markdown_link
+  target: ci/docs/operations.md
+  anchor: ''
+  record: tree/ci/docs/operations.md.yml
+  summary: Operating the repository
+- role: markdown_link
+  target: ci/docs/storage.md
+  anchor: ''
+  record: tree/ci/docs/storage.md.yml
+  summary: Output, storage and publication
+backlinks: []
+contracts: []
+description: EXP-019 is the repository-local Python build tool. It applies the documentation
+  method developed in EXP-020.
+document: docs/AGENTS.md

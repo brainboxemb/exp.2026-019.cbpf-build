@@ -1,0 +1,51 @@
+source: ci/docs/reference/reporting.md
+sha256: 182f89db91654654596971c35dbb025c8d1ad5914e1523a01427e8b9d90ccbde
+summary: Evidence and reporting
+metadata: {}
+symbols: []
+links:
+- role: api_reference
+  target: ci/ci_tools/reporting/layout.py
+  anchor: ''
+  record: tree/ci/ci_tools/reporting/layout.py.yml
+  summary: Canonical per-invocation output paths.
+- role: api_reference
+  target: ci/ci_tools/reporting/recorder.py
+  anchor: ''
+  record: tree/ci/ci_tools/reporting/recorder.py.yml
+  summary: Persist structured events, individual process logs and a final summary.
+- role: api_reference
+  target: ci/ci_tools/reporting/artifacts.py
+  anchor: ''
+  record: tree/ci/ci_tools/reporting/artifacts.py.yml
+  summary: Describe and verify the actual wheel files produced by a build.
+- role: api_reference
+  target: ci/ci_tools/reporting/manifest.py
+  anchor: ''
+  record: tree/ci/ci_tools/reporting/manifest.py.yml
+  summary: Inventory completed build output for selective publication and provenance.
+- role: api_reference
+  target: ci/ci_tools/reporting/summary.py
+  anchor: ''
+  record: tree/ci/ci_tools/reporting/summary.py.yml
+  summary: Render recorded build and command evidence as Markdown for GitHub Actions.
+- role: api_reference
+  target: ci/ci_tools/reporting/partition.py
+  anchor: ''
+  record: tree/ci/ci_tools/reporting/partition.py.yml
+  summary: Partition build evidence into independent upload groups without duplication.
+- role: api_reference
+  target: ci/ci_tools/reporting/hosted.py
+  anchor: ''
+  record: tree/ci/ci_tools/reporting/hosted.py.yml
+  summary: Read and retain completed GitHub Actions timing evidence.
+- role: api_reference
+  target: ci/ci_tools/reporting/context.py
+  anchor: ''
+  record: tree/ci/ci_tools/reporting/context.py.yml
+  summary: Generate scoped navigation from authored Python and Markdown without imports.
+backlinks: []
+contracts: []
+description: The recorder captures observed output. The reporting modules derive inventory,
+  counts, timing and transport groups without rerunning tasks.
+document: docs/ci/docs/reference/reporting.md

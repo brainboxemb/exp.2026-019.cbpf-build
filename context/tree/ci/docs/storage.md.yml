@@ -1,0 +1,56 @@
+source: ci/docs/storage.md
+sha256: 3577e6a0a14715d58684b0ee4abb7d5348d85f6e74b4336665be37e10338a4e4
+summary: Output, storage and publication
+metadata: {}
+symbols: []
+links:
+- role: markdown_link
+  target: ci/docs/history/results.md
+  anchor: ''
+  record: tree/ci/docs/history/results.md.yml
+  summary: Experiment results
+- role: markdown_link
+  target: ci/docs/storage.md
+  anchor: retained-artifact-groups
+  record: tree/ci/docs/storage.md.yml
+  summary: Output, storage and publication
+backlinks:
+- source: AGENTS.md
+  record: tree/AGENTS.md.yml
+  role: markdown_link
+  anchor: ''
+- source: README.md
+  record: tree/README.md.yml
+  role: markdown_link
+  anchor: ''
+- source: ci/README.md
+  record: tree/ci/README.md.yml
+  role: markdown_link
+  anchor: ''
+- source: ci/docs/architecture.md
+  record: tree/ci/docs/architecture.md.yml
+  role: markdown_link
+  anchor: ''
+- source: ci/docs/history/target-publication-design.md
+  record: tree/ci/docs/history/target-publication-design.md.yml
+  role: markdown_link
+  anchor: ''
+- source: ci/docs/history/target-publication-design.md
+  record: tree/ci/docs/history/target-publication-design.md.yml
+  role: markdown_link
+  anchor: ''
+- source: ci/docs/history/target-publication-design.md
+  record: tree/ci/docs/history/target-publication-design.md.yml
+  role: markdown_link
+  anchor: ''
+- source: ci/docs/index.md
+  record: tree/ci/docs/index.md.yml
+  role: markdown_link
+  anchor: ''
+- source: ci/docs/storage.md
+  record: tree/ci/docs/storage.md.yml
+  role: markdown_link
+  anchor: retained-artifact-groups
+contracts: []
+description: ''
+document: docs/ci/docs/storage.md

@@ -1,0 +1,31 @@
+source: ci/tests/reporting/test_partition.py
+sha256: c6b82cb88b5d6dd98bb493def34859f612d4e44ac9dee55a61ef4c98aec950d3
+summary: Partition every file exactly once, including failed invocation evidence.
+metadata: {}
+symbols:
+- name: test_partition_disjoint_and_canonical
+  line: 10
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_partition_disjoint_and_canonical(tmp_path)
+- name: test_partition_early_failure
+  line: 34
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_partition_early_failure(tmp_path)
+- name: test_partition_rejects_symlink
+  line: 44
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_partition_rejects_symlink(tmp_path)
+links: []
+backlinks:
+- source: ci/ci_tools/reporting/partition.py
+  record: tree/ci/ci_tools/reporting/partition.py.yml
+  role: test_candidate
+  anchor: ''
+contracts: []
+description: Partition every file exactly once, including failed invocation evidence.

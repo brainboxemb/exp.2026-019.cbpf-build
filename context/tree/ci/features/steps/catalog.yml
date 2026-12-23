@@ -1,0 +1,6 @@
+directory: ci/features/steps
+entries:
+- name: build_steps.py
+  record: tree/ci/features/steps/build_steps.py.yml
+  summary: Drive the real planner/executor with a small process stub.
+  source: ci/features/steps/build_steps.py

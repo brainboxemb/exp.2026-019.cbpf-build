@@ -1,0 +1,3954 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+      
+        <link rel="prev" href="../reporting/">
+      
+      
+        <link rel="next" href="../publication/">
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.6.23">
+    
+    
+      
+        <title>Repository operations - EXP 019 — Repository-local CI</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.84d31ad4.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#repository-operations" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="EXP 019 — Repository-local CI" class="md-header__button md-logo" aria-label="EXP 019 — Repository-local CI" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            EXP 019 — Repository-local CI
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Repository operations
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/brainboxemb/exp.2026-019.cbpf-build" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="EXP 019 — Repository-local CI" class="md-nav__button md-logo" aria-label="EXP 019 — Repository-local CI" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    EXP 019 — Repository-local CI
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/brainboxemb/exp.2026-019.cbpf-build" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Overview
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../requirements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Requirements
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Architecture
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../operations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Operations
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../verification/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Verification
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Storage
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    Python reference
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            Python reference
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Build model and selection
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../execution/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Execution and native tools
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reporting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Evidence and reporting
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    Repository operations
+    
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    Repository operations
+    
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#commandsrequest" class="md-nav__link">
+    <span class="md-ellipsis">
+      commands.request
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="commands.request">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.commands.request" class="md-nav__link">
+    <span class="md-ellipsis">
+      request
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="request">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.commands.request.Request" class="md-nav__link">
+    <span class="md-ellipsis">
+      Request
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.commands.request.authorize" class="md-nav__link">
+    <span class="md-ellipsis">
+      authorize
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.commands.request.parse" class="md-nav__link">
+    <span class="md-ellipsis">
+      parse
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#commandsdispatcher" class="md-nav__link">
+    <span class="md-ellipsis">
+      commands.dispatcher
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="commands.dispatcher">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.commands.dispatcher" class="md-nav__link">
+    <span class="md-ellipsis">
+      dispatcher
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="dispatcher">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.commands.dispatcher.Request" class="md-nav__link">
+    <span class="md-ellipsis">
+      Request
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.commands.dispatcher.RunRecorder" class="md-nav__link">
+    <span class="md-ellipsis">
+      RunRecorder
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="RunRecorder">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.commands.dispatcher.RunRecorder.event" class="md-nav__link">
+    <span class="md-ellipsis">
+      event
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.commands.dispatcher.RunRecorder.finish" class="md-nav__link">
+    <span class="md-ellipsis">
+      finish
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.commands.dispatcher.RunRecorder.task_log" class="md-nav__link">
+    <span class="md-ellipsis">
+      task_log
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.commands.dispatcher.authorize" class="md-nav__link">
+    <span class="md-ellipsis">
+      authorize
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.commands.dispatcher.collect" class="md-nav__link">
+    <span class="md-ellipsis">
+      collect
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.commands.dispatcher.delete_branch" class="md-nav__link">
+    <span class="md-ellipsis">
+      delete_branch
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.commands.dispatcher.dispatch_build" class="md-nav__link">
+    <span class="md-ellipsis">
+      dispatch_build
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.commands.dispatcher.execute_request" class="md-nav__link">
+    <span class="md-ellipsis">
+      execute_request
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.commands.dispatcher.gh_json" class="md-nav__link">
+    <span class="md-ellipsis">
+      gh_json
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.commands.dispatcher.handle" class="md-nav__link">
+    <span class="md-ellipsis">
+      handle
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.commands.dispatcher.inspect" class="md-nav__link">
+    <span class="md-ellipsis">
+      inspect
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.commands.dispatcher.main" class="md-nav__link">
+    <span class="md-ellipsis">
+      main
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.commands.dispatcher.merge_pr" class="md-nav__link">
+    <span class="md-ellipsis">
+      merge_pr
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.commands.dispatcher.output_directory" class="md-nav__link">
+    <span class="md-ellipsis">
+      output_directory
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.commands.dispatcher.parse" class="md-nav__link">
+    <span class="md-ellipsis">
+      parse
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.commands.dispatcher.release" class="md-nav__link">
+    <span class="md-ellipsis">
+      release
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#planningcleanup" class="md-nav__link">
+    <span class="md-ellipsis">
+      planning.cleanup
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="planning.cleanup">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.planning.cleanup" class="md-nav__link">
+    <span class="md-ellipsis">
+      cleanup
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="cleanup">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.planning.cleanup.GENERATED_BRANCHES" class="md-nav__link">
+    <span class="md-ellipsis">
+      GENERATED_BRANCHES
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.planning.cleanup.BranchDecision" class="md-nav__link">
+    <span class="md-ellipsis">
+      BranchDecision
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.planning.cleanup.cleanup_plan" class="md-nav__link">
+    <span class="md-ellipsis">
+      cleanup_plan
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adapterscleanup" class="md-nav__link">
+    <span class="md-ellipsis">
+      adapters.cleanup
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="adapters.cleanup">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.cleanup" class="md-nav__link">
+    <span class="md-ellipsis">
+      cleanup
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="cleanup">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.cleanup.BranchDecision" class="md-nav__link">
+    <span class="md-ellipsis">
+      BranchDecision
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.cleanup.RunRecorder" class="md-nav__link">
+    <span class="md-ellipsis">
+      RunRecorder
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="RunRecorder">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.cleanup.RunRecorder.event" class="md-nav__link">
+    <span class="md-ellipsis">
+      event
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.cleanup.RunRecorder.finish" class="md-nav__link">
+    <span class="md-ellipsis">
+      finish
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.cleanup.RunRecorder.task_log" class="md-nav__link">
+    <span class="md-ellipsis">
+      task_log
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.cleanup.cleanup_cli" class="md-nav__link">
+    <span class="md-ellipsis">
+      cleanup_cli
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.cleanup.cleanup_plan" class="md-nav__link">
+    <span class="md-ellipsis">
+      cleanup_plan
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.cleanup.delete_branch" class="md-nav__link">
+    <span class="md-ellipsis">
+      delete_branch
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.cleanup.gh_json" class="md-nav__link">
+    <span class="md-ellipsis">
+      gh_json
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.cleanup.inspect" class="md-nav__link">
+    <span class="md-ellipsis">
+      inspect
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.cleanup.pages" class="md-nav__link">
+    <span class="md-ellipsis">
+      pages
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adaptersgithub" class="md-nav__link">
+    <span class="md-ellipsis">
+      adapters.github
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="adapters.github">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.github" class="md-nav__link">
+    <span class="md-ellipsis">
+      github
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="github">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.github.RunRecorder" class="md-nav__link">
+    <span class="md-ellipsis">
+      RunRecorder
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="RunRecorder">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.github.RunRecorder.event" class="md-nav__link">
+    <span class="md-ellipsis">
+      event
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.github.RunRecorder.finish" class="md-nav__link">
+    <span class="md-ellipsis">
+      finish
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.github.RunRecorder.task_log" class="md-nav__link">
+    <span class="md-ellipsis">
+      task_log
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.github.gh_json" class="md-nav__link">
+    <span class="md-ellipsis">
+      gh_json
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.github.merge_cli" class="md-nav__link">
+    <span class="md-ellipsis">
+      merge_cli
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.github.merge_method" class="md-nav__link">
+    <span class="md-ellipsis">
+      merge_method
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.github.merge_pr" class="md-nav__link">
+    <span class="md-ellipsis">
+      merge_pr
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adaptersstage" class="md-nav__link">
+    <span class="md-ellipsis">
+      adapters.stage
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="adapters.stage">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.stage" class="md-nav__link">
+    <span class="md-ellipsis">
+      stage
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="stage">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.stage.Task" class="md-nav__link">
+    <span class="md-ellipsis">
+      Task
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.stage.stage" class="md-nav__link">
+    <span class="md-ellipsis">
+      stage
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.stage.stage_cli" class="md-nav__link">
+    <span class="md-ellipsis">
+      stage_cli
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.stage.wheel_manifest" class="md-nav__link">
+    <span class="md-ellipsis">
+      wheel_manifest
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adaptersrelease" class="md-nav__link">
+    <span class="md-ellipsis">
+      adapters.release
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="adapters.release">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.release" class="md-nav__link">
+    <span class="md-ellipsis">
+      release
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="release">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.release.download_group" class="md-nav__link">
+    <span class="md-ellipsis">
+      download_group
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.release.evidence_root" class="md-nav__link">
+    <span class="md-ellipsis">
+      evidence_root
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.release.find_artifact" class="md-nav__link">
+    <span class="md-ellipsis">
+      find_artifact
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.release.gh_json" class="md-nav__link">
+    <span class="md-ellipsis">
+      gh_json
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.release.library_version" class="md-nav__link">
+    <span class="md-ellipsis">
+      library_version
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.release.release" class="md-nav__link">
+    <span class="md-ellipsis">
+      release
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.release.release_cli" class="md-nav__link">
+    <span class="md-ellipsis">
+      release_cli
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.release.stage" class="md-nav__link">
+    <span class="md-ellipsis">
+      stage
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.release.verify_run" class="md-nav__link">
+    <span class="md-ellipsis">
+      verify_run
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.release.verify_tag" class="md-nav__link">
+    <span class="md-ellipsis">
+      verify_tag
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.release.wheel_manifest" class="md-nav__link">
+    <span class="md-ellipsis">
+      wheel_manifest
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../publication/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Publication and generated storage
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../library/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Example library
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    History
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            History
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../history/results/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Measured results
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../history/target-publication-design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Earlier design
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../history/context-tree-design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Context tree change request
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../history/context-publication-design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Documentation snapshot change request
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../history/038-engineering-documentation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Engineering documentation change request
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#commandsrequest" class="md-nav__link">
+    <span class="md-ellipsis">
+      commands.request
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="commands.request">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.commands.request" class="md-nav__link">
+    <span class="md-ellipsis">
+      request
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="request">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.commands.request.Request" class="md-nav__link">
+    <span class="md-ellipsis">
+      Request
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.commands.request.authorize" class="md-nav__link">
+    <span class="md-ellipsis">
+      authorize
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.commands.request.parse" class="md-nav__link">
+    <span class="md-ellipsis">
+      parse
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#commandsdispatcher" class="md-nav__link">
+    <span class="md-ellipsis">
+      commands.dispatcher
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="commands.dispatcher">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.commands.dispatcher" class="md-nav__link">
+    <span class="md-ellipsis">
+      dispatcher
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="dispatcher">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.commands.dispatcher.Request" class="md-nav__link">
+    <span class="md-ellipsis">
+      Request
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.commands.dispatcher.RunRecorder" class="md-nav__link">
+    <span class="md-ellipsis">
+      RunRecorder
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="RunRecorder">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.commands.dispatcher.RunRecorder.event" class="md-nav__link">
+    <span class="md-ellipsis">
+      event
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.commands.dispatcher.RunRecorder.finish" class="md-nav__link">
+    <span class="md-ellipsis">
+      finish
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.commands.dispatcher.RunRecorder.task_log" class="md-nav__link">
+    <span class="md-ellipsis">
+      task_log
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.commands.dispatcher.authorize" class="md-nav__link">
+    <span class="md-ellipsis">
+      authorize
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.commands.dispatcher.collect" class="md-nav__link">
+    <span class="md-ellipsis">
+      collect
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.commands.dispatcher.delete_branch" class="md-nav__link">
+    <span class="md-ellipsis">
+      delete_branch
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.commands.dispatcher.dispatch_build" class="md-nav__link">
+    <span class="md-ellipsis">
+      dispatch_build
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.commands.dispatcher.execute_request" class="md-nav__link">
+    <span class="md-ellipsis">
+      execute_request
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.commands.dispatcher.gh_json" class="md-nav__link">
+    <span class="md-ellipsis">
+      gh_json
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.commands.dispatcher.handle" class="md-nav__link">
+    <span class="md-ellipsis">
+      handle
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.commands.dispatcher.inspect" class="md-nav__link">
+    <span class="md-ellipsis">
+      inspect
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.commands.dispatcher.main" class="md-nav__link">
+    <span class="md-ellipsis">
+      main
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.commands.dispatcher.merge_pr" class="md-nav__link">
+    <span class="md-ellipsis">
+      merge_pr
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.commands.dispatcher.output_directory" class="md-nav__link">
+    <span class="md-ellipsis">
+      output_directory
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.commands.dispatcher.parse" class="md-nav__link">
+    <span class="md-ellipsis">
+      parse
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.commands.dispatcher.release" class="md-nav__link">
+    <span class="md-ellipsis">
+      release
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#planningcleanup" class="md-nav__link">
+    <span class="md-ellipsis">
+      planning.cleanup
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="planning.cleanup">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.planning.cleanup" class="md-nav__link">
+    <span class="md-ellipsis">
+      cleanup
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="cleanup">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.planning.cleanup.GENERATED_BRANCHES" class="md-nav__link">
+    <span class="md-ellipsis">
+      GENERATED_BRANCHES
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.planning.cleanup.BranchDecision" class="md-nav__link">
+    <span class="md-ellipsis">
+      BranchDecision
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.planning.cleanup.cleanup_plan" class="md-nav__link">
+    <span class="md-ellipsis">
+      cleanup_plan
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adapterscleanup" class="md-nav__link">
+    <span class="md-ellipsis">
+      adapters.cleanup
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="adapters.cleanup">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.cleanup" class="md-nav__link">
+    <span class="md-ellipsis">
+      cleanup
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="cleanup">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.cleanup.BranchDecision" class="md-nav__link">
+    <span class="md-ellipsis">
+      BranchDecision
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.cleanup.RunRecorder" class="md-nav__link">
+    <span class="md-ellipsis">
+      RunRecorder
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="RunRecorder">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.cleanup.RunRecorder.event" class="md-nav__link">
+    <span class="md-ellipsis">
+      event
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.cleanup.RunRecorder.finish" class="md-nav__link">
+    <span class="md-ellipsis">
+      finish
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.cleanup.RunRecorder.task_log" class="md-nav__link">
+    <span class="md-ellipsis">
+      task_log
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.cleanup.cleanup_cli" class="md-nav__link">
+    <span class="md-ellipsis">
+      cleanup_cli
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.cleanup.cleanup_plan" class="md-nav__link">
+    <span class="md-ellipsis">
+      cleanup_plan
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.cleanup.delete_branch" class="md-nav__link">
+    <span class="md-ellipsis">
+      delete_branch
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.cleanup.gh_json" class="md-nav__link">
+    <span class="md-ellipsis">
+      gh_json
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.cleanup.inspect" class="md-nav__link">
+    <span class="md-ellipsis">
+      inspect
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.cleanup.pages" class="md-nav__link">
+    <span class="md-ellipsis">
+      pages
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adaptersgithub" class="md-nav__link">
+    <span class="md-ellipsis">
+      adapters.github
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="adapters.github">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.github" class="md-nav__link">
+    <span class="md-ellipsis">
+      github
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="github">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.github.RunRecorder" class="md-nav__link">
+    <span class="md-ellipsis">
+      RunRecorder
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="RunRecorder">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.github.RunRecorder.event" class="md-nav__link">
+    <span class="md-ellipsis">
+      event
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.github.RunRecorder.finish" class="md-nav__link">
+    <span class="md-ellipsis">
+      finish
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.github.RunRecorder.task_log" class="md-nav__link">
+    <span class="md-ellipsis">
+      task_log
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.github.gh_json" class="md-nav__link">
+    <span class="md-ellipsis">
+      gh_json
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.github.merge_cli" class="md-nav__link">
+    <span class="md-ellipsis">
+      merge_cli
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.github.merge_method" class="md-nav__link">
+    <span class="md-ellipsis">
+      merge_method
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.github.merge_pr" class="md-nav__link">
+    <span class="md-ellipsis">
+      merge_pr
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adaptersstage" class="md-nav__link">
+    <span class="md-ellipsis">
+      adapters.stage
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="adapters.stage">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.stage" class="md-nav__link">
+    <span class="md-ellipsis">
+      stage
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="stage">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.stage.Task" class="md-nav__link">
+    <span class="md-ellipsis">
+      Task
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.stage.stage" class="md-nav__link">
+    <span class="md-ellipsis">
+      stage
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.stage.stage_cli" class="md-nav__link">
+    <span class="md-ellipsis">
+      stage_cli
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.stage.wheel_manifest" class="md-nav__link">
+    <span class="md-ellipsis">
+      wheel_manifest
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adaptersrelease" class="md-nav__link">
+    <span class="md-ellipsis">
+      adapters.release
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="adapters.release">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.release" class="md-nav__link">
+    <span class="md-ellipsis">
+      release
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="release">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.release.download_group" class="md-nav__link">
+    <span class="md-ellipsis">
+      download_group
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.release.evidence_root" class="md-nav__link">
+    <span class="md-ellipsis">
+      evidence_root
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.release.find_artifact" class="md-nav__link">
+    <span class="md-ellipsis">
+      find_artifact
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.release.gh_json" class="md-nav__link">
+    <span class="md-ellipsis">
+      gh_json
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.release.library_version" class="md-nav__link">
+    <span class="md-ellipsis">
+      library_version
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.release.release" class="md-nav__link">
+    <span class="md-ellipsis">
+      release
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.release.release_cli" class="md-nav__link">
+    <span class="md-ellipsis">
+      release_cli
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.release.stage" class="md-nav__link">
+    <span class="md-ellipsis">
+      stage
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.release.verify_run" class="md-nav__link">
+    <span class="md-ellipsis">
+      verify_run
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.release.verify_tag" class="md-nav__link">
+    <span class="md-ellipsis">
+      verify_tag
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci.ci_tools.adapters.release.wheel_manifest" class="md-nav__link">
+    <span class="md-ellipsis">
+      wheel_manifest
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="repository-operations">Repository operations</h1>
+<p>Owner commands use the same validated native adapters for merge, cleanup and release. A preview is not a write; staging reuses verified files.</p>
+<h2 id="commandsrequest">commands.request</h2>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+<h3 id="ci.ci_tools.commands.request" class="doc doc-heading">
+            <code>request</code>
+
+
+</h3>
+
+    <div class="doc doc-contents first">
+
+        <p>Validate the small command vocabulary; never interpret shell text.</p>
+
+
+
+
+
+
+
+
+
+
+  <div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h4 id="ci.ci_tools.commands.request.Request" class="doc doc-heading">
+            <code>Request</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+
+        <p>One validated operation and its positional parameters.</p>
+
+
+
+
+
+
+
+
+
+
+
+  <div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.commands.request.authorize" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">authorize</span><span class="p">(</span><span class="n">event</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">event_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">attempt</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Only the personal repository owner may request operations.</p>
+<p>Check GitHub event identity, not text, author association or supplied input.
+Re-running an old event never repeats a potentially mutating command.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.commands.request.parse" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">parse</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Request</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Accept an exact single-line /ci request, rejecting extra arguments.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div><h2 id="commandsdispatcher">commands.dispatcher</h2>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+<h3 id="ci.ci_tools.commands.dispatcher" class="doc doc-heading">
+            <code>dispatcher</code>
+
+
+</h3>
+
+    <div class="doc doc-contents first">
+
+        <p>Run authenticated requests using existing adapters on trusted MAIN code.</p>
+
+
+
+
+
+
+
+
+
+
+  <div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h4 id="ci.ci_tools.commands.dispatcher.Request" class="doc doc-heading">
+            <code>Request</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+
+        <p>One validated operation and its positional parameters.</p>
+
+
+
+
+
+
+
+
+
+
+
+  <div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h4 id="ci.ci_tools.commands.dispatcher.RunRecorder" class="doc doc-heading">
+            <code>RunRecorder</code>
+
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+
+        <p>Own a separate output directory for each invocation.</p>
+
+
+
+
+
+
+
+
+
+
+
+  <div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="ci.ci_tools.commands.dispatcher.RunRecorder.event" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">event</span><span class="p">(</span><span class="n">event_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">fields</span><span class="p">:</span> <span class="nb">object</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span></code>
+
+</h5>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Append a UTC timestamped event immediately.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="ci.ci_tools.commands.dispatcher.RunRecorder.finish" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">finish</span><span class="p">(</span><span class="n">request</span><span class="p">:</span> <span class="n">BuildRequest</span><span class="p">,</span> <span class="n">plan</span><span class="p">:</span> <span class="n">BuildPlan</span><span class="p">,</span> <span class="n">result</span><span class="p">:</span> <span class="n">BuildResult</span><span class="p">,</span> <span class="n">planning_s</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">execution_s</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">total_s</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">metadata</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">setup_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span></code>
+
+</h5>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Write a machine-readable run summary after resolving tasks.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="ci.ci_tools.commands.dispatcher.RunRecorder.task_log" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">task_log</span><span class="p">(</span><span class="n">task</span><span class="p">:</span> <span class="n">Task</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span></code>
+
+</h5>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return the unique process log path for one selected task.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.commands.dispatcher.authorize" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">authorize</span><span class="p">(</span><span class="n">event</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">event_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">attempt</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Only the personal repository owner may request operations.</p>
+<p>Check GitHub event identity, not text, author association or supplied input.
+Re-running an old event never repeats a potentially mutating command.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.commands.dispatcher.collect" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">collect</span><span class="p">(</span><span class="n">repository</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">run_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">attempt</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Read the selected completed attempt and its exact job/step intervals.</p>
+<p>No remote write occurs. The first job start is a scheduling-delay proxy,
+not a separately measured runner queue. Job durations can overlap.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.commands.dispatcher.delete_branch" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">delete_branch</span><span class="p">(</span><span class="n">remote</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">decision</span><span class="p">:</span> <span class="n">BranchDecision</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Delete only the inspected ref; Git rejects a concurrently changed head.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.commands.dispatcher.dispatch_build" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">dispatch_build</span><span class="p">(</span><span class="n">repository</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">branch</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">scope</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">revision</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Request native read-only CI, pinned to the observed branch revision.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.commands.dispatcher.execute_request" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">execute_request</span><span class="p">(</span><span class="n">repository</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">request</span><span class="p">:</span> <span class="n">Request</span><span class="p">,</span> <span class="n">recorder</span><span class="p">:</span> <span class="n">RunRecorder</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Use a fixed mapping to existing functions; never execute request text.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.commands.dispatcher.gh_json" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">gh_json</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Execute a GitHub read or write and return its actual response.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.commands.dispatcher.handle" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">handle</span><span class="p">(</span><span class="n">event</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">event_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">attempt</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">recorder</span><span class="p">:</span> <span class="n">RunRecorder</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Authorize, execute once, and persist the actual result even on failure.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.commands.dispatcher.inspect" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">inspect</span><span class="p">(</span><span class="n">repository</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">BranchDecision</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Read branch and PR snapshots from the explicitly requested repository.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.commands.dispatcher.main" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">main</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">int</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Read the native event file, return result via artifact and PR comment.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.commands.dispatcher.merge_pr" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">merge_pr</span><span class="p">(</span><span class="n">repository</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">number</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">recorder</span><span class="p">:</span> <span class="n">RunRecorder</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">dry_run</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span> <span class="n">expected_head</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Inspect one PR; reject unverified work and bind the merge to its head.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.commands.dispatcher.output_directory" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">output_directory</span><span class="p">(</span><span class="n">kind</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'runs'</span><span class="p">,</span> <span class="n">root</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Choose one hosted attempt directory or a unique local invocation.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.commands.dispatcher.parse" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">parse</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Request</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Accept an exact single-line /ci request, rejecting extra arguments.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.commands.dispatcher.release" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">release</span><span class="p">(</span><span class="n">repository</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">run_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">attempt</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">revision</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">tag</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">output</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">draft</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">notes</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Download and verify the retained wheels; optionally create a draft release.</p>
+<p>No build, test, tag creation or public release is performed. A draft
+requires an existing verified tag and explicitly supplied release notes.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div><h2 id="planningcleanup">planning.cleanup</h2>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+<h3 id="ci.ci_tools.planning.cleanup" class="doc doc-heading">
+            <code>cleanup</code>
+
+
+</h3>
+
+    <div class="doc doc-contents first">
+
+        <p>Select only branches whose current head was actually merged into DEV.</p>
+
+
+
+
+
+
+
+
+
+
+  <div class="doc doc-children">
+
+
+
+
+
+
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="ci.ci_tools.planning.cleanup.GENERATED_BRANCHES" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">GENERATED_BRANCHES</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">({</span><span class="s1">'build'</span><span class="p">,</span> <span class="s1">'run'</span><span class="p">,</span> <span class="s1">'gh-pages'</span><span class="p">,</span> <span class="s1">'doc/main'</span><span class="p">,</span> <span class="s1">'doc/dev'</span><span class="p">})</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h4 id="ci.ci_tools.planning.cleanup.BranchDecision" class="doc doc-heading">
+            <code>BranchDecision</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+
+        <p>A branch snapshot and the reason it is kept or eligible.</p>
+
+
+
+
+
+
+
+
+
+
+
+  <div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.planning.cleanup.cleanup_plan" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">cleanup_plan</span><span class="p">(</span><span class="n">repository</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">default_branch</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">branches</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">],</span> <span class="n">pulls</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">BranchDecision</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Use exact PR head evidence, not Git ancestry (squash changes ancestry).</p>
+<p>Keep permanent/protected branches, open PR sources and targets, and
+branches without an exact same-repository merged PR to DEV.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div><h2 id="adapterscleanup">adapters.cleanup</h2>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+<h3 id="ci.ci_tools.adapters.cleanup" class="doc doc-heading">
+            <code>cleanup</code>
+
+
+</h3>
+
+    <div class="doc doc-contents first">
+
+        <p>Inspect GitHub branch/PR evidence and optionally delete with a Git lease.</p>
+
+
+
+
+
+
+
+
+
+
+  <div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h4 id="ci.ci_tools.adapters.cleanup.BranchDecision" class="doc doc-heading">
+            <code>BranchDecision</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+
+        <p>A branch snapshot and the reason it is kept or eligible.</p>
+
+
+
+
+
+
+
+
+
+
+
+  <div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h4 id="ci.ci_tools.adapters.cleanup.RunRecorder" class="doc doc-heading">
+            <code>RunRecorder</code>
+
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+
+        <p>Own a separate output directory for each invocation.</p>
+
+
+
+
+
+
+
+
+
+
+
+  <div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="ci.ci_tools.adapters.cleanup.RunRecorder.event" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">event</span><span class="p">(</span><span class="n">event_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">fields</span><span class="p">:</span> <span class="nb">object</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span></code>
+
+</h5>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Append a UTC timestamped event immediately.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="ci.ci_tools.adapters.cleanup.RunRecorder.finish" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">finish</span><span class="p">(</span><span class="n">request</span><span class="p">:</span> <span class="n">BuildRequest</span><span class="p">,</span> <span class="n">plan</span><span class="p">:</span> <span class="n">BuildPlan</span><span class="p">,</span> <span class="n">result</span><span class="p">:</span> <span class="n">BuildResult</span><span class="p">,</span> <span class="n">planning_s</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">execution_s</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">total_s</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">metadata</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">setup_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span></code>
+
+</h5>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Write a machine-readable run summary after resolving tasks.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="ci.ci_tools.adapters.cleanup.RunRecorder.task_log" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">task_log</span><span class="p">(</span><span class="n">task</span><span class="p">:</span> <span class="n">Task</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span></code>
+
+</h5>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return the unique process log path for one selected task.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.adapters.cleanup.cleanup_cli" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">cleanup_cli</span><span class="p">(</span><span class="n">argv</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">int</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Preview by default. Apply explicitly, with a fresh inventory and logs.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.adapters.cleanup.cleanup_plan" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">cleanup_plan</span><span class="p">(</span><span class="n">repository</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">default_branch</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">branches</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">],</span> <span class="n">pulls</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">BranchDecision</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Use exact PR head evidence, not Git ancestry (squash changes ancestry).</p>
+<p>Keep permanent/protected branches, open PR sources and targets, and
+branches without an exact same-repository merged PR to DEV.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.adapters.cleanup.delete_branch" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">delete_branch</span><span class="p">(</span><span class="n">remote</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">decision</span><span class="p">:</span> <span class="n">BranchDecision</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Delete only the inspected ref; Git rejects a concurrently changed head.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.adapters.cleanup.gh_json" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">gh_json</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Execute a GitHub read or write and return its actual response.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.adapters.cleanup.inspect" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">inspect</span><span class="p">(</span><span class="n">repository</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">BranchDecision</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Read branch and PR snapshots from the explicitly requested repository.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.adapters.cleanup.pages" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">pages</span><span class="p">(</span><span class="n">endpoint</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Fetch every page; a truncated inventory must not authorize deletion.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div><h2 id="adaptersgithub">adapters.github</h2>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+<h3 id="ci.ci_tools.adapters.github" class="doc doc-heading">
+            <code>github</code>
+
+
+</h3>
+
+    <div class="doc doc-contents first">
+
+        <p>Explicit PR merge using the shared route policy and authenticated gh CLI.</p>
+
+
+
+
+
+
+
+
+
+
+  <div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h4 id="ci.ci_tools.adapters.github.RunRecorder" class="doc doc-heading">
+            <code>RunRecorder</code>
+
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+
+        <p>Own a separate output directory for each invocation.</p>
+
+
+
+
+
+
+
+
+
+
+
+  <div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="ci.ci_tools.adapters.github.RunRecorder.event" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">event</span><span class="p">(</span><span class="n">event_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">fields</span><span class="p">:</span> <span class="nb">object</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span></code>
+
+</h5>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Append a UTC timestamped event immediately.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="ci.ci_tools.adapters.github.RunRecorder.finish" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">finish</span><span class="p">(</span><span class="n">request</span><span class="p">:</span> <span class="n">BuildRequest</span><span class="p">,</span> <span class="n">plan</span><span class="p">:</span> <span class="n">BuildPlan</span><span class="p">,</span> <span class="n">result</span><span class="p">:</span> <span class="n">BuildResult</span><span class="p">,</span> <span class="n">planning_s</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">execution_s</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">total_s</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">metadata</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">setup_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span></code>
+
+</h5>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Write a machine-readable run summary after resolving tasks.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="ci.ci_tools.adapters.github.RunRecorder.task_log" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">task_log</span><span class="p">(</span><span class="n">task</span><span class="p">:</span> <span class="n">Task</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span></code>
+
+</h5>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return the unique process log path for one selected task.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.adapters.github.gh_json" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">gh_json</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Execute a GitHub read or write and return its actual response.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.adapters.github.merge_cli" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">merge_cli</span><span class="p">(</span><span class="n">argv</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">int</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Merge a named PR only when explicitly requested; retain local evidence.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.adapters.github.merge_method" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">merge_method</span><span class="p">(</span><span class="n">source</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">target</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">same_repository</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return the required PR merge method or reject an unsupported route.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.adapters.github.merge_pr" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">merge_pr</span><span class="p">(</span><span class="n">repository</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">number</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">recorder</span><span class="p">:</span> <span class="n">RunRecorder</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">dry_run</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span> <span class="n">expected_head</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Inspect one PR; reject unverified work and bind the merge to its head.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div><h2 id="adaptersstage">adapters.stage</h2>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+<h3 id="ci.ci_tools.adapters.stage" class="doc doc-heading">
+            <code>stage</code>
+
+
+</h3>
+
+    <div class="doc doc-contents first">
+
+        <p>Stage already built wheels from a trusted, successful build result.</p>
+
+
+
+
+
+
+
+
+
+
+  <div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h4 id="ci.ci_tools.adapters.stage.Task" class="doc doc-heading">
+            <code>Task</code>
+
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="enum.StrEnum">StrEnum</span></code></p>
+
+
+        <p>The six supported task identities in this two-package experiment.</p>
+
+
+
+
+
+
+
+
+
+
+
+  <div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.adapters.stage.stage" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">stage</span><span class="p">(</span><span class="n">source</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">destination</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">revision</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Copy the exact successful full-build output; never invoke a build tool.</p>
+<p>The caller chooses a trusted run artifact. The manifest detects accidental
+changes, not malicious replacement of both report and artifact.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.adapters.stage.stage_cli" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">stage_cli</span><span class="p">(</span><span class="n">argv</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">int</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Stage retained output for a named revision without running a rebuild.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.adapters.stage.wheel_manifest" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">wheel_manifest</span><span class="p">(</span><span class="n">output</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">dict</span><span class="p">]</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Inventory the two package output locations, not arbitrary build files.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div><h2 id="adaptersrelease">adapters.release</h2>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+<h3 id="ci.ci_tools.adapters.release" class="doc doc-heading">
+            <code>release</code>
+
+
+</h3>
+
+    <div class="doc doc-contents first">
+
+        <p>Prepare or draft a release from an exact successful MAIN build artifact.</p>
+
+
+
+
+
+
+
+
+
+
+  <div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.adapters.release.download_group" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">download_group</span><span class="p">(</span><span class="n">repository</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">run</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">attempt</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">group</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">destination</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">required</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span> <span class="o">|</span> <span class="kc">None</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Fetch one exact artifact by native ID and return observed transfer size.</p>
+<p>A missing optional report is distinct from an invalid or expired artifact.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.adapters.release.evidence_root" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">evidence_root</span><span class="p">(</span><span class="n">output</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Read current flat artifacts and the earlier nested artifact format.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.adapters.release.find_artifact" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">find_artifact</span><span class="p">(</span><span class="n">repository</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">run</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span> <span class="o">|</span> <span class="kc">None</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Query one exact artifact name; reject ambiguous or expired evidence.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.adapters.release.gh_json" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">gh_json</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Execute a GitHub read or write and return its actual response.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.adapters.release.library_version" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">library_version</span><span class="p">(</span><span class="n">staged</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Read the actual library wheel's distribution metadata.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.adapters.release.release" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">release</span><span class="p">(</span><span class="n">repository</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">run_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">attempt</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">revision</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">tag</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">output</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">draft</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">notes</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Download and verify the retained wheels; optionally create a draft release.</p>
+<p>No build, test, tag creation or public release is performed. A draft
+requires an existing verified tag and explicitly supplied release notes.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.adapters.release.release_cli" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">release_cli</span><span class="p">(</span><span class="n">argv</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">int</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Prepare a named version from retained MAIN evidence; draft only on request.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.adapters.release.stage" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">stage</span><span class="p">(</span><span class="n">source</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">destination</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">revision</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Copy the exact successful full-build output; never invoke a build tool.</p>
+<p>The caller chooses a trusted run artifact. The manifest detects accidental
+changes, not malicious replacement of both report and artifact.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.adapters.release.verify_run" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">verify_run</span><span class="p">(</span><span class="n">repository</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">run_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">attempt</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">revision</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Require the native CI workflow's successful MAIN build for this revision.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.adapters.release.verify_tag" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">verify_tag</span><span class="p">(</span><span class="n">repository</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">tag</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">revision</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Resolve an existing lightweight or annotated tag to the verified commit.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="ci.ci_tools.adapters.release.wheel_manifest" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">wheel_manifest</span><span class="p">(</span><span class="n">output</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">dict</span><span class="p">]</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Inventory the two package output locations, not arbitrary build files.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      <script id="__config" type="application/json">{"base": "../..", "features": ["navigation.sections", "navigation.top", "content.code.copy"], "search": "../../assets/javascripts/workers/search.973d3a69.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.f55a23d4.min.js"></script>
+      
+    
+  </body>
+</html>

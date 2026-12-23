@@ -1,0 +1,82 @@
+source: ci/docs/requirements.md
+sha256: 3417b2f44c3976372ee7132dc214c216b6bc867ec657ba9274a02af8603588c8
+summary: Specify the observable contract for named build policy.
+metadata:
+  kind: requirements
+  component: build-selection
+  purpose: Specify the observable contract for named build policy.
+symbols: []
+links:
+- role: markdown_link
+  target: ci/docs/architecture.md
+  anchor: des_target_selection
+  record: tree/ci/docs/architecture.md.yml
+  summary: Architecture
+- role: markdown_link
+  target: ci/docs/verification.md
+  anchor: test-specification
+  record: tree/ci/docs/verification.md.yml
+  summary: Verification specification
+backlinks:
+- source: AGENTS.md
+  record: tree/AGENTS.md.yml
+  role: markdown_link
+  anchor: ''
+- source: ci/ci_tools/adapters/targets.py
+  record: tree/ci/ci_tools/adapters/targets.py.yml
+  role: context:requirements
+  anchor: req_target_resolution
+- source: ci/ci_tools/planning/targets.py
+  record: tree/ci/ci_tools/planning/targets.py.yml
+  role: context:requirements
+  anchor: ''
+- source: ci/docs/architecture.md
+  record: tree/ci/docs/architecture.md.yml
+  role: markdown_link
+  anchor: req_target_configuration
+- source: ci/docs/architecture.md
+  record: tree/ci/docs/architecture.md.yml
+  role: markdown_link
+  anchor: req_target_selection
+- source: ci/docs/architecture.md
+  record: tree/ci/docs/architecture.md.yml
+  role: markdown_link
+  anchor: req_target_resolution
+- source: ci/docs/index.md
+  record: tree/ci/docs/index.md.yml
+  role: markdown_link
+  anchor: ''
+- source: ci/docs/verification.md
+  record: tree/ci/docs/verification.md.yml
+  role: markdown_link
+  anchor: req_target_configuration
+- source: ci/docs/verification.md
+  record: tree/ci/docs/verification.md.yml
+  role: markdown_link
+  anchor: req_target_selection
+- source: ci/docs/verification.md
+  record: tree/ci/docs/verification.md.yml
+  role: markdown_link
+  anchor: req_target_resolution
+- source: ci/tests/planning/test_targets.py
+  record: tree/ci/tests/planning/test_targets.py.yml
+  role: context:requirements
+  anchor: ''
+contracts:
+- id: REQ_TARGET_CONFIGURATION
+  role: definition
+  line: 9
+  kind: requirement
+  record: contracts/REQ_TARGET_CONFIGURATION.yml
+- id: REQ_TARGET_SELECTION
+  role: definition
+  line: 13
+  kind: requirement
+  record: contracts/REQ_TARGET_SELECTION.yml
+- id: REQ_TARGET_RESOLUTION
+  role: definition
+  line: 17
+  kind: requirement
+  record: contracts/REQ_TARGET_RESOLUTION.yml
+description: ''
+document: docs/ci/docs/requirements.md

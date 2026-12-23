@@ -1,0 +1,13 @@
+source: ci/ci_tools/planning/storage.py
+sha256: cf29f3f9b32408f090d73f3017362dce34d267c0474ae0ccbc25d5bcce1ad841
+summary: Generated snapshot refs are never development targets.
+metadata: {}
+symbols: []
+links: []
+backlinks:
+- source: ci/docs/reference/publication.md
+  record: tree/ci/docs/reference/publication.md.yml
+  role: api_reference
+  anchor: ''
+contracts: []
+description: Generated snapshot refs are never development targets.

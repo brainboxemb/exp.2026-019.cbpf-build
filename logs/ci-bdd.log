@@ -1,0 +1,140 @@
+Command: ('/opt/hostedtoolcache/Python/3.12.16/x64/bin/python', '-m', 'behave', 'ci/features', '--junit', '--junit-directory', '/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/build/runs/51290593492-1/tests/behave')
+Working directory: /home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build
+
+USING RUNNER: behave.runner:Runner
+Feature: Repository-local build behavior # ci/features/build.feature:1
+
+  Scenario: Test infrastructure independently             # ci/features/build.feature:3
+    Given the build scope is ci                           # ci/features/steps/build_steps.py:26
+    When the build is executed                            # ci/features/steps/build_steps.py:46
+LOG_INFO:ci: task_started {'task': <Task.CI_BUILD: 'ci-build'>, 'log': 'ci-build.log'}
+LOG_INFO:ci: task_finished {'task': <Task.CI_BUILD: 'ci-build'>, 'status': <Status.PASSED: 'passed'>, 'duration_s': 6.616499999978487e-05, 'exit_code': 0, 'reason': None}
+LOG_INFO:ci: task_started {'task': <Task.CI_UNIT: 'ci-unit'>, 'log': 'ci-unit.log'}
+LOG_INFO:ci: task_finished {'task': <Task.CI_UNIT: 'ci-unit'>, 'status': <Status.PASSED: 'passed'>, 'duration_s': 6.92940000028841e-05, 'exit_code': 0, 'reason': None}
+LOG_INFO:ci: task_started {'task': <Task.CI_BDD: 'ci-bdd'>, 'log': 'ci-bdd.log'}
+LOG_INFO:ci: task_finished {'task': <Task.CI_BDD: 'ci-bdd'>, 'status': <Status.PASSED: 'passed'>, 'duration_s': 0.0002124590000001092, 'exit_code': 0, 'reason': None}
+    Then the executed tasks are ci-build, ci-unit, ci-bdd # ci/features/steps/build_steps.py:55
+    And the build passes                                  # ci/features/steps/build_steps.py:65
+
+  Scenario: Build the library independently                 # ci/features/build.feature:9
+    Given the build scope is library                        # ci/features/steps/build_steps.py:26
+    When the build is executed                              # ci/features/steps/build_steps.py:46
+LOG_INFO:ci: task_started {'task': <Task.LIBRARY_BUILD: 'library-build'>, 'log': 'library-build.log'}
+LOG_INFO:ci: task_finished {'task': <Task.LIBRARY_BUILD: 'library-build'>, 'status': <Status.PASSED: 'passed'>, 'duration_s': 4.829799999939155e-05, 'exit_code': 0, 'reason': None}
+LOG_INFO:ci: task_started {'task': <Task.LIBRARY_TEST: 'library-test'>, 'log': 'library-test.log'}
+LOG_INFO:ci: task_finished {'task': <Task.LIBRARY_TEST: 'library-test'>, 'status': <Status.PASSED: 'passed'>, 'duration_s': 5.4022000000486514e-05, 'exit_code': 0, 'reason': None}
+    Then the executed tasks are library-build, library-test # ci/features/steps/build_steps.py:55
+    And the build passes                                    # ci/features/steps/build_steps.py:65
+
+  Scenario: Infrastructure changes require both packages                                           # ci/features/build.feature:15
+    Given the changed path is ci/ci_tools/model.py                                                 # ci/features/steps/build_steps.py:31
+    When the build is executed                                                                     # ci/features/steps/build_steps.py:46
+LOG_INFO:ci: task_started {'task': <Task.CI_BUILD: 'ci-build'>, 'log': 'ci-build.log'}
+LOG_INFO:ci: task_finished {'task': <Task.CI_BUILD: 'ci-build'>, 'status': <Status.PASSED: 'passed'>, 'duration_s': 4.6105999999213054e-05, 'exit_code': 0, 'reason': None}
+LOG_INFO:ci: task_started {'task': <Task.CI_UNIT: 'ci-unit'>, 'log': 'ci-unit.log'}
+LOG_INFO:ci: task_finished {'task': <Task.CI_UNIT: 'ci-unit'>, 'status': <Status.PASSED: 'passed'>, 'duration_s': 4.0394999999193715e-05, 'exit_code': 0, 'reason': None}
+LOG_INFO:ci: task_started {'task': <Task.CI_BDD: 'ci-bdd'>, 'log': 'ci-bdd.log'}
+LOG_INFO:ci: task_finished {'task': <Task.CI_BDD: 'ci-bdd'>, 'status': <Status.PASSED: 'passed'>, 'duration_s': 7.745999999997366e-05, 'exit_code': 0, 'reason': None}
+LOG_INFO:ci: task_started {'task': <Task.LIBRARY_BUILD: 'library-build'>, 'log': 'library-build.log'}
+LOG_INFO:ci: task_finished {'task': <Task.LIBRARY_BUILD: 'library-build'>, 'status': <Status.PASSED: 'passed'>, 'duration_s': 4.882699999697593e-05, 'exit_code': 0, 'reason': None}
+LOG_INFO:ci: task_started {'task': <Task.LIBRARY_TEST: 'library-test'>, 'log': 'library-test.log'}
+LOG_INFO:ci: task_finished {'task': <Task.LIBRARY_TEST: 'library-test'>, 'status': <Status.PASSED: 'passed'>, 'duration_s': 4.37300000015739e-05, 'exit_code': 0, 'reason': None}
+LOG_INFO:ci: task_started {'task': <Task.DOCS_BUILD: 'docs-build'>, 'log': 'docs-build.log'}
+LOG_INFO:ci: task_finished {'task': <Task.DOCS_BUILD: 'docs-build'>, 'status': <Status.PASSED: 'passed'>, 'duration_s': 6.720900000090069e-05, 'exit_code': 0, 'reason': None}
+    Then the executed tasks are ci-build, ci-unit, ci-bdd, library-build, library-test, docs-build # ci/features/steps/build_steps.py:55
+    And the build passes                                                                           # ci/features/steps/build_steps.py:65
+
+  Scenario: Library source changes also regenerate its API reference    # ci/features/build.feature:21
+    Given the changed path is src/demo_library/__init__.py              # ci/features/steps/build_steps.py:31
+    When the build is executed                                          # ci/features/steps/build_steps.py:46
+LOG_INFO:ci: task_started {'task': <Task.LIBRARY_BUILD: 'library-build'>, 'log': 'library-build.log'}
+LOG_INFO:ci: task_finished {'task': <Task.LIBRARY_BUILD: 'library-build'>, 'status': <Status.PASSED: 'passed'>, 'duration_s': 6.660700000082898e-05, 'exit_code': 0, 'reason': None}
+LOG_INFO:ci: task_started {'task': <Task.LIBRARY_TEST: 'library-test'>, 'log': 'library-test.log'}
+LOG_INFO:ci: task_finished {'task': <Task.LIBRARY_TEST: 'library-test'>, 'status': <Status.PASSED: 'passed'>, 'duration_s': 5.390599999799406e-05, 'exit_code': 0, 'reason': None}
+LOG_INFO:ci: task_started {'task': <Task.DOCS_BUILD: 'docs-build'>, 'log': 'docs-build.log'}
+LOG_INFO:ci: task_finished {'task': <Task.DOCS_BUILD: 'docs-build'>, 'status': <Status.PASSED: 'passed'>, 'duration_s': 4.997299999942584e-05, 'exit_code': 0, 'reason': None}
+    Then the executed tasks are library-build, library-test, docs-build # ci/features/steps/build_steps.py:55
+    And the build passes                                                # ci/features/steps/build_steps.py:65
+
+  Scenario: Failed infrastructure prevents dependent library work  # ci/features/build.feature:27
+    Given the build scope is all                                   # ci/features/steps/build_steps.py:26
+    And ci-unit will fail                                          # ci/features/steps/build_steps.py:36
+    When the build is executed                                     # ci/features/steps/build_steps.py:46
+LOG_INFO:ci: task_started {'task': <Task.CI_BUILD: 'ci-build'>, 'log': 'ci-build.log'}
+LOG_INFO:ci: task_finished {'task': <Task.CI_BUILD: 'ci-build'>, 'status': <Status.PASSED: 'passed'>, 'duration_s': 5.0669999996699744e-05, 'exit_code': 0, 'reason': None}
+LOG_INFO:ci: task_started {'task': <Task.CI_UNIT: 'ci-unit'>, 'log': 'ci-unit.log'}
+LOG_INFO:ci: task_finished {'task': <Task.CI_UNIT: 'ci-unit'>, 'status': <Status.FAILED: 'failed'>, 'duration_s': 4.3468000001212204e-05, 'exit_code': 1, 'reason': None}
+LOG_INFO:ci: task_started {'task': <Task.CI_BDD: 'ci-bdd'>, 'log': 'ci-bdd.log'}
+LOG_INFO:ci: task_finished {'task': <Task.CI_BDD: 'ci-bdd'>, 'status': <Status.PASSED: 'passed'>, 'duration_s': 5.6298000000509774e-05, 'exit_code': 0, 'reason': None}
+LOG_INFO:ci: task_finished {'task': <Task.LIBRARY_BUILD: 'library-build'>, 'status': <Status.BLOCKED: 'blocked'>, 'duration_s': 0.0, 'exit_code': None, 'reason': 'Blocked by ci-unit'}
+LOG_INFO:ci: task_finished {'task': <Task.LIBRARY_TEST: 'library-test'>, 'status': <Status.BLOCKED: 'blocked'>, 'duration_s': 0.0, 'exit_code': None, 'reason': 'Blocked by library-build'}
+LOG_INFO:ci: task_finished {'task': <Task.DOCS_BUILD: 'docs-build'>, 'status': <Status.BLOCKED: 'blocked'>, 'duration_s': 0.0, 'exit_code': None, 'reason': 'Blocked by ci-unit, library-test'}
+    Then the executed tasks are ci-build, ci-unit, ci-bdd          # ci/features/steps/build_steps.py:55
+    And the build fails                                            # ci/features/steps/build_steps.py:70
+    And library-build, library-test, docs-build are blocked        # ci/features/steps/build_steps.py:75
+
+  Scenario: Repository README changes require no build processes  # ci/features/build.feature:35
+    Given the changed path is README.md                           # ci/features/steps/build_steps.py:31
+    When the build is executed                                    # ci/features/steps/build_steps.py:46
+    Then no tasks are executed                                    # ci/features/steps/build_steps.py:60
+    And the build passes                                          # ci/features/steps/build_steps.py:65
+
+  Scenario: Site documentation changes do not build software  # ci/features/build.feature:41
+    Given the changed path is ci/docs/index.md                # ci/features/steps/build_steps.py:31
+    When the build is executed                                # ci/features/steps/build_steps.py:46
+LOG_INFO:ci: task_started {'task': <Task.DOCS_BUILD: 'docs-build'>, 'log': 'docs-build.log'}
+LOG_INFO:ci: task_finished {'task': <Task.DOCS_BUILD: 'docs-build'>, 'status': <Status.PASSED: 'passed'>, 'duration_s': 4.886199999987184e-05, 'exit_code': 0, 'reason': None}
+    Then the executed tasks are docs-build                    # ci/features/steps/build_steps.py:55
+    And the build passes                                      # ci/features/steps/build_steps.py:65
+
+  Scenario: Build documentation independently  # ci/features/build.feature:47
+    Given the build scope is docs              # ci/features/steps/build_steps.py:26
+    When the build is executed                 # ci/features/steps/build_steps.py:46
+LOG_INFO:ci: task_started {'task': <Task.DOCS_BUILD: 'docs-build'>, 'log': 'docs-build.log'}
+LOG_INFO:ci: task_finished {'task': <Task.DOCS_BUILD: 'docs-build'>, 'status': <Status.PASSED: 'passed'>, 'duration_s': 4.3722000000911976e-05, 'exit_code': 0, 'reason': None}
+    Then the executed tasks are docs-build     # ci/features/steps/build_steps.py:55
+    And the build passes                       # ci/features/steps/build_steps.py:65
+
+  Scenario: Ordinary library PR does not generate a site    # ci/features/build.feature:53
+    Given the named target is pr                            # ci/features/steps/build_steps.py:41
+    And the changed path is src/demo_library/__init__.py    # ci/features/steps/build_steps.py:31
+    When the build is executed                              # ci/features/steps/build_steps.py:46
+LOG_INFO:ci: task_started {'task': <Task.LIBRARY_BUILD: 'library-build'>, 'log': 'library-build.log'}
+LOG_INFO:ci: task_finished {'task': <Task.LIBRARY_BUILD: 'library-build'>, 'status': <Status.PASSED: 'passed'>, 'duration_s': 4.795699999959879e-05, 'exit_code': 0, 'reason': None}
+LOG_INFO:ci: task_started {'task': <Task.LIBRARY_TEST: 'library-test'>, 'log': 'library-test.log'}
+LOG_INFO:ci: task_finished {'task': <Task.LIBRARY_TEST: 'library-test'>, 'status': <Status.PASSED: 'passed'>, 'duration_s': 4.765899999981116e-05, 'exit_code': 0, 'reason': None}
+    Then the executed tasks are library-build, library-test # ci/features/steps/build_steps.py:55
+    And the build passes                                    # ci/features/steps/build_steps.py:65
+
+  Scenario: Full TEST preview includes the documentation site                                      # ci/features/build.feature:60
+    Given the named target is pr-full                                                              # ci/features/steps/build_steps.py:41
+    And the changed path is README.md                                                              # ci/features/steps/build_steps.py:31
+    When the build is executed                                                                     # ci/features/steps/build_steps.py:46
+LOG_INFO:ci: task_started {'task': <Task.CI_BUILD: 'ci-build'>, 'log': 'ci-build.log'}
+LOG_INFO:ci: task_finished {'task': <Task.CI_BUILD: 'ci-build'>, 'status': <Status.PASSED: 'passed'>, 'duration_s': 4.75450000010369e-05, 'exit_code': 0, 'reason': None}
+LOG_INFO:ci: task_started {'task': <Task.CI_UNIT: 'ci-unit'>, 'log': 'ci-unit.log'}
+LOG_INFO:ci: task_finished {'task': <Task.CI_UNIT: 'ci-unit'>, 'status': <Status.PASSED: 'passed'>, 'duration_s': 5.165299999987383e-05, 'exit_code': 0, 'reason': None}
+LOG_INFO:ci: task_started {'task': <Task.CI_BDD: 'ci-bdd'>, 'log': 'ci-bdd.log'}
+LOG_INFO:ci: task_finished {'task': <Task.CI_BDD: 'ci-bdd'>, 'status': <Status.PASSED: 'passed'>, 'duration_s': 4.476099999806138e-05, 'exit_code': 0, 'reason': None}
+LOG_INFO:ci: task_started {'task': <Task.LIBRARY_BUILD: 'library-build'>, 'log': 'library-build.log'}
+LOG_INFO:ci: task_finished {'task': <Task.LIBRARY_BUILD: 'library-build'>, 'status': <Status.PASSED: 'passed'>, 'duration_s': 4.3954000002344173e-05, 'exit_code': 0, 'reason': None}
+LOG_INFO:ci: task_started {'task': <Task.LIBRARY_TEST: 'library-test'>, 'log': 'library-test.log'}
+LOG_INFO:ci: task_finished {'task': <Task.LIBRARY_TEST: 'library-test'>, 'status': <Status.PASSED: 'passed'>, 'duration_s': 4.343799999872999e-05, 'exit_code': 0, 'reason': None}
+LOG_INFO:ci: task_started {'task': <Task.DOCS_BUILD: 'docs-build'>, 'log': 'docs-build.log'}
+LOG_INFO:ci: task_finished {'task': <Task.DOCS_BUILD: 'docs-build'>, 'status': <Status.PASSED: 'passed'>, 'duration_s': 3.9908999998061745e-05, 'exit_code': 0, 'reason': None}
+    Then the executed tasks are ci-build, ci-unit, ci-bdd, library-build, library-test, docs-build # ci/features/steps/build_steps.py:55
+    And the build passes                                                                           # ci/features/steps/build_steps.py:65
+
+  Scenario: Documentation-only preview does not build software  # ci/features/build.feature:67
+    Given the named target is pr-docs                           # ci/features/steps/build_steps.py:41
+    And the changed path is src/demo_library/__init__.py        # ci/features/steps/build_steps.py:31
+    When the build is executed                                  # ci/features/steps/build_steps.py:46
+LOG_INFO:ci: task_started {'task': <Task.DOCS_BUILD: 'docs-build'>, 'log': 'docs-build.log'}
+LOG_INFO:ci: task_finished {'task': <Task.DOCS_BUILD: 'docs-build'>, 'status': <Status.PASSED: 'passed'>, 'duration_s': 5.778899999953069e-05, 'exit_code': 0, 'reason': None}
+    Then the executed tasks are docs-build                      # ci/features/steps/build_steps.py:55
+    And the build passes                                        # ci/features/steps/build_steps.py:65
+
+1 feature passed, 0 failed, 0 skipped
+11 scenarios passed, 0 failed, 0 skipped
+49 steps passed, 0 failed, 0 skipped
+Took 0min 0.024s

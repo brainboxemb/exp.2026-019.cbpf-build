@@ -1,0 +1,138 @@
+<testsuite name="build.Repository-local build behavior" tests="11" errors="0" failures="0" skipped="0" time="0.024223" timestamp="2026-12-23T08:49:25.128142" hostname="runnervmee2he"><testcase classname="build.Repository-local build behavior" name="Test infrastructure independently" status="passed" time="0.003242"><system-out>
+<![CDATA[
+@scenario.begin
+  Scenario: Test infrastructure independently
+    Given the build scope is ci ... passed in 0.000s
+    When the build is executed ... passed in 0.003s
+    Then the executed tasks are ci-build, ci-unit, ci-bdd ... passed in 0.000s
+    And the build passes ... passed in 0.000s
+
+@scenario.end
+--------------------------------------------------------------------------------
+]]>
+</system-out></testcase><testcase classname="build.Repository-local build behavior" name="Build the library independently" status="passed" time="0.001249"><system-out>
+<![CDATA[
+@scenario.begin
+  Scenario: Build the library independently
+    Given the build scope is library ... passed in 0.000s
+    When the build is executed ... passed in 0.001s
+    Then the executed tasks are library-build, library-test ... passed in 0.000s
+    And the build passes ... passed in 0.000s
+
+@scenario.end
+--------------------------------------------------------------------------------
+]]>
+</system-out></testcase><testcase classname="build.Repository-local build behavior" name="Infrastructure changes require both packages" status="passed" time="0.002808"><system-out>
+<![CDATA[
+@scenario.begin
+  Scenario: Infrastructure changes require both packages
+    Given the changed path is ci/ci_tools/model.py ... passed in 0.000s
+    When the build is executed ... passed in 0.003s
+    Then the executed tasks are ci-build, ci-unit, ci-bdd, library-build, library-test, docs-build ... passed in 0.000s
+    And the build passes ... passed in 0.000s
+
+@scenario.end
+--------------------------------------------------------------------------------
+]]>
+</system-out></testcase><testcase classname="build.Repository-local build behavior" name="Library source changes also regenerate its API reference" status="passed" time="0.001786"><system-out>
+<![CDATA[
+@scenario.begin
+  Scenario: Library source changes also regenerate its API reference
+    Given the changed path is src/demo_library/__init__.py ... passed in 0.000s
+    When the build is executed ... passed in 0.002s
+    Then the executed tasks are library-build, library-test, docs-build ... passed in 0.000s
+    And the build passes ... passed in 0.000s
+
+@scenario.end
+--------------------------------------------------------------------------------
+]]>
+</system-out></testcase><testcase classname="build.Repository-local build behavior" name="Failed infrastructure prevents dependent library work" status="passed" time="0.001766"><system-out>
+<![CDATA[
+@scenario.begin
+  Scenario: Failed infrastructure prevents dependent library work
+    Given the build scope is all ... passed in 0.000s
+    And ci-unit will fail ... passed in 0.000s
+    When the build is executed ... passed in 0.002s
+    Then the executed tasks are ci-build, ci-unit, ci-bdd ... passed in 0.000s
+    And the build fails ... passed in 0.000s
+    And library-build, library-test, docs-build are blocked ... passed in 0.000s
+
+@scenario.end
+--------------------------------------------------------------------------------
+]]>
+</system-out></testcase><testcase classname="build.Repository-local build behavior" name="Repository README changes require no build processes" status="passed" time="0.000413"><system-out>
+<![CDATA[
+@scenario.begin
+  Scenario: Repository README changes require no build processes
+    Given the changed path is README.md ... passed in 0.000s
+    When the build is executed ... passed in 0.000s
+    Then no tasks are executed ... passed in 0.000s
+    And the build passes ... passed in 0.000s
+
+@scenario.end
+--------------------------------------------------------------------------------
+]]>
+</system-out></testcase><testcase classname="build.Repository-local build behavior" name="Site documentation changes do not build software" status="passed" time="0.000854"><system-out>
+<![CDATA[
+@scenario.begin
+  Scenario: Site documentation changes do not build software
+    Given the changed path is ci/docs/index.md ... passed in 0.000s
+    When the build is executed ... passed in 0.001s
+    Then the executed tasks are docs-build ... passed in 0.000s
+    And the build passes ... passed in 0.000s
+
+@scenario.end
+--------------------------------------------------------------------------------
+]]>
+</system-out></testcase><testcase classname="build.Repository-local build behavior" name="Build documentation independently" status="passed" time="0.000856"><system-out>
+<![CDATA[
+@scenario.begin
+  Scenario: Build documentation independently
+    Given the build scope is docs ... passed in 0.000s
+    When the build is executed ... passed in 0.001s
+    Then the executed tasks are docs-build ... passed in 0.000s
+    And the build passes ... passed in 0.000s
+
+@scenario.end
+--------------------------------------------------------------------------------
+]]>
+</system-out></testcase><testcase classname="build.Repository-local build behavior" name="Ordinary library PR does not generate a site" status="passed" time="0.003499"><system-out>
+<![CDATA[
+@scenario.begin
+  Scenario: Ordinary library PR does not generate a site
+    Given the named target is pr ... passed in 0.002s
+    And the changed path is src/demo_library/__init__.py ... passed in 0.000s
+    When the build is executed ... passed in 0.001s
+    Then the executed tasks are library-build, library-test ... passed in 0.000s
+    And the build passes ... passed in 0.000s
+
+@scenario.end
+--------------------------------------------------------------------------------
+]]>
+</system-out></testcase><testcase classname="build.Repository-local build behavior" name="Full TEST preview includes the documentation site" status="passed" time="0.00437"><system-out>
+<![CDATA[
+@scenario.begin
+  Scenario: Full TEST preview includes the documentation site
+    Given the named target is pr-full ... passed in 0.002s
+    And the changed path is README.md ... passed in 0.000s
+    When the build is executed ... passed in 0.002s
+    Then the executed tasks are ci-build, ci-unit, ci-bdd, library-build, library-test, docs-build ... passed in 0.000s
+    And the build passes ... passed in 0.000s
+
+@scenario.end
+--------------------------------------------------------------------------------
+]]>
+</system-out></testcase><testcase classname="build.Repository-local build behavior" name="Documentation-only preview does not build software" status="passed" time="0.003379"><system-out>
+<![CDATA[
+@scenario.begin
+  Scenario: Documentation-only preview does not build software
+    Given the named target is pr-docs ... passed in 0.002s
+    And the changed path is src/demo_library/__init__.py ... passed in 0.000s
+    When the build is executed ... passed in 0.001s
+    Then the executed tasks are docs-build ... passed in 0.000s
+    And the build passes ... passed in 0.000s
+
+@scenario.end
+--------------------------------------------------------------------------------
+]]>
+</system-out></testcase></testsuite>

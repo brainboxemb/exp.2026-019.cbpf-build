@@ -1,0 +1,42 @@
+source: ci/ci_tools/adapters/publication.py
+sha256: 455f4ee27630fd11509c594edd4ee916264d462418028bab0b6806ec95bbf9f2
+summary: Validate and stage selected retained build output without running a build.
+metadata: {}
+symbols:
+- name: stage_publication
+  line: 46
+  kind: function
+  summary: Stage an isolated public directory from only the selected artifact files.
+  description: 'Stage an isolated public directory from only the selected artifact
+    files.
+
+
+    Full output must have all six successful tasks and both package wheels.
+
+    No raw logs, JUnit XML, arbitrary report Markdown or full internal metadata
+
+    are copied into public output. The destination must not already exist.'
+  signature: 'stage_publication(source: Path, destination: Path, request: Publication,
+    *, repository: str, run: int, attempt: int, revision: str, run_number: int) ->
+    dict'
+links:
+- role: test_candidate
+  target: ci/tests/publication/test_publication.py
+  anchor: ''
+  record: tree/ci/tests/publication/test_publication.py.yml
+  summary: Test selective staging using actual files; no build tools or network.
+backlinks:
+- source: ci/docs/reference/publication.md
+  record: tree/ci/docs/reference/publication.md.yml
+  role: api_reference
+  anchor: ''
+contracts: []
+description: 'Validate and stage selected retained build output without running a
+  build.
+
+
+  Native API verification of producer identity and current source revision must
+
+  precede this local operation. The caller supplies the independently verified
+
+  expected identity; checksums alone cannot authenticate a producer.'

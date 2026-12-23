@@ -1,0 +1,70 @@
+source: ci/ci_tools/adapters/targets.py
+sha256: 2a779559f20a01ff4181bf7655dd0dace5fb7813390d78d79c9a6db85a5d1abd
+summary: Resolve event defaults and enforce trusted candidate comparison.
+metadata:
+  kind: implementation
+  component: build-selection
+  purpose: Resolve event defaults and enforce trusted candidate comparison.
+  subject: ci.ci_tools.adapters.targets
+  context:
+    requirements: ci/docs/requirements.md#req_target_resolution
+    design: ci/docs/architecture.md#des_target_selection
+    verification: ci/docs/verification.md#test-specification
+symbols:
+- name: resolve
+  line: 25
+  kind: function
+  summary: Resolve repository-root build.yml for the checked-out revision.
+  description: 'Resolve repository-root build.yml for the checked-out revision.
+
+
+    Automatic DEV PRs use the verified base policy when unchanged; missing
+
+    or changed policy requires full verification. Explicit targets are checked
+
+    against the event before publication intent is recorded. No process runs
+
+    other than the native Git comparison and base-policy read.
+
+
+    Contract: :need:`REQ_TARGET_RESOLUTION`.'
+  signature: 'resolve(root: Path, revision: str, env: Mapping[str, str], name: str)
+    -> tuple[BuildRequest, BuildPlan, dict[str, str]]'
+links:
+- role: test_candidate
+  target: ci/tests/planning/test_targets.py
+  anchor: ''
+  record: tree/ci/tests/planning/test_targets.py.yml
+  summary: Detect invalid configuration, incorrect task selection and unsafe PR fallback.
+- role: context:requirements
+  target: ci/docs/requirements.md
+  anchor: req_target_resolution
+  record: tree/ci/docs/requirements.md.yml
+  summary: Specify the observable contract for named build policy.
+- role: context:design
+  target: ci/docs/architecture.md
+  anchor: des_target_selection
+  record: tree/ci/docs/architecture.md.yml
+  summary: Architecture
+- role: context:verification
+  target: ci/docs/verification.md
+  anchor: test-specification
+  record: tree/ci/docs/verification.md.yml
+  summary: Verification specification
+backlinks:
+- source: ci/docs/reference/build.md
+  record: tree/ci/docs/reference/build.md.yml
+  role: api_reference
+  anchor: ''
+- source: ci/tests/planning/test_targets.py
+  record: tree/ci/tests/planning/test_targets.py.yml
+  role: context:resolution
+  anchor: ''
+contracts:
+- id: REQ_TARGET_RESOLUTION
+  role: source_reference
+  line: 25
+  symbol: resolve
+  record: contracts/REQ_TARGET_RESOLUTION.yml
+description: Resolve named targets against the checked-out revision and trusted PR
+  base.

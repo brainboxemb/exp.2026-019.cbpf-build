@@ -1,0 +1,37 @@
+source: ci/ci_tools/reporting/partition.py
+sha256: eae1f923079876a29aa5d55679fbbeb4acfb5680cb48e01e412118d2b338d783
+summary: Partition build evidence into independent upload groups without duplication.
+metadata: {}
+symbols:
+- name: partition
+  line: 8
+  kind: function
+  summary: Keep canonical relative paths in every artifact, including diagnostics.
+  description: 'Keep canonical relative paths in every artifact, including diagnostics.
+
+
+    A report-only download contains manifest, run record and summaries, not
+
+    the site, wheels or raw diagnostic files. All other output is retained
+
+    in diagnostics, including early failures and optional benchmarks.'
+  signature: 'partition(source: Path, destination: Path) -> None'
+- name: partition_cli
+  line: 36
+  kind: function
+  summary: Prepare disjoint artifact directories for native Actions upload.
+  description: Prepare disjoint artifact directories for native Actions upload.
+  signature: 'partition_cli(argv: list[str]) -> int'
+links:
+- role: test_candidate
+  target: ci/tests/reporting/test_partition.py
+  anchor: ''
+  record: tree/ci/tests/reporting/test_partition.py.yml
+  summary: Partition every file exactly once, including failed invocation evidence.
+backlinks:
+- source: ci/docs/reference/reporting.md
+  record: tree/ci/docs/reference/reporting.md.yml
+  role: api_reference
+  anchor: ''
+contracts: []
+description: Partition build evidence into independent upload groups without duplication.

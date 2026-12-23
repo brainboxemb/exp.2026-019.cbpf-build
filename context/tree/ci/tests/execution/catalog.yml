@@ -1,0 +1,14 @@
+directory: ci/tests/execution
+entries:
+- name: test_benchmark.py
+  record: tree/ci/tests/execution/test_benchmark.py.yml
+  summary: Verify comparison orchestration without recursively running the CI suite.
+  source: ci/tests/execution/test_benchmark.py
+- name: test_cli.py
+  record: tree/ci/tests/execution/test_cli.py.yml
+  summary: Exercise the actual CLI with stubbed external process boundaries.
+  source: ci/tests/execution/test_cli.py
+- name: test_executor.py
+  record: tree/ci/tests/execution/test_executor.py.yml
+  summary: ''
+  source: ci/tests/execution/test_executor.py

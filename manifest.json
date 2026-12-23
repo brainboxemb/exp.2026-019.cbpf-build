@@ -1,0 +1,936 @@
+{
+  "schema_version": 1,
+  "producer": {
+    "revision": "ebf3f5de3bc07be8dfc83cb7eff268872333bbcd",
+    "source_state": "clean",
+    "run_id": "51290593492",
+    "run_attempt": "1",
+    "workers": "2",
+    "repository": "brainboxemb/exp.2026-019.cbpf-build",
+    "event": "push",
+    "ref": "refs/heads/main",
+    "checkout_depth": "1",
+    "selection_reason": "full build outside DEV pull requests",
+    "target": "main",
+    "target_mode": "automatic",
+    "build_policy": "full",
+    "documentation_policy": "full",
+    "publication_policy": "full",
+    "publication_environment": "main",
+    "publication_state": "planned only"
+  },
+  "passed": true,
+  "files": {
+    "run.json": {
+      "size": 2293,
+      "sha256": "3ef10bc76e31a97f6c99afe43a95a2d141843a10b99d0208884e04ea957b5985"
+    },
+    "products/ci/ci_tools-0.1.0-py3-none-any.whl": {
+      "size": 66071,
+      "sha256": "9f79c1a8e5190cf4371a3f963c00f8fa1c4207200c0bb7fdf2b1838530272ac6"
+    },
+    "products/library/cbpf_build_demo_library-0.1.0-py3-none-any.whl": {
+      "size": 1540,
+      "sha256": "d3063a06983027b1cbd23c8c03d70e881cbf1a1b329416bf140190ca20f3f6ea"
+    },
+    "documentation/404.html": {
+      "size": 18173,
+      "sha256": "0cfad3be4162ff7c26052e8a728f46a85a6a04dfd1600ddf26a7c098828e0113"
+    },
+    "documentation/architecture/index.html": {
+      "size": 34759,
+      "sha256": "1e8c935d953b2d9b313a61a358ae54d1fffe8a7625e2a49a632ba13f2de11c52"
+    },
+    "documentation/assets/_mkdocstrings.css": {
+      "size": 5401,
+      "sha256": "4d1332e56971ebb015b7814ed3a3ad865184160007ee6e2a1691d32146b4abd1"
+    },
+    "documentation/assets/images/favicon.png": {
+      "size": 1870,
+      "sha256": "023854c43fc4b25b795ee4951c8019e3de0593ffeb6f918b5d1f2a9b47a57cfe"
+    },
+    "documentation/assets/javascripts/bundle.f55a23d4.min.js": {
+      "size": 108058,
+      "sha256": "590c83a06044ebeef6bab61ab63b90f8df6522d480181e3933b5e578ae58f696"
+    },
+    "documentation/assets/javascripts/bundle.f55a23d4.min.js.map": {
+      "size": 981920,
+      "sha256": "4b94262ff1b388676a6a89ec0f633605fa4bc4333191386a2d0d916b921c62a1"
+    },
+    "documentation/assets/javascripts/lunr/min/lunr.ar.min.js": {
+      "size": 17074,
+      "sha256": "89a1dcb094a8491d968c151ab254a03195c87ff2adaa2408c769928284847125"
+    },
+    "documentation/assets/javascripts/lunr/min/lunr.da.min.js": {
+      "size": 4654,
+      "sha256": "2a12734048eae74e0a05e5c108fdf24c2b71dfcd8da712336ca9e3d27ab92956"
+    },
+    "documentation/assets/javascripts/lunr/min/lunr.de.min.js": {
+      "size": 6119,
+      "sha256": "bcaa7c5c19bc730c05bb91e22ae0e386e1ac4a0580c42b7d94f9b8757aadadab"
+    },
+    "documentation/assets/javascripts/lunr/min/lunr.du.min.js": {
+      "size": 6208,
+      "sha256": "452da04fe449b9c65c61384fec582dc63824bd4e559fae2c3926a7790b68e976"
+    },
+    "documentation/assets/javascripts/lunr/min/lunr.el.min.js": {
+      "size": 14950,
+      "sha256": "a6fd5cbbb21d127407bc31c6c4298bf92ec7e1496a1ea83d5e4add14325a0c21"
+    },
+    "documentation/assets/javascripts/lunr/min/lunr.es.min.js": {
+      "size": 11499,
+      "sha256": "dec4ec90bd6f478ca3e65636a8e3fedf512b23d01a51a01d7e7822f67ebbaaf8"
+    },
+    "documentation/assets/javascripts/lunr/min/lunr.fi.min.js": {
+      "size": 9342,
+      "sha256": "681541fcf5b1987ad8b00766e9c06389ecf99c3d7ae817fa891f923f691b8668"
+    },
+    "documentation/assets/javascripts/lunr/min/lunr.fr.min.js": {
+      "size": 10669,
+      "sha256": "4dd56aa2551e770ad26ef4b85092cd31447671e0e84b39514278547f54177377"
+    },
+    "documentation/assets/javascripts/lunr/min/lunr.he.min.js": {
+      "size": 6882,
+      "sha256": "3f7d5c28ada94d78c9bc8041e271c355800ba36dbab98ad95d57b6bc25993621"
+    },
+    "documentation/assets/javascripts/lunr/min/lunr.hi.min.js": {
+      "size": 3383,
+      "sha256": "631fff52e3623f2dfba35af076c6b8b5a450eeffe30a5cfac7458dab77cbe0a6"
+    },
+    "documentation/assets/javascripts/lunr/min/lunr.hu.min.js": {
+      "size": 9437,
+      "sha256": "876c969bbf4a2b84738f4e0a14922ee331cb7c2193a621f65db7f836fdd33a38"
+    },
+    "documentation/assets/javascripts/lunr/min/lunr.hy.min.js": {
+      "size": 1264,
+      "sha256": "0efbcb902bdb7ec0dddffa5e2ba347b74c49ffc5f43fd73ffed83528eba12e95"
+    },
+    "documentation/assets/javascripts/lunr/min/lunr.it.min.js": {
+      "size": 11232,
+      "sha256": "00a5073df2e922e5fded1c5a4d4011aec02472ab9d9182a7c6508d60b625c453"
+    },
+    "documentation/assets/javascripts/lunr/min/lunr.ja.min.js": {
+      "size": 2313,
+      "sha256": "c4fded308f633681a6ed53b6c10d8ca5916fdfd50f6b82ec914d725be0cb8bd6"
+    },
+    "documentation/assets/javascripts/lunr/min/lunr.jp.min.js": {
+      "size": 36,
+      "sha256": "04114edc36dc114edce5afbb3c7f795f45c77d8673c1edcdca5675ddab5d5199"
+    },
+    "documentation/assets/javascripts/lunr/min/lunr.kn.min.js": {
+      "size": 3494,
+      "sha256": "a064d0d7438334957a442b626140fb72f4ede8ebe17eb5c4e25682d87c88bbf8"
+    },
+    "documentation/assets/javascripts/lunr/min/lunr.ko.min.js": {
+      "size": 7972,
+      "sha256": "73d1bdb1de4aef6c5920f516924c5ab1c440db50a6f5c6126bd0fb7cf5d37664"
+    },
+    "documentation/assets/javascripts/lunr/min/lunr.multi.min.js": {
+      "size": 817,
+      "sha256": "9761f475ae79f36420ff714df9950efb264effcf9230efd55b511a0de899e979"
+    },
+    "documentation/assets/javascripts/lunr/min/lunr.nl.min.js": {
+      "size": 6026,
+      "sha256": "399ef26d61ed2d5806f58ea723dfaca09f4a7c9b51e315bdd17482c8e3013a3e"
+    },
+    "documentation/assets/javascripts/lunr/min/lunr.no.min.js": {
+      "size": 4754,
+      "sha256": "57f9db9290f9ed36080755f53ee342a04f55a5954e4add915d1c301a37464573"
+    },
+    "documentation/assets/javascripts/lunr/min/lunr.pt.min.js": {
+      "size": 10171,
+      "sha256": "3a25d2abaa23063cf13fc56c19ae4cc5050cb6215115e9d08f4a6f4b78780067"
+    },
+    "documentation/assets/javascripts/lunr/min/lunr.ro.min.js": {
+      "size": 10958,
+      "sha256": "cfa26a8ea4293d81e8547ba2321d703a0fe9881f0721fca5f33a3f80bf156ee9"
+    },
+    "documentation/assets/javascripts/lunr/min/lunr.ru.min.js": {
+      "size": 10331,
+      "sha256": "50ef3c0fab4a3f2d260e8973c63363aa0dcf02b559ea9d11d5f02b6197585c17"
+    },
+    "documentation/assets/javascripts/lunr/min/lunr.sa.min.js": {
+      "size": 4901,
+      "sha256": "41c558a4355c3eae8f0a27ae870712738f14b0bd88038042ac8ab8b411e5817f"
+    },
+    "documentation/assets/javascripts/lunr/min/lunr.stemmer.support.min.js": {
+      "size": 3647,
+      "sha256": "2e7213605846a18014ec750910cb18a8a4c60bb23200103b3fad9ef27b10c705"
+    },
+    "documentation/assets/javascripts/lunr/min/lunr.sv.min.js": {
+      "size": 4523,
+      "sha256": "942b165bcc8218e3246fc4735af9b1c2f66514366d0000be051bf1bb896d413e"
+    },
+    "documentation/assets/javascripts/lunr/min/lunr.ta.min.js": {
+      "size": 2406,
+      "sha256": "17a32dc49c27c9d27945625a7e8d066d42f64ea1ce5a5b34de427723fbf9ae2a"
+    },
+    "documentation/assets/javascripts/lunr/min/lunr.te.min.js": {
+      "size": 2330,
+      "sha256": "079c8fcf028aeef388e98ec8607c8ea50ba9660c46797c8a119d05f8f8205838"
+    },
+    "documentation/assets/javascripts/lunr/min/lunr.th.min.js": {
+      "size": 1031,
+      "sha256": "348461266843e316b26820004a96d3fd87a1579829d244ce510c17293eef0439"
+    },
+    "documentation/assets/javascripts/lunr/min/lunr.tr.min.js": {
+      "size": 15009,
+      "sha256": "e8bf57b1033b8bd92ea04a94c533015aa1a7f0a8d6830194b974e94e1e4aca3c"
+    },
+    "documentation/assets/javascripts/lunr/min/lunr.vi.min.js": {
+      "size": 784,
+      "sha256": "2e39c3fd7305f6e66fc0424796a7696cb8e36dc0f5c3a83ea1bc44dfe3fecb56"
+    },
+    "documentation/assets/javascripts/lunr/min/lunr.zh.min.js": {
+      "size": 2158,
+      "sha256": "d8c5b72c36ec9c3197602546e9ba5b57ada3f725d564a551bf16eabafb548e88"
+    },
+    "documentation/assets/javascripts/lunr/tinyseg.js": {
+      "size": 22878,
+      "sha256": "1b044c239610ef65fceff6039567442bb1692d413f5ee8686fee81b1a3067761"
+    },
+    "documentation/assets/javascripts/lunr/wordcut.js": {
+      "size": 677463,
+      "sha256": "3d38fde68af348915288e45eeb338af8256c8611fa2cfef307e6ab95808b3567"
+    },
+    "documentation/assets/javascripts/workers/search.973d3a69.min.js": {
+      "size": 39569,
+      "sha256": "fbe3b55a59bf786d521fb5282232c7dcf7357116e707ae18adce54de73195497"
+    },
+    "documentation/assets/javascripts/workers/search.973d3a69.min.js.map": {
+      "size": 215926,
+      "sha256": "4f9f737cb680be8dd201c8ce9aa3a27256149bc56f5a8a6883b50aecfa01f669"
+    },
+    "documentation/assets/stylesheets/main.84d31ad4.min.css": {
+      "size": 131798,
+      "sha256": "84d31ad451f40eb56d22122196bbcbe71ea45c0e89e21794fb7e1cf752eed3ce"
+    },
+    "documentation/assets/stylesheets/main.84d31ad4.min.css.map": {
+      "size": 46092,
+      "sha256": "41d69fd467486c1f41dd6c5df3c81a57db5416f6e157b24ccedf61585d668586"
+    },
+    "documentation/assets/stylesheets/palette.06af60db.min.css": {
+      "size": 12522,
+      "sha256": "06af60dbce60d47a167fcab982f7cfa8d2d654a2f2a13d68e5a5fe5ae66df6c0"
+    },
+    "documentation/assets/stylesheets/palette.06af60db.min.css.map": {
+      "size": 3647,
+      "sha256": "34adeb4bd64dc0a09c193db755f6e2e79e2d99423cc18724042de2a797dea2e7"
+    },
+    "documentation/history/038-engineering-documentation/index.html": {
+      "size": 20045,
+      "sha256": "e3c1a5652f6c7c8f688a60c2d8029bfe9f22f5181ee6f5e5ff837c15dc6074b1"
+    },
+    "documentation/history/context-publication-design/index.html": {
+      "size": 20432,
+      "sha256": "140d500e4e9338b761ec592823d4b75e56c41752a55aa5d982f36205b6776e6d"
+    },
+    "documentation/history/context-tree-design/index.html": {
+      "size": 23191,
+      "sha256": "8882215d470e66cf086fe999d4fa597048bcb663a3a26d79f511238e51d5bbc4"
+    },
+    "documentation/history/results/index.html": {
+      "size": 43587,
+      "sha256": "6a32e21debd30399ff4f778416a4c58a6a06c58962c15c86e445b22973ee06d1"
+    },
+    "documentation/history/target-publication-design/index.html": {
+      "size": 61346,
+      "sha256": "27f27857a8d16e6efa740aec003e13eb07b75635d862d7c75bd37e163d91eaff"
+    },
+    "documentation/index.html": {
+      "size": 20118,
+      "sha256": "021f462824ec54c850cd408eb7bd47b4eba0c3b384be38a59ad12dea135c182a"
+    },
+    "documentation/objects.inv": {
+      "size": 2471,
+      "sha256": "f2b6f5c84197e22cd1e38a9d953a07692e57fb89fa1266e38e6dde094f059686"
+    },
+    "documentation/operations/index.html": {
+      "size": 52535,
+      "sha256": "b08eaeb55050f315794d4d9548187777a416e525837689f3f52b2c073995847c"
+    },
+    "documentation/reference/build/index.html": {
+      "size": 84792,
+      "sha256": "b8ef3800c4024cd7b4d95e730c68d4895d036f88cd85d8371e572d2066a4b917"
+    },
+    "documentation/reference/execution/index.html": {
+      "size": 85322,
+      "sha256": "287485355bc971334c5178a20f2c4ae4d9e0a889be203aa24213c7cfd99e480d"
+    },
+    "documentation/reference/library/index.html": {
+      "size": 21699,
+      "sha256": "b834b472d4043f5ed1c5dd23139e140a12e2208c62f3344da46c105bc95e3d8e"
+    },
+    "documentation/reference/publication/index.html": {
+      "size": 151487,
+      "sha256": "a0f595908422e13312ef067d9e673af0dbbcc37b69e62804a9ab9aa71c2c3890"
+    },
+    "documentation/reference/reporting/index.html": {
+      "size": 95007,
+      "sha256": "d4ee57e546ee322b27096a77975d5d5bbeb27980b864ff53877c51f37012f574"
+    },
+    "documentation/reference/repository/index.html": {
+      "size": 99938,
+      "sha256": "2b9fb078c0a2f975d6ae888b16b79742f82b247a0069ed0cc853be12fb2ebab8"
+    },
+    "documentation/requirements/index.html": {
+      "size": 22259,
+      "sha256": "1c06a873fd894e7115ae30bc5f736c80cd6b65e22bcdb1f89888ce48c1239b82"
+    },
+    "documentation/search/search_index.json": {
+      "size": 194228,
+      "sha256": "552f7ddb37240a79eeb063b2a16315f0faf6f06ef8dc2ad184e1d5f0297d4096"
+    },
+    "documentation/sitemap.xml": {
+      "size": 109,
+      "sha256": "33f57ce73974cb669d46fcc9027a02c65647fc797b4cb9c86f503eea5ff11a62"
+    },
+    "documentation/sitemap.xml.gz": {
+      "size": 127,
+      "sha256": "d09d6bcca482191b66357a9d2a4d595801aa03893fcf13de1bf323c28aa8a857"
+    },
+    "documentation/storage/index.html": {
+      "size": 36248,
+      "sha256": "dd72fe323b1b4a519959130b8890519def7337d720e27fc9efa747973e5a1635"
+    },
+    "documentation/verification/index.html": {
+      "size": 32664,
+      "sha256": "14b8d42e850a93e2fee4292144158d7f925202265bb91d2ccc2d395b4f249675"
+    },
+    "tests/behave/TESTS-build.xml": {
+      "size": 7206,
+      "sha256": "c7905e089c4134b24b02b4b21a6488662c280f97da74554448450824877b4757"
+    },
+    "tests/ci-unit.xml": {
+      "size": 46377,
+      "sha256": "38a0d5c9ae50e029b5797614401d7c629e8f74bb141aeac51f29f73a01e88034"
+    },
+    "tests/library-test.xml": {
+      "size": 819,
+      "sha256": "2596f1373a129e09adf18f61bba3c9acb5447ce891249c3d789a349b341774d9"
+    },
+    "reports/summary.md": {
+      "size": 1741,
+      "sha256": "1ae9f71e1dc754109528726b9d8aff863255ef3449ac265619fdf84ec8be3d9a"
+    },
+    "reports/test-counts.json": {
+      "size": 655,
+      "sha256": "1c2eb0e300dbb9268fa6ec1562a0e26654650be2e8409ed9c5fbca65340c3056"
+    },
+    "logs/ci-bdd.log": {
+      "size": 14918,
+      "sha256": "6b4eadb2f93e6df7104c470f91e18eae670ba1bac2b7e191531c9e55a2a95075"
+    },
+    "logs/ci-build.log": {
+      "size": 11740,
+      "sha256": "4792a2a789d729af7f19d75b88fbe053c70f12b5d5e919d2c3489001a1f34e49"
+    },
+    "logs/ci-unit.log": {
+      "size": 810,
+      "sha256": "3a35a2ad7d2be80716f037166046e19b8ffca582106fbe3852dabe11dd0c30ce"
+    },
+    "logs/docs-build.log": {
+      "size": 578,
+      "sha256": "136f8f9f7c7e5685a90d3044cb101285a3a27cb90ecc062609d8aef53a0f2f61"
+    },
+    "logs/events.jsonl": {
+      "size": 2720,
+      "sha256": "bf7e07149b37f5d1e87ca6911291ccd158950a4e390d442ad4e3dc075e0fbfa3"
+    },
+    "logs/library-build.log": {
+      "size": 2541,
+      "sha256": "3475c04155733c0750239cb54395933b44119e13924e4f31334f59d28954fc56"
+    },
+    "logs/library-test.log": {
+      "size": 548,
+      "sha256": "20173c4332a16d4ce0112d61aa1e4dd57f708187cbde1b3fab0733ae6ccc4cdf"
+    },
+    "logs/setup.log": {
+      "size": 12498,
+      "sha256": "2056d354da39da98d3ead4c1d4af797098de162c7fbe47b8ad031bd0035a76fa"
+    },
+    "timing/setup.json": {
+      "size": 56,
+      "sha256": "8f097012c0c8a5e7ff446af6fc23e33464f52f4eddbcf3e8e36bec64d9624398"
+    }
+  },
+  "inventory_duration_s": 0.01531615599999725,
+  "context_files": {
+    "context/README.md": {
+      "size": 663,
+      "sha256": "39c4471295fa4b782cc06b437a1028b0cf46deb05273a1f37d77a5184683ba10"
+    },
+    "context/catalog.yml": {
+      "size": 626,
+      "sha256": "5d29ca6a645e6323dc0bfd41bc0b8f26c29fae2ea2465f95f84d36c50b0d20f2"
+    },
+    "context/contracts/DES_TARGET_SELECTION.yml": {
+      "size": 144,
+      "sha256": "f9119dbde35ffc982e23866be5a2443f6d621cddef81ceda79bb02a1ecc44582"
+    },
+    "context/contracts/REQ_TARGET_CONFIGURATION.yml": {
+      "size": 548,
+      "sha256": "dbeff825066e3dbc1a8c9f360ef33d046819ecaeda795ec687af8400ca891096"
+    },
+    "context/contracts/REQ_TARGET_RESOLUTION.yml": {
+      "size": 672,
+      "sha256": "78a15333c63bdf686d1cdd2c3ff38947591ef868cb80cb57b384a602b52aecb8"
+    },
+    "context/contracts/REQ_TARGET_SELECTION.yml": {
+      "size": 526,
+      "sha256": "242347c3af19962ff39897c965d2c5591b1369c5b61fd19b2a9379bc96168dd1"
+    },
+    "context/docs/AGENTS.md": {
+      "size": 2778,
+      "sha256": "ddd158c0dcdb427fa0678cc3a0ae32247e82b151ae034c27a9c44d82a1c962b8"
+    },
+    "context/docs/CLAUDE.md": {
+      "size": 11,
+      "sha256": "336cc4fbf19beaada7ccf9986414fa91851a8d7a07dfb3ccbe800a69eed0ab49"
+    },
+    "context/docs/README.md": {
+      "size": 1590,
+      "sha256": "fef402ea5dac04a966aeda9b972513ec1058c567e113a14d9fc7773b855c595a"
+    },
+    "context/docs/ci/README.md": {
+      "size": 779,
+      "sha256": "00ac472ff252dc6682ca6f2cb5839cc6f5f21ebfc9cbf906e5fe46f523d17dc0"
+    },
+    "context/docs/ci/docs/architecture.md": {
+      "size": 9500,
+      "sha256": "4f75610119f73f73fd5e529198d584225504cbd81e860e7f578a742920f1b14d"
+    },
+    "context/docs/ci/docs/history/038-engineering-documentation.md": {
+      "size": 1199,
+      "sha256": "cae45e2562087b707ea67e92a0845c5492ffeefbc4b41d9a994f40cee0227cd8"
+    },
+    "context/docs/ci/docs/history/context-publication-design.md": {
+      "size": 1528,
+      "sha256": "46f33a783019a0c23738cdc3c536790f1ffe0936bb85c003852fa462a9ba2cfb"
+    },
+    "context/docs/ci/docs/history/context-tree-design.md": {
+      "size": 2611,
+      "sha256": "bf74d2e346fe22f2bf5101d47d2264fb5e435a191d2ee2f343f86310276f5c7a"
+    },
+    "context/docs/ci/docs/history/results.md": {
+      "size": 14405,
+      "sha256": "92e246794dc4e447b8164b01f1166d7047f36c32cb2de8f4663fd76915570d6c"
+    },
+    "context/docs/ci/docs/history/target-publication-design.md": {
+      "size": 25146,
+      "sha256": "e789aaab520efd7ae1b4fdb408b9614eaa60fd77d033ea2358670f7dd2986f99"
+    },
+    "context/docs/ci/docs/index.md": {
+      "size": 1187,
+      "sha256": "3cb6bf5d908dc7651a17bfeeafe704d5a427b70c8149f95ddde576505882657c"
+    },
+    "context/docs/ci/docs/operations.md": {
+      "size": 18898,
+      "sha256": "eb2c690f79247f2621722430f01697b44c019282d3e4a70c1d0fcb3354d82f5b"
+    },
+    "context/docs/ci/docs/reference/build.md": {
+      "size": 722,
+      "sha256": "6c42c61f2cd36cb07eba317abfd3d1f08f0b95228d3a0a078464f14bc33224ce"
+    },
+    "context/docs/ci/docs/reference/execution.md": {
+      "size": 697,
+      "sha256": "51fd2aa93be8124242099d977717e32002461bebc6a1a2196b7c0d5287dbe615"
+    },
+    "context/docs/ci/docs/reference/library.md": {
+      "size": 186,
+      "sha256": "8d8374252aba35f021b85bddbfe2f98a8625f49fa8e70dcac462dd1eaeb7be2e"
+    },
+    "context/docs/ci/docs/reference/publication.md": {
+      "size": 1255,
+      "sha256": "e772f73881e62a11b8f9c27bd3767569797106c112e24963cbe29e8a780621a4"
+    },
+    "context/docs/ci/docs/reference/reporting.md": {
+      "size": 918,
+      "sha256": "182f89db91654654596971c35dbb025c8d1ad5914e1523a01427e8b9d90ccbde"
+    },
+    "context/docs/ci/docs/reference/repository.md": {
+      "size": 805,
+      "sha256": "50945b125ec345b4d82c53356ba5ad5f737146aef03d98ed7506fd917cd49ab5"
+    },
+    "context/docs/ci/docs/requirements.md": {
+      "size": 1634,
+      "sha256": "3417b2f44c3976372ee7132dc214c216b6bc867ec657ba9274a02af8603588c8"
+    },
+    "context/docs/ci/docs/storage.md": {
+      "size": 11088,
+      "sha256": "3577e6a0a14715d58684b0ee4abb7d5348d85f6e74b4336665be37e10338a4e4"
+    },
+    "context/docs/ci/docs/verification.md": {
+      "size": 8559,
+      "sha256": "290fed991820f81e95000d091bafe1ae8e4f0a366886d316bf2e3bfce3ae5bbe"
+    },
+    "context/manifest.yml": {
+      "size": 246,
+      "sha256": "ef61c2f8465a3062dbf0467abee0333518e807a3569c53987616c06b73caf8c6"
+    },
+    "context/tree/AGENTS.md.yml": {
+      "size": 1498,
+      "sha256": "821766ddb2e9ac026d9660f8e15b3adfdd461871747cb42dbfdc5da7d0ac9536"
+    },
+    "context/tree/CLAUDE.md.yml": {
+      "size": 217,
+      "sha256": "3ef3b8a06b42c651bb20f0cbf72440b07b099186d973bc6dbff5247cb2bb93cb"
+    },
+    "context/tree/README.md.yml": {
+      "size": 1988,
+      "sha256": "5fb5c767cb256345c94d4f8a5b86f796cc4460d8e5d61755e3f5af6519e57b31"
+    },
+    "context/tree/ci/README.md.yml": {
+      "size": 1055,
+      "sha256": "93e0fdc62119822fde8b9fc0613faeb4c578cb8d55426cb6dc1b6b0ac5334e13"
+    },
+    "context/tree/ci/__init__.py.yml": {
+      "size": 245,
+      "sha256": "30ed44ac1ee2074a8c22f6645c9eb40356f0d9435f5e82cc584c8f1193e2d957"
+    },
+    "context/tree/ci/__main__.py.yml": {
+      "size": 257,
+      "sha256": "719b9519eb5ebaead525f39d520e7e305375e8bb9f56d7cbfa1670a18889d7ef"
+    },
+    "context/tree/ci/catalog.yml": {
+      "size": 1261,
+      "sha256": "70cabdcf8c805c196578cab04487b9aa20c16824f2c1fb7ce2a6433ec66654a6"
+    },
+    "context/tree/ci/ci_tools/__init__.py.yml": {
+      "size": 322,
+      "sha256": "3a46c19782d8c2739026086d4f1421c3e119d2dda5d7785636567e1837c02dea"
+    },
+    "context/tree/ci/ci_tools/adapters/__init__.py.yml": {
+      "size": 253,
+      "sha256": "857fc47abc42c03a002812da8b1be4db91b24a4e2166075a06d95aac0c6464ea"
+    },
+    "context/tree/ci/ci_tools/adapters/artifact_download.py.yml": {
+      "size": 1760,
+      "sha256": "80f40b964b3fc98147bab1ae89505818f6abc60a1fea56ad8d69f52e5c037fae"
+    },
+    "context/tree/ci/ci_tools/adapters/catalog.yml": {
+      "size": 3251,
+      "sha256": "27a7c4b99da40ae50a657b48118ed5cd50843d1f10a4c09fcc0a2b5e281494c5"
+    },
+    "context/tree/ci/ci_tools/adapters/changes.py.yml": {
+      "size": 1109,
+      "sha256": "65fa87551af0268e18fec2eeb55c4ac6792c14247f98b22af43877a8e9eed044"
+    },
+    "context/tree/ci/ci_tools/adapters/cleanup.py.yml": {
+      "size": 1789,
+      "sha256": "275e9b19100144f616661339e749920357080f2e004ef5192461778bbdb60872"
+    },
+    "context/tree/ci/ci_tools/adapters/github.py.yml": {
+      "size": 1325,
+      "sha256": "ef55951e055bed2731b96823c85341c4d02d77677d8f08aadaf888daa74e9a1c"
+    },
+    "context/tree/ci/ci_tools/adapters/hosted_publication.py.yml": {
+      "size": 2201,
+      "sha256": "70bd44cf8b85f5bac8d9397cfa88d9a02e8aa62939e7e2604ddf5b228dd3189f"
+    },
+    "context/tree/ci/ci_tools/adapters/process.py.yml": {
+      "size": 1254,
+      "sha256": "366f909176009c2845ddd56b5bd47db38a4b84b29349cf45334658251884c58a"
+    },
+    "context/tree/ci/ci_tools/adapters/project.py.yml": {
+      "size": 1055,
+      "sha256": "9b4fc44876ceb8ccd27d651ec2040b0d67f470574ae9f9845d36d96abfdd6fa9"
+    },
+    "context/tree/ci/ci_tools/adapters/publication.py.yml": {
+      "size": 1586,
+      "sha256": "68dd71499ec1a43e44bc696ddde2979c14a74303d4f3ec9451c258da69ef48bb"
+    },
+    "context/tree/ci/ci_tools/adapters/publication_source.py.yml": {
+      "size": 1577,
+      "sha256": "8d74d8827f37c40173984da1e5042989895edc80e02ae8e4fc066dfe190f559e"
+    },
+    "context/tree/ci/ci_tools/adapters/release.py.yml": {
+      "size": 2376,
+      "sha256": "c8f827cdca55ea475a001e774d22c71f40429c0af45121b741d5a6b778591489"
+    },
+    "context/tree/ci/ci_tools/adapters/run_history.py.yml": {
+      "size": 1521,
+      "sha256": "ec345ef999194ed02a834759cc2990b72f98f77913439a89a12913103c02972e"
+    },
+    "context/tree/ci/ci_tools/adapters/snapshot.py.yml": {
+      "size": 1756,
+      "sha256": "b6940a7ba9d2265a32ecbdb491bda3841f34fb45a36d3d8bb08007566feede04"
+    },
+    "context/tree/ci/ci_tools/adapters/snapshot_content.py.yml": {
+      "size": 2852,
+      "sha256": "6047be8251bd184dc8d823588392bfcc49a997c229d67c361bc473f756eb5e27"
+    },
+    "context/tree/ci/ci_tools/adapters/stage.py.yml": {
+      "size": 1381,
+      "sha256": "fe954bb65c752e3acc261d4f0631831e907af653fb8c7dfd6ba0a647be16f82d"
+    },
+    "context/tree/ci/ci_tools/adapters/targets.py.yml": {
+      "size": 2511,
+      "sha256": "e0223833574c270c539b3b904ff095838b839c0f0b1035c470211b13b6269479"
+    },
+    "context/tree/ci/ci_tools/catalog.yml": {
+      "size": 1046,
+      "sha256": "83d76bbd38900cff57f535c4401e4463bb0691aa2773ae063baa6745c4885f63"
+    },
+    "context/tree/ci/ci_tools/cli.py.yml": {
+      "size": 1093,
+      "sha256": "4cb5afe7b5d8047e066f8624c95f200b69521d242295f19b9ee37e0510d3d41e"
+    },
+    "context/tree/ci/ci_tools/commands/__init__.py.yml": {
+      "size": 307,
+      "sha256": "ba447ada3a700a52902f5f3434d1b8acfb18549cdb8ce540db035919cbadb81c"
+    },
+    "context/tree/ci/ci_tools/commands/catalog.yml": {
+      "size": 616,
+      "sha256": "9eebd54aaa974bb601e47fd0a62a2994045fb9a47558fafb524eab3327dad991"
+    },
+    "context/tree/ci/ci_tools/commands/dispatcher.py.yml": {
+      "size": 1655,
+      "sha256": "6f4826fbd8fd419b34dbf182b184c4b9d8ef684518db2961c70a8559267d309e"
+    },
+    "context/tree/ci/ci_tools/commands/request.py.yml": {
+      "size": 1326,
+      "sha256": "0442fa514ed9d165dffa8991b1245fe70099e11f61ed363e7cd0344e070974bf"
+    },
+    "context/tree/ci/ci_tools/execution/__init__.py.yml": {
+      "size": 256,
+      "sha256": "9e307d54dc59cd7deecea4db6485cf3c64855deba3b42b20f3cbdff1fcb699ba"
+    },
+    "context/tree/ci/ci_tools/execution/benchmark.py.yml": {
+      "size": 1476,
+      "sha256": "9773b2f31361d98f65f4a59ec391718ff4e3ac8dc5b095d58cb1d44d1037aabd"
+    },
+    "context/tree/ci/ci_tools/execution/catalog.yml": {
+      "size": 750,
+      "sha256": "a38f26167bcfb479380460f56e7bd6bc3873097dd949126a1c7ca52b274ae81a"
+    },
+    "context/tree/ci/ci_tools/execution/executor.py.yml": {
+      "size": 1192,
+      "sha256": "a4750a886db962b65d3be4f24627a55781acd1e5a297c745f68c32225b04a219"
+    },
+    "context/tree/ci/ci_tools/execution/ports.py.yml": {
+      "size": 888,
+      "sha256": "eb6a4904ecc8826ffe6798d9da3dd5c99d9e866d8a07d154064b204a8e6cda07"
+    },
+    "context/tree/ci/ci_tools/model.py.yml": {
+      "size": 2098,
+      "sha256": "0dabaf6726509e04ea2c03f14acf49cf6e50e979dd69e452901faa91c5da8830"
+    },
+    "context/tree/ci/ci_tools/planning/__init__.py.yml": {
+      "size": 253,
+      "sha256": "deb4dbeec08b14c938d0b552cb5fc421a3422de091f7b1f860febc31b9992ed0"
+    },
+    "context/tree/ci/ci_tools/planning/catalog.yml": {
+      "size": 1523,
+      "sha256": "9620a71143ebd3fcce41e4f54596247354688091d049c7db6624879265eb65ce"
+    },
+    "context/tree/ci/ci_tools/planning/cleanup.py.yml": {
+      "size": 1398,
+      "sha256": "5a03125b33bc127471739197ce9df008dc5ee2f98502e1b251fb5b7fb76c9d33"
+    },
+    "context/tree/ci/ci_tools/planning/planner.py.yml": {
+      "size": 851,
+      "sha256": "596967078e90bdf86a8a3c4dba8372341aa5e71464193449fb1cbf872363b3ef"
+    },
+    "context/tree/ci/ci_tools/planning/policy.py.yml": {
+      "size": 1260,
+      "sha256": "05a8144b4846bcd9bc66390ab0cfbd561e33d75d04862c667be6e05110f0d3da"
+    },
+    "context/tree/ci/ci_tools/planning/publication.py.yml": {
+      "size": 1690,
+      "sha256": "09f1319470abbe6ce107f242f3b6381b2583fda959dca079cb1e19aaf7e4b18e"
+    },
+    "context/tree/ci/ci_tools/planning/run_record.py.yml": {
+      "size": 2139,
+      "sha256": "8a094cbf49b9c99a83899ea887e48e2861dcc4a1e415b1e72b1edf28e4e379ed"
+    },
+    "context/tree/ci/ci_tools/planning/storage.py.yml": {
+      "size": 435,
+      "sha256": "cae3a07fe4f9db2d908332df8cce96bd2cd32ed4bd630a6daf03e4d87999842c"
+    },
+    "context/tree/ci/ci_tools/planning/targets.py.yml": {
+      "size": 3436,
+      "sha256": "0a7237a220587bef9ad1e50ee07ea03956fbb79f8f90fa81117732772c06eb69"
+    },
+    "context/tree/ci/ci_tools/reporting/__init__.py.yml": {
+      "size": 256,
+      "sha256": "421ef2254858cac1a7418cc7c781653606f15e2ee21b741c793c5fd97f724cbd"
+    },
+    "context/tree/ci/ci_tools/reporting/artifacts.py.yml": {
+      "size": 981,
+      "sha256": "e268d962b1fd4af20b1a8adc196d402f0196efe1d870ff2ac58ddee08388aa5f"
+    },
+    "context/tree/ci/ci_tools/reporting/catalog.yml": {
+      "size": 1748,
+      "sha256": "486693be6ef21483b08fd677f8c0f620d529f0a7d2893c2192267508a3e42816"
+    },
+    "context/tree/ci/ci_tools/reporting/context.py.yml": {
+      "size": 1226,
+      "sha256": "c52e79895846ad27d65a811fe16340a690e20bdb1359ab3efa14ac95f961d3bb"
+    },
+    "context/tree/ci/ci_tools/reporting/hosted.py.yml": {
+      "size": 1655,
+      "sha256": "0edd1096eec02326ab32ad03f05c9a458630cf418b444e79f220462e9ee2cb74"
+    },
+    "context/tree/ci/ci_tools/reporting/layout.py.yml": {
+      "size": 964,
+      "sha256": "68f78efbbd93b39be05c86987440fc0a10279813621662f05e6fbdbdf597d6a8"
+    },
+    "context/tree/ci/ci_tools/reporting/manifest.py.yml": {
+      "size": 1159,
+      "sha256": "ae03604ebfdaf1d1beea938597b1de5ebf5f4655e78e93eb9bcad10d09949142"
+    },
+    "context/tree/ci/ci_tools/reporting/partition.py.yml": {
+      "size": 1462,
+      "sha256": "0313bc41f1512a9bfbe2cbb0fc29a1750a6ac0647d90e262373595c7b8c4c578"
+    },
+    "context/tree/ci/ci_tools/reporting/recorder.py.yml": {
+      "size": 1565,
+      "sha256": "5ca0ee0635836fbf96b487b00b195d57fabc807fe0c256482ce8cb5c96d73265"
+    },
+    "context/tree/ci/ci_tools/reporting/summary.py.yml": {
+      "size": 3710,
+      "sha256": "f8b92b28dc52dc66830f2c6696e748749a3de3410720cf3f566a1501552cee47"
+    },
+    "context/tree/ci/docs/architecture.md.yml": {
+      "size": 3098,
+      "sha256": "da8ef399b8aeddac5bedc55d8fb34a97d220dcb1480953bbba080d8b117dfe9f"
+    },
+    "context/tree/ci/docs/catalog.yml": {
+      "size": 1667,
+      "sha256": "174ec90c71746324a36eac7a8292ec5a846b1648f29d8e769d34bce61acfcffa"
+    },
+    "context/tree/ci/docs/history/038-engineering-documentation.md.yml": {
+      "size": 568,
+      "sha256": "c6bfb0758ea6bcf1d2333c13463bdf4d6433011ce5db2ec3602264158989da67"
+    },
+    "context/tree/ci/docs/history/catalog.yml": {
+      "size": 1050,
+      "sha256": "20a7f85114ee1c28a68bfcf25e75392c68ec61c40163c16fa02a3cc583a1226d"
+    },
+    "context/tree/ci/docs/history/context-publication-design.md.yml": {
+      "size": 592,
+      "sha256": "d14094c0406478a7705832c489534fab2f091ddf2e4e0f633bb91e202e8be3bb"
+    },
+    "context/tree/ci/docs/history/context-tree-design.md.yml": {
+      "size": 751,
+      "sha256": "9602440d9613536bad7d9a073e9ddc79226aea034c10d987e749c490f7bf9dd1"
+    },
+    "context/tree/ci/docs/history/results.md.yml": {
+      "size": 720,
+      "sha256": "4bf1c651fba4a027be81159856fbc56823bdf9470ee793fa37327f77cf2bfa22"
+    },
+    "context/tree/ci/docs/history/target-publication-design.md.yml": {
+      "size": 1448,
+      "sha256": "59f92f277aac8d2086130843edf0b6ea48f981c255dcffda7985b8ab678fbc27"
+    },
+    "context/tree/ci/docs/index.md.yml": {
+      "size": 1533,
+      "sha256": "4d54590e60f5f8ab744b7ceffccb9a06feea605477b0277a533e1633c4ac72d5"
+    },
+    "context/tree/ci/docs/operations.md.yml": {
+      "size": 2812,
+      "sha256": "f55ecb767cd1e26365a5fd82d3a4e9cbcfa13b089fb2b34e75a33dd872a6eb26"
+    },
+    "context/tree/ci/docs/reference/build.md.yml": {
+      "size": 1699,
+      "sha256": "9fe2a78c1a32d4256d65271686c6ef7612aac520878626660df32469fe294266"
+    },
+    "context/tree/ci/docs/reference/catalog.yml": {
+      "size": 919,
+      "sha256": "6a410eacc9e9805907250a0f75c05e09e2afa1819b9c07315b073128b73affdf"
+    },
+    "context/tree/ci/docs/reference/execution.md.yml": {
+      "size": 1575,
+      "sha256": "7700175a906086bcfe0c4877de1cb270441e8dbc2ffc2546cd0b6e995203875b"
+    },
+    "context/tree/ci/docs/reference/library.md.yml": {
+      "size": 553,
+      "sha256": "f06089989617f47ada53dfcd12aab293cffc9d96d783fe5733cf594eb06c3d61"
+    },
+    "context/tree/ci/docs/reference/publication.md.yml": {
+      "size": 2694,
+      "sha256": "4dc9e8e14f84596e648c9334d03751425c1b5b5ddf65eb201a1ca9e22a17180e"
+    },
+    "context/tree/ci/docs/reference/reporting.md.yml": {
+      "size": 2079,
+      "sha256": "fdd565a3a018c04c54209ef9547611bb348d352ac63e76cae9b38eb89e9860f6"
+    },
+    "context/tree/ci/docs/reference/repository.md.yml": {
+      "size": 1881,
+      "sha256": "441a3a82583e69a185e1024641db2c6b8004d85e05f17e0193c4bd760c5ac931"
+    },
+    "context/tree/ci/docs/requirements.md.yml": {
+      "size": 2488,
+      "sha256": "4f4f34f4430a3de794c35bb5fcc9a3cdf41a5aa8a46257e5ff4d45ae8e054a63"
+    },
+    "context/tree/ci/docs/storage.md.yml": {
+      "size": 1617,
+      "sha256": "ef6c876cdcc1426c87d874d775656ecb1239de60d188703914481ce34587ed39"
+    },
+    "context/tree/ci/docs/verification.md.yml": {
+      "size": 2271,
+      "sha256": "7e58efd093b2fcb715d2b87255ff013314c2e645854761345791b6d4248b0531"
+    },
+    "context/tree/ci/features/catalog.yml": {
+      "size": 186,
+      "sha256": "4c8da2832bac18cf3e6238909b004af98a1d4d477bdaf1640db67b0dd2feae23"
+    },
+    "context/tree/ci/features/steps/build_steps.py.yml": {
+      "size": 1621,
+      "sha256": "d06f07785c43b16b74dd068f61ccdbe3b35e904e68999dab4196cee7ab0b1251"
+    },
+    "context/tree/ci/features/steps/catalog.yml": {
+      "size": 226,
+      "sha256": "adb6ad5119377a4a0f8d567d0166a700157cc64bbd2a65b2cadd13fde43a0c69"
+    },
+    "context/tree/ci/tests/catalog.yml": {
+      "size": 3051,
+      "sha256": "019f332d688f4ae1573cfc30cb9146d28d7e7cdc2fb1b0c7fad16b7f17e50f2c"
+    },
+    "context/tree/ci/tests/conftest.py.yml": {
+      "size": 1251,
+      "sha256": "5600be9ba5d8ddfa1480b998fd11927f5110131a847b76873a398e2aaafd43ed"
+    },
+    "context/tree/ci/tests/documentation/catalog.yml": {
+      "size": 496,
+      "sha256": "aa930a8a52952dbf58915a98788915755305ad6907f92f9c31c380ca8f6e8269"
+    },
+    "context/tree/ci/tests/documentation/test_context.py.yml": {
+      "size": 3344,
+      "sha256": "4b8a45b265f13d10b173f4d1d2f2987a846d49b9d91dabf67e7e9b17107d6c07"
+    },
+    "context/tree/ci/tests/documentation/test_documentation.py.yml": {
+      "size": 1680,
+      "sha256": "778a1edfaa3a8c9264ca8024f556cbadfd0c53aac17cb5a7122132807ca37dcf"
+    },
+    "context/tree/ci/tests/execution/catalog.yml": {
+      "size": 581,
+      "sha256": "7902c9c770c7982817919eb921ca86d4f689879507c53d39d7d1504ceaf1d58e"
+    },
+    "context/tree/ci/tests/execution/test_benchmark.py.yml": {
+      "size": 955,
+      "sha256": "b9fa40b29355e17657e224144e36e51da102136bc0e907f805574a4419211085"
+    },
+    "context/tree/ci/tests/execution/test_cli.py.yml": {
+      "size": 1262,
+      "sha256": "3cd12a8830a5492979d1ca246732c8e01a1f7058c984422e877329b9f65c5939"
+    },
+    "context/tree/ci/tests/execution/test_executor.py.yml": {
+      "size": 1232,
+      "sha256": "4a2dd4dcc5782b19b2303710680a988fd0d96836c765b8856d3ff06093ac2b3b"
+    },
+    "context/tree/ci/tests/planning/catalog.yml": {
+      "size": 656,
+      "sha256": "21d97cf7f398eaac4265affc5ddd5ab3b267df62ae923cddd067b71418d57c84"
+    },
+    "context/tree/ci/tests/planning/test_changes.py.yml": {
+      "size": 1045,
+      "sha256": "c1f3a78189cf1c89a547bb18ecca302a8d2320afefe16dfd31bd09b1af282617"
+    },
+    "context/tree/ci/tests/planning/test_planner.py.yml": {
+      "size": 725,
+      "sha256": "410bc3637d88332b3fc2d6d12cc058c3c4933559e3b6fe065c32ba8fb81f323c"
+    },
+    "context/tree/ci/tests/planning/test_targets.py.yml": {
+      "size": 3823,
+      "sha256": "2e5788b518216669bd2c7a2623c63a45f250e86516ed7e9c6cecd527acb42716"
+    },
+    "context/tree/ci/tests/publication/catalog.yml": {
+      "size": 1666,
+      "sha256": "f568e49225848b2144b61340332a1935a16c9130036e71c6d5de910ff193e5f2"
+    },
+    "context/tree/ci/tests/publication/test_artifact_download.py.yml": {
+      "size": 1131,
+      "sha256": "6fe8b4f634f8199a15d8308656aff68c687350877abbc68a0ca4f41d00214f0d"
+    },
+    "context/tree/ci/tests/publication/test_hosted_publication.py.yml": {
+      "size": 2251,
+      "sha256": "2137abfbd28ba897da1c5af17b9232df194e73b75af7a04131f13e8f8d5020d6"
+    },
+    "context/tree/ci/tests/publication/test_publication.py.yml": {
+      "size": 1528,
+      "sha256": "453529d01723a138d5ee2e1ee2a56ecacc9b9ba0484e254df3db6671cefccc47"
+    },
+    "context/tree/ci/tests/publication/test_publication_source.py.yml": {
+      "size": 1803,
+      "sha256": "d4c48dc2585b9b0db71966dcee2c0d428b51953d76361cfa2d89d7a9bd544a3d"
+    },
+    "context/tree/ci/tests/publication/test_run_record.py.yml": {
+      "size": 1431,
+      "sha256": "656284c3aa2b9db9390f23e27dbb4e22ce89bc4b70f7fd4aedefed193569ea76"
+    },
+    "context/tree/ci/tests/publication/test_snapshot.py.yml": {
+      "size": 1541,
+      "sha256": "9be83ea1bb311bb7e57481db74ba10dcced9f216c313c35de832e9ea5cde0071"
+    },
+    "context/tree/ci/tests/publication/test_snapshot_content.py.yml": {
+      "size": 2109,
+      "sha256": "d36ff4cd54cdf075e5c7b9133e7dcd5e0f5a955cb5d2da92432c213bb615de27"
+    },
+    "context/tree/ci/tests/reporting/catalog.yml": {
+      "size": 892,
+      "sha256": "67e7e955d580b6c3f57b90a724b728e7cb1300ea2d57375c41db5c7914a16e1c"
+    },
+    "context/tree/ci/tests/reporting/test_hosted_timing.py.yml": {
+      "size": 855,
+      "sha256": "b37983b1de52147495516858a94bffea3085c085c6e46a1321ba7e0da2d53314"
+    },
+    "context/tree/ci/tests/reporting/test_manifest.py.yml": {
+      "size": 1043,
+      "sha256": "5a9fe3c3377797242df41cc0c001b7d5e499dee30c30d3796c1123188bd4a87b"
+    },
+    "context/tree/ci/tests/reporting/test_partition.py.yml": {
+      "size": 947,
+      "sha256": "3986ac669653d8582a6e24b45255bda1528c6e90c0824eff6122868112137459"
+    },
+    "context/tree/ci/tests/reporting/test_summary.py.yml": {
+      "size": 1440,
+      "sha256": "de8ecc18e0aa581701436370338e7a771733a101ac5eb3ebd98f36c806539db8"
+    },
+    "context/tree/ci/tests/repository/catalog.yml": {
+      "size": 1072,
+      "sha256": "e1ca7b1a52026ef10dfb545264676b1cc0fcb4c0104340912e60308fbf6e2fd0"
+    },
+    "context/tree/ci/tests/repository/test_cleanup.py.yml": {
+      "size": 1579,
+      "sha256": "e432129937ec7ae15de56b2f3610bd0a76ac80451bd77d6b061abb9661a7c884"
+    },
+    "context/tree/ci/tests/repository/test_merge.py.yml": {
+      "size": 1060,
+      "sha256": "e76e34f30b0f8b29cc6198e5df70621241715098c2cbab7753cfa29f81e048ae"
+    },
+    "context/tree/ci/tests/repository/test_release.py.yml": {
+      "size": 2386,
+      "sha256": "a76c10ee1c56ebd0ffbe4c563ccd1b5d53121da1718db0823076015b9db4361c"
+    },
+    "context/tree/ci/tests/repository/test_remote.py.yml": {
+      "size": 2077,
+      "sha256": "b3339e46433cebc4e572565878f41dfda6f37a5b95247b5cd0bbe8f10605acb3"
+    },
+    "context/tree/ci/tests/repository/test_stage.py.yml": {
+      "size": 1175,
+      "sha256": "1da242a3719e9654f2b07d3ac00996930d12e68ba50a28cd67244f6c94d6e257"
+    },
+    "context/tree/src/catalog.yml": {
+      "size": 155,
+      "sha256": "ed66f7b41ac112b924dfdd40353e5e4df5c49927f1fe788a2549c2cf2ff97e44"
+    },
+    "context/tree/src/demo_library/__init__.py.yml": {
+      "size": 707,
+      "sha256": "d503e5177a8bf1cdb40c3bcc204ad71b1547ac3de4769a00d494a3732a58aef5"
+    },
+    "context/tree/src/demo_library/catalog.yml": {
+      "size": 208,
+      "sha256": "e76463f0c8aa2ccbf96c845ec2f5284439a3cf1bb9327fd67ad7c04c446efe3c"
+    },
+    "context/tree/tests/catalog.yml": {
+      "size": 137,
+      "sha256": "0aa31e0997362112428176b67555f83df5ace86faecb9621251f94983925bd12"
+    },
+    "context/tree/tests/test_library.py.yml": {
+      "size": 436,
+      "sha256": "e7568ee35d3847a335576717afb6211626230d84344c56d27b28f32c1eacd3ab"
+    }
+  }
+}

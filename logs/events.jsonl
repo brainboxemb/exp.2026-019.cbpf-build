@@ -1,0 +1,17 @@
+{"time": "2026-12-23T08:49:18.700133+00:00", "event": "push", "requested_scope": "all", "requested_target": "auto", "revision": "ebf3f5de3bc07be8dfc83cb7eff268872333bbcd", "source_state": "clean", "run_id": "51290593492", "run_attempt": "1", "workers": "2", "repository": "brainboxemb/exp.2026-019.cbpf-build", "ref": "refs/heads/main", "checkout_depth": "1"}
+{"time": "2026-12-23T08:49:18.713570+00:00", "event": "plan_ready", "scope": "all", "changed_paths": [], "tasks": ["ci-build", "ci-unit", "ci-bdd", "library-build", "library-test", "docs-build"], "duration_s": 0.013229606000003002, "reason": "full build outside DEV pull requests"}
+{"time": "2026-12-23T08:49:18.713721+00:00", "event": "setup_started"}
+{"time": "2026-12-23T08:49:24.435015+00:00", "event": "setup_finished", "exit_code": 0, "duration_s": 5.721288702999999}
+{"time": "2026-12-23T08:49:24.435588+00:00", "event": "task_started", "task": "ci-build", "log": "ci-build.log"}
+{"time": "2026-12-23T08:49:24.936375+00:00", "event": "task_finished", "task": "ci-build", "status": "passed", "duration_s": 0.5005735189999996, "exit_code": 0, "reason": null}
+{"time": "2026-12-23T08:49:24.936886+00:00", "event": "task_started", "task": "ci-unit", "log": "ci-unit.log"}
+{"time": "2026-12-23T08:49:24.937145+00:00", "event": "task_started", "task": "ci-bdd", "log": "ci-bdd.log"}
+{"time": "2026-12-23T08:49:25.148889+00:00", "event": "task_finished", "task": "ci-bdd", "status": "passed", "duration_s": 0.21145403699999932, "exit_code": 0, "reason": null}
+{"time": "2026-12-23T08:49:28.428784+00:00", "event": "task_finished", "task": "ci-unit", "status": "passed", "duration_s": 3.4917189099999995, "exit_code": 0, "reason": null}
+{"time": "2026-12-23T08:49:28.429237+00:00", "event": "task_started", "task": "library-build", "log": "library-build.log"}
+{"time": "2026-12-23T08:49:28.840727+00:00", "event": "task_finished", "task": "library-build", "status": "passed", "duration_s": 0.41124373800000313, "exit_code": 0, "reason": null}
+{"time": "2026-12-23T08:49:28.841149+00:00", "event": "task_started", "task": "library-test", "log": "library-test.log"}
+{"time": "2026-12-23T08:49:29.014295+00:00", "event": "task_finished", "task": "library-test", "status": "passed", "duration_s": 0.17299745399999722, "exit_code": 0, "reason": null}
+{"time": "2026-12-23T08:49:29.014758+00:00", "event": "task_started", "task": "docs-build", "log": "docs-build.log"}
+{"time": "2026-12-23T08:49:30.194127+00:00", "event": "task_finished", "task": "docs-build", "status": "passed", "duration_s": 1.179239158999998, "exit_code": 0, "reason": null}
+{"time": "2026-12-23T08:49:30.195721+00:00", "event": "run_finished", "passed": true, "duration_s": 11.499632177999999}

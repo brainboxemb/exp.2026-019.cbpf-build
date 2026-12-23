@@ -1,0 +1,59 @@
+source: ci/tests/repository/test_cleanup.py
+sha256: e4de9443de71bbc0f0c9470c7be6fe4e3873727317c7a968cae9fc5fe41a152c
+summary: Test branch cleanup policy and actual Git deletion against a local remote.
+metadata: {}
+symbols:
+- name: branch
+  line: 14
+  kind: function
+  summary: ''
+  description: ''
+  signature: branch(name, sha='a', protected=False)
+- name: pull
+  line: 18
+  kind: function
+  summary: ''
+  description: ''
+  signature: pull(name, sha='a', state='closed', merged=True, target='dev', repo=REPO)
+- name: test_policy
+  line: 43
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_policy(name, sha, protected, prs, eligible)
+- name: test_pagination
+  line: 48
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_pagination()
+- name: test_preview_never_deletes
+  line: 54
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_preview_never_deletes(tmp_path, monkeypatch)
+- name: git
+  line: 64
+  kind: function
+  summary: ''
+  description: ''
+  signature: git(root, *args)
+- name: test_git_lease_protects_advanced_branch
+  line: 68
+  kind: function
+  summary: ''
+  description: ''
+  signature: test_git_lease_protects_advanced_branch(tmp_path)
+links: []
+backlinks:
+- source: ci/ci_tools/adapters/cleanup.py
+  record: tree/ci/ci_tools/adapters/cleanup.py.yml
+  role: test_candidate
+  anchor: ''
+- source: ci/ci_tools/planning/cleanup.py
+  record: tree/ci/ci_tools/planning/cleanup.py.yml
+  role: test_candidate
+  anchor: ''
+contracts: []
+description: Test branch cleanup policy and actual Git deletion against a local remote.

@@ -1,0 +1,104 @@
+source: ci/tests/planning/test_targets.py
+sha256: 5289fc105318659a854a42445aa935debe9cb5a5c8f27cd947cef24a00b356ac
+summary: Detect invalid configuration, incorrect task selection and unsafe PR fallback.
+metadata:
+  kind: unit_tests
+  component: build-selection
+  purpose: Detect invalid configuration, incorrect task selection and unsafe PR fallback.
+  subject: ci/ci_tools/planning/targets.py
+  context:
+    requirements: ci/docs/requirements.md
+    resolution: ci/ci_tools/adapters/targets.py
+    design: ci/docs/architecture.md#des_target_selection
+    verification: ci/docs/verification.md#test-specification
+symbols:
+- name: test_invalid_config
+  line: 38
+  kind: function
+  summary: Reject malformed or policy-weakening target definitions before selection.
+  description: Reject malformed or policy-weakening target definitions before selection.
+  signature: test_invalid_config(old, new, record_case)
+- name: test_targets
+  line: 54
+  kind: function
+  summary: Select the exact independent task set, without adding unrelated work.
+  description: Select the exact independent task set, without adding unrelated work.
+  signature: test_targets(name, path, expected, record_case)
+- name: git
+  line: 60
+  kind: function
+  summary: ''
+  description: ''
+  signature: git(root, *args)
+- name: test_real_shallow_candidate_uses_base_config
+  line: 65
+  kind: function
+  summary: Distinguish trusted unchanged base policy from changed or invalid comparisons.
+  description: Distinguish trusted unchanged base policy from changed or invalid comparisons.
+  signature: test_real_shallow_candidate_uses_base_config(tmp_path, change_config,
+    record_case)
+- name: test_integrated_default
+  line: 102
+  kind: function
+  summary: Select complete verification and planned publication for an integrated
+    DEV push.
+  description: Select complete verification and planned publication for an integrated
+    DEV push.
+  signature: test_integrated_default(tmp_path, record_case)
+links:
+- role: context:requirements
+  target: ci/docs/requirements.md
+  anchor: ''
+  record: tree/ci/docs/requirements.md.yml
+  summary: Specify the observable contract for named build policy.
+- role: context:resolution
+  target: ci/ci_tools/adapters/targets.py
+  anchor: ''
+  record: tree/ci/ci_tools/adapters/targets.py.yml
+  summary: Resolve event defaults and enforce trusted candidate comparison.
+- role: context:design
+  target: ci/docs/architecture.md
+  anchor: des_target_selection
+  record: tree/ci/docs/architecture.md.yml
+  summary: Architecture
+- role: context:verification
+  target: ci/docs/verification.md
+  anchor: test-specification
+  record: tree/ci/docs/verification.md.yml
+  summary: Verification specification
+- role: subject
+  target: ci/ci_tools/planning/targets.py
+  anchor: ''
+  record: tree/ci/ci_tools/planning/targets.py.yml
+  summary: Validate permanent build policy and select named task sets.
+backlinks:
+- source: ci/ci_tools/adapters/targets.py
+  record: tree/ci/ci_tools/adapters/targets.py.yml
+  role: test_candidate
+  anchor: ''
+- source: ci/ci_tools/planning/targets.py
+  record: tree/ci/ci_tools/planning/targets.py.yml
+  role: test_candidate
+  anchor: ''
+contracts:
+- id: REQ_TARGET_CONFIGURATION
+  role: declared_test
+  line: 40
+  case: CASE_TARGET_INVALID_CONFIG
+  record: contracts/REQ_TARGET_CONFIGURATION.yml
+- id: REQ_TARGET_SELECTION
+  role: declared_test
+  line: 56
+  case: CASE_TARGET_TASK_SET
+  record: contracts/REQ_TARGET_SELECTION.yml
+- id: REQ_TARGET_RESOLUTION
+  role: declared_test
+  line: 67
+  case: CASE_TARGET_BASE_POLICY
+  record: contracts/REQ_TARGET_RESOLUTION.yml
+- id: REQ_TARGET_RESOLUTION
+  role: declared_test
+  line: 104
+  case: CASE_TARGET_DEV_DEFAULT
+  record: contracts/REQ_TARGET_RESOLUTION.yml
+description: Exercise configuration, target selection and real shallow candidate checkout.

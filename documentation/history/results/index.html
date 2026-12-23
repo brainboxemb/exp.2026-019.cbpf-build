@@ -1,0 +1,1308 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+      
+        <link rel="prev" href="../../reference/library/">
+      
+      
+        <link rel="next" href="../target-publication-design/">
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.6.23">
+    
+    
+      
+        <title>Measured results - EXP 019 — Repository-local CI</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.84d31ad4.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#experiment-results" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="EXP 019 — Repository-local CI" class="md-header__button md-logo" aria-label="EXP 019 — Repository-local CI" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            EXP 019 — Repository-local CI
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Measured results
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/brainboxemb/exp.2026-019.cbpf-build" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="EXP 019 — Repository-local CI" class="md-nav__button md-logo" aria-label="EXP 019 — Repository-local CI" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    EXP 019 — Repository-local CI
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/brainboxemb/exp.2026-019.cbpf-build" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Overview
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../requirements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Requirements
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Architecture
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../operations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Operations
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../verification/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Verification
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Storage
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    Python reference
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            Python reference
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Build model and selection
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/execution/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Execution and native tools
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/reporting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Evidence and reporting
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/repository/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Repository operations
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/publication/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Publication and generated storage
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/library/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Example library
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    History
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            History
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    Measured results
+    
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    Measured results
+    
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#baseline-standard-flat-ci-package" class="md-nav__link">
+    <span class="md-ellipsis">
+      Baseline: standard flat CI package
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#native-git-pr-selection" class="md-nav__link">
+    <span class="md-ellipsis">
+      Native Git PR selection
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provisioning-after-selection" class="md-nav__link">
+    <span class="md-ellipsis">
+      Provisioning after selection
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#hosted-documentation-only-selection" class="md-nav__link">
+    <span class="md-ellipsis">
+      Hosted documentation-only selection
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#hosted-library-only-selection" class="md-nav__link">
+    <span class="md-ellipsis">
+      Hosted library-only selection
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#parallel-execution-candidate" class="md-nav__link">
+    <span class="md-ellipsis">
+      Parallel execution candidate
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#end-to-end-hosted-timings" class="md-nav__link">
+    <span class="md-ellipsis">
+      End-to-end hosted timings
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#branch-cleanup-candidate" class="md-nav__link">
+    <span class="md-ellipsis">
+      Branch cleanup candidate
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reuse-candidate" class="md-nav__link">
+    <span class="md-ellipsis">
+      Reuse candidate
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#controlled-performance-comparison" class="md-nav__link">
+    <span class="md-ellipsis">
+      Controlled performance comparison
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#documentation-generation-increment" class="md-nav__link">
+    <span class="md-ellipsis">
+      Documentation generation increment
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#release-command-candidate" class="md-nav__link">
+    <span class="md-ellipsis">
+      Release command candidate
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#remote-command-interface" class="md-nav__link">
+    <span class="md-ellipsis">
+      Remote command interface
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#named-targets-and-generated-storage-preparation" class="md-nav__link">
+    <span class="md-ellipsis">
+      Named targets and generated storage preparation
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#first-public-repository-foundation-and-hosted-publication" class="md-nav__link">
+    <span class="md-ellipsis">
+      First public repository foundation and hosted publication
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../target-publication-design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Earlier design
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../context-tree-design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Context tree change request
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../context-publication-design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Documentation snapshot change request
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../038-engineering-documentation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Engineering documentation change request
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#baseline-standard-flat-ci-package" class="md-nav__link">
+    <span class="md-ellipsis">
+      Baseline: standard flat CI package
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#native-git-pr-selection" class="md-nav__link">
+    <span class="md-ellipsis">
+      Native Git PR selection
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#provisioning-after-selection" class="md-nav__link">
+    <span class="md-ellipsis">
+      Provisioning after selection
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#hosted-documentation-only-selection" class="md-nav__link">
+    <span class="md-ellipsis">
+      Hosted documentation-only selection
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#hosted-library-only-selection" class="md-nav__link">
+    <span class="md-ellipsis">
+      Hosted library-only selection
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#parallel-execution-candidate" class="md-nav__link">
+    <span class="md-ellipsis">
+      Parallel execution candidate
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#end-to-end-hosted-timings" class="md-nav__link">
+    <span class="md-ellipsis">
+      End-to-end hosted timings
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#branch-cleanup-candidate" class="md-nav__link">
+    <span class="md-ellipsis">
+      Branch cleanup candidate
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reuse-candidate" class="md-nav__link">
+    <span class="md-ellipsis">
+      Reuse candidate
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#controlled-performance-comparison" class="md-nav__link">
+    <span class="md-ellipsis">
+      Controlled performance comparison
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#documentation-generation-increment" class="md-nav__link">
+    <span class="md-ellipsis">
+      Documentation generation increment
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#release-command-candidate" class="md-nav__link">
+    <span class="md-ellipsis">
+      Release command candidate
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#remote-command-interface" class="md-nav__link">
+    <span class="md-ellipsis">
+      Remote command interface
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#named-targets-and-generated-storage-preparation" class="md-nav__link">
+    <span class="md-ellipsis">
+      Named targets and generated storage preparation
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#first-public-repository-foundation-and-hosted-publication" class="md-nav__link">
+    <span class="md-ellipsis">
+      First public repository foundation and hosted publication
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="experiment-results">Experiment results</h1>
+<h2 id="baseline-standard-flat-ci-package">Baseline: standard flat CI package</h2>
+<p>PR #1, run <a href="https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50673329567">50673329567</a>, succeeded on the hosted runner. Both wheels were built, 22 infrastructure pytest tests, 6 Behave scenarios and 2 library tests passed. The retained build-evidence artifact was 18,643 bytes.</p>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th style="text-align: right;">Wall time (s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CI wheel</td>
+<td style="text-align: right;">0.391</td>
+</tr>
+<tr>
+<td>CI unit tests</td>
+<td style="text-align: right;">0.352</td>
+</tr>
+<tr>
+<td>CI BDD</td>
+<td style="text-align: right;">0.089</td>
+</tr>
+<tr>
+<td>Library wheel</td>
+<td style="text-align: right;">0.320</td>
+</tr>
+<tr>
+<td>Library tests</td>
+<td style="text-align: right;">0.138</td>
+</tr>
+<tr>
+<td>Total CLI invocation</td>
+<td style="text-align: right;">1.295</td>
+</tr>
+</tbody>
+</table>
+<p>These are measured task durations from the run log, not total GitHub turnaround. Queue, environment preparation and artifact retention are additional. A single sample is not a performance benchmark. The PR was squash-merged into DEV.</p>
+<h2 id="native-git-pr-selection">Native Git PR selection</h2>
+<p><a href="https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50673674245">Run 50673674245</a> verified the actual DEV candidate diff; planning took 0.00353 s. All 30 pytest tests, 6 Behave scenarios and 2 library tests passed. CLI execution took 1.514 s. Permanent DEV <a href="https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50673875617">run 50673875617</a> also passed. The PR log timestamps put approximately 2.40 s between starting tool preparation and starting the build, compared with about 1.56 s for the build step and 0.97 s for artifact upload. These are step-boundary approximations, not measured queue or job totals.</p>
+<h2 id="provisioning-after-selection">Provisioning after selection</h2>
+<p><a href="https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50674012095">Run 50674012095</a> passed 33 pytest infrastructure tests, six Behave scenarios and two library tests. The full invocation took 6.186 s, including 3.552 s of dependency installation and 0.00536 s of planning. Three new CLI tests prove an empty plan skips pip and task execution, provisioning failure blocks all selected tasks, and a nonempty plan installs once before execution.</p>
+<h2 id="hosted-documentation-only-selection">Hosted documentation-only selection</h2>
+<p>This change updates only this experiment results document. It exercises the real GitHub DEV PR path: no build tools should be installed and no software tasks should execute. Checkout, Python setup and evidence upload remain necessary. <a href="https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50674127232">Run 50674127232</a> confirmed an empty plan, zero setup and zero task starts; CLI time was 0.00592 s. Evidence artifact: 968 bytes. The docs PR was squash-merged.</p>
+<h2 id="hosted-library-only-selection">Hosted library-only selection</h2>
+<p><a href="https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50674232171">Run 50674232171</a> selected only library-build and library-test. Six library tests passed. Preparation took 3.435 s; total CLI time including preparation was 4.352 s. Evidence artifact: 5,075 bytes. The PR was squash-merged.</p>
+<h2 id="parallel-execution-candidate">Parallel execution candidate</h2>
+<p>The initial baseline was sequential. Use the standard ThreadPoolExecutor for two independent tests on one runner, retaining exact start/end events and separate logs. The default local reference remains one worker; the hosted workflow uses two. Unit tests synchronize two tasks using a barrier rather than relying on arbitrary sleep durations. This proves overlap and failure propagation, not a particular performance improvement. <a href="https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50674416205">Run 50674416205</a> passed 35 infrastructure pytest tests, six Behave scenarios and six library tests. Unit and Behave processes both started at 20:14:07.268 UTC; the library build started only after both completed. Setup took 2.971 s, total CLI 4.748 s. Permanent DEV <a href="https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50674497173">run 50674497173</a> passed. This proves overlap, not a statistically controlled speedup.</p>
+<h2 id="end-to-end-hosted-timings">End-to-end hosted timings</h2>
+<p>Read from the actual GitHub Actions run and job API metadata (attempt 1). Seconds are rounded by the provider. CLI times are measured with the monotonic timer.</p>
+<table>
+<thead>
+<tr>
+<th>Run</th>
+<th>Case</th>
+<th style="text-align: right;">Attempt to first job</th>
+<th style="text-align: right;">Job duration</th>
+<th style="text-align: right;">Attempt to job completion</th>
+<th style="text-align: right;">CLI</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>50673329567</td>
+<td>initial full</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">1.295 (setup separate)</td>
+</tr>
+<tr>
+<td>50674012095</td>
+<td>full, integrated setup</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">19</td>
+<td style="text-align: right;">6.186</td>
+</tr>
+<tr>
+<td>50674127232</td>
+<td>docs only</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">0.006</td>
+</tr>
+<tr>
+<td>50674232171</td>
+<td>library only</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">4.352</td>
+</tr>
+<tr>
+<td>50674416205</td>
+<td>two-worker full</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">19</td>
+<td style="text-align: right;">4.748</td>
+</tr>
+</tbody>
+</table>
+<p>Native setup, queue/scheduling and artifact overhead dominate these tiny fixture workloads. Different samples are not a controlled performance comparison. The new timing command saves exact attempt/job/step evidence after completion. Its mocked API tests verify timestamp calculations and missing intervals; the native API fields were independently inspected for the five observed runs.</p>
+<h2 id="branch-cleanup-candidate">Branch cleanup candidate</h2>
+<p>The live repository inventory before this change contained DEV, MAIN and seven merged topic branches. Every topic head matched the corresponding merged DEV PR. No open PR existed at inspection time. The cleanup policy therefore has seven initial candidates; no remote deletion was performed. The candidate adds tests for exact-head matching, protected and active branches, complete pagination, read-only preview and a real Git lease against a local bare repository. <a href="https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50675155926">Run 50675155926</a> caught an event-field name collision; corrected <a href="https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50675226526">run 50675226526</a> passed 53 pytest tests, six Behave scenarios and six library tests. The native Git lease test passed and permanent DEV <a href="https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50675309175">run 50675309175</a> succeeded. No remote branches were deleted.</p>
+<h2 id="reuse-candidate">Reuse candidate</h2>
+<p>Record the actual wheel manifest and allow explicit local staging of a trusted successful full build without rebuilding. Test refusal of stale, failed, partial and corrupted output. <a href="https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50675490937">Run 50675490937</a> passed 62 infrastructure pytest tests, six Behave scenarios and six library tests. Permanent DEV <a href="https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50675559242">run 50675559242</a> passed. Promotion <a href="https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50675611454">run 50675611454</a> verified actual wheel staging in 0.00174 s with identical hashes. PR #10 merged with two parents (previous MAIN and DEV); permanent MAIN <a href="https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50675672909">run 50675672909</a> passed. No external publication took place.</p>
+<h2 id="controlled-performance-comparison">Controlled performance comparison</h2>
+<p><a href="https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50675881805">Run 50675881805</a> executed six full builds of the exact same candidate revision on one prepared hosted runner (Python 3.12.16). All samples passed, including 64 infrastructure pytest tests, six Behave scenarios and six library tests in each full build.</p>
+<table>
+<thead>
+<tr>
+<th>Pair</th>
+<th style="text-align: right;">One worker execution (s)</th>
+<th style="text-align: right;">Two workers execution (s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td style="text-align: right;">1.670</td>
+<td style="text-align: right;">1.256</td>
+</tr>
+<tr>
+<td>2</td>
+<td style="text-align: right;">1.346</td>
+<td style="text-align: right;">1.300</td>
+</tr>
+<tr>
+<td>3</td>
+<td style="text-align: right;">1.377</td>
+<td style="text-align: right;">1.408</td>
+</tr>
+<tr>
+<td>Median</td>
+<td style="text-align: right;">1.377</td>
+<td style="text-align: right;">1.300</td>
+</tr>
+</tbody>
+</table>
+<p>The two-worker median was 5.65% lower for this tiny warm fixture; the third pair was slower with two workers. No conclusion about real CAD workloads follows. Keep the optional benchmark input and remove the temporary PR trigger. The same run exercised the actual GitHub cleanup preview: nine merged feature branches eligible, DEV, MAIN and the active benchmark branch kept; no errors, duration 1.070 s. Preview used read-only access and deleted nothing. Remove the one-off preview step and its extra permission before integration; normal CI stays lean.</p>
+<h2 id="documentation-generation-increment">Documentation generation increment</h2>
+<p>The next increment adds a distinct documentation task and scope, with MkDocs Material and source-owned API reference from EXP 018. Documentation-only changes select this task and install only its dependencies. The regular task evidence includes the generated site, log and measured duration. <a href="https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50743811312">Run 50743811312</a> passed 71 CI pytest tests, eight Behave scenarios, six library tests and the strict documentation build (MkDocs 0.79 s). PR #12 was squash-merged and permanent DEV <a href="https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50743890343">run 50743890343</a> passed.</p>
+<h2 id="release-command-candidate">Release command candidate</h2>
+<p>The release command verifies the native successful MAIN CI run, downloads its retained exact attempt artifact and stages it without rebuilding. Draft creation is explicit and requires an existing verified version tag and notes. No public release is created. <a href="https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50744225848">PR #13 run 50744225848</a> passed 82 CI pytest tests, eight Behave scenarios, six library tests and strict documentation (0.59 s). Permanent DEV run <a href="https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50744308203">50744308203</a> passed. PR #14 promoted DEV to MAIN with a merge commit; the permanent MAIN run <a href="https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50744493929">50744493929</a> succeeded and retained artifact <code>build-evidence-50744493929-1</code> (724,632 bytes). The native read-only release preparation experiment <a href="https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50744610270">50744610270</a> successfully downloaded and verified that exact MAIN artifact, checked library version 0.1.0, and staged both wheels with their recorded SHA-256 hashes in 1.649 s. No rebuild or GitHub mutation occurred during release preparation. The draft creation path is covered by mocks only. Remove the temporary workflow step and Actions read permission; ordinary CI must not prepare a release. This final documentation-only change also verifies independent site generation.</p>
+<h2 id="remote-command-interface">Remote command interface</h2>
+<p>PR #16 <a href="https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50745976671">run 50745976671</a> passed 114 infrastructure pytest tests, eight Behave scenarios, six library tests and strict documentation. Permanent DEV <a href="https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50746072668">50746072668</a> and promotion PR #17 <a href="https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50746169719">50746169719</a> passed. Permanent MAIN <a href="https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50746266640">50746266640</a> passed at commit <code>038277aa2038a736dbfe94358377c82d1a835c3c</code>.</p>
+<p>The actual connector placed an owner-authored <code>/ci cleanup preview</code> comment on PR #17. GitHub started <a href="https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50746280888">command run 50746280888</a>, executed the existing cleanup policy on MAIN and returned a result comment. Fourteen merged branches were eligible and two permanent branches kept; Python duration 1.073 s. The subsequent explicit <code>/ci cleanup apply</code> <a href="https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50746349139">50746349139</a> deleted those fourteen branches without errors in 18.771 s, and the actual GitHub branch list confirmed only DEV and MAIN remained. Each deletion used the exact current SHA lease. No extra service or credential secret was needed.</p>
+<p>This documentation-only PR is the candidate for exercising remote merge and its separately dispatched permanent verification. The existing CI job remains read-only. Remote merge and release-draft mutation have not yet been verified on GitHub.</p>
+<h2 id="named-targets-and-generated-storage-preparation">Named targets and generated storage preparation</h2>
+<p>PR #24 <a href="https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50766677646">candidate run 50766677646</a> and <a href="https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50768270478">DEV 50768270478</a> passed the parentless snapshot and cleanup checks. C1 PR #25 <a href="https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50768606736">candidate 50768606736</a> and <a href="https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50768832825">DEV 50768832825</a> passed. C2 PR #26 and permanent <a href="https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50769950197">DEV 50769950197</a> passed 206 unit tests, 11 scenarios and six library tests. Its four actual artifacts: report 6,989 bytes, products 45,318, documentation 739,025 and diagnostics 13,014; total 804,346. C3 PR #27 <a href="https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50771017686">candidate 50771017686</a> passed 220 unit tests, 11 scenarios and six library tests; permanent <a href="https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50771147097">DEV 50771147097</a> succeeded. These runs verified local Git snapshot behavior, not hosted Pages deployment.</p>
+<h2 id="first-public-repository-foundation-and-hosted-publication">First public repository foundation and hosted publication</h2>
+<p>PR <a href="https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/29">#29</a> reorganized the repository and added three documentation checks. DEV run <a href="https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50784263162">50784263162</a> passed 229 CI pytest cases, 11 Behave scenarios, six library tests and strict MkDocs. PR <a href="https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/31">#31</a> promoted the verified baseline via merge commit <code>1aa6a7dcc04b49433a8f612f670e66359dc40a62</code>. MAIN CI <a href="https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50787426215">50787426215</a> passed the same 246 checks. The recorded planning/setup/execution/total times were 0.021/8.206/6.801/15.036 s respectively.</p>
+<p>Publication <a href="https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/50787536628">50787536628</a> successfully stored the MAIN output. Direct GitHub tree and manifest inspection confirmed:</p>
+<table>
+<thead>
+<tr>
+<th>Ref</th>
+<th>Snapshot commit</th>
+<th style="text-align: right;">Files</th>
+<th style="text-align: right;">Uncompressed bytes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>build</td>
+<td><code>e6798183d0792683829adcde98b8f1e4996b8c31</code></td>
+<td style="text-align: right;">65</td>
+<td style="text-align: right;">3,481,442</td>
+</tr>
+<tr>
+<td>run</td>
+<td><code>96a4328dfa6cdb91401df35154c6d6c7e806979f</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1,906</td>
+</tr>
+<tr>
+<td>gh-pages</td>
+<td><code>cc4240324c9cdadb79709a17900f0741fb83aac6</code></td>
+<td style="text-align: right;">69</td>
+<td style="text-align: right;">3,483,104</td>
+</tr>
+</tbody>
+</table>
+<p>Both manifests identify the exact MAIN producer and 246 passing checks; run history contains the matching successful attempt. The website snapshot exists, but native deployment was skipped (Pages disabled). No release, live TEST publication or job.yml implementation is claimed.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      <script id="__config" type="application/json">{"base": "../..", "features": ["navigation.sections", "navigation.top", "content.code.copy"], "search": "../../assets/javascripts/workers/search.973d3a69.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.f55a23d4.min.js"></script>
+      
+    
+  </body>
+</html>

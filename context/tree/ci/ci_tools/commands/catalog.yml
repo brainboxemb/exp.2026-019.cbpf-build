@@ -1,0 +1,14 @@
+directory: ci/ci_tools/commands
+entries:
+- name: __init__.py
+  record: tree/ci/ci_tools/commands/__init__.py.yml
+  summary: Typed remote requests for the existing CI operations.
+  source: ci/ci_tools/commands/__init__.py
+- name: dispatcher.py
+  record: tree/ci/ci_tools/commands/dispatcher.py.yml
+  summary: Run authenticated requests using existing adapters on trusted MAIN code.
+  source: ci/ci_tools/commands/dispatcher.py
+- name: request.py
+  record: tree/ci/ci_tools/commands/request.py.yml
+  summary: Validate the small command vocabulary; never interpret shell text.
+  source: ci/ci_tools/commands/request.py

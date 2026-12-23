@@ -1,0 +1,9 @@
+source: ci/__init__.py
+sha256: a05fd233f84ee5187b4f20354f75e233b86cb0e271199a4572ba12bef2e62f62
+summary: Repository-local build tooling.
+metadata: {}
+symbols: []
+links: []
+backlinks: []
+contracts: []
+description: Repository-local build tooling.

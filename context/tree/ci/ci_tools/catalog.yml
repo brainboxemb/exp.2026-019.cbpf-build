@@ -1,0 +1,29 @@
+directory: ci/ci_tools
+entries:
+- name: __init__.py
+  record: tree/ci/ci_tools/__init__.py.yml
+  summary: Implementation modules of the repository-local build environment.
+  source: ci/ci_tools/__init__.py
+- name: adapters/
+  catalog: tree/ci/ci_tools/adapters/catalog.yml
+  summary: Adapters responsibilities.
+- name: cli.py
+  record: tree/ci/ci_tools/cli.py.yml
+  summary: Single local/hosted build entry point.
+  source: ci/ci_tools/cli.py
+- name: commands/
+  catalog: tree/ci/ci_tools/commands/catalog.yml
+  summary: Typed remote requests for the existing CI operations.
+- name: execution/
+  catalog: tree/ci/ci_tools/execution/catalog.yml
+  summary: Execution responsibilities.
+- name: model.py
+  record: tree/ci/ci_tools/model.py.yml
+  summary: Shared build requests, plans and observed results.
+  source: ci/ci_tools/model.py
+- name: planning/
+  catalog: tree/ci/ci_tools/planning/catalog.yml
+  summary: Planning responsibilities.
+- name: reporting/
+  catalog: tree/ci/ci_tools/reporting/catalog.yml
+  summary: Reporting responsibilities.

@@ -1,0 +1,25 @@
+directory: ''
+entries:
+- name: AGENTS.md
+  record: tree/AGENTS.md.yml
+  summary: Agent entry point
+  source: AGENTS.md
+- name: CLAUDE.md
+  record: tree/CLAUDE.md.yml
+  summary: ''
+  source: CLAUDE.md
+- name: README.md
+  record: tree/README.md.yml
+  summary: EXP 019 — Repository-local Python build tooling
+  source: README.md
+- name: ci/
+  catalog: tree/ci/catalog.yml
+  summary: Repository-local build tooling.
+- name: src/
+  catalog: tree/src/catalog.yml
+  contents:
+  - 'demo_library/: Small consumer fixture, not the CBPF implementation.'
+- name: tests/
+  catalog: tree/tests/catalog.yml
+  contents:
+  - test_library.py

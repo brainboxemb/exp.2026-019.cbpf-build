@@ -1,0 +1,23 @@
+directory: ci/tests/repository
+entries:
+- name: test_cleanup.py
+  record: tree/ci/tests/repository/test_cleanup.py.yml
+  summary: Test branch cleanup policy and actual Git deletion against a local remote.
+  source: ci/tests/repository/test_cleanup.py
+- name: test_merge.py
+  record: tree/ci/tests/repository/test_merge.py.yml
+  summary: Verify the real merge entry point without writing to GitHub.
+  source: ci/tests/repository/test_merge.py
+- name: test_release.py
+  record: tree/ci/tests/repository/test_release.py.yml
+  summary: Exercise release preparation with mocked GitHub reads and actual wheel
+    staging.
+  source: ci/tests/repository/test_release.py
+- name: test_remote.py
+  record: tree/ci/tests/repository/test_remote.py.yml
+  summary: Exercise the actual remote request boundary without GitHub writes.
+  source: ci/tests/repository/test_remote.py
+- name: test_stage.py
+  record: tree/ci/tests/repository/test_stage.py.yml
+  summary: Verify artifact reuse with actual filesystem operations and no build processes.
+  source: ci/tests/repository/test_stage.py

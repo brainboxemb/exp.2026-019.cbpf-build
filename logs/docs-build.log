@@ -1,0 +1,6 @@
+Command: ('/opt/hostedtoolcache/Python/3.12.16/x64/bin/python', '-m', 'mkdocs', 'build', '--strict', '--config-file', 'ci/mkdocs.yml', '--site-dir', '/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/build/runs/51290593492-1/documentation')
+Working directory: /home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build
+
+INFO    -  Cleaning site directory
+INFO    -  Building documentation to directory: /home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/build/runs/51290593492-1/documentation
+INFO    -  Documentation built in 0.98 seconds

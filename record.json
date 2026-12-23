@@ -1,0 +1,95 @@
+{
+  "controller_sha": "ebf3f5de3bc07be8dfc83cb7eff268872333bbcd",
+  "build_job_id": 158440532386,
+  "schema_version": 1,
+  "repository": "brainboxemb/exp.2026-019.cbpf-build",
+  "run_id": 51290593492,
+  "attempt": 1,
+  "run_number": 180,
+  "event": "push",
+  "head_sha": "ebf3f5de3bc07be8dfc83cb7eff268872333bbcd",
+  "head_branch": "main",
+  "created_at": "2026-12-23T08:49:08Z",
+  "url": "https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51290593492/attempts/1",
+  "conclusion": "success",
+  "run_started_at": "2026-12-23T08:49:08Z",
+  "updated_at": "2026-12-23T08:49:38Z",
+  "build_evidence": "verified",
+  "build": {
+    "revision": "ebf3f5de3bc07be8dfc83cb7eff268872333bbcd",
+    "tasks": [
+      {
+        "task": "ci-build",
+        "status": "passed",
+        "duration_s": 0.5005735189999996
+      },
+      {
+        "task": "ci-unit",
+        "status": "passed",
+        "duration_s": 3.4917189099999995
+      },
+      {
+        "task": "ci-bdd",
+        "status": "passed",
+        "duration_s": 0.21145403699999932
+      },
+      {
+        "task": "library-build",
+        "status": "passed",
+        "duration_s": 0.41124373800000313
+      },
+      {
+        "task": "library-test",
+        "status": "passed",
+        "duration_s": 0.17299745399999722
+      },
+      {
+        "task": "docs-build",
+        "status": "passed",
+        "duration_s": 1.179239158999998
+      }
+    ],
+    "timing_s": {
+      "planning": 0.013229606000003002,
+      "setup": 5.721288702999999,
+      "execution": 5.7595109839999985,
+      "total": 11.499632177999999
+    },
+    "tests": [
+      {
+        "task": "ci-unit",
+        "evidence": "passed",
+        "counts": {
+          "passed": 241,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      },
+      {
+        "task": "ci-bdd",
+        "evidence": "passed",
+        "counts": {
+          "passed": 11,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      },
+      {
+        "task": "library-test",
+        "evidence": "passed",
+        "counts": {
+          "passed": 6,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      }
+    ]
+  },
+  "target": "build/main",
+  "missing_files": [],
+  "output_errors": [],
+  "output_evidence": "verified"
+}

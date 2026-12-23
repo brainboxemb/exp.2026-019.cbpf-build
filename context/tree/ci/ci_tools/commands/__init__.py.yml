@@ -1,0 +1,9 @@
+source: ci/ci_tools/commands/__init__.py
+sha256: 8a81e9cf7e1673c3f8f7b8f998b6cf733112c502e980a12f9f484236f5465e4b
+summary: Typed remote requests for the existing CI operations.
+metadata: {}
+symbols: []
+links: []
+backlinks: []
+contracts: []
+description: Typed remote requests for the existing CI operations.
