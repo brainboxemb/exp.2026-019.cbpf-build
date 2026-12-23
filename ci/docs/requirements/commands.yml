@@ -21,4 +21,4 @@ requirements:
 
   - id: commands-06
     text: Dispatch explicit PR and DEV builds from the fixed reviewed commands ref, passing the source branch, SHA, PR and mode as data. MAIN verification uses the trusted MAIN workflow. Dispatch explicit Pages publication of one exact retained run and attempt to the MAIN publication workflow. Never execute candidate workflow definitions with a write token.
-    parent: [sys-14, sys-18]
+    parent: sys-18

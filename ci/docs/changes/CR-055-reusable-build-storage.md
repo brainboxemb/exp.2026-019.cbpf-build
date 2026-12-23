@@ -25,6 +25,8 @@ requirements: [sys-08, sys-02, hosted-publication-03, hosted-publication-05, com
 
 - Implemented native dependency, exact source/controller separation, job-level result validation, context storage and independent Pages command. Retained existing recovery and release paths. Candidate source verification is required before command activation.
 
+- First candidate [51289881270](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51289881270): 322 pytest passed, 3 context tests failed, 4 Behave scenarios passed. The new command requirement had a list parent instead of the required single system requirement. Correct the documentation metadata; retain all tests.
+
 ## Report
 
 Pending implementation and verification.
