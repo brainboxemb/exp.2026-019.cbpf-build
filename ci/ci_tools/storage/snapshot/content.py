@@ -15,10 +15,10 @@ import re
 import shutil
 from pathlib import Path, PurePosixPath
 
-from .publication import _safe_file, read_evidence
-from ..planning.publication import Publication
-from ..planning.run_record import timestamp
-from ..reporting.artifacts import fingerprint
+from ...publication.publication import _safe_file, read_evidence
+from ...publication.policy import Publication
+from ..run_record import timestamp
+from ..artifacts import fingerprint
 
 
 def _write_json(path: Path, value: dict) -> None:
@@ -140,7 +140,7 @@ def apply_build_output(root: Path, source: Path, record: dict) -> None:
 
     Implements hosted-publication-01.
     """
-    from ..planning.storage import is_build_branch
+    from ..refs import is_build_branch
 
     if not is_build_branch(record["target"]):
         raise ValueError("Invalid build target")

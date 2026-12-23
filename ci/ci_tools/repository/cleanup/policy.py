@@ -13,7 +13,7 @@ context:
 import re
 from dataclasses import dataclass
 
-from .storage import is_generated_branch
+from ...storage.refs import is_generated_branch
 
 
 @dataclass(frozen=True)
