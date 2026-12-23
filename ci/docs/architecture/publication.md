@@ -19,6 +19,7 @@ Make the output of the latest completed build directly readable in Git. A run ex
 | build/dev | Latest completed integrated DEV output |
 | build/pr-N | Latest completed output for open PR N |
 | doc/main, doc/dev | Latest verified navigation index per environment |
+| doc/pr-N | Latest successful verified navigation index of open PR N |
 | gh-pages | Published website |
 | Actions artifacts | Original output for each attempt, retained 30 days |
 | GitHub Releases | Explicit versioned library releases |
@@ -46,7 +47,7 @@ record.json identifies the native run, attempt, run number, source, target, conc
 - Read only the destination ref, at depth one without tags. Compare run number and attempt; refuse an older snapshot. Delete all previous output before copying the new output.
 - Stage a commit without parents and push using the exact observed ref lease. The branch has one reachable commit. Never merge build branches or carry forward files.
 - Keep original Actions artifacts for historical attempts and exact release inputs. No run-history branches, index or scheduled historical reconciliation.
-- Generated storage is not a development or merge target. Explicit cleanup removes verified closed PR build refs; permanent targets remain.
+- Generated storage is not a development or merge target. Explicit cleanup removes verified closed PR build and documentation refs; permanent targets remain.
 
 ## Artifact groups
 
@@ -82,6 +83,6 @@ Storage verifies the context manifest and file hashes before replacing the targe
 
 ## Independent publication
 
-Storage directly updates doc/main or doc/dev if successful verified context exists. Pages independently updates gh-pages from a separately requested successful retained run (selected verified products and HTML). Failed or incomplete output must not overwrite those successful publications. Product and context provenance are independently checked against the current source, and older publication snapshots cannot replace newer ones. Explicit TEST publication requires an open verified PR and recorded intent. Release preparation uses the exact successful full MAIN attempt and its original artifact hashes, never an arbitrary latest snapshot.
+Storage directly updates doc/main, doc/dev or doc/pr-N if successful verified context exists. The documentation target follows the validated build target. PR context is accepted from a trusted explicit PR request for the exact current head, with recorded PR and source branch identity. No job implicitly selects context. Failed jobs and jobs without context leave the last successful context unchanged. Pages independently updates gh-pages from a separately requested successful retained run (selected verified products and HTML). Failed or incomplete output must not overwrite those successful publications. Product and context provenance are independently checked against the current source, and older publication snapshots cannot replace newer ones. Explicit TEST publication requires an open verified PR and recorded intent. Release preparation uses the exact successful full MAIN attempt and its original artifact hashes, never an arbitrary latest snapshot.
 
 See [Operations](../operations.md#build-output) for direct access and recovery. Storage success and Pages deployment success are separate outcomes.

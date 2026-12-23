@@ -64,7 +64,7 @@ flowchart TD
 
 ## Branch cleanup
 
-The cleanup adapter reads all branch and PR pages. The planning module selects eligible refs without side effects. Automatic cleanup uses exact merged DEV PR evidence and verified closed PR build snapshot evidence and retired run snapshot evidence; it never discards unmerged topic work. An explicit targeted request selects one reviewed topic branch by name and exact SHA and may discard unmerged work. Both modes keep permanent, protected and open-PR refs; targeted cleanup refuses current generated storage; only explicitly named retired legacy storage is exempt. Preview never deletes. Apply uses a Git lease on the inspected SHA and records each actual result. The authenticated remote dispatcher and local CLI share this policy.
+The cleanup adapter reads all branch and PR pages. The planning module selects eligible refs without side effects. Automatic cleanup uses exact merged DEV PR evidence and verified closed PR build and documentation snapshot evidence and retired run snapshot evidence; it never discards unmerged topic work. An explicit targeted request selects one reviewed topic branch by name and exact SHA and may discard unmerged work. Both modes keep permanent, protected and open-PR refs; targeted cleanup refuses current generated storage; only explicitly named retired legacy storage is exempt. Preview never deletes. Apply uses a Git lease on the inspected SHA and records each actual result. The authenticated remote dispatcher and local CLI share this policy.
 
 ## Performance measurement
 

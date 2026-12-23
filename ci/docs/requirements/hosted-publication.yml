@@ -16,3 +16,7 @@ requirements:
   - id: hosted-publication-05
     text: Resolve the selected source SHA, branch and PR from the trusted build request, not the orchestration checkout. Read the actual completed native build job result, including failure, before storage; the enclosing workflow need not have completed. Reject a missing, ambiguous or incomplete build job. Retain the controller revision and build job ID separately from the source revision.
     parent: sys-02
+
+  - id: hosted-publication-06
+    text: Store successful verified context for an explicitly requested open same-repository PR at doc/pr-N, independently of HTML and Pages. Use the same current source and PR identity check and snapshot lease as build/pr-N. A job without context does not modify the documentation ref; a failed, stale or closed PR cannot replace it.
+    parent: sys-08
