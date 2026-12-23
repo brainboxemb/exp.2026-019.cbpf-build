@@ -8,24 +8,25 @@ purpose: "Module responsibilities, dependencies and interfaces."
 
 The CI tool executes explicitly requested jobs, manages repository operations and publishes verified output.
 
-## Modules
+## Packages
 
-Paths are relative to ci/ci_tools/.
+Paths are relative to ci/ci_tools/. Organize by functional responsibility, not by technical layers. An independent responsibility with several related modules receives its own subpackage; a single module does not need a directory.
 
-| Module or package | Responsibility |
+| Package | Responsibility |
 | --- | --- |
-| cli.py | Dispatch the requested operation. |
-| adapters/job.py | Read the selected job file and invoke Woodpecker. |
-| adapters/ | Perform Git, GitHub, process and file operations. |
-| planning/ | Decide merge, cleanup and publication rules without I/O. |
-| reporting/ | Record results and generate the navigation index. |
-| commands/ | Authorize and dispatch owner commands. |
+| commands/ | Parse, authorize and dispatch owner commands. |
+| execution/ | Select jobs and execute native Woodpecker workflows. |
+| repository/ | GitHub communication and merge policy; cleanup/ contains the cleanup policy and operation. |
+| storage/ | Retain and verify build artifacts, evidence and generated refs; snapshot/ contains Git snapshot transport and content assembly. |
+| publication/ | Select, verify and publish retained output; release/ contains release preparation and staging. |
+| documentation/ | Generate the source navigation index and traceability. |
+| reporting/ | Record events, render reports and measure timing. |
 
 ## Dependency rules
 
-- The CLI connects the modules.
-- Planning does not call Git, GitHub or external processes.
-- Adapters use planning rules and native tools.
+- The CLI dispatches to the responsible functional package.
+- Keep pure decisions separate from side effects within each responsibility. For example, repository/cleanup/policy.py does not call Git or GitHub; operation.py applies the decisions.
+- Use repository/github.py for GitHub operations and storage/snapshot/ for generated ref updates. Keep source build and trusted publication entry points separate.
 - Woodpecker owns build execution and step dependencies.
 - The consumer library does not import the CI tool.
 

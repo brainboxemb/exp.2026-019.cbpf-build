@@ -4,7 +4,7 @@ component: context
 purpose: "Separate source reading, relation validation and index writing within the existing context generator."
 id: CR-060
 title: Context generator refactoring
-status: in-progress
+status: done
 requirements: [context-01, context-02, context-03, context-04, context-05]
 ---
 
@@ -22,4 +22,5 @@ requirements: [context-01, context-02, context-03, context-04, context-05]
 
 ## Report
 
-Pending verification.
+- [51365411846](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51365411846): 367 tests passed, PR context published; PR #74 merged to DEV at b2f37764c1927746f845e3361a6a09787e34a922.
+- [51366361788](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51366361788): integrated verification successful.
