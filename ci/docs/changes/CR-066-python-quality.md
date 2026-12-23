@@ -21,6 +21,8 @@ requirements: []
 
 - Baseline DEV 4ef32bec7f632817d12b3e67e3c5fa366e3520e1: [51435324941](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51435324941) passed 387 tests and scenarios. No configured linter or formatter before this change.
 
+- First lint-only run [51437907727](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51437907727) installed Ruff 0.17.8 and found 62 lint violations (38 import-order, 4 unused imports, 3 UTC upgrades, 17 other findings). Formatter reported 55 of 110 Python files would change. This is the expected failing baseline.
+
 ## Report
 
 Pending verification.

@@ -194,11 +194,12 @@ def _python(record, text):
                         extra["case"] = call.args[0].value
                         break
                 _contract(record, match.group(1), "declared_test", node.lineno, **extra)
-        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "record_case":
-            if len(node.args) >= 2 and all(isinstance(arg, ast.Constant) and
-                    isinstance(arg.value, str) for arg in node.args[:2]):
-                _contract(record, node.args[1].value, "declared_test", node.lineno,
-                          case=node.args[0].value)
+        if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+                and node.func.id == "record_case" and len(node.args) >= 2
+                and all(isinstance(arg, ast.Constant) and isinstance(arg.value, str)
+                        for arg in node.args[:2])):
+            _contract(record, node.args[1].value, "declared_test", node.lineno,
+                      case=node.args[0].value)
 
 
 def _markdown(record, text, modules):

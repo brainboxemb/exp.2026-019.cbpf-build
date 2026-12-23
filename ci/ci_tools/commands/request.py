@@ -33,7 +33,8 @@ def parse(text: str) -> Request:
     if len(parts) < 2 or parts[0] != "/ci":
         raise ValueError("Expected /ci COMMAND")
     action, *args = parts[1:]
-    positive = lambda value: re.fullmatch(r"[1-9][0-9]{0,18}", value) is not None
+    def positive(value: str) -> bool:
+        return re.fullmatch(r"[1-9][0-9]{0,18}", value) is not None
     if action == "cleanup" and args in (["preview"], ["apply"]):
         pass
     elif (action == "cleanup" and len(args) == 4 and args[0] == "branch"
