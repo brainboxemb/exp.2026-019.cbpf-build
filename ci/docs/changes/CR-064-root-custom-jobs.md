@@ -4,7 +4,7 @@ component: execution
 purpose: "Keep standard job defaults separate from explicitly edited custom jobs."
 id: CR-064
 title: Root custom job files
-status: in-progress
+status: done
 requirements: [sys-14, job-01, job-02]
 ---
 
@@ -22,4 +22,6 @@ requirements: [sys-14, job-01, job-02]
 
 ## Report
 
-Pending verification.
+- [51427528478](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51427528478): 386 tests and scenarios passed, context and HTML generated.
+- [51428876885](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51428876885): 386 tests and scenarios passed using job.pr.yml; exact request path and output verified.
+- PR #78 merged to DEV at c7b7decb9bc632fb97789cabb0f4a33e7f9e06ec. All five job file blobs remained unchanged.

@@ -66,3 +66,5 @@ nav:
       - CR 063: changes/CR-063-evidence-validation.md
 
       - CR 064: changes/CR-064-root-custom-jobs.md
+
+      - CR 065: changes/CR-065-context-classification.md
