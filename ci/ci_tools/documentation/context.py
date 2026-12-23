@@ -82,19 +82,26 @@ def _component(path, item):
     return re.sub(r"[^a-zA-Z0-9-]", "-", stem.removeprefix("test_")).lower().strip("-") or "module"
 
 
-def _source_record(path, item):
-    product = _product(path)
-    if _use_case_path(path):
-        return f"{product}/use-cases/{PurePosixPath(path).name}"
-    if _requirement_path(path):
-        return f"{product}/requirements/_catalog.yml"
+def _section(path):
+    """Classify a supported source path without inspecting its contents."""
+    parts = PurePosixPath(path).parts
     if path.endswith(".py"):
-        parts = PurePosixPath(path).parts
-        tests = "tests" in parts or "features" in parts
-        section = "tests" if tests else "modules"
-        component = _component(path, item)
-        return f"{product}/{section}/{component}.yml"
-    return f"{product}/architecture/_catalog.yml"
+        return "tests" if {"tests", "features"}.intersection(parts) else "modules"
+    if path.endswith(".yml"):
+        local = parts[1:] if _product(path) == "ci" else parts
+        if len(local) == 3 and local[0] == "docs" and local[1] in ("requirements", "use-cases"):
+            return local[1]
+    if path.endswith(".md") or path in ("docs/api.yml", "ci/docs/api.yml"):
+        return "architecture"
+    return None
+
+
+def _source_record(path, item):
+    section = _section(path)
+    filename = (PurePosixPath(path).name if section == "use-cases" else
+                _component(path, item) + ".yml" if section in ("modules", "tests") else
+                "_catalog.yml")
+    return f"{_product(path)}/{section}/{filename}"
 
 
 def _relation(record, role, target, *, anchor=""):
@@ -259,18 +266,6 @@ def _markdown(record, text, modules):
                     _contract(record, target[1].upper(), "satisfies", line_no, design=native_design)
 
 
-def _requirement_path(path):
-    parts = PurePosixPath(path).parts
-    return (len(parts) == 3 and parts[:2] == ("docs", "requirements")
-            or len(parts) == 4 and parts[:3] == ("ci", "docs", "requirements")) and path.endswith(".yml")
-
-
-def _use_case_path(path):
-    parts = PurePosixPath(path).parts
-    return (len(parts) == 3 and parts[:2] == ("docs", "use-cases")
-            or len(parts) == 4 and parts[:3] == ("ci", "docs", "use-cases")) and path.endswith(".yml")
-
-
 def _use_case_yaml(record, text, groups):
     from ..execution.yaml_loader import UniqueLoader
 
@@ -391,8 +386,7 @@ def _entries(root):
         if "changes" in parts and "docs" in parts:
             continue
         source = root / path
-        if (source.suffix not in (".py", ".md") and not _requirement_path(path)
-                and not _use_case_path(path) and path not in ("docs/api.yml", "ci/docs/api.yml")) or not source.is_file():
+        if _section(path) is None or not source.is_file():
             continue
         if source.resolve() != source.absolute():
             raise ValueError("Symlink in context input: " + path)
@@ -415,7 +409,7 @@ def _typed_contracts(item):
         if relation not in item["metadata"]:
             continue
         path = item["source"]
-        if not path.endswith(".py") or _source_record(path, item).split("/")[1] != section:
+        if _section(path) != section:
             raise ValueError("Invalid relation source: " + relation + ": " + path)
         for identity in _relation_values(item, relation):
             if not re.fullmatch(_REQ_ID, identity) or (relation == "implements" and re.fullmatch(_UC_ID, identity)):
@@ -444,17 +438,16 @@ def _compact_module(item):
          for link in item["backlinks"] if link["role"] == "api_reference"})
     requirements = sorted({contract["id"] for contract in item["contracts"]
                            if contract["role"] == "source_reference"})
-    direct = sorted({link["source"] for link in item["backlinks"]
-                     if link["role"] == "tests"})
-    declared = sorted({test["source"] for test in item["declared_tests"]} - set(direct))
-    candidates = sorted(set(item["candidate_tests"]) - set(declared) - set(direct))
+    direct = {link["source"] for link in item["backlinks"] if link["role"] == "tests"}
+    declared = {test["source"] for test in item["declared_tests"]} - direct
+    candidates = set(item["candidate_tests"]) - declared - direct
     dependencies = sorted({link["target"] + ("::" + link["anchor"] if link["anchor"] else "")
                            for link in item["links"] if link["role"] == "depends_on"})
     users = sorted({link["source"] for link in item["backlinks"] if link["role"] == "depends_on"})
     for key, values in (("interfaces", signatures), ("implements", requirements),
-                        ("documents", documents), ("tested_by", direct),
+                        ("documents", documents), ("tested_by", sorted(direct)),
                         ("depends_on", dependencies), ("used_by", users),
-                        ("requirement_tests", declared), ("candidate_tests", candidates)):
+                        ("requirement_tests", sorted(declared)), ("candidate_tests", sorted(candidates))):
         if values:
             result[key] = values
     return result
@@ -466,7 +459,7 @@ def _read_records(root: Path) -> tuple[dict, dict]:
     modules = defaultdict(list)
     test_names = defaultdict(list)
     for path in paths:
-        if path.endswith(".py"):
+        if _section(path) in ("modules", "tests"):
             modules[_module_names(path)].append(path)
             if PurePosixPath(path).name.startswith("test_"):
                 test_names[(_product(path), PurePosixPath(path).stem)].append(path)
@@ -474,20 +467,21 @@ def _read_records(root: Path) -> tuple[dict, dict]:
     contracts = defaultdict(list)
     groups = set()
     for path in paths:
+        section = _section(path)
         raw = (root / path).read_bytes()
         text = raw.decode("utf-8")
         item = {"source": path, "sha256": hashlib.sha256(raw).hexdigest(),
                 "summary": "", "metadata": {}, "symbols": [], "links": [],
                 "backlinks": [], "contracts": []}
-        if path.endswith(".py"):
+        if section in ("modules", "tests"):
             _python(item, text)
             stem = PurePosixPath(path).stem
             if not stem.startswith("test_") and stem not in ("__init__", "conftest"):
                 for candidate in test_names.get((_product(path), "test_" + stem), ()):
                     _relation(item, "test_candidate", candidate)
-        elif _use_case_path(path):
+        elif section == "use-cases":
             _use_case_yaml(item, text, groups)
-        elif _requirement_path(path):
+        elif section == "requirements":
             _requirement_yaml(item, text)
         elif path.endswith(".yml"):
             item["summary"] = "Public API"
@@ -530,15 +524,13 @@ def _validate_software_links(records: dict) -> None:
         for role in ("tests", "depends_on"):
             if role not in item["metadata"]:
                 continue
-            section = _source_record(path, item).split("/")[1]
-            if not path.endswith(".py") or section != ("tests" if role == "tests" else "modules"):
+            if _section(path) != ("tests" if role == "tests" else "modules"):
                 raise ValueError("Invalid relation source: " + role + ": " + path)
             values = _relation_values(item, role)
             for value in values:
                 target, _, symbol = value.partition("::")
-                if (target not in records or not target.endswith(".py")
+                if (target not in records or _section(target) != "modules"
                         or _product(target) != _product(path)
-                        or _source_record(target, records[target]).split("/")[1] != "modules"
                         or target == path):
                     raise ValueError("Invalid " + role + " target: " + value)
                 if symbol and not any(member["name"] == symbol for member in records[target]["symbols"]):
@@ -549,10 +541,10 @@ def _validate_software_links(records: dict) -> None:
 def _resolve_links(records: dict) -> tuple[dict, dict]:
     """Derive record paths and reverse links from validated references."""
     # Resolve links to functional records only after all definitions are known.
-    case_groups = {definition["record"]: _source_record(path, item)
-                   for path, item in records.items() if _use_case_path(path)
-                   for definition in item["contracts"]}
     record_paths = {path: _source_record(path, item) for path, item in records.items()}
+    case_groups = {definition["record"]: record_paths[path]
+                   for path, item in records.items() if _section(path) == "use-cases"
+                   for definition in item["contracts"]}
     for path, item in records.items():
         for link in item["links"]:
             if link["target"] in records:
@@ -574,7 +566,8 @@ def _write_records(destination: Path, records: dict, contracts: dict,
 
     for path, item in records.items():
         product = _product(path)
-        if _use_case_path(path):
+        section = _section(path)
+        if section == "use-cases":
             cases = []
             for definition in item["contracts"]:
                 refs = contracts[definition["record"]]
@@ -588,7 +581,7 @@ def _write_records(destination: Path, records: dict, contracts: dict,
             _write(destination, target, {"source": path, "summary": item["summary"],
                                         "description": item["description"], "use_cases": cases})
             register(product, "use-cases", PurePosixPath(path).stem, target, item["summary"])
-        elif path.endswith(".py"):
+        elif section in ("modules", "tests"):
             target = record_paths[path]
             # Derive explicit tests from the same declared contract, never from a
             # matching filename alone. Preserve the source/line identity.
@@ -605,7 +598,7 @@ def _write_records(destination: Path, records: dict, contracts: dict,
             item["candidate_tests"] = sorted({link["target"] for link in item["links"]
                                                if link["role"] == "test_candidate"})
             grouped[target].append(item)
-        elif not _requirement_path(path):
+        elif section == "architecture":
             # Current authored documents are links, not individual mirror records.
             sections[product]["architecture"][path] = {
                 "source": path, "summary": item["metadata"].get("purpose") or item.get("description") or item["summary"],

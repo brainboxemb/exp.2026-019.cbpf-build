@@ -4,6 +4,8 @@
 kind: tests
 component: context
 purpose: "Exercise context generation on a working tree without importing its source."
+tests:
+  - ci/ci_tools/documentation/context.py
 context:
   architecture: ci/docs/architecture/publication.md
   requirements: ci/docs/requirements/context.yml
@@ -468,3 +470,22 @@ tests: [src/pkg/shape.py]
     assert shape["tested_by"] == ["tests/unit/test_shape.py"]
     refs = read(checkout, "consumer/requirements/sys-01.yml")["references"]
     assert {r["role"] for r in refs} == {"definition", "source_reference", "declared_test"}
+
+
+def test_source_sections_use_exact_product_paths(checkout):
+    """context-03: Index supported source paths and exclude unrelated YAML."""
+    write(checkout, "ci/docs/requirements/system.yml",
+          "requirements:\n  - id: sys-01\n    text: CI behavior\n")
+    write(checkout, "docs/api.yml", "api: []\n")
+    write(checkout, "ci/docs/api.yml", "api: []\n")
+    write(checkout, "ci/docs/requirements/nested/system.yml", "not a requirement file")
+    write(checkout, "other/docs/requirements/system.yml", "not a requirement file")
+    write(checkout, "ci/features/steps/shape.py", '"""Feature steps."""\n')
+    generate(checkout)
+    assert read(checkout, "ci/requirements/sys-01.yml")["id"] == "sys-01"
+    assert read(checkout, "ci/tests/shape.yml")["files"][0]["source"] == "ci/features/steps/shape.py"
+    assert any(item["source"] == "ci/docs/api.yml"
+               for item in read(checkout, "ci/architecture/_catalog.yml")["entries"])
+    assert any(item["source"] == "docs/api.yml"
+               for item in read(checkout, "consumer/architecture/_catalog.yml")["entries"])
+    assert read(checkout, "_manifest.yml")["source_files"] == 8
