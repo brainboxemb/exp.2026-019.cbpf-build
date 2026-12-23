@@ -22,6 +22,8 @@ requirements: [sys-03, context-03, context-04, context-05]
 
 - Owner requested direct test-to-software traceability independently of requirements. Extend existing subject metadata to support multiple source files and derive direct reverse links. Validate source paths; distinguish requirement-derived tests from direct tests. Use run-record as the concrete example without changing existing test behavior.
 
+- First candidate [51342997160](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51342997160) failed four context tests because existing general subject metadata included a directory. Owner agreed to typed relations instead. Preserve general subject navigation and use tests/tested_by for direct verification, implements/verifies for contracts and depends_on/used_by for explicit software dependencies. Existing parent and function-level contract annotations remain valid.
+
 ## Report
 
 Pending implementation and verification.

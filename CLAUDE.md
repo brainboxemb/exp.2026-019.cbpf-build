@@ -45,5 +45,5 @@ python -m behave ci/features
 - Preserve behavior, native job evidence and existing regressions. Never change expectations just to get green. Keep independent packages and planning separate from I/O.
 - Follow the operating manual for cleanup, release provenance and remote commands. Do not silently rebuild or reuse a tag. Do not report queued or unrelated runs as success.
 - Every Python file has a module docstring with a short YAML header (kind, component, purpose and relevant context links), per documentation-spec.md section 3. Keep links to existing documents only. The documentation tests enforce this.
-- Use Google-style public docstrings, Implements <id>. for module contracts, requirement ID on the first test docstring line, and type hints. No new dependency without approval.
+- Use Google-style public docstrings and type hints. Declare direct unit-test software links with tests in test module metadata. Use Implements <id>. or implements for module contracts, and requirement ID on the first test docstring line or verifies for requirement tests. No new dependency without approval.
 - Measure before optimizing. No extra service or new tooling without a demonstrated need.

@@ -4,7 +4,7 @@
 kind: tests
 component: run-record
 purpose: "Verify compact run metadata and preservation of failed native attempts."
-subject:
+tests:
   - ci/ci_tools/planning/run_record.py
   - ci/ci_tools/adapters/run_history.py
 context:

@@ -17,5 +17,5 @@ requirements:
     parent: sys-03
 
   - id: context-05
-    text: A test module may declare one or more original software files as its subject, independently of requirement IDs. Derive the reverse test links in the software module record. Distinguish direct subjects, shared requirement links and filename-only candidates; reject invalid test subject paths before replacing the index.
+    text: A test module may declare software files through tests, independently of requirement IDs. Derive tested_by in the software module record. Support typed implements and verifies relations to requirement IDs and depends_on between software files. Keep requirement-derived tests and filename candidates distinct. Reject invalid typed relation targets before replacing the index.
     parent: sys-03

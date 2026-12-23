@@ -61,11 +61,22 @@ Write requirements so a developer can tell what must happen and when. Use short 
 - Never reuse an ID. A removed requirement leaves a gap.
 
 ## 5. Links
-- A system requirement derived from a use case names it in `parent: uc02-01`. If several use cases are its source, use a YAML list in `parent`. Existing system requirements without a defined use case may remain unlinked until their use cases are specified.
-- A module requirement names its source in `parent:`: a system requirement id, or `architecture` with a `note` naming the section of `docs/architecture.md`.
-- Code names the requirement it implements in its docstring: `Implements <id>.`
-- A test names the requirement it checks on the first docstring line: `<id>: <what must hold>.`
-- Derived, never written by hand: which modules cover which system requirement, requirements without code or test, ids in code or tests that do not exist, use cases without system requirements, and use cases without integration tests.
+
+Declare a relationship once, at its source. Its inverse is generated.
+
+| Relation | From | To | Inverse |
+| --- | --- | --- | --- |
+| derives_from | Requirement | Use case or parent requirement | derived_requirements |
+| implements | Software | Requirement | implemented_by |
+| verifies | Test | Requirement or use case | verified_by |
+| tests | Test | Software file | tested_by |
+| depends_on | Software | Software file | used_by |
+
+- Requirements declare derives_from using the existing `parent` field. System parents may be a use-case ID or list; module parents remain a system requirement ID or architecture with a section note.
+- Software may declare `implements` as a YAML ID list or use `Implements <id>.` in a docstring. Tests may declare `verifies` as a YAML ID list or use the requirement ID on the first test docstring line.
+- A unit test can declare `tests: [ci/ci_tools/planning/run_record.py]` in its module metadata without a requirement. File links may include `::symbol`. A software module can declare `depends_on` using the same path format. Do not invent requirements or dependencies.
+- Keep existing general `subject` metadata for navigation only; it is not proof of verification. Candidate tests inferred from filenames are not declared tests.
+- The index validates typed targets within their owning product and derives reverse links. Detailed test outcomes come from the actual test results, not the relationships.
 
 ## 6. Status labels
 Only for what is not done. No label means built and conforming.
