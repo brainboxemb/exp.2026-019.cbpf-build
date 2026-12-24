@@ -13,14 +13,14 @@ This tool executes requested native jobs, manages repository operations and publ
     - [UC02 — CI tool in GitHub context](use-cases/uc02-github-context.yml): run and test the CI tool on GitHub and see the results.
     - [UC03 — Explicit repository operations](use-cases/uc03-manual-flows.yml): run jobs, merge, activate commands, clean up branches and promote DEV to MAIN.
 - System requirements by functional group:
-    - [SYS01 — Execution](requirements/sys01-execution.yml): Job selection, source verification and execution from source.
-    - [SYS02 — Testing](requirements/sys02-testing.yml): Independent local and hosted verification of the CI tool.
-    - [SYS03 — Repository operations](requirements/sys03-repository-operations.yml): Explicit merges and branch cleanup.
-    - [SYS04 — Commands](requirements/sys04-commands.yml): Owner requests and independent activation of command implementations.
-    - [SYS05 — Reporting](requirements/sys05-reporting.yml): Recognizable run titles and observed execution timings.
-    - [SYS06 — Storage and publication](requirements/sys06-storage-publication.yml): Build results, direct storage, publication and exact recovery.
-    - [SYS07 — Documentation](requirements/sys07-documentation.yml): Original documentation and independent navigation.
-  Module requirements are in the same directory.
+    - [SYS01 — Execution](requirements/system/sys01-execution.yml): Job selection, source verification and execution from source.
+    - [SYS02 — Testing](requirements/system/sys02-testing.yml): Independent local and hosted verification of the CI tool.
+    - [SYS03 — Repository operations](requirements/system/sys03-repository-operations.yml): Explicit merges and branch cleanup.
+    - [SYS04 — Commands](requirements/system/sys04-commands.yml): Owner requests and independent activation of command implementations.
+    - [SYS05 — Reporting](requirements/system/sys05-reporting.yml): Recognizable run titles and observed execution timings.
+    - [SYS06 — Storage and publication](requirements/system/sys06-storage-publication.yml): Build results, direct storage, publication and exact recovery.
+    - [SYS07 — Documentation](requirements/system/sys07-documentation.yml): Original documentation and independent navigation.
+- [Component requirements](requirements/): derived requirements for individual components; the `system/` subdirectory contains only system requirements.
 - [Architecture](architecture.md): which modules do the work and how they fit together.
 - [API](api.yml): command and Python interfaces.
 - [Operations](operations.md): exact commands for working with the tool, testing it and publishing output.

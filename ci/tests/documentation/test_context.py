@@ -663,8 +663,8 @@ def test_system_requirement_groups_keep_id_links(checkout):
         "group: Reporting\ndescription: Report work.\nrequirements:\n"
         "  - id: sys-02\n    text: Report the result\n    parent: uc01-01\n"
     )
-    write(checkout, "docs/requirements/sys01-execution.yml", first)
-    write(checkout, "docs/requirements/sys02-reporting.yml", second)
+    write(checkout, "docs/requirements/system/sys01-execution.yml", first)
+    write(checkout, "docs/requirements/system/sys02-reporting.yml", second)
     write(
         checkout,
         "docs/requirements/example.yml",
@@ -688,7 +688,7 @@ def test_system_requirement_groups_keep_id_links(checkout):
     cases = read(checkout, "consumer/use-cases/uc01-example.yml")["use_cases"]
     assert cases[0]["system_requirements"] == ["sys-02", "sys-14"]
     before = (checkout / "build/context/_manifest.yml").read_bytes()
-    write(checkout, "docs/requirements/sys03-other.yml", first)
+    write(checkout, "docs/requirements/system/sys03-other.yml", first)
     with pytest.raises(ValueError, match="duplicate requirement"):
         generate(checkout)
     assert (checkout / "build/context/_manifest.yml").read_bytes() == before
@@ -699,7 +699,7 @@ def test_duplicate_system_group_number(checkout):
     for name, identity in (("execution", "sys-01"), ("other", "sys-02")):
         write(
             checkout,
-            f"docs/requirements/sys01-{name}.yml",
+            f"docs/requirements/system/sys01-{name}.yml",
             f"group: Example\ndescription: Behavior.\nrequirements:\n"
             f"  - id: {identity}\n    text: Behavior\n",
         )

@@ -24,7 +24,7 @@ Use cases in `docs/use-cases/uc<nn>-<name>.yml` describe the results a user or a
 | Level | Answers | File | Derived from |
 | --- | --- | --- | --- |
 | 0. Use cases | What does the actor want to accomplish? | `docs/use-cases/uc<nn>-<name>.yml` | the need |
-| 1. System requirements | What does the system do, seen from outside? | `docs/requirements/sys<group>-<name>.yml` | level 0 |
+| 1. System requirements | What does the system do, seen from outside? | `docs/requirements/system/sys<group>-<name>.yml` | level 0 |
 | 2. Architecture | Which modules, how do they interact, which rules bind them? | `docs/architecture.md`, `docs/architecture/<topic>.md` | level 1 |
 | 3. Module requirements | What must this module do? | `docs/requirements/<module>.yml` | levels 1 and 2 |
 | 4. Module design | How is this module built inside? Only when needed. | `docs/design/<module>.md` | level 3 |
@@ -34,7 +34,7 @@ Black-box tests verify system requirements. Unit tests verify module requirement
 
 ## 3. Paths and names
 - Use-case files: `docs/use-cases/uc<group>-<name>.yml`, e.g. `uc02-export.yml`. The numeric prefix defines ordering and stays fixed when the descriptive name changes.
-- System requirement files: `docs/requirements/sys<group>-<name>.yml`, one functional group with `group`, `description` and `requirements`. Link the groups from the product index. Existing `system.yml` input remains readable for older projects; do not retain a parallel master list.
+- System requirement files: `docs/requirements/system/sys<group>-<name>.yml`, one functional group with `group`, `description` and `requirements`. Link the groups from the product index. Existing `system.yml` input remains readable for older projects; do not retain a parallel master list.
 - The module name is the file stem in `src/<pkg>/`. Use it in `docs/requirements/<module>.yml`, `docs/design/<module>.md` and `tests/unit/test_<module>.py`.
 - A subject that crosses modules (error handling, data flow, configuration) goes in `docs/architecture/<topic>.md`, linked from `docs/architecture.md`.
 - Change requests: `docs/changes/CR-<nr>-<short-name>.md`. A CR records one change. It is not a level.

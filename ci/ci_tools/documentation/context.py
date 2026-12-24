@@ -83,6 +83,8 @@ def _section(path):
         local = parts[1:] if _product(path) == "ci" else parts
         if len(local) == 3 and local[0] == "docs" and local[1] in ("requirements", "use-cases"):
             return local[1]
+        if len(local) == 4 and local[:3] == ("docs", "requirements", "system"):
+            return "requirements"
     if path.endswith(".md") or path in ("docs/api.yml", "ci/docs/api.yml"):
         return "architecture"
     return None
@@ -383,6 +385,8 @@ def _requirement_yaml(record, text, groups):
     stem = PurePosixPath(record["source"]).stem
     group = re.fullmatch(_SYS_GROUP, stem)
     system = stem == "system" or group is not None
+    if PurePosixPath(record["source"]).parent.name == "system" and group is None:
+        raise ValueError("Invalid system requirement group filename: " + record["source"])
     if group:
         expected = {"group", "description", "requirements"}
     elif system:

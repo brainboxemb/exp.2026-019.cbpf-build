@@ -8,9 +8,9 @@ description: Add, change or remove a system requirement or module requirement in
 Levels, paths, ids, links and status labels: `docs/documentation-spec.md` sections 2, 3, 4, 5 and 6.
 
 ## 1. Which file?
-1. Behavior seen from outside the system: the relevant numbered `docs/requirements/sys<group>-<name>.yml` group, linked from the product index.
+1. Behavior seen from outside the system: the relevant numbered `docs/requirements/system/sys<group>-<name>.yml` group, linked from the product index.
 2. Behavior of one module, derived from a system requirement or an architecture rule: `docs/requirements/<module>.yml`. Create the file only when the module has none and its system requirements are too coarse.
-3. Search first: `grep -rn "<topic>" docs/requirements/`. If a requirement on the topic exists, change it. Do not add a duplicate.
+3. Search first: `grep -rn "<topic>" docs/requirements/`. System groups are in `system/`; component files remain in the requirements root. If a requirement on the topic exists, change it. Do not add a duplicate.
 
 ## 2. Format
 ```yaml
