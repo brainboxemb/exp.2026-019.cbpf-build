@@ -51,22 +51,21 @@ record.json identifies the native run, attempt, run number, source, target, conc
 
 ## Artifact groups
 
-The retain-results action partitions output into report (job/run JSON, manifest, summaries), products, documentation, context and diagnostics (logs, tests and timings). Names are build-GROUP-RUN-ATTEMPT. The publisher reads each needed group once, verifies regular files and paths and validates the manifest hashes. Storage, context, Pages and native release staging share the evidence reader and manifest validation in storage/evidence.py. Each consumer checks its own expected source and destination, while the shared validation checks schema, producer, outcome and original report checksum. Failed build storage remains distinct from successful publication. Missing or invalid output is disclosed in record.json; unverified files are not treated as verified evidence.
+The retain-results action partitions output into report (job/run JSON, manifest, summaries), products, documentation, context and diagnostics (logs, tests and timings). Names are build-GROUP-RUN-ATTEMPT. Normal CI storage reads the local output directly and verifies its manifest. Recovery, Pages and releases read the required retained artifact groups. Storage, context, Pages and native release staging share the evidence reader and manifest validation in storage/evidence.py. Each consumer checks its own expected source and destination, while the shared validation checks schema, producer, outcome and original report checksum. Failed build storage remains distinct from successful publication. Missing or invalid output is disclosed in record.json; unverified files are not treated as verified evidence.
 
 ## Execution
 
 ```mermaid
 flowchart TD
-    A[Trusted CI controller] --> B[Read-only build job]
-    B --> C[workflow_call: storage, always after build]
-    R[Exact owner recovery] --> C
-    C --> D[Validate completed build job and artifacts]
+    A[Trusted CI controller] --> B[Execute native workflows]
+    B --> D[Validate local output on same runner]
+    R[Exact owner recovery] --> D
     D --> E[Replace matching build branch]
     E --> F[Update verified doc context if present]
     P[Explicit Pages request] --> G[Validate retained output and deploy Pages]
 ```
 
-For explicit PR and DEV jobs the controller is the reviewed commands ref; the requested source SHA and branch are separate inputs. MAIN runs its trusted workflow. Only the build job checks out requested source. Storage reads the completed build job via the native API and records its actual conclusion even while the enclosing run is in progress. It checks out reviewed commands code, never candidate source. No polling, completion trigger or scheduled reconciliation. Exact recovery reads the same native attempt without rebuilding.
+For explicit PR and DEV jobs the controller is the reviewed commands ref; the requested source SHA and branch are separate inputs. MAIN runs its trusted workflow. The owner-authorized combined job checks out the source once and stores its local output after the execution step. It records that step's outcome, not the later storage outcome. Exact recovery reads the retained native step or the completed build job for earlier two-job runs. No polling, completion trigger or scheduled reconciliation.
 
 ## Functional navigation index
 

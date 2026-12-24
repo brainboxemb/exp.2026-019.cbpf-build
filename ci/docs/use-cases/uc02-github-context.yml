@@ -33,7 +33,7 @@ use_cases:
     actor: Repository owner
     steps:
       - CI completes a requested PR, DEV or MAIN job, successfully or unsuccessfully.
-      - The trusted reusable storage job replaces the matching build branch with available output and exact build job identity. It updates verified context if generated; Pages is a separate explicit request.
+      - The same CI runner replaces the matching build branch with local output and exact build identity. It updates verified context if generated; Pages is a separate explicit request.
       - The owner reads the original output files directly, without downloading an artifact or checking out history.
       - If storage was missed, the owner requests that exact run and attempt without rebuilding.
     alternatives:

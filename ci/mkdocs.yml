@@ -73,3 +73,4 @@ nav:
       - CR 066: changes/CR-066-python-quality.md
 
       - CR 067: changes/CR-067-header-contract.md
+      - CR 068: changes/CR-068-single-ci-job.md
