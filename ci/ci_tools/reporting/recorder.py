@@ -12,7 +12,7 @@ context:
 
 import json
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from threading import Lock
 
@@ -27,12 +27,12 @@ class RunRecorder:
         self.output = output
         self._event_lock = Lock()
         self.output.mkdir(parents=True, exist_ok=False)
-        (self.output / 'logs').mkdir()
+        (self.output / "logs").mkdir()
 
     def event(self, event_name: str, **fields: object) -> None:
         """Append a UTC timestamped event immediately."""
         with self._event_lock:
-            record = {"time": datetime.now(timezone.utc).isoformat(), "event": event_name, **fields}
+            record = {"time": datetime.now(UTC).isoformat(), "event": event_name, **fields}
             with (self.output / "logs/events.jsonl").open("a", encoding="utf-8") as file:
                 file.write(json.dumps(record) + "\n")
             LOGGER.info("%s %s", event_name, fields)

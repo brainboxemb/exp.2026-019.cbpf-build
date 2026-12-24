@@ -16,11 +16,11 @@ import json
 
 import pytest
 
-from ci.ci_tools.publication.pages.stage import stage_publication
 from ci.ci_tools.publication.pages.policy import Publication
-from ci.ci_tools.storage.run_record import LEGACY_TASKS
+from ci.ci_tools.publication.pages.stage import stage_publication
 from ci.ci_tools.storage.artifacts import wheel_manifest
 from ci.ci_tools.storage.manifest import write_manifest
+from ci.ci_tools.storage.run_record import LEGACY_TASKS
 
 REV = "a" * 40
 REPO = "owner/repo"
@@ -28,48 +28,87 @@ REPO = "owner/repo"
 
 def fixture(root, request):
     root.mkdir()
-    tasks = (list(LEGACY_TASKS) if request.profile == "full"
-             else ["docs-build"] if request.profile == "documentation" else ["ci-unit"])
-    for name in ("products/ci/ci.whl", "products/library/lib.whl",
-                 "documentation/index.html", "logs/private.log"):
+    tasks = (
+        list(LEGACY_TASKS)
+        if request.profile == "full"
+        else ["docs-build"]
+        if request.profile == "documentation"
+        else ["ci-unit"]
+    )
+    for name in (
+        "products/ci/ci.whl",
+        "products/library/lib.whl",
+        "documentation/index.html",
+        "logs/private.log",
+    ):
         path = root / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(name)
-    metadata = {"repository": REPO, "run_id": "42", "run_attempt": "1",
-                "revision": REV, "source_state": "clean",
-                "publication_policy": request.profile, "publication_environment": request.environment,
-                "event": "pull_request" if request.pr else "push",
-                "ref": f"refs/pull/{request.pr}/merge" if request.pr else f"refs/heads/{request.environment}",
-                "private": "do not publish"}
-    (root / "run.json").write_text(json.dumps({
-        "metadata": metadata, "passed": True, "plan": {"tasks": tasks},
-        "results": [{"task": t, "status": "passed", "exit_code": 0, "duration_s": 0.1} for t in tasks],
-        "timing_s": {"total": 0.6},
-        "wheels": wheel_manifest(root),
-    }))
+    metadata = {
+        "repository": REPO,
+        "run_id": "42",
+        "run_attempt": "1",
+        "revision": REV,
+        "source_state": "clean",
+        "publication_policy": request.profile,
+        "publication_environment": request.environment,
+        "event": "pull_request" if request.pr else "push",
+        "ref": f"refs/pull/{request.pr}/merge"
+        if request.pr
+        else f"refs/heads/{request.environment}",
+        "private": "do not publish",
+    }
+    (root / "run.json").write_text(
+        json.dumps(
+            {
+                "metadata": metadata,
+                "passed": True,
+                "plan": {"tasks": tasks},
+                "results": [
+                    {"task": t, "status": "passed", "exit_code": 0, "duration_s": 0.1}
+                    for t in tasks
+                ],
+                "timing_s": {"total": 0.6},
+                "wheels": wheel_manifest(root),
+            }
+        )
+    )
     write_manifest(root)
 
 
 def stage(root, output, request, revision=REV):
-    return stage_publication(root, output, request, repository=REPO, run=42, attempt=1, revision=revision, run_number=12)
+    return stage_publication(
+        root, output, request, repository=REPO, run=42, attempt=1, revision=revision, run_number=12
+    )
 
 
-@pytest.mark.parametrize("profile,groups", [
-    ("report", ("report",)), ("documentation", ("report", "documentation")),
-    ("full", ("report", "documentation", "products")),
-])
+@pytest.mark.parametrize(
+    "profile,groups",
+    [
+        ("report", ("report",)),
+        ("documentation", ("report", "documentation")),
+        ("full", ("report", "documentation", "products")),
+    ],
+)
 def test_selective_artifact_names(profile, groups):
     request = Publication("test", profile, 2)
     assert request.directory == "test/pr-2"
     assert request.artifact_names(42, 1) == tuple(f"build-{g}-42-1" for g in groups)
 
 
-@pytest.mark.parametrize("environment,profile,pr", [
-    ("test", "report", 2), ("test", "documentation", 2), ("test", "full", 2),
-    ("dev", "full", None), ("main", "full", None),
-])
+@pytest.mark.parametrize(
+    "environment,profile,pr",
+    [
+        ("test", "report", 2),
+        ("test", "documentation", 2),
+        ("test", "full", 2),
+        ("dev", "full", None),
+        ("main", "full", None),
+    ],
+)
 def test_only_selected_files_required(tmp_path, environment, profile, pr):
     import shutil
+
     request = Publication(environment, profile, pr)
     source, output = tmp_path / "source", tmp_path / "output"
     fixture(source, request)
@@ -85,7 +124,9 @@ def test_only_selected_files_required(tmp_path, environment, profile, pr):
     assert "private" not in (output / "manifest.json").read_text()
 
 
-@pytest.mark.parametrize("failure", ["checksum", "missing", "stale", "traversal", "symlink", "wrong-pr"])
+@pytest.mark.parametrize(
+    "failure", ["checksum", "missing", "stale", "traversal", "symlink", "wrong-pr"]
+)
 def test_invalid_evidence_never_staged(tmp_path, failure):
     request = Publication("test", "full", 2)
     source, output = tmp_path / "source", tmp_path / "output"
@@ -112,10 +153,15 @@ def test_invalid_evidence_never_staged(tmp_path, failure):
     assert not output.exists()
 
 
-@pytest.mark.parametrize("environment,profile,pr", [
-    ("dev", "report", None), ("test", "report", None),
-    ("main", "full", 1), ("../dev", "full", None),
-])
+@pytest.mark.parametrize(
+    "environment,profile,pr",
+    [
+        ("dev", "report", None),
+        ("test", "report", None),
+        ("main", "full", 1),
+        ("../dev", "full", None),
+    ],
+)
 def test_invalid_destination(environment, profile, pr):
     with pytest.raises(ValueError):
         Publication(environment, profile, pr)
@@ -130,11 +176,18 @@ def test_native_main_publication(tmp_path, invalid, request_file):
     fixture(source, request)
     metadata = json.loads((source / "run.json").read_text())["metadata"]
     (source / "run.json").unlink()
-    evidence = {**metadata, "schema_version": 1, "engine": "woodpecker",
-                "request_file": "job.yml" if invalid else request_file,
-                "workflows": ["ci-pytest", "ci-behave", "library-pytest", "docs", "context", "packages"],
-                "passed": True, "exit_code": 0, "duration_s": 1.0, "total_s": 1.2,
-                "test_counts": {"passed": 10, "failed": 0, "errors": 0, "skipped": 0}}
+    evidence = {
+        **metadata,
+        "schema_version": 1,
+        "engine": "woodpecker",
+        "request_file": "job.yml" if invalid else request_file,
+        "workflows": ["ci-pytest", "ci-behave", "library-pytest", "docs", "context", "packages"],
+        "passed": True,
+        "exit_code": 0,
+        "duration_s": 1.0,
+        "total_s": 1.2,
+        "test_counts": {"passed": 10, "failed": 0, "errors": 0, "skipped": 0},
+    }
     (source / "job.json").write_text(json.dumps(evidence))
     write_manifest(source)
     if invalid:

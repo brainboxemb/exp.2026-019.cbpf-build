@@ -8,4 +8,3 @@ context:
   architecture: ci/docs/architecture/publication.md
 ---
 """
-

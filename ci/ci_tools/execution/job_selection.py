@@ -12,7 +12,6 @@ context:
 
 import re
 
-
 TEST_SELECTORS = {
     "PYTEST_SELECTION": ("ci-pytest", "ci/tests"),
     "BEHAVE_SELECTION": ("ci-behave", "ci/features"),
@@ -44,12 +43,16 @@ def parse_selection(selection: str) -> tuple[list[str], dict[str, str]]:
             raise ValueError("Invalid test selector")
         path = value.split(":", 1)[0]
         if (path != root and not path.startswith(root + "/")) or any(
-                part in ("", ".", "..") for part in path.split("/")):
+            part in ("", ".", "..") for part in path.split("/")
+        ):
             raise ValueError("Test selector must stay in its test directory")
         supplied[key] = value
     if not names:
         raise ValueError("Select at least one workflow")
     if any(TEST_SELECTORS[key][0] not in names for key in supplied):
         raise ValueError("Test selector requires its workflow")
-    return names, {key: supplied.get(key, root)
-                   for key, (workflow, root) in TEST_SELECTORS.items() if workflow in names}
+    return names, {
+        key: supplied.get(key, root)
+        for key, (workflow, root) in TEST_SELECTORS.items()
+        if workflow in names
+    }

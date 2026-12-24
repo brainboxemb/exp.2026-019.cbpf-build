@@ -14,9 +14,9 @@ import re
 import shutil
 from pathlib import Path, PurePosixPath
 
-from .policy import Publication
-from ...storage.snapshot.metadata import read_snapshot_json, producer_order
 from ...storage.artifacts import fingerprint
+from ...storage.snapshot.metadata import producer_order, read_snapshot_json
+from .policy import Publication
 
 
 def _directory(root: Path, relative: str) -> Path:
@@ -42,8 +42,11 @@ def _replace(destination: Path, staged: Path, manifest: dict) -> None:
 
 def _assert_public(staged: Path, request: Publication) -> dict:
     manifest = read_snapshot_json(staged / "manifest.json")
-    if (manifest["environment"] != request.environment or manifest["profile"] != request.profile
-            or manifest["pr"] != request.pr):
+    if (
+        manifest["environment"] != request.environment
+        or manifest["profile"] != request.profile
+        or manifest["pr"] != request.pr
+    ):
         raise ValueError("Staged destination mismatch")
     producer_order(manifest)
     generated = {"index.html", "manifest.json", "tests/index.html", "reports/index.html"}
@@ -58,9 +61,11 @@ def _assert_public(staged: Path, request: Publication) -> dict:
             seen.add(name)
             if name in generated:
                 continue
-            if (not name.startswith(("documentation/", "downloads/"))
-                    or (name.startswith("documentation/") and "documentation" not in request.groups)
-                    or (name.startswith("downloads/") and "products" not in request.groups)):
+            if (
+                not name.startswith(("documentation/", "downloads/"))
+                or (name.startswith("documentation/") and "documentation" not in request.groups)
+                or (name.startswith("downloads/") and "products" not in request.groups)
+            ):
                 raise ValueError("Unexpected staged file")
             actual[name] = fingerprint(path)
     if not generated <= seen or actual != manifest["files"]:
@@ -68,8 +73,8 @@ def _assert_public(staged: Path, request: Publication) -> dict:
     if "documentation" in request.groups and "documentation/index.html" not in actual:
         raise ValueError("Missing staged documentation")
     if "products" in request.groups and (
-        len([p for p in actual if p.startswith("downloads/")]) != 2 or
-        {str(PurePosixPath(p).parent) for p in actual if p.startswith("downloads/")}
+        len([p for p in actual if p.startswith("downloads/")]) != 2
+        or {str(PurePosixPath(p).parent) for p in actual if p.startswith("downloads/")}
         != {"downloads/ci", "downloads/library"}
     ):
         raise ValueError("Missing staged wheels")
@@ -78,21 +83,28 @@ def _assert_public(staged: Path, request: Publication) -> dict:
 
 def pages_index(root: Path) -> None:
     """Regenerate the small overview from the current snapshot only."""
-    destinations = [name for name in ("main", "dev")
-                    if (_directory(root, name) / "manifest.json").is_file()]
+    destinations = [
+        name for name in ("main", "dev") if (_directory(root, name) / "manifest.json").is_file()
+    ]
     test = _directory(root, "test")
     if test.is_dir():
-        destinations.extend(f"test/{p.name}" for p in sorted(test.iterdir())
-                            if re.fullmatch(r"pr-[1-9][0-9]*", p.name)
-                            and (_directory(root, f"test/{p.name}") / "manifest.json").is_file())
-    links = "".join(f'<li><a href="{html.escape(name)}/">{html.escape(name)}</a></li>'
-                    for name in destinations)
+        destinations.extend(
+            f"test/{p.name}"
+            for p in sorted(test.iterdir())
+            if re.fullmatch(r"pr-[1-9][0-9]*", p.name)
+            and (_directory(root, f"test/{p.name}") / "manifest.json").is_file()
+        )
+    links = "".join(
+        f'<li><a href="{html.escape(name)}/">{html.escape(name)}</a></li>' for name in destinations
+    )
     index = root / "index.html"
     if index.is_symlink():
         raise ValueError("Unsafe Pages index")
     index.write_text(
         '<!doctype html><meta charset="utf-8"><title>CI publications</title>'
-        f'<h1>CI publications</h1><ul>{links}</ul>', encoding="utf-8")
+        f"<h1>CI publications</h1><ul>{links}</ul>",
+        encoding="utf-8",
+    )
 
 
 def apply_pages(root: Path, staged: Path, request: Publication) -> None:

@@ -16,10 +16,9 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import perf_counter
 
-from ...storage.run_record import LEGACY_TASKS
 from ...storage.artifacts import wheel_manifest
 from ...storage.evidence import MAIN_REQUEST_FILES, read_evidence, verify_manifest
-from ...storage.run_record import compact_job
+from ...storage.run_record import LEGACY_TASKS, compact_job
 
 
 def stage(source: Path, destination: Path, revision: str) -> dict:
@@ -37,9 +36,16 @@ def stage(source: Path, destination: Path, revision: str) -> dict:
     if native:
         compact_job(report)
         manifest = verify_manifest(source, evidence_name, report, metadata, successful=True)
-        if (report["exit_code"] != 0 or report.get("request_file") not in MAIN_REQUEST_FILES
-                or files != {key: value for key, value in manifest["files"].items()
-                             if key.startswith("products/") and key.endswith(".whl")}):
+        if (
+            report["exit_code"] != 0
+            or report.get("request_file") not in MAIN_REQUEST_FILES
+            or files
+            != {
+                key: value
+                for key, value in manifest["files"].items()
+                if key.startswith("products/") and key.endswith(".whl")
+            }
+        ):
             raise ValueError("A successful full job and matching wheel inventory are required")
     else:
         expected = list(LEGACY_TASKS)
@@ -53,7 +59,8 @@ def stage(source: Path, destination: Path, revision: str) -> dict:
             raise ValueError("Wheel manifest differs from build evidence")
     parents = {Path(name).parent.as_posix() for name in files}
     if len(files) != 2 or parents not in (
-        {"wheels/ci", "wheels/library"}, {"products/ci", "products/library"}
+        {"wheels/ci", "wheels/library"},
+        {"products/ci", "products/library"},
     ):
         raise ValueError("Exactly one wheel per package is required")
 
@@ -72,19 +79,31 @@ def stage(source: Path, destination: Path, revision: str) -> dict:
         shutil.copyfile(source / evidence_name, candidate / evidence_name)
         if native:
             shutil.copyfile(source / "manifest.json", candidate / "manifest.json")
-        evidence = {"revision": revision, "producer": metadata,
-                    "wheels": files, "duration_s": perf_counter() - start,
-                    "action": "reuse-existing-wheels"}
-        (candidate / "stage.json").write_text(json.dumps(evidence, indent=2) + "\n",
-                                              encoding="utf-8")
+        evidence = {
+            "revision": revision,
+            "producer": metadata,
+            "wheels": files,
+            "duration_s": perf_counter() - start,
+            "action": "reuse-existing-wheels",
+        }
+        (candidate / "stage.json").write_text(
+            json.dumps(evidence, indent=2) + "\n", encoding="utf-8"
+        )
         candidate.rename(destination)
     return evidence
 
 
 def stage_cli(argv: list[str]) -> int:
     """Stage retained output for a named revision without running a rebuild."""
-    parser = argparse.ArgumentParser(description=__doc__.split("\n\n---\n", 1)[0], prog="python -m ci stage")
-    parser.add_argument("--source", type=Path, required=True, help="Directory containing job.json or retained run.json")
+    parser = argparse.ArgumentParser(
+        description=__doc__.split("\n\n---\n", 1)[0], prog="python -m ci stage"
+    )
+    parser.add_argument(
+        "--source",
+        type=Path,
+        required=True,
+        help="Directory containing job.json or retained run.json",
+    )
     parser.add_argument("--output", type=Path, required=True, help="New staging directory")
     parser.add_argument("--revision", required=True, help="Exact expected source commit")
     args = parser.parse_args(argv)

@@ -29,20 +29,25 @@ def checkout(tmp_path):
     for name in ("selected", "other"):
         (workflows / f"{name}.yml").write_text("skip_clone: true\nsteps: []\n")
     (root / ".ci").mkdir(parents=True)
-    (root / ".ci/pr.yml").write_text("workflows: [selected]\nparameters: {SELECTION: 'tests/test_one.py::test_a'}\n")
+    (root / ".ci/pr.yml").write_text(
+        "workflows: [selected]\nparameters: {SELECTION: 'tests/test_one.py::test_a'}\n"
+    )
     return root
 
 
-@pytest.mark.parametrize("raw_request", [
-    "workflows: []\nparameters: {}",
-    "workflows: [selected, selected]\nparameters: {}",
-    "workflows: [../selected]\nparameters: {}",
-    "workflows: [missing]\nparameters: {}",
-    "workflows: [selected]\nparameters: {JOB_OUTPUT: override}",
-    "workflows: [selected]\nparameters: {CI_REPO: override}",
-    "workflows: [selected]\nparameters: {SELECTION: 4}",
-    "workflows: [selected]\nparameters: {}\nparameters: {}",
-])
+@pytest.mark.parametrize(
+    "raw_request",
+    [
+        "workflows: []\nparameters: {}",
+        "workflows: [selected, selected]\nparameters: {}",
+        "workflows: [../selected]\nparameters: {}",
+        "workflows: [missing]\nparameters: {}",
+        "workflows: [selected]\nparameters: {JOB_OUTPUT: override}",
+        "workflows: [selected]\nparameters: {CI_REPO: override}",
+        "workflows: [selected]\nparameters: {SELECTION: 4}",
+        "workflows: [selected]\nparameters: {}\nparameters: {}",
+    ],
+)
 def test_invalid_request(checkout, raw_request):
     """job-01: Reject invalid requests before native execution."""
     (checkout / ".ci/pr.yml").write_text(raw_request)
@@ -55,8 +60,10 @@ def test_one_native_invocation(checkout, tmp_path, exit_code, monkeypatch):
     """job-02: Retain the actual exit code, revision and selected workflow."""
     monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
     output = tmp_path / "run"
-    with patch("ci.ci_tools.execution.job.subprocess.check_output", side_effect=[REV, ""]), \
-         patch("ci.ci_tools.execution.job.run_process", return_value=exit_code) as run:
+    with (
+        patch("ci.ci_tools.execution.job.subprocess.check_output", side_effect=[REV, ""]),
+        patch("ci.ci_tools.execution.job.run_process", return_value=exit_code) as run,
+    ):
         assert execute_job(checkout, output, expected_revision=REV, pr=1) == exit_code
     run.assert_called_once()
     argv = run.call_args.args[1]
@@ -69,6 +76,7 @@ def test_one_native_invocation(checkout, tmp_path, exit_code, monkeypatch):
     assert result["workflows"] == ["selected"]
     assert result["pr"] == 1
     from ci.ci_tools.storage.artifacts import fingerprint
+
     manifest = json.loads((output / "manifest.json").read_text())
     assert manifest["schema_version"] == 2
     assert manifest["files"]["job.json"] == fingerprint(output / "job.json")
@@ -80,13 +88,17 @@ def test_multiple_native_files(checkout, tmp_path, monkeypatch):
     monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
     (checkout / ".ci/pr.yml").write_text("workflows: [selected, other]\nparameters: {}\n")
     (checkout / ".woodpecker/unselected.yml").write_text("not selected")
+
     def native(root, argv, log, *, label):
         files = sorted(Path(argv[-1]).glob("*.yml"))
         assert [p.name for p in files] == ["other.yml", "selected.yml"]
         assert all(p.read_bytes() == (root / ".woodpecker" / p.name).read_bytes() for p in files)
         return 0
-    with patch("ci.ci_tools.execution.job.subprocess.check_output", side_effect=[REV, ""]), \
-         patch("ci.ci_tools.execution.job.run_process", side_effect=native) as run:
+
+    with (
+        patch("ci.ci_tools.execution.job.subprocess.check_output", side_effect=[REV, ""]),
+        patch("ci.ci_tools.execution.job.run_process", side_effect=native) as run,
+    ):
         assert execute_job(checkout, tmp_path / "run") == 0
     run.assert_called_once()
 
@@ -94,8 +106,10 @@ def test_multiple_native_files(checkout, tmp_path, monkeypatch):
 def test_changed_checkout(checkout, tmp_path, monkeypatch):
     """sys-15: Do not run any native workflow when the checkout differs."""
     monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
-    with patch("ci.ci_tools.execution.job.subprocess.check_output", side_effect=[REV, ""]), \
-         patch("ci.ci_tools.execution.job.run_process") as run:
+    with (
+        patch("ci.ci_tools.execution.job.subprocess.check_output", side_effect=[REV, ""]),
+        patch("ci.ci_tools.execution.job.run_process") as run,
+    ):
         assert execute_job(checkout, tmp_path / "run", expected_revision="b" * 40) == 1
     run.assert_not_called()
 
@@ -104,61 +118,99 @@ def test_main_request_uses_separate_native_selection(checkout, tmp_path, monkeyp
     """job-01: MAIN verification uses the fixed independent request."""
     monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
     (checkout / ".ci/main.yml").write_text("workflows: [other]\nparameters: {}\n")
-    with patch("ci.ci_tools.execution.job.subprocess.check_output", side_effect=[REV, ""]), \
-         patch("ci.ci_tools.execution.job.run_process", return_value=0) as run:
+    with (
+        patch("ci.ci_tools.execution.job.subprocess.check_output", side_effect=[REV, ""]),
+        patch("ci.ci_tools.execution.job.run_process", return_value=0) as run,
+    ):
         assert execute_job(checkout, tmp_path / "run", request_file=".ci/main.yml") == 0
     assert run.call_args.args[1][-1] == str(checkout / ".woodpecker/other.yml")
 
 
-@pytest.mark.parametrize("request_file,workflow", [
-    (".ci/pr.yml", "selected"),
-    (".ci/dev.yml", "other"),
-    (".ci/main.yml", "other"),
-    ("job.pr.yml", "other"),
-    ("job.dev.yml", "selected"),
-])
+@pytest.mark.parametrize(
+    "request_file,workflow",
+    [
+        (".ci/pr.yml", "selected"),
+        (".ci/dev.yml", "other"),
+        (".ci/main.yml", "other"),
+        ("job.pr.yml", "other"),
+        ("job.dev.yml", "selected"),
+    ],
+)
 def test_target_request_is_independent(checkout, tmp_path, monkeypatch, request_file, workflow):
     """job-03: Execute exactly the selected independent request, not another target."""
     monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
-    for name, selected in ((".ci/dev.yml", "other"), (".ci/main.yml", "other"),
-                           ("job.pr.yml", "other"), ("job.dev.yml", "selected")):
+    for name, selected in (
+        (".ci/dev.yml", "other"),
+        (".ci/main.yml", "other"),
+        ("job.pr.yml", "other"),
+        ("job.dev.yml", "selected"),
+    ):
         (checkout / name).write_text(f"workflows: [{selected}]\nparameters: {{}}\n")
-    with patch("ci.ci_tools.execution.job.subprocess.check_output", side_effect=[REV, ""]), \
-         patch("ci.ci_tools.execution.job.run_process", return_value=0) as run:
+    with (
+        patch("ci.ci_tools.execution.job.subprocess.check_output", side_effect=[REV, ""]),
+        patch("ci.ci_tools.execution.job.run_process", return_value=0) as run,
+    ):
         assert execute_job(checkout, tmp_path / "run", request_file=request_file) == 0
     assert run.call_args.args[1][-1] == str(checkout / f".woodpecker/{workflow}.yml")
     record = json.loads((tmp_path / "run/job.json").read_text())
     assert record["request_file"] == request_file
     import hashlib
-    assert record["job_sha256"] == hashlib.sha256((checkout / request_file).read_bytes()).hexdigest()
+
+    assert (
+        record["job_sha256"] == hashlib.sha256((checkout / request_file).read_bytes()).hexdigest()
+    )
 
 
 def test_missing_custom_does_not_fall_back(checkout, tmp_path, monkeypatch):
     """job-03: A missing explicit custom request fails without executing the standard job."""
     monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
-    with patch("ci.ci_tools.execution.job.subprocess.check_output", side_effect=[REV, ""]), \
-         patch("ci.ci_tools.execution.job.run_process") as run:
+    with (
+        patch("ci.ci_tools.execution.job.subprocess.check_output", side_effect=[REV, ""]),
+        patch("ci.ci_tools.execution.job.run_process") as run,
+    ):
         assert execute_job(checkout, tmp_path / "run", request_file="job.pr.yml") == 1
     run.assert_not_called()
 
 
-@pytest.mark.parametrize("request_file", [".ci/pr.yml", ".ci/dev.yml", ".ci/main.yml", "job.pr.yml", "job.dev.yml"])
+@pytest.mark.parametrize(
+    "request_file", [".ci/pr.yml", ".ci/dev.yml", ".ci/main.yml", "job.pr.yml", "job.dev.yml"]
+)
 def test_cli_accepts_fixed_request_paths(tmp_path, request_file):
     """job-03: CLI exposes the same five request files as the hosted workflow."""
     from ci.ci_tools.execution.job import job_cli
+
     with patch("ci.ci_tools.execution.job.execute_job", return_value=0) as execute:
-        assert job_cli(["--root", str(tmp_path), "--output", str(tmp_path / "out"), "--request", request_file]) == 0
+        assert (
+            job_cli(
+                [
+                    "--root",
+                    str(tmp_path),
+                    "--output",
+                    str(tmp_path / "out"),
+                    "--request",
+                    request_file,
+                ]
+            )
+            == 0
+        )
     assert execute.call_args.kwargs["request_file"] == request_file
 
 
-@pytest.mark.parametrize("selection,expected", [
-    ("ci-pytest context", {"PYTEST_SELECTION": "ci/tests"}),
-    ("ci-pytest PYTEST_SELECTION=ci/tests/execution/test_job.py::test_changed_checkout",
-     {"PYTEST_SELECTION": "ci/tests/execution/test_job.py::test_changed_checkout"}),
-    ("library-pytest LIBRARY_SELECTION=tests/test_example.py::test_example[case-1]",
-     {"LIBRARY_SELECTION": "tests/test_example.py::test_example[case-1]"}),
-    ("context", {}),
-])
+@pytest.mark.parametrize(
+    "selection,expected",
+    [
+        ("ci-pytest context", {"PYTEST_SELECTION": "ci/tests"}),
+        (
+            "ci-pytest PYTEST_SELECTION=ci/tests/execution/test_job.py::test_changed_checkout",
+            {"PYTEST_SELECTION": "ci/tests/execution/test_job.py::test_changed_checkout"},
+        ),
+        (
+            "library-pytest LIBRARY_SELECTION=tests/test_example.py::test_example[case-1]",
+            {"LIBRARY_SELECTION": "tests/test_example.py::test_example[case-1]"},
+        ),
+        ("context", {}),
+    ],
+)
 def test_explicit_selection(checkout, tmp_path, monkeypatch, selection, expected):
     """job-04: Run only explicit workflows and retain their effective request."""
     monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
@@ -167,8 +219,10 @@ def test_explicit_selection(checkout, tmp_path, monkeypatch, selection, expected
     # Selection never reads or rewrites any job file.
     (checkout / ".ci/pr.yml").write_text("invalid job file")
     output = tmp_path / "run"
-    with patch("ci.ci_tools.execution.job.subprocess.check_output", side_effect=[REV, ""]), \
-         patch("ci.ci_tools.execution.job.run_process", return_value=0) as run:
+    with (
+        patch("ci.ci_tools.execution.job.subprocess.check_output", side_effect=[REV, ""]),
+        patch("ci.ci_tools.execution.job.run_process", return_value=0) as run,
+    ):
         assert execute_job(checkout, output, selection=selection) == 0
     evidence = json.loads((output / "job.json").read_text())
     assert evidence["request_file"] is None
@@ -179,17 +233,28 @@ def test_explicit_selection(checkout, tmp_path, monkeypatch, selection, expected
     assert (checkout / ".ci/pr.yml").read_text() == "invalid job file"
 
 
-@pytest.mark.parametrize("selection", [
-    "", "ci-pytest ci-pytest", "../context", "missing", "context JOB_OUTPUT=bad",
-    "context PYTEST_SELECTION=ci/tests", "ci-pytest PYTEST_SELECTION=ci/tests/../src",
-    "ci-pytest PYTEST_SELECTION=ci/tests;echo", "ci-pytest PYTEST_SELECTION=ci/tests PYTEST_SELECTION=ci/tests",
-])
+@pytest.mark.parametrize(
+    "selection",
+    [
+        "",
+        "ci-pytest ci-pytest",
+        "../context",
+        "missing",
+        "context JOB_OUTPUT=bad",
+        "context PYTEST_SELECTION=ci/tests",
+        "ci-pytest PYTEST_SELECTION=ci/tests/../src",
+        "ci-pytest PYTEST_SELECTION=ci/tests;echo",
+        "ci-pytest PYTEST_SELECTION=ci/tests PYTEST_SELECTION=ci/tests",
+    ],
+)
 def test_invalid_explicit_selection(checkout, tmp_path, monkeypatch, selection):
     """job-04: Invalid selections never invoke Woodpecker."""
     monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
     (checkout / ".woodpecker/ci-pytest.yml").write_text("skip_clone: true\nsteps: []\n")
-    with patch("ci.ci_tools.execution.job.subprocess.check_output", side_effect=[REV, ""]), \
-         patch("ci.ci_tools.execution.job.run_process") as run:
+    with (
+        patch("ci.ci_tools.execution.job.subprocess.check_output", side_effect=[REV, ""]),
+        patch("ci.ci_tools.execution.job.run_process") as run,
+    ):
         assert execute_job(checkout, tmp_path / "run", selection=selection) == 1
     run.assert_not_called()
 
@@ -197,6 +262,7 @@ def test_invalid_explicit_selection(checkout, tmp_path, monkeypatch, selection):
 def test_explicit_cli(tmp_path):
     """job-04: The local CLI selects the same workflows without a job file."""
     from ci.ci_tools.execution.job import job_cli
+
     with patch("ci.ci_tools.execution.job.execute_job", return_value=0) as execute:
         assert job_cli(["--root", str(tmp_path), "--selection", "context"]) == 0
     assert execute.call_args.kwargs["selection"] == "context"

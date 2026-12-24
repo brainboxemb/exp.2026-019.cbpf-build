@@ -12,6 +12,7 @@ context:
 """
 
 import pytest
+
 from ci.ci_tools.repository.merge.policy import merge_method
 
 

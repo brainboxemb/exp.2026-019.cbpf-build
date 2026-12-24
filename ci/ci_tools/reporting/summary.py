@@ -32,9 +32,13 @@ def cell(value: object) -> str:
 
 def table(headers: tuple[str, ...], rows) -> str:
     """Create one Markdown table with escaped data cells."""
-    return "\n".join(["| " + " | ".join(headers) + " |",
-                      "| " + " | ".join("---" for _ in headers) + " |",
-                      *("| " + " | ".join(map(cell, row)) + " |" for row in rows)])
+    return "\n".join(
+        [
+            "| " + " | ".join(headers) + " |",
+            "| " + " | ".join("---" for _ in headers) + " |",
+            *("| " + " | ".join(map(cell, row)) + " |" for row in rows),
+        ]
+    )
 
 
 def duration(value: float | None) -> str:
@@ -59,8 +63,9 @@ def junit_counts(files: list[Path]) -> tuple[int, int, int, int] | None:
                 return None
             for suite in leaves:
                 total = int(suite.attrib["tests"])
-                failed, errors, skipped = (int(suite.get(key, "0"))
-                                            for key in ("failures", "errors", "skipped"))
+                failed, errors, skipped = (
+                    int(suite.get(key, "0")) for key in ("failures", "errors", "skipped")
+                )
                 values = (total - failed - errors - skipped, failed, errors, skipped)
                 if min(values) < 0:
                     return None
@@ -82,16 +87,30 @@ def read_json(path: Path) -> dict | None:
 def job_summary(evidence: dict) -> list[str]:
     """Describe the observed job outcome without inventing step results."""
     counts = evidence.get("test_counts")
-    return ["## Woodpecker job", table(("Property", "Value"), [
-        ("Revision", evidence.get("revision")), ("PR", evidence.get("pr")),
-        ("Workflows", ", ".join(evidence.get("workflows", []))),
-        ("Result", "passed" if evidence.get("passed") else "failed"),
-        ("Exit code", evidence.get("exit_code")),
-        ("Invocation seconds", evidence.get("duration_s")),
-        ("Error", evidence.get("error")),
-    ]), "## Native test reports", table(("Passed", "Failed", "Errors", "Skipped"), [
-        tuple(counts.get(k) for k in ("passed", "failed", "errors", "skipped"))
-        if counts is not None else (None,) * 4])]
+    return [
+        "## Woodpecker job",
+        table(
+            ("Property", "Value"),
+            [
+                ("Revision", evidence.get("revision")),
+                ("PR", evidence.get("pr")),
+                ("Workflows", ", ".join(evidence.get("workflows", []))),
+                ("Result", "passed" if evidence.get("passed") else "failed"),
+                ("Exit code", evidence.get("exit_code")),
+                ("Invocation seconds", evidence.get("duration_s")),
+                ("Error", evidence.get("error")),
+            ],
+        ),
+        "## Native test reports",
+        table(
+            ("Passed", "Failed", "Errors", "Skipped"),
+            [
+                tuple(counts.get(k) for k in ("passed", "failed", "errors", "skipped"))
+                if counts is not None
+                else (None,) * 4
+            ],
+        ),
+    ]
 
 
 def command_summary(output: Path) -> list[str]:
@@ -102,60 +121,127 @@ def command_summary(output: Path) -> list[str]:
     request = report.get("request", {})
     action = request.get("action", "unavailable")
     result = report.get("result", {})
-    lines = ["## " + ("✅ Command completed" if report["status"] == "success" else "❌ Command failed"),
-             table(("Property", "Value"), [
-                 ("Action", action), ("Arguments", " ".join(request.get("args", []))),
-                 ("Actor", report.get("actor")), ("Status", report["status"]),
-                 ("Handler revision", report.get("handler_revision")),
-                 ("Duration", duration(report.get("duration_s"))),
-             ])]
+    lines = [
+        "## " + ("✅ Command completed" if report["status"] == "success" else "❌ Command failed"),
+        table(
+            ("Property", "Value"),
+            [
+                ("Action", action),
+                ("Arguments", " ".join(request.get("args", []))),
+                ("Actor", report.get("actor")),
+                ("Status", report["status"]),
+                ("Handler revision", report.get("handler_revision")),
+                ("Duration", duration(report.get("duration_s"))),
+            ],
+        ),
+    ]
     if action == "cleanup":
-        lines += ["### Branch decisions", table(("Branch", "Result", "Reason", "PR"), [
-            (r["name"], r["status"], r["reason"], r.get("merged_pr")) for r in result.get("branches", [])
-        ])]
+        lines += [
+            "### Branch decisions",
+            table(
+                ("Branch", "Result", "Reason", "PR"),
+                [
+                    (r["name"], r["status"], r["reason"], r.get("merged_pr"))
+                    for r in result.get("branches", [])
+                ],
+            ),
+        ]
     elif action == "merge":
-        lines += ["### Merge", table(("Property", "Value"), [(key, result.get(key))
-                  for key in ("number", "target", "method", "head_sha", "merge_sha")])]
+        lines += [
+            "### Merge",
+            table(
+                ("Property", "Value"),
+                [
+                    (key, result.get(key))
+                    for key in ("number", "target", "method", "head_sha", "merge_sha")
+                ],
+            ),
+        ]
         if result.get("verification"):
             lines.append("Verification build requested separately; its result is not yet known.")
     elif action == "job" and result.get("state") == "requested":
-        lines += ["### Job requested — not yet verified", table(("Property", "Value"),
-                  [(key, result.get(key)) for key in ("branch", "pr", "revision")])]
+        lines += [
+            "### Job requested — not yet verified",
+            table(
+                ("Property", "Value"),
+                [(key, result.get(key)) for key in ("branch", "pr", "revision")],
+            ),
+        ]
     elif action == "release":
-        lines += ["### Release", table(("Property", "Value"), [(key, result.get(key))
-                  for key in ("status", "tag", "revision", "run_id", "artifact", "release_url")]),
-                  table(("Wheel", "Bytes", "SHA-256"), [(name, info["size"], info["sha256"])
-                  for name, info in result.get("wheels", {}).items()])]
+        lines += [
+            "### Release",
+            table(
+                ("Property", "Value"),
+                [
+                    (key, result.get(key))
+                    for key in ("status", "tag", "revision", "run_id", "artifact", "release_url")
+                ],
+            ),
+            table(
+                ("Wheel", "Bytes", "SHA-256"),
+                [
+                    (name, info["size"], info["sha256"])
+                    for name, info in result.get("wheels", {}).items()
+                ],
+            ),
+        ]
     elif action == "build":
-        lines += ["### Build output", table(("Branch", "SHA"), [
-            (branch, snapshot["sha"]) for branch, snapshot in result.get("snapshots", {}).items()])]
+        lines += [
+            "### Build output",
+            table(
+                ("Branch", "SHA"),
+                [
+                    (branch, snapshot["sha"])
+                    for branch, snapshot in result.get("snapshots", {}).items()
+                ],
+            ),
+        ]
     elif action == "timing":
-        lines += ["### Observed job durations", table(("Job", "Result", "Duration"),
-                  [(job["name"], job.get("conclusion"), duration(job.get("duration_s")))
-                   for job in result.get("jobs", [])])]
+        lines += [
+            "### Observed job durations",
+            table(
+                ("Job", "Result", "Duration"),
+                [
+                    (job["name"], job.get("conclusion"), duration(job.get("duration_s")))
+                    for job in result.get("jobs", [])
+                ],
+            ),
+        ]
     errors = [report.get("error"), result.get("error"), *result.get("errors", [])]
     if any(errors):
         lines += ["### Errors", table(("Detail",), [(error,) for error in errors if error])]
     return lines
 
 
-def report(output: Path, kind: str, *, job_status: str = "local",
-           github_summary: Path | None = None) -> str:
+def report(
+    output: Path, kind: str, *, job_status: str = "local", github_summary: Path | None = None
+) -> str:
     """Save identical Markdown locally and optionally in the native job summary.
 
     Job status is a snapshot before report generation and artifact upload.
     Missing evidence is reported explicitly even after an early step failure.
     """
-    lines = ["# CI run report", table(("Context", "Value"), [
-        ("Event", os.getenv("GITHUB_EVENT_NAME", "local")),
-        ("Ref", os.getenv("GITHUB_REF", "local")),
-        ("Run / attempt", f"{os.getenv('GITHUB_RUN_ID', 'local')} / {os.getenv('GITHUB_RUN_ATTEMPT', '—')}"),
-        ("Job status before reporting", job_status),
-    ])]
+    lines = [
+        "# CI run report",
+        table(
+            ("Context", "Value"),
+            [
+                ("Event", os.getenv("GITHUB_EVENT_NAME", "local")),
+                ("Ref", os.getenv("GITHUB_REF", "local")),
+                (
+                    "Run / attempt",
+                    f"{os.getenv('GITHUB_RUN_ID', 'local')} / {os.getenv('GITHUB_RUN_ATTEMPT', '—')}",
+                ),
+                ("Job status before reporting", job_status),
+            ],
+        ),
+    ]
     try:
         if kind == "job":
             evidence = read_json(output / "job.json")
-            lines.extend(job_summary(evidence) if evidence is not None else ["Job evidence unavailable."])
+            lines.extend(
+                job_summary(evidence) if evidence is not None else ["Job evidence unavailable."]
+            )
         else:
             lines.extend(command_summary(output))
     except (KeyError, TypeError, ValueError) as exc:
@@ -173,12 +259,20 @@ def report(output: Path, kind: str, *, job_status: str = "local",
 
 def report_cli(argv: list[str]) -> int:
     """Render existing evidence without running any build or external command."""
-    parser = argparse.ArgumentParser(description=__doc__.split("\n\n---\n", 1)[0], prog="python -m ci report")
+    parser = argparse.ArgumentParser(
+        description=__doc__.split("\n\n---\n", 1)[0], prog="python -m ci report"
+    )
     parser.add_argument("--kind", choices=("job", "command"), default="job")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--job-status", default="local")
     args = parser.parse_args(argv)
     summary = os.getenv("GITHUB_STEP_SUMMARY")
-    print(report(args.output, args.kind, job_status=args.job_status,
-                 github_summary=Path(summary) if summary else None))
+    print(
+        report(
+            args.output,
+            args.kind,
+            job_status=args.job_status,
+            github_summary=Path(summary) if summary else None,
+        )
+    )
     return 0

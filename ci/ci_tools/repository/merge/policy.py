@@ -9,6 +9,7 @@ context:
 ---
 """
 
+
 def merge_method(source: str, target: str, *, same_repository: bool = True) -> str:
     """Return the required PR merge method or reject an unsupported route."""
     if target == "dev" and source not in ("main", "dev"):
