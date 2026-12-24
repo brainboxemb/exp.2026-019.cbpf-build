@@ -108,10 +108,15 @@ def _section(path, products):
     local = PurePosixPath(path).parts[len(PurePosixPath(owner).parts) :]
     if path.endswith(".py"):
         return "tests" if {"tests", "features"}.intersection(local) else "modules"
-    if path.endswith(".yml") and len(local) == 3 and local[:2] in (
-        ("docs", "requirements"),
-        ("docs", "design"),
-        ("docs", "use-cases"),
+    if (
+        path.endswith(".yml")
+        and len(local) == 3
+        and local[:2]
+        in (
+            ("docs", "requirements"),
+            ("docs", "design"),
+            ("docs", "use-cases"),
+        )
     ):
         return "use-cases" if local[1] == "use-cases" else "requirements"
     if path.endswith(".md") or local == ("docs", "api.yml"):
