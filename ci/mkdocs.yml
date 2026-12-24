@@ -74,3 +74,4 @@ nav:
 
       - CR 067: changes/CR-067-header-contract.md
       - CR 068: changes/CR-068-single-ci-job.md
+      - CR 069: changes/CR-069-readable-run-names.md

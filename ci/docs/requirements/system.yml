@@ -64,3 +64,8 @@ requirements:
   - id: sys-21
     text: Recover the output of one exact completed run and attempt on owner request without rerunning CI or changing other build targets, context or website output. Refuse stale sources, closed PRs and older attempts. Historical attempts remain in Actions artifacts.
     parent: uc02-04
+
+  - id: sys-22
+    text: >-
+      Identify build runs in GitHub Actions as CI — PR #N, CI — DEV or CI — MAIN. Append — custom for a custom job or — followed by the explicit workflow names for a selected job. Identify a command run by its submitted /ci command. Do not include an automatically resolved SHA or topic branch in the title. Retain the exact source identity in structured evidence independently of the displayed title.
+    parent: uc02-01
