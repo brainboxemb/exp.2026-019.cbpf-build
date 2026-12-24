@@ -75,7 +75,10 @@ def test_markdown_has_header_and_title():
                 if path.parent.name == "changes" and path.name.startswith("CR-")
                 else "markdown"
             )
-            parse_header(content, profile=profile, required=True)
+            try:
+                parse_header(content, profile=profile, required=True)
+            except ValueError as exc:
+                raise AssertionError(f"{relative}: {exc}") from exc
             assert body.lstrip().startswith("# "), relative
 
 
@@ -172,9 +175,9 @@ def test_invalid_header_is_rejected(old, new, diagnostic):
 
 def test_change_request_template_matches_header_api():
     """context-06: The authoring template conforms to the formal header profile."""
-    template = (
-        ROOT / ".claude/skills/software-change/assets/change-request.md"
-    ).read_text(encoding="utf-8")
+    template = (ROOT / ".claude/skills/software-change/assets/change-request.md").read_text(
+        encoding="utf-8"
+    )
     assert parse_header(template, profile="change_request", required=True)["status"] == "planned"
     with pytest.raises(ValueError, match="Invalid documentation header value: status"):
         parse_header(
