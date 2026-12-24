@@ -4,7 +4,7 @@ component: ci-lint
 purpose: "Adopt reproducible Python lint and format checks."
 id: CR-066
 title: Python quality checks
-status: in-progress
+status: done
 requirements: []
 ---
 
@@ -29,4 +29,7 @@ requirements: []
 
 ## Report
 
-Pending verification.
+- Standard PR job [51546550591](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51546550591), revision `2f54d9dd057e8fa4225d922b8189cf1dd37027fa`: verified build and stored output. Ruff: zero findings, all 110 Python files formatted. Pytest: 383 passed; Behave: 4 scenarios passed. No failed, skipped or errored tests. Native execution: 10.53 s.
+- The earlier combined verification [51543375423](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51543375423) generated context and built strict MkDocs successfully, although lint still failed at that revision. The isolated lint build [51546313294](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51546313294) was green; its storage job correctly refused the superseded PR head.
+- Standard PR, DEV and MAIN requests select ci-lint. The two custom requests are unchanged. No runtime dependency, new scheduler, lint suppression or changed test expectation.
+- Final candidate: rerun ci-lint, ci-pytest, ci-behave, context and docs after this report update before merging. Existing pytest warnings and the informational historical documentation-anchor diagnostic remain outside CR-066.
