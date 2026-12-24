@@ -2,18 +2,18 @@ component: context
 requirements:
   - id: context-01
     text: |-
-      The navigation index must point to the original source files at the exact Git commit being indexed. Do not copy complete Markdown documents into the index.
+      The navigation index points to original source files at the exact Git commit being indexed. Do not copy document content, requirement definitions or detailed source metadata.
     parent: sys-03
   - id: context-02
-    text: Index numbered use-case and system requirement groups per owning product. Derive their links to individual requirements and explicitly declared integration tests while retaining stable requirement IDs. Reject invalid group definitions, duplicate IDs and invalid parent references before replacing generated output.
+    text: Index use-case groups and individual requirement IDs per owning product, with original source paths and links to derived requirements and declared tests. Reject invalid group definitions, duplicate IDs and invalid parent references before replacing generated output.
     parent: sys-03
 
   - id: context-03
-    text: Generate a functional index per owning product with direct module, test, requirement, use-case and architecture entry points. Group related source and test modules by declared component, with original source paths, public signatures, declared contract links and separately labelled filename-based test candidates. Do not generate a mirrored source tree, historical change records or full Markdown copies.
+    text: Generate one flat index for each of use cases, requirements, architecture, modules and tests. Group entries by project names from existing pyproject.toml metadata and group software files by component. Use the root product when no project name is declared. Do not generate per-item files, mirrored source trees or historical records.
     parent: sys-03
 
   - id: context-04
-    text: Name generated navigation files _catalog.yml and generation metadata _manifest.yml. Keep module records to source paths, one purpose, compact public signatures, requirement IDs, relevant document paths and unique declared or candidate test paths. Detailed contract and test locations remain in the requirement and test records; do not copy source docstrings, metadata or duplicate links into module records.
+    text: Add only _catalog.yml and _manifest.yml to the five section indexes. Module records contain source paths, one short purpose, public symbol names and relevant contract, document and test links. Test records contain source paths, a short purpose and declared requirement or software targets. Requirement entries contain source paths and derived traceability; omit requirement text. Keep filename-based test candidates separate from declared coverage.
     parent: sys-03
 
   - id: context-05

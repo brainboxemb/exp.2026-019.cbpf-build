@@ -23,6 +23,8 @@ requirements: [context-02, sys-01, sys-02, sys-09, sys-16]
 
 - Keep generated use-case records as navigation only: one source link, case IDs and titles, requirement IDs and declared test locations. Do not copy definitions or repeat the same relationships as raw references.
 
+- Simplify all generated context to seven flat YAML files. Derive product names from existing pyproject.toml metadata; preserve product-local IDs, declared links and validation. Support earlier retained context schemas when recovering old results.
+
 ## Report
 
 The first candidate [51643942556](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51643942556) passed 453 Pytest tests, four Behave scenarios, Ruff, context and documentation. The next candidate [51644244770](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51644244770) passed 457 tests and scenarios. The final layout moves component requirements to design, not a second requirements hierarchy; the layout and corrected links passed 457 tests and scenarios, Ruff, context and documentation in [51645862142](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51645862142). Verify the compact navigation output on the final candidate.

@@ -300,3 +300,66 @@ def test_functional_context_replaces_previous_layout(tmp_path, schema):
     with pytest.raises(ValueError, match="Unexpected context file"):
         apply_context(root, source, **args)
     assert (root / "ci/modules/job.yml").read_text() == "component: job"
+
+
+def test_flat_context_snapshot_requires_exact_inventory(tmp_path):
+    """context-03: Publish only the seven flat navigation files for schema 4."""
+    import yaml
+
+    from ci.ci_tools.storage.manifest import write_manifest
+    from ci.ci_tools.storage.snapshot.context import apply_context
+
+    source = tmp_path / "source"
+    context = source / "context"
+    context.mkdir(parents=True)
+    metadata = {
+        "repository": "owner/repo",
+        "revision": "abc",
+        "source_state": "clean",
+        "run_id": "2",
+        "run_attempt": "1",
+        "ref": "refs/heads/dev",
+        "event": "push",
+    }
+    (source / "run.json").write_text(json.dumps({"metadata": metadata, "passed": True}))
+    (context / "_manifest.yml").write_text(
+        yaml.safe_dump(
+            {
+                "generator": "ci-context",
+                "schema_version": 4,
+                "source_revision": "abc",
+                "source_state": "clean",
+                "entry": "_catalog.yml",
+            }
+        )
+    )
+    for name in ("_catalog", "use-cases", "requirements", "architecture", "modules", "tests"):
+        (context / (name + ".yml")).write_text("products: {}")
+    root = tmp_path / "published"
+    root.mkdir()
+    args = dict(
+        repository="owner/repo", branch="dev", revision="abc", run=2, attempt=1, run_number=2
+    )
+    write_manifest(source)
+    apply_context(root, source, **args)
+    assert sorted(p.name for p in root.iterdir()) == [
+        "_catalog.yml",
+        "_manifest.yml",
+        "architecture.yml",
+        "modules.yml",
+        "requirements.yml",
+        "tests.yml",
+        "use-cases.yml",
+    ]
+    assert yaml.safe_load((root / "_manifest.yml").read_text())["schema_version"] == 4
+    (context / "extra.yml").write_text("unwanted: true")
+    write_manifest(source)
+    with pytest.raises(ValueError, match="context inventory"):
+        apply_context(root, source, **args)
+    assert not (root / "extra.yml").exists()
+    (context / "extra.yml").unlink()
+    (context / "tests.yml").unlink()
+    write_manifest(source)
+    with pytest.raises(ValueError, match="context inventory"):
+        apply_context(root, source, **args)
+    assert (root / "tests.yml").exists()
