@@ -1,5 +1,4 @@
-"""Exercise trusted publication orchestration with real generated Git refs.
-
+"""
 ---
 kind: tests
 component: hosted-publication

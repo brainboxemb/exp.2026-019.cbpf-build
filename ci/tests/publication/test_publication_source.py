@@ -1,5 +1,4 @@
-"""Verify native identity and freshness before and after selective preparation.
-
+"""
 ---
 kind: tests
 component: publication-source

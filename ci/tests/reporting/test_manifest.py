@@ -1,5 +1,4 @@
-"""Verify the publication inventory against actual files and canonical paths.
-
+"""
 ---
 kind: tests
 component: manifest

@@ -1,5 +1,4 @@
-"""Verify allowed merge routes.
-
+"""
 ---
 kind: tests
 component: merge

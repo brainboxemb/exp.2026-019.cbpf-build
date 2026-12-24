@@ -1,5 +1,4 @@
-"""Partition every file exactly once, including failed invocation evidence.
-
+"""
 ---
 kind: tests
 component: partition

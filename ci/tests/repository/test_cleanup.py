@@ -1,5 +1,4 @@
-"""Test branch cleanup policy and actual Git deletion against a local remote.
-
+"""
 ---
 kind: tests
 component: cleanup

@@ -1,5 +1,4 @@
-"""Render actual evidence fixtures without invoking GitHub or build tools.
-
+"""
 ---
 kind: tests
 component: summary

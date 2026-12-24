@@ -1,5 +1,4 @@
-"""Exercise partial updates and bounded run history with actual Git snapshots.
-
+"""
 ---
 kind: tests
 component: snapshot-content
