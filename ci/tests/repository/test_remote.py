@@ -270,9 +270,9 @@ def test_stale_dev_job_never_dispatches(tmp_path):
             "ci.ci_tools.commands.dispatcher.gh_json", return_value={"object": {"sha": "b" * 40}}
         ),
         patch("ci.ci_tools.commands.dispatcher.subprocess.run") as run,
+        pytest.raises(ValueError, match="revision changed"),
     ):
-        with pytest.raises(ValueError, match="revision changed"):
-            execute_request(REPO, parse(f"/ci job dev {REV}"), RunRecorder(tmp_path / "run"))
+        execute_request(REPO, parse(f"/ci job dev {REV}"), RunRecorder(tmp_path / "run"))
     run.assert_not_called()
 
 
