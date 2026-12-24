@@ -1,6 +1,15 @@
 # Canonical API contract, consumed directly by the header parser.
 version: 1
-description: YAML metadata between two standalone --- delimiters in a Python module docstring or Markdown front matter.
+description: >-
+  YAML metadata between two standalone --- delimiters in a Python module docstring
+  or Markdown front matter. The required lists apply to authored repository files.
+  External source may omit a header; if present, external_required (where defined)
+  permits older source with no context links. Unknown fields and duplicate keys are invalid.
+types:
+  string: Nonempty string.
+  list: List of nonempty strings, possibly empty.
+  string_or_list: Nonempty string or nonempty list of nonempty strings.
+  mapping: Nonempty mapping of nonempty string keys and values.
 profiles:
   python:
     layout: header_only
