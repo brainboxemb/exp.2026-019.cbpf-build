@@ -86,6 +86,8 @@ def parse_header(text: str, *, profile: str = "python", required: bool = False) 
         }[field_type]
         if not valid:
             raise ValueError("Invalid documentation header field: " + key)
+        if "allowed_values" in fields[key] and value not in fields[key]["allowed_values"]:
+            raise ValueError("Invalid documentation header value: " + key)
     if "kind" in data and "allowed_kinds" in rules and data["kind"] not in rules["allowed_kinds"]:
         raise ValueError("Invalid documentation header kind")
     return data
