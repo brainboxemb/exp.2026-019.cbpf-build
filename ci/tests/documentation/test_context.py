@@ -240,7 +240,8 @@ def test_job_documentation_links():
     assert "job-01" in requirements["sys-14"]["derived_requirements"]
     assert all(identity.startswith("sys-") for identity in requirements)
     assert all(
-        not identity.startswith("sys-") for identity in section(root, "module_requirements", "ci-tools")
+        not identity.startswith("sys-")
+        for identity in section(root, "module_requirements", "ci-tools")
     )
 
 
