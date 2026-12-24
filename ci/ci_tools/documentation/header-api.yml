@@ -3,13 +3,17 @@ version: 1
 description: YAML metadata between two standalone --- delimiters in a Python module docstring or Markdown front matter.
 profiles:
   python:
+    layout: header_only
+    external_required: [kind, component, purpose]
     required: [kind, component, purpose, context]
     allowed_fields: [kind, component, purpose, context, catalog, subject, scope, implements, verifies, tests, depends_on]
     allowed_kinds: [implementation, tests, unit_tests, integration_tests, test_support]
   markdown:
+    layout: front_matter
     required: [kind, component, purpose]
     allowed_fields: [kind, component, purpose]
   change_request:
+    layout: front_matter
     required: [kind, component, purpose, id, title, status]
     allowed_fields: [kind, component, purpose, id, title, status, requirements]
     allowed_kinds: [change_request]
