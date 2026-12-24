@@ -25,6 +25,8 @@ requirements: []
 
 - Applied the safe Ruff patch to 57 Python files; resolved the remaining nested test context findings manually. [Candidate verification 51543375423](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51543375423) at `90686f46` passed 383 pytest tests and four Behave scenarios, but reported one lint finding and one formatting difference. Corrected both in `afaa525f`; no test expectations or Ruff rules were weakened.
 
+- Lint-only [51546313294](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51546313294) at `afaa525f`: all checks passed, 110 files already formatted. Enabled ci-lint in .ci/pr.yml, .ci/dev.yml and .ci/main.yml. Custom jobs remain unchanged. The existing Woodpecker CLI runs workflows sequentially; no scheduler change is part of this CR.
+
 ## Report
 
 Pending verification.
