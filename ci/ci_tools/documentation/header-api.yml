@@ -4,6 +4,7 @@ description: YAML metadata between two standalone --- delimiters in a Python mod
 profiles:
   python:
     required: [kind, component, purpose, context]
+    allowed_fields: [kind, component, purpose, context, catalog, subject, scope, implements, verifies, tests, depends_on]
     allowed_kinds: [implementation, tests, unit_tests, integration_tests, test_support]
   markdown:
     required: [kind, component, purpose]
