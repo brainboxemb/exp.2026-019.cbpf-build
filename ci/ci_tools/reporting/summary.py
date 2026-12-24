@@ -269,9 +269,9 @@ def report(
 
 def report_cli(argv: list[str]) -> int:
     """Render existing evidence without running any build or external command."""
-    parser = argparse.ArgumentParser(
-        description=module_purpose(__doc__), prog="python -m ci report"
-    )
+    # The stable command listener has only Python, not the documentation loader.
+    description = module_purpose(__doc__) if "-h" in argv or "--help" in argv else None
+    parser = argparse.ArgumentParser(description=description, prog="python -m ci report")
     parser.add_argument("--kind", choices=("job", "command"), default="job")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--job-status", default="local")
