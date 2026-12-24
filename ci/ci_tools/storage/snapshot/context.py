@@ -97,7 +97,7 @@ def apply_context(
         "tests.yml",
     }
     if context["schema_version"] == 5:
-        flat_files.add("design.yml")
+        flat_files.add("module_requirements.yml")
     if context["schema_version"] >= 4 and set(inventory) != {
         "context/" + name for name in flat_files
     }:
