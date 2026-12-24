@@ -159,7 +159,7 @@ A topic branch is eligible only when its current head matches a merged same-repo
 
 The command reads all API pages. A Git lease prevents deletion of a changed head; it does not prevent creation of a new PR. Do not create PRs for branches while cleaning them. Configure Git authentication before applying (for example `gh auth setup-git`). Read the decisions and results under build/commands/. Do not run cleanup as part of every build.
 
-For an obsolete branch not eligible for automatic cleanup, review its commits and PR status first. Targeted cleanup can discard unmerged work. It selects only the named ref at the requested SHA, rejects permanent, generated, protected and open-PR refs (except explicitly retired legacy run and build123 storage), and uses the same Git lease. Preview before applying:
+For an obsolete branch not eligible under automatic cleanup selection, review its commits and PR status first. Targeted cleanup can discard unmerged work. It selects only the named ref at the requested SHA, rejects permanent, generated, protected and open-PR refs (except explicitly retired legacy run and build123 storage), and uses the same Git lease. Preview before applying:
 
 ```sh
 python -m ci cleanup --repo OWNER/REPO --branch NAME HEAD_SHA

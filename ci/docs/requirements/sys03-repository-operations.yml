@@ -3,8 +3,8 @@ description: Explicit merges and branch cleanup.
 requirements:
   - id: sys-16
     text: >-
-      Merge a DEV PR only on a separate owner request when the current head has successful retained build evidence and GitHub permits the merge. Refuse the merge if the verified head changes.
-    parent: uc03-02
+      Check merge eligibility without changing branches. On a separate owner request, squash merge a DEV PR with successful build evidence for its current head, or promote DEV to MAIN by merge commit after full candidate verification. Refuse a changed head or a merge GitHub does not permit; report the actual merge SHA.
+    parent: [uc03-02, uc03-06]
   - id: sys-19
     text: Preview branch cleanup without deleting anything; apply only when explicitly requested, retaining the decision and actual result for each selected branch.
     parent: uc03-05
