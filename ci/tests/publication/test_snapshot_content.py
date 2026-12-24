@@ -222,8 +222,6 @@ def test_context_readme_publication(tmp_path):
         )
 
     inventory()
-    if schema == 5:
-        (context / "design.yml").write_text("products: {}")
     root = tmp_path / "published"
     root.mkdir()
     args = dict(
