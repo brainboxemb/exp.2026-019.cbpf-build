@@ -234,7 +234,9 @@ def test_documentation_only_updates_independent_ref(monkeypatch, tmp_path, remot
     (context / "docs/README.md").write_text("# Documentation\n")
     write_manifest(source)
 
-    monkeypatch.setattr(adapter, "read_run", lambda *args, **kwargs: native(event="workflow_dispatch"))
+    monkeypatch.setattr(
+        adapter, "read_run", lambda *args, **kwargs: native(event="workflow_dispatch")
+    )
     monkeypatch.setattr(adapter, "verify_source", lambda *args, **kwargs: (REV, 12))
     monkeypatch.setattr(adapter, "gh_json", lambda *args: {"object": {"sha": REV}})
     monkeypatch.setattr(build_output, "gh_json", adapter.gh_json)
@@ -320,7 +322,9 @@ def test_native_job_context_without_products(monkeypatch, tmp_path, remote):
     )
     (context / "catalog.yml").write_text("entries: []")
     write_manifest(source)
-    monkeypatch.setattr(adapter, "read_run", lambda *args, **kwargs: native(event="workflow_dispatch"))
+    monkeypatch.setattr(
+        adapter, "read_run", lambda *args, **kwargs: native(event="workflow_dispatch")
+    )
     monkeypatch.setattr(adapter, "verify_source", lambda *args, **kwargs: (REV, 12))
     monkeypatch.setattr(adapter, "gh_json", lambda *args: {"object": {"sha": REV}})
     monkeypatch.setattr(build_output, "gh_json", adapter.gh_json)

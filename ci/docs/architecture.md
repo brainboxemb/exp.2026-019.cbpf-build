@@ -57,4 +57,4 @@ See [API](api.yml) for interfaces and [Operations](operations.md) for commands.
 - [Explicit jobs](architecture/job.md): job file format and request rules.
 - [Commands](architecture/commands.md): authorization and activation.
 - [Publication](architecture/publication.md): storage and publication.
-- [System requirements](requirements/system.yml): required behavior.
+- [System requirements](index.md#ci-tool-documentation): required behavior.

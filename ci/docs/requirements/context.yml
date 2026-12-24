@@ -5,7 +5,7 @@ requirements:
       The navigation index must point to the original source files at the exact Git commit being indexed. Do not copy complete Markdown documents into the index.
     parent: sys-03
   - id: context-02
-    text: Index numbered use-case groups and derive their links to system requirements and explicitly declared integration tests, separately for each owning product. Reject invalid use-case definitions and parent references before replacing generated output.
+    text: Index numbered use-case and system requirement groups per owning product. Derive their links to individual requirements and explicitly declared integration tests while retaining stable requirement IDs. Reject invalid group definitions, duplicate IDs and invalid parent references before replacing generated output.
     parent: sys-03
 
   - id: context-03

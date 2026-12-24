@@ -52,7 +52,9 @@ def test_missing_report_does_not_invent_test_results(monkeypatch):
 
 
 def test_use_validated_build_without_another_download(monkeypatch):
-    monkeypatch.setattr(run_history, "read_run", lambda *args, **kwargs: producer(conclusion="success"))
+    monkeypatch.setattr(
+        run_history, "read_run", lambda *args, **kwargs: producer(conclusion="success")
+    )
 
     def unexpected(*args, **kwargs):
         pytest.fail("No duplicate download")
@@ -356,9 +358,7 @@ def no_download(*args, **kwargs):
     pytest.fail("Local or already retained request must not be downloaded")
 
 
-@pytest.mark.parametrize(
-    "title", ["CI — PR #7", "CI — PR #999 — custom", "presentation changed"]
-)
+@pytest.mark.parametrize("title", ["CI — PR #7", "CI — PR #999 — custom", "presentation changed"])
 def test_source_request_is_independent_of_title(tmp_path, monkeypatch, title):
     """sys-22: The visible title is not a source identity field."""
     write_request(tmp_path)

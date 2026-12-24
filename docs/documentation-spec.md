@@ -24,7 +24,7 @@ Use cases in `docs/use-cases/uc<nn>-<name>.yml` describe the results a user or a
 | Level | Answers | File | Derived from |
 | --- | --- | --- | --- |
 | 0. Use cases | What does the actor want to accomplish? | `docs/use-cases/uc<nn>-<name>.yml` | the need |
-| 1. System requirements | What does the system do, seen from outside? | `docs/requirements/system.yml` | level 0 |
+| 1. System requirements | What does the system do, seen from outside? | `docs/requirements/sys<group>-<name>.yml` | level 0 |
 | 2. Architecture | Which modules, how do they interact, which rules bind them? | `docs/architecture.md`, `docs/architecture/<topic>.md` | level 1 |
 | 3. Module requirements | What must this module do? | `docs/requirements/<module>.yml` | levels 1 and 2 |
 | 4. Module design | How is this module built inside? Only when needed. | `docs/design/<module>.md` | level 3 |
@@ -34,6 +34,7 @@ Black-box tests verify system requirements. Unit tests verify module requirement
 
 ## 3. Paths and names
 - Use-case files: `docs/use-cases/uc<group>-<name>.yml`, e.g. `uc02-export.yml`. The numeric prefix defines ordering and stays fixed when the descriptive name changes.
+- System requirement files: `docs/requirements/sys<group>-<name>.yml`, one functional group with `group`, `description` and `requirements`. Link the groups from the product index. Existing `system.yml` input remains readable for older projects; do not retain a parallel master list.
 - The module name is the file stem in `src/<pkg>/`. Use it in `docs/requirements/<module>.yml`, `docs/design/<module>.md` and `tests/unit/test_<module>.py`.
 - A subject that crosses modules (error handling, data flow, configuration) goes in `docs/architecture/<topic>.md`, linked from `docs/architecture.md`.
 - Change requests: `docs/changes/CR-<nr>-<short-name>.md`. A CR records one change. It is not a level.
@@ -57,8 +58,8 @@ Write requirements so a developer can tell what must happen and when. Use short 
 
 ## 4. IDs
 - Use cases: `uc<group>-<nn>`, e.g. `uc02-03`. The group prefix matches the filename; locate the group with `ls docs/use-cases/uc02-*`. IDs are unique within the owning product.
-- System requirements: `sys-<nn>`. Module requirements: `<module>-<nn>`.
-- Number per file for requirements: the next free number in that file. For a new group use the next unused group number in the product; for a case use the next unused number within its group. Never reuse either number. No repository-wide counter.
+- System requirements: `sys-<nn>`, unique across all system requirement groups in the owning product. Moving a requirement between groups does not change its ID. Module requirements: `<module>-<nn>`.
+- Number system requirements across their owning product and module requirements per file; use the next unused number. For a new group use the next unused group number in the product; for a case use the next unused number within its group. Never reuse either number. No repository-wide counter.
 - Never reuse an ID. A removed requirement leaves a gap.
 
 ## 5. Links
@@ -103,7 +104,7 @@ The functional context index groups source and test modules by their declared co
 
 The existing context generator loads use-case and requirement YAML files and rejects: invalid YAML, duplicate id, unknown field, unknown status, unknown parent.
 
-Use the existing `python -m ci context` or `git grep -n "<id>" -- ci src tests docs`. The existing context generator derives requirement records and relationships separately for each owning product; the documentation tests check the source contracts. Each generated use-case group record lists the cases, their derived system requirement IDs and explicitly declared test locations. Empty lists identify missing links; they do not prove that no indirect test coverage exists. No separate parser or manual reverse mapping.
+Use the existing `python -m ci context` or `git grep -n "<id>" -- ci src tests docs`. The existing context generator derives requirement records and relationships separately for each owning product; the documentation tests check the source contracts. Each generated use-case group record lists the cases, their derived system requirement IDs and explicitly declared test locations. Each system requirement group record links its individual requirement records, retaining the existing ID-based lookup. Empty lists identify missing links; they do not prove that no indirect test coverage exists. No separate parser or manual reverse mapping.
 
 ## 9. Split and merge
 - `docs/architecture.md` over about 100 lines: move a topic to `docs/architecture/<topic>.md`. Keep in `architecture.md` everything that binds other parts: module list, dependency rules, public API, invariants and links.

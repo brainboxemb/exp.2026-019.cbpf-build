@@ -104,10 +104,14 @@ def completed_build(
     selected = [j for j in jobs if j["name"] in ("Build and test", "Build verification")]
     if response["total_count"] != len(jobs):
         raise ValueError("Incomplete native job response")
-    if main and not (build_job or marked_main or "controller_sha" in producer) and not any(
-        step["name"] == "Store build and context"
-        for job in selected
-        for step in job.get("steps", [])
+    if (
+        main
+        and not (build_job or marked_main or "controller_sha" in producer)
+        and not any(
+            step["name"] == "Store build and context"
+            for job in selected
+            for step in job.get("steps", [])
+        )
     ):
         # Earlier MAIN workflows report their native workflow conclusion.
         return producer
@@ -260,7 +264,12 @@ def read_attempt_evidence(
     try:
         if transfer is None:
             transfer = download_group(
-                repository, producer["id"], producer["run_attempt"], "report", source, required=False
+                repository,
+                producer["id"],
+                producer["run_attempt"],
+                "report",
+                source,
+                required=False,
             )
         build = build_record(source, producer, repository) if transfer is not None else None
         return transfer, native_record(producer, repository, build), None

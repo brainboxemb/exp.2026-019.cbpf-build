@@ -8,14 +8,14 @@ description: Add, change or remove a system requirement or module requirement in
 Levels, paths, ids, links and status labels: `docs/documentation-spec.md` sections 2, 3, 4, 5 and 6.
 
 ## 1. Which file?
-1. Behavior seen from outside the system: `docs/requirements/system.yml`.
+1. Behavior seen from outside the system: the relevant numbered `docs/requirements/sys<group>-<name>.yml` group, linked from the product index.
 2. Behavior of one module, derived from a system requirement or an architecture rule: `docs/requirements/<module>.yml`. Create the file only when the module has none and its system requirements are too coarse.
 3. Search first: `grep -rn "<topic>" docs/requirements/`. If a requirement on the topic exists, change it. Do not add a duplicate.
 
 ## 2. Format
 ```yaml
 # docs/requirements/<module>.yml
-component: <module>          # leave out in system.yml
+component: <module>          # module file only
 requirements:
   - id: <module>-<nn>
     text: <one testable sentence>
@@ -24,7 +24,7 @@ requirements:
     cr: CR-<nr>              # optional
     note: <optional>
 ```
-Only these fields. `id` and `text` are required. `parent` is required in module files.
+For a system group, replace `component` with `group` (title) and `description`, use `sys-<nn>` IDs and link the relevant use-case ID(s) via `parent`. Keep one definition per ID. Only the shown requirement fields are allowed. `id` and `text` are required; module requirements require `parent`.
 
 ## 3. Write the text
 - One sentence, one obligation, testable: "<Subject> <does or returns> <result> when <condition>."
@@ -32,11 +32,11 @@ Only these fields. `id` and `text` are required. `parent` is required in module 
 - Put the text in quotes if it contains a colon followed by a space.
 
 ## 4. Add, change, remove
-- Add: use the next free number in that file (spec section 4). A requirement that is not built yet gets `status: not-built`.
+- Add: use the next unused system number across all groups, or module number in its file (spec section 4). Moving a requirement between groups preserves its ID. A requirement that is not built yet gets `status: not-built`.
 - Change behavior: change the text, and in the same change the tests whose docstring names the id.
 - Remove: delete the entry. Never reuse the id. Remove `Implements <id>.` lines and tests that name it, or point them to another requirement.
 
 ## 5. Check
 1. The file loads: `python -c "import sys, yaml; yaml.safe_load(open(sys.argv[1]))" docs/requirements/<file>.yml`.
 2. The id is unique: `grep -rn "<id>" src tests docs`. Code and tests name it, unless it is `not-built`.
-3. Every module requirement has a `parent` that exists in `system.yml`, or is `architecture` with a note.
+3. Every module requirement has a `parent` that exists in the system requirement groups, or is `architecture` with a note.

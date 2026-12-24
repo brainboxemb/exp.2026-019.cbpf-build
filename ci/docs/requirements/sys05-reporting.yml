@@ -1,0 +1,12 @@
+group: Reporting
+description: Recognizable run titles and observed execution timings.
+requirements:
+  - id: sys-09
+    text: Record the requested workflows, exact source revision and observed invocation duration. Hosted job and step timings are read from GitHub.
+    parent: uc02-03
+  - id: sys-22
+    text: >-
+      Name build runs in GitHub Actions CI — PR #N, CI — DEV or CI — MAIN. Append — custom for a custom job or — followed by the explicit workflow selection. Name command runs after the submitted /ci command. Omit automatically resolved commit SHAs and topic branch names from titles; retain exact source identity in structured evidence.
+
+      Identify build runs in GitHub Actions as CI — PR #N, CI — DEV or CI — MAIN. Append — custom for a custom job or — followed by the explicit workflow selection for a selected job. Identify a command run by its submitted /ci command. Do not include an automatically resolved SHA or topic branch in the title. Retain the exact source identity in structured evidence independently of the displayed title.
+    parent: uc02-01

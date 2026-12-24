@@ -649,3 +649,58 @@ def test_invalid_header_preserves_previous_index(checkout):
     with pytest.raises(ValueError, match="Unknown documentation header field"):
         generate(checkout)
     assert (checkout / "build/context/_manifest.yml").read_bytes() == before
+
+
+def test_system_requirement_groups_keep_id_links(checkout):
+    """context-02: Group navigation without changing individual contract identities."""
+    write_use_cases(checkout)
+    first = (
+        "group: Execution\ndescription: Run work.\nrequirements:\n"
+        "  - id: sys-14\n    text: Execute a job\n    parent: uc01-01\n"
+    )
+    second = (
+        "group: Reporting\ndescription: Report work.\nrequirements:\n"
+        "  - id: sys-02\n    text: Report the result\n    parent: uc01-01\n"
+    )
+    write(checkout, "docs/requirements/sys01-execution.yml", first)
+    write(checkout, "docs/requirements/sys02-reporting.yml", second)
+    write(
+        checkout,
+        "docs/requirements/example.yml",
+        "component: example\nrequirements:\n  - id: example-01\n"
+        "    text: Execute\n    parent: sys-14\n",
+    )
+    generate(checkout)
+    group = read(checkout, "consumer/requirements/sys01-execution.yml")
+    assert group["summary"] == "Execution"
+    assert group["requirements"] == [
+        {"id": "sys-14", "record": "consumer/requirements/sys-14.yml"}
+    ]
+    catalog = read(checkout, "consumer/requirements/_catalog.yml")["entries"]
+    assert {row["name"] for row in catalog} == {
+        "sys01-execution",
+        "sys02-reporting",
+        "example-01",
+    }
+    refs = read(checkout, "consumer/requirements/sys-14.yml")["references"]
+    assert any(r.get("child") == "example-01" for r in refs)
+    cases = read(checkout, "consumer/use-cases/uc01-example.yml")["use_cases"]
+    assert cases[0]["system_requirements"] == ["sys-02", "sys-14"]
+    before = (checkout / "build/context/_manifest.yml").read_bytes()
+    write(checkout, "docs/requirements/sys03-other.yml", first)
+    with pytest.raises(ValueError, match="duplicate requirement"):
+        generate(checkout)
+    assert (checkout / "build/context/_manifest.yml").read_bytes() == before
+
+
+def test_duplicate_system_group_number(checkout):
+    """context-02: A numbered system requirement group identifies one source file."""
+    for name, identity in (("execution", "sys-01"), ("other", "sys-02")):
+        write(
+            checkout,
+            f"docs/requirements/sys01-{name}.yml",
+            f"group: Example\ndescription: Behavior.\nrequirements:\n"
+            f"  - id: {identity}\n    text: Behavior\n",
+        )
+    with pytest.raises(ValueError, match="Duplicate system requirement group"):
+        generate(checkout)
