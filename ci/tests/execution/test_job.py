@@ -5,7 +5,7 @@ component: job
 purpose: Verify the job adapter's workflow selection, rejected inputs and retained invocation evidence, not the native Woodpecker executor.
 context:
   architecture: ci/docs/architecture/job.md
-  requirements: ci/docs/requirements/job.yml
+  requirements: ci/docs/design/job.yml
 ---
 """
 

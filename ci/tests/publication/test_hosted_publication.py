@@ -7,7 +7,7 @@ tests:
   - ci/ci_tools/publication/hosted_publication.py
 context:
   architecture: ci/docs/architecture/publication.md
-  requirements: ci/docs/requirements/hosted-publication.yml
+  requirements: ci/docs/design/hosted-publication.yml
 ---
 """
 

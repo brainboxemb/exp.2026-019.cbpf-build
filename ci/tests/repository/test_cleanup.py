@@ -8,7 +8,7 @@ tests:
   - ci/ci_tools/repository/cleanup/policy.py
 context:
   architecture: ci/docs/architecture/execution.md
-  requirements: ci/docs/requirements/cleanup.yml
+  requirements: ci/docs/design/cleanup.yml
 ---
 """
 

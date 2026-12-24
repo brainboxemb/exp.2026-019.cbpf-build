@@ -8,7 +8,7 @@ purpose: >-
   completed work.
 context:
   architecture: ci/docs/architecture/execution.md
-  requirements: ci/docs/requirements/summary.yml
+  requirements: ci/docs/design/summary.yml
 ---
 """
 
