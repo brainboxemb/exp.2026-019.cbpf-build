@@ -338,6 +338,8 @@ def test_flat_context_snapshot_requires_exact_inventory(tmp_path, schema):
     )
     for name in ("_catalog", "use-cases", "requirements", "architecture", "modules", "tests"):
         (context / (name + ".yml")).write_text("products: {}")
+    if schema == 5:
+        (context / "design.yml").write_text("products: {}")
     root = tmp_path / "published"
     root.mkdir()
     args = dict(
