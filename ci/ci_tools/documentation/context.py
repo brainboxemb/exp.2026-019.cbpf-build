@@ -484,7 +484,7 @@ def _module_names(path):
 def _visible_paths(root):
     paths = _git(root, "ls-files", "-z", "--cached", "--others", "--exclude-standard")
     result = []
-    for path in sorted(set(paths.decode("utf-8").split("\\0"))):
+    for path in sorted(set(paths.decode("utf-8").split("\0"))):
         parts = PurePosixPath(path).parts
         if not parts or any(
             part.startswith(".") or part in ("build", "dist", "__pycache__") for part in parts
