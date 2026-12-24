@@ -100,7 +100,7 @@ Only for what is not done. No label means built and conforming.
 - A CR is needed for a behavior change, a public API change or an architecture change. Not for a small correction without contract change.
 
 ## 8. Derived overviews and checks
-The generated context is a eight-file navigation index. _manifest.yml identifies the exact checkout; _catalog.yml lists project names from pyproject.toml and the six section files: use-cases.yml, requirements.yml (system requirements only), module_requirements.yml, architecture.yml, modules.yml and tests.yml. Each section groups entries by project. It links original documents and software paths, stable requirement IDs, symbols and explicitly declared tests. It does not copy definitions, full signatures, docstrings, hashes, raw relationship records or change history.
+The generated context is an eight-file navigation index. _manifest.yml identifies the exact checkout; _catalog.yml lists project names from pyproject.toml and the six section files: use-cases.yml, requirements.yml (system requirements only), module_requirements.yml, architecture.yml, modules.yml and tests.yml. Each section groups entries by project. It links original documents and software paths, stable requirement IDs, symbols and explicitly declared tests. It does not copy definitions, full signatures, docstrings, hashes, raw relationship records or change history.
 
 The existing context generator loads use-case and requirement YAML files and rejects: invalid YAML, duplicate id, unknown field, unknown status, unknown parent.
 
