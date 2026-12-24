@@ -9,6 +9,7 @@ context:
 """
 
 import ast
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -167,3 +168,46 @@ def test_invalid_header_is_rejected(old, new, diagnostic):
     assert old in VALID_HEADER
     with pytest.raises(ValueError, match=diagnostic):
         parse_header(VALID_HEADER.replace(old, new, 1), required=True)
+
+
+def test_change_request_template_matches_header_api():
+    """context-06: The authoring template conforms to the formal header profile."""
+    template = (
+        ROOT / ".claude/skills/software-change/assets/change-request.md"
+    ).read_text(encoding="utf-8")
+    assert parse_header(template, profile="change_request", required=True)["status"] == "planned"
+    with pytest.raises(ValueError, match="Invalid documentation header value: status"):
+        parse_header(
+            template.replace("status: planned", "status: unknown"),
+            profile="change_request",
+            required=True,
+        )
+
+
+@pytest.mark.parametrize(
+    "command,module",
+    [
+        ("context", "documentation/context.py"),
+        ("hosted-publication", "publication/hosted_publication.py"),
+        ("release", "publication/release/operation.py"),
+        ("stage", "publication/release/stage.py"),
+        ("timing", "reporting/hosted.py"),
+        ("report", "reporting/summary.py"),
+        ("cleanup", "repository/cleanup/operation.py"),
+        ("merge", "repository/merge/operation.py"),
+        ("partition", "storage/partition.py"),
+    ],
+)
+def test_cli_help_uses_header_purpose(command, module):
+    """context-06: CLI help uses the YAML purpose, not the metadata block."""
+    source = (CI / "ci_tools" / module).read_text(encoding="utf-8")
+    purpose = module_purpose(ast.get_docstring(ast.parse(source)))
+    result = subprocess.run(
+        ["python", "-m", "ci", command, "--help"],
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assert " ".join(purpose.split()) in " ".join(result.stdout.split())
+    assert "kind:" not in result.stdout and "component:" not in result.stdout
