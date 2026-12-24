@@ -216,7 +216,7 @@ def process_run(
                 request = select_publication(producer, metadata, explicit=True)
                 if request is None:
                     raise ValueError("Run has no eligible recorded Pages publication target")
-                identity = verify_source(repository, run, attempt, request)
+                identity = verify_source(repository, run, attempt, request, source=source)
                 revision, number = identity
                 staged = Path(directory) / "publication"
                 report["publication"] = stage_publication(
@@ -231,7 +231,7 @@ def process_run(
                 )
 
                 def verify():
-                    if verify_source(repository, run, attempt, request) != identity:
+                    if verify_source(repository, run, attempt, request, source=source) != identity:
                         raise ValueError("Source changed before snapshot update")
 
                 enabled = _pages_enabled(repository)

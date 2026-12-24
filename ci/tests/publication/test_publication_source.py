@@ -70,7 +70,7 @@ def test_permanent_source(monkeypatch):
     ],
 )
 def test_invalid_producer(monkeypatch, changes):
-    responses(monkeypatch, producer(**changes))
+    responses(monkeypatch, producer(**changes), {"jobs": [], "total_count": 0})
     with pytest.raises(ValueError):
         adapter.verify_source(REPO, 42, 1, Publication("dev", "full"))
 
@@ -119,7 +119,7 @@ def test_stale_or_invalid_pr(monkeypatch, changes):
 @pytest.mark.parametrize("stale", [False, True])
 def test_preparation_downloads_only_selected(monkeypatch, tmp_path, profile, expected, stale):
     revisions = iter([(REV, 12), (HEAD if stale else REV, 12)])
-    monkeypatch.setattr(adapter, "verify_source", lambda *args: next(revisions))
+    monkeypatch.setattr(adapter, "verify_source", lambda *args, **kwargs: next(revisions))
     groups = []
 
     def download(repo, run, attempt, group, destination):

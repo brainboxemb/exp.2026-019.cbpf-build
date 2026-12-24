@@ -10,7 +10,8 @@
 # Trust: fixed commands branch; write token only for the command step.
 name: CI commands
 # Implements sys-22: display only an authorized owner's submitted command.
-run-name: ${{ github.actor_id == format('{0}', github.event.repository.owner.id) && (github.event_name == 'workflow_dispatch' && inputs.command || (startsWith(github.event.comment.body, '/ci ') && github.event.comment.body)) || 'CI commands' }}
+run-name: >-
+  ${{ github.actor_id == format('{0}', github.event.repository.owner.id) && (github.event_name == 'workflow_dispatch' && inputs.command || (startsWith(github.event.comment.body, '/ci ') && github.event.comment.body)) || 'CI commands' }}
 on:
   issue_comment:
     types: [created]

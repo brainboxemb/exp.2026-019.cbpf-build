@@ -40,7 +40,7 @@ def producer(**overrides):
 
 
 def test_missing_report_does_not_invent_test_results(monkeypatch):
-    monkeypatch.setattr(run_history, "read_run", lambda *args: producer())
+    monkeypatch.setattr(run_history, "read_run", lambda *args, **kwargs: producer())
     monkeypatch.setattr(run_history, "download_group", lambda *args, **kwargs: None)
     value = run_history.prepare_run(REPO, 42, 1)
     assert value["conclusion"] == "failure"
@@ -49,7 +49,7 @@ def test_missing_report_does_not_invent_test_results(monkeypatch):
 
 
 def test_use_validated_build_without_another_download(monkeypatch):
-    monkeypatch.setattr(run_history, "read_run", lambda *args: producer(conclusion="success"))
+    monkeypatch.setattr(run_history, "read_run", lambda *args, **kwargs: producer(conclusion="success"))
 
     def unexpected(*args, **kwargs):
         pytest.fail("No duplicate download")

@@ -250,7 +250,9 @@ def requested_source(
     )
     if (
         request["repository"] != repository
+        or type(request["run_id"]) is not int
         or request["run_id"] != producer["id"]
+        or type(request["attempt"]) is not int
         or request["attempt"] != producer["run_attempt"]
         or request["controller_sha"] != producer["head_sha"]
         or not isinstance(revision, str)

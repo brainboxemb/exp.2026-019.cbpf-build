@@ -67,5 +67,5 @@ requirements:
 
   - id: sys-22
     text: >-
-      Identify build runs in GitHub Actions as CI — PR #N, CI — DEV or CI — MAIN. Append — custom for a custom job or — followed by the explicit workflow names for a selected job. Identify a command run by its submitted /ci command. Do not include an automatically resolved SHA or topic branch in the title. Retain the exact source identity in structured evidence independently of the displayed title.
+      Identify build runs in GitHub Actions as CI — PR #N, CI — DEV or CI — MAIN. Append — custom for a custom job or — followed by the explicit workflow selection for a selected job. Identify a command run by its submitted /ci command. Do not include an automatically resolved SHA or topic branch in the title. Retain the exact source identity in structured evidence independently of the displayed title.
     parent: uc02-01
