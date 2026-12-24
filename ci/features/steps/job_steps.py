@@ -1,10 +1,9 @@
-"""
+"""Exercise explicit job and command request behavior.
+
 ---
 kind: test_support
 component: job
-purpose: >-
-  Connect Behave scenarios to native job selection and explicit repository command parsing
-  without running remote operations.
+purpose: "Resolve native job selection and parse explicit repository requests."
 context:
   architecture: ci/docs/architecture/job.md
   requirements: ci/docs/requirements/job.yml
@@ -14,10 +13,10 @@ context:
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from behave import given, then, when
+from behave import given, when, then
 
-from ci.ci_tools.commands.request import parse
 from ci.ci_tools.execution.job import load_job
+from ci.ci_tools.commands.request import parse
 
 
 @given("a job selecting the workflow {name}")

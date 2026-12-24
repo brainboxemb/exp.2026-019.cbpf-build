@@ -1,4 +1,5 @@
-"""
+"""Plan the minimum artifact groups for a requested publication profile.
+
 ---
 kind: implementation
 component: publication

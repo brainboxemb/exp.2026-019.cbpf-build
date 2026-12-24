@@ -19,12 +19,3 @@ requirements:
   - id: context-05
     text: A test module may declare software files through tests, independently of requirement IDs. Derive tested_by in the software module record. Support typed implements and verifies relations to requirement IDs and depends_on between software files. Keep requirement-derived tests and filename candidates distinct. Reject invalid typed relation targets before replacing the index.
     parent: sys-03
-
-  - id: context-06
-    text: >-
-      Validate documentation headers against one machine-readable API defining
-      the allowed fields, types and applicable profiles. Authored Python modules
-      use the YAML purpose as their sole module description. Reject malformed or
-      invalid headers before replacing the context index; headerless external
-      source remains indexable.
-    parent: sys-03

@@ -1,4 +1,5 @@
-"""
+"""Cleanup decisions and guarded deletion.
+
 ---
 kind: implementation
 component: cleanup

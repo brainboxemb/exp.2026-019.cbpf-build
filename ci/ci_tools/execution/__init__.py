@@ -1,4 +1,5 @@
-"""
+"""Job selection and execution.
+
 ---
 kind: implementation
 component: execution

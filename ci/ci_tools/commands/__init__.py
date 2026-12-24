@@ -1,8 +1,9 @@
-"""
+"""Typed remote requests for the existing CI operations.
+
 ---
 kind: implementation
 component: commands
-purpose: "Validate typed remote requests and delegate authenticated CI commands to the responsible functional modules."
+purpose: "Validate and dispatch authenticated remote commands."
 context:
   architecture: ci/docs/architecture.md
 ---

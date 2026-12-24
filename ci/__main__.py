@@ -1,4 +1,5 @@
-"""
+"""Repository-local command entry point.
+
 ---
 kind: implementation
 component: entrypoint

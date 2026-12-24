@@ -4,7 +4,7 @@ component: context
 purpose: "Simplify context source classification and contract collection."
 id: CR-065
 title: Context source classification
-status: done
+status: in-progress
 requirements: [context-01, context-02, context-03, context-04, context-05]
 ---
 
@@ -23,4 +23,4 @@ requirements: [context-01, context-02, context-03, context-04, context-05]
 
 ## Report
 
-- [51435324941](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51435324941): 387 tests and scenarios passed; context and HTML generated. PR #79 merged to DEV at 4ef32bec7f632817d12b3e67e3c5fa366e3520e1. Exact comparison of all unchanged generated records was not performed.
+Pending verification.

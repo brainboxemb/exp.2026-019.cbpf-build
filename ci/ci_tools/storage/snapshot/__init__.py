@@ -1,4 +1,5 @@
-"""
+"""Git snapshot transport and content assembly.
+
 ---
 kind: implementation
 component: snapshot

@@ -1,4 +1,5 @@
-"""
+"""Exercise release preparation with mocked GitHub reads and actual wheel staging.
+
 ---
 kind: tests
 component: release
@@ -20,36 +21,25 @@ from zipfile import ZipFile
 import pytest
 
 from ci.ci_tools.publication.release.operation import release, verify_run, verify_tag
-from ci.ci_tools.reporting.recorder import RunRecorder
-from ci.ci_tools.storage.artifacts import wheel_manifest
 from ci.ci_tools.storage.run_record import LEGACY_TASKS
+from ci.ci_tools.storage.artifacts import wheel_manifest
+from ci.ci_tools.reporting.recorder import RunRecorder
 
 REPO = "owner/repo"
 REV = "a" * 40
 
 
 def successful_main(**overrides):
-    return {
-        "id": 42,
-        "run_attempt": 1,
-        "head_sha": REV,
-        "head_branch": "main",
-        "event": "push",
-        "status": "completed",
-        "conclusion": "success",
-        "path": ".github/workflows/ci.yml",
-        "repository": {"full_name": REPO},
-        "head_repository": {"full_name": REPO},
-        **overrides,
-    }
+    return {"id": 42, "run_attempt": 1, "head_sha": REV, "head_branch": "main",
+            "event": "push", "status": "completed", "conclusion": "success",
+            "path": ".github/workflows/ci.yml", "repository": {"full_name": REPO},
+            "head_repository": {"full_name": REPO}, **overrides}
 
 
 @pytest.fixture(autouse=True)
 def legacy_artifact_by_default(monkeypatch):
     """Existing tests exercise the legacy single-artifact path."""
-    monkeypatch.setattr(
-        "ci.ci_tools.publication.release.operation.find_artifact", lambda *args: None
-    )
+    monkeypatch.setattr("ci.ci_tools.publication.release.operation.find_artifact", lambda *args: None)
 
 
 @pytest.fixture
@@ -61,50 +51,25 @@ def artifact(tmp_path):
         with ZipFile(wheel, "w") as archive:
             archive.writestr("fixture-0.1.0.dist-info/METADATA", "Name: fixture\nVersion: 0.1.0\n")
     # Retained schema-1 evidence must remain readable after removing its executor.
-    (recorder.output / "run.json").write_text(
-        json.dumps(
-            {
-                "metadata": {
-                    "revision": REV,
-                    "source_state": "clean",
-                    "run_id": "42",
-                    "run_attempt": "1",
-                },
-                "passed": True,
-                "plan": {"tasks": list(LEGACY_TASKS)},
-                "results": [
-                    {"task": task, "status": "passed", "exit_code": 0, "duration_s": 0.1}
-                    for task in LEGACY_TASKS
-                ],
-                "timing_s": {"total": 0.51},
-                "wheels": wheel_manifest(recorder.output),
-            }
-        )
-    )
+    (recorder.output / "run.json").write_text(json.dumps({
+        "metadata": {"revision": REV, "source_state": "clean", "run_id": "42", "run_attempt": "1"},
+        "passed": True, "plan": {"tasks": list(LEGACY_TASKS)},
+        "results": [{"task": task, "status": "passed", "exit_code": 0, "duration_s": 0.1}
+                    for task in LEGACY_TASKS],
+        "timing_s": {"total": 0.51}, "wheels": wheel_manifest(recorder.output),
+    }))
     return recorder.output
 
 
-@pytest.mark.parametrize(
-    "changes",
-    [
-        {"event": "pull_request"},
-        {"head_branch": "dev"},
-        {"conclusion": "failure"},
-        {"run_attempt": 2},
-        {"head_sha": "b" * 40},
-        {"status": "in_progress"},
-        {"head_repository": {"full_name": "other/repo"}},
-    ],
-)
+@pytest.mark.parametrize("changes", [
+    {"event": "pull_request"}, {"head_branch": "dev"}, {"conclusion": "failure"},
+    {"run_attempt": 2}, {"head_sha": "b" * 40}, {"status": "in_progress"},
+    {"head_repository": {"full_name": "other/repo"}},
+])
 def test_wrong_run_is_refused(changes):
-    with (
-        patch(
-            "ci.ci_tools.publication.release.operation.gh_json",
-            return_value=successful_main(**changes),
-        ),
-        pytest.raises(ValueError, match="permanent MAIN"),
-    ):
-        verify_run(REPO, 42, 1, REV)
+    with patch("ci.ci_tools.publication.release.operation.gh_json", return_value=successful_main(**changes)):
+        with pytest.raises(ValueError, match="permanent MAIN"):
+            verify_run(REPO, 42, 1, REV)
 
 
 def download_stub(artifact, calls):
@@ -117,20 +82,14 @@ def download_stub(artifact, calls):
         assert argv[:3] == ["gh", "release", "create"]
         assert "--draft" in argv and "--verify-tag" in argv
         return SimpleNamespace(stdout="https://github.com/owner/repo/releases/tag/v0.1.0\n")
-
     return run
 
 
 def test_prepare_downloads_and_stages_without_writing_github(tmp_path, artifact):
     calls = []
     output = tmp_path / "release"
-    with (
-        patch("ci.ci_tools.publication.release.operation.gh_json", return_value=successful_main()),
-        patch(
-            "ci.ci_tools.publication.release.operation.subprocess.run",
-            side_effect=download_stub(artifact, calls),
-        ),
-    ):
+    with patch("ci.ci_tools.publication.release.operation.gh_json", return_value=successful_main()), \
+         patch("ci.ci_tools.publication.release.operation.subprocess.run", side_effect=download_stub(artifact, calls)):
         report = release(REPO, 42, 1, REV, "v0.1.0", output)
     assert report["status"] == "prepared"
     assert len(calls) == 1
@@ -142,21 +101,12 @@ def test_draft_requires_exact_tag_and_notes(tmp_path, artifact):
     calls = []
     notes = tmp_path / "notes.md"
     notes.write_text("Test release")
-    with (
-        patch(
-            "ci.ci_tools.publication.release.operation.gh_json",
-            side_effect=[
-                successful_main(),
-                {"object": {"type": "tag", "sha": "b" * 40}},
-                {"object": {"type": "commit", "sha": REV}},
-            ],
-        ),
-        patch(
-            "ci.ci_tools.publication.release.operation.subprocess.run",
-            side_effect=download_stub(artifact, calls),
-        ),
-    ):
-        report = release(REPO, 42, 1, REV, "v0.1.0", tmp_path / "release", draft=True, notes=notes)
+    with patch("ci.ci_tools.publication.release.operation.gh_json", side_effect=[
+        successful_main(), {"object": {"type": "tag", "sha": "b" * 40}},
+        {"object": {"type": "commit", "sha": REV}}
+    ]), patch("ci.ci_tools.publication.release.operation.subprocess.run", side_effect=download_stub(artifact, calls)):
+        report = release(REPO, 42, 1, REV, "v0.1.0", tmp_path / "release",
+                         draft=True, notes=notes)
     assert report["status"] == "draft"
     assert len(calls) == 2
     assert calls[-1][:4] == ["gh", "release", "create", "v0.1.0"]
@@ -166,40 +116,29 @@ def test_wrong_version_never_drafts(tmp_path, artifact):
     calls = []
     notes = tmp_path / "notes.md"
     notes.write_text("Test release")
-    with (
-        patch("ci.ci_tools.publication.release.operation.gh_json", return_value=successful_main()),
-        patch(
-            "ci.ci_tools.publication.release.operation.subprocess.run",
-            side_effect=download_stub(artifact, calls),
-        ),
-    ):
-        report = release(REPO, 42, 1, REV, "v0.2.0", tmp_path / "release", draft=True, notes=notes)
+    with patch("ci.ci_tools.publication.release.operation.gh_json", return_value=successful_main()), \
+         patch("ci.ci_tools.publication.release.operation.subprocess.run", side_effect=download_stub(artifact, calls)):
+        report = release(REPO, 42, 1, REV, "v0.2.0", tmp_path / "release",
+                         draft=True, notes=notes)
     assert report["status"] == "failed"
     assert len(calls) == 1
 
 
 def test_wrong_tag_target_is_refused():
-    with (
-        patch(
-            "ci.ci_tools.publication.release.operation.gh_json",
-            return_value={"object": {"type": "commit", "sha": "b" * 40}},
-        ),
-        pytest.raises(ValueError, match="verified MAIN commit"),
-    ):
-        verify_tag(REPO, "v0.1.0", REV)
+    with patch("ci.ci_tools.publication.release.operation.gh_json", return_value={
+        "object": {"type": "commit", "sha": "b" * 40}
+    }):
+        with pytest.raises(ValueError, match="verified MAIN commit"):
+            verify_tag(REPO, "v0.1.0", REV)
 
 
 def test_full_main_dispatch_is_eligible_for_release():
-    with patch(
-        "ci.ci_tools.publication.release.operation.gh_json",
-        return_value=successful_main(event="workflow_dispatch"),
-    ):
+    with patch("ci.ci_tools.publication.release.operation.gh_json",
+               return_value=successful_main(event="workflow_dispatch")):
         assert verify_run(REPO, 42, 1, REV)["event"] == "workflow_dispatch"
 
 
-def test_split_artifact_preparation_only_fetches_report_and_products(
-    tmp_path, artifact, monkeypatch
-):
+def test_split_artifact_preparation_only_fetches_report_and_products(tmp_path, artifact, monkeypatch):
     from ci.ci_tools.publication.release import operation as module
 
     groups = []
@@ -228,23 +167,12 @@ def test_native_main_release(tmp_path, artifact, monkeypatch, request_file):
     from ci.ci_tools.storage.manifest import write_manifest
 
     (artifact / "run.json").unlink()
-    evidence = {
-        "schema_version": 1,
-        "engine": "woodpecker",
-        "request_file": request_file,
-        "repository": REPO,
-        "ref": "refs/heads/main",
-        "event": "push",
-        "revision": REV,
-        "source_state": "clean",
-        "run_id": "42",
-        "run_attempt": "1",
-        "workflows": ["ci-pytest", "ci-behave", "library-pytest", "docs", "context", "packages"],
-        "passed": True,
-        "exit_code": 0,
-        "duration_s": 1.0,
-        "total_s": 1.1,
-    }
+    evidence = {"schema_version": 1, "engine": "woodpecker",
+                "request_file": request_file, "repository": REPO,
+                "ref": "refs/heads/main", "event": "push", "revision": REV,
+                "source_state": "clean", "run_id": "42", "run_attempt": "1",
+                "workflows": ["ci-pytest", "ci-behave", "library-pytest", "docs", "context", "packages"],
+                "passed": True, "exit_code": 0, "duration_s": 1.0, "total_s": 1.1}
     (artifact / "job.json").write_text(json.dumps(evidence))
     write_manifest(artifact)
     monkeypatch.setattr(module, "gh_json", lambda *args: successful_main())

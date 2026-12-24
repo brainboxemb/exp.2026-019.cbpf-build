@@ -29,11 +29,6 @@ cli:
     description: Owner-authorized GitHub commands, including build store RUN ATTEMPT.
   usage: operations.md
 
-formats:
-  documentation_header:
-    specification: ../ci_tools/documentation/header-api.yml
-    description: Canonical field definitions and validation profiles for Python and Markdown headers.
-
 python:
   # No stable third-party Python compatibility contract has been declared.
   - module: execution.job

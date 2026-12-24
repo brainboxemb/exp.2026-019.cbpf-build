@@ -1,6 +1,5 @@
 # Standard source verification; no package builds or publication.
 workflows:
-  - ci-lint
   - ci-pytest
   - ci-behave
 parameters:

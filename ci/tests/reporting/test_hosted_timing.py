@@ -1,4 +1,5 @@
-"""
+"""Test the timing collector against mocked native GitHub API responses.
+
 ---
 kind: tests
 component: hosted
@@ -17,36 +18,18 @@ from ci.ci_tools.reporting.hosted import collect, elapsed
 
 
 def test_collect_exact_attempt_and_job_step_intervals():
-    run = {
-        "status": "completed",
-        "head_sha": "rev",
-        "event": "pull_request",
-        "conclusion": "success",
-        "html_url": "https://github.com/owner/repo/actions/runs/42",
-        "created_at": "2026-12-20T20:00:00Z",
-        "run_started_at": "2026-12-20T20:01:00Z",
-    }
-    job = {
-        "id": 5,
-        "name": "Build and test",
-        "conclusion": "success",
-        "started_at": "2026-12-20T20:01:07Z",
-        "completed_at": "2026-12-20T20:01:20Z",
-        "steps": [
-            {
-                "name": "Build",
-                "number": 1,
-                "conclusion": "success",
-                "started_at": "2026-12-20T20:01:09Z",
-                "completed_at": "2026-12-20T20:01:15Z",
-            },
-            {"name": "Skipped", "number": 2, "conclusion": "skipped"},
-        ],
-    }
-    with patch(
-        "ci.ci_tools.reporting.hosted.gh_json",
-        side_effect=[{"run_attempt": 2}, run, {"total_count": 1, "jobs": [job]}],
-    ) as api:
+    run = {"status": "completed", "head_sha": "rev", "event": "pull_request",
+           "conclusion": "success", "html_url": "https://github.com/owner/repo/actions/runs/42",
+           "created_at": "2026-12-20T20:00:00Z", "run_started_at": "2026-12-20T20:01:00Z"}
+    job = {"id": 5, "name": "Build and test", "conclusion": "success",
+           "started_at": "2026-12-20T20:01:07Z", "completed_at": "2026-12-20T20:01:20Z",
+           "steps": [{"name": "Build", "number": 1, "conclusion": "success",
+                      "started_at": "2026-12-20T20:01:09Z",
+                      "completed_at": "2026-12-20T20:01:15Z"},
+                     {"name": "Skipped", "number": 2, "conclusion": "skipped"}]}
+    with patch("ci.ci_tools.reporting.hosted.gh_json", side_effect=[
+        {"run_attempt": 2}, run, {"total_count": 1, "jobs": [job]}
+    ]) as api:
         result = collect("owner/repo", 42)
     assert api.call_args_list[1].args == ("api", "repos/owner/repo/actions/runs/42/attempts/2")
     assert result["attempt"] == 2
@@ -58,13 +41,9 @@ def test_collect_exact_attempt_and_job_step_intervals():
 
 
 def test_incomplete_attempt_is_not_reported():
-    with (
-        patch(
-            "ci.ci_tools.reporting.hosted.gh_json", return_value={"status": "in_progress"}
-        ) as api,
-        pytest.raises(ValueError, match="completed"),
-    ):
-        collect("owner/repo", 42, 1)
+    with patch("ci.ci_tools.reporting.hosted.gh_json", return_value={"status": "in_progress"}) as api:
+        with pytest.raises(ValueError, match="completed"):
+            collect("owner/repo", 42, 1)
     assert api.call_count == 1
 
 

@@ -1,4 +1,5 @@
-"""
+"""Release preparation and staging.
+
 ---
 kind: implementation
 component: release

@@ -1,4 +1,5 @@
-"""
+"""Persist structured events, individual process logs and a final summary.
+
 ---
 kind: implementation
 component: recorder
@@ -11,7 +12,7 @@ context:
 
 import json
 import logging
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from threading import Lock
 
@@ -19,49 +20,19 @@ LOGGER = logging.getLogger("ci")
 
 
 class RunRecorder:
-    """Own the filesystem location and event stream of one CI invocation.
-
-    The output directory must be new, so an invocation cannot replace earlier
-    evidence. Events are appended to logs/events.jsonl and emitted to the CI
-    logger under a process-local lock. The recorder does not decide test success
-    or publish the directory.
-
-    Attributes:
-        output: Path to the current invocation's evidence directory.
-    """
+    """Own a separate output directory for each invocation."""
 
     def __init__(self, output: Path) -> None:
-        """Create the evidence directory and its logs subdirectory.
-
-        Args:
-            output: Path that must not already exist.
-
-        Raises:
-            FileExistsError: The output directory already exists.
-            OSError: The filesystem cannot create the required directories.
-        """
+        """Create a fresh run directory; never overwrite retained evidence."""
         self.output = output
         self._event_lock = Lock()
         self.output.mkdir(parents=True, exist_ok=False)
-        (self.output / "logs").mkdir()
+        (self.output / 'logs').mkdir()
 
     def event(self, event_name: str, **fields: object) -> None:
-        """Append one structured event and emit a corresponding log message.
-
-        Args:
-            event_name: Event identifier.
-            **fields: Additional JSON-serializable event data.
-
-        Raises:
-            TypeError: A field cannot be serialized as JSON.
-            OSError: The event log cannot be opened or written.
-
-        Each record includes a UTC timestamp and event name, unless the supplied
-        fields override those keys. The lock serializes writes within this
-        recorder instance; it is not a cross-process locking protocol.
-        """
+        """Append a UTC timestamped event immediately."""
         with self._event_lock:
-            record = {"time": datetime.now(UTC).isoformat(), "event": event_name, **fields}
+            record = {"time": datetime.now(timezone.utc).isoformat(), "event": event_name, **fields}
             with (self.output / "logs/events.jsonl").open("a", encoding="utf-8") as file:
                 file.write(json.dumps(record) + "\n")
             LOGGER.info("%s %s", event_name, fields)

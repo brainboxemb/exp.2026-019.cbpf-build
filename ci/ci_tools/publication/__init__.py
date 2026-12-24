@@ -1,4 +1,5 @@
-"""
+"""Publication of verified retained output.
+
 ---
 kind: implementation
 component: publication

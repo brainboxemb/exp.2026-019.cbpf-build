@@ -1,4 +1,5 @@
-"""
+"""Test branch cleanup policy and actual Git deletion against a local remote.
+
 ---
 kind: tests
 component: cleanup
@@ -13,7 +14,6 @@ context:
 """
 
 import subprocess
-from datetime import UTC
 from unittest.mock import patch
 
 import pytest
@@ -29,39 +29,32 @@ def branch(name, sha="a", protected=False):
 
 
 def pull(name, sha="a", state="closed", merged=True, target="dev", repo=REPO):
-    return {
-        "number": 1,
-        "state": state,
-        "merged_at": "date" if merged else None,
-        "head": {"ref": name, "sha": sha, "repo": {"full_name": repo}},
-        "base": {"ref": target, "repo": {"full_name": REPO}},
-    }
+    return {"number": 1, "state": state, "merged_at": "date" if merged else None,
+            "head": {"ref": name, "sha": sha, "repo": {"full_name": repo}},
+            "base": {"ref": target, "repo": {"full_name": REPO}}}
 
 
-@pytest.mark.parametrize(
-    "name,sha,protected,prs,eligible",
-    [
-        ("topic", "a", False, [pull("topic")], True),
-        ("topic", "b", False, [pull("topic")], False),
-        ("topic", "a", False, [pull("topic", merged=False)], False),
-        ("topic", "a", False, [pull("topic", repo="fork/repo")], False),
-        ("topic", "a", False, [pull("topic", target="main")], False),
-        ("topic", "a", False, [pull("topic"), pull("topic", state="open", merged=False)], False),
-        ("topic", "a", False, [pull("topic"), pull("other", state="open", target="topic")], False),
-        ("topic", "a", True, [pull("topic")], False),
-        ("dev", "a", False, [pull("dev")], False),
-        ("main", "a", False, [pull("main")], False),
-        ("commands", "a", False, [pull("commands")], False),
-        ("build", "a", False, [pull("build")], False),
-        ("run", "a", False, [pull("run")], False),
-        ("runs/42-1", "a", False, [pull("runs/42-1")], False),
-        ("gh-pages", "a", False, [pull("gh-pages")], False),
-        ("doc/main", "a", False, [pull("doc/main")], False),
-        ("doc/dev", "a", False, [pull("doc/dev")], False),
-        ("default", "a", False, [pull("default")], False),
-        ("unmerged", "a", False, [], False),
-    ],
-)
+@pytest.mark.parametrize("name,sha,protected,prs,eligible", [
+    ("topic", "a", False, [pull("topic")], True),
+    ("topic", "b", False, [pull("topic")], False),
+    ("topic", "a", False, [pull("topic", merged=False)], False),
+    ("topic", "a", False, [pull("topic", repo="fork/repo")], False),
+    ("topic", "a", False, [pull("topic", target="main")], False),
+    ("topic", "a", False, [pull("topic"), pull("topic", state="open", merged=False)], False),
+    ("topic", "a", False, [pull("topic"), pull("other", state="open", target="topic")], False),
+    ("topic", "a", True, [pull("topic")], False),
+    ("dev", "a", False, [pull("dev")], False),
+    ("main", "a", False, [pull("main")], False),
+    ("commands", "a", False, [pull("commands")], False),
+    ("build", "a", False, [pull("build")], False),
+    ("run", "a", False, [pull("run")], False),
+    ("runs/42-1", "a", False, [pull("runs/42-1")], False),
+    ("gh-pages", "a", False, [pull("gh-pages")], False),
+    ("doc/main", "a", False, [pull("doc/main")], False),
+    ("doc/dev", "a", False, [pull("doc/dev")], False),
+    ("default", "a", False, [pull("default")], False),
+    ("unmerged", "a", False, [], False),
+])
 def test_policy(name, sha, protected, prs, eligible):
     """cleanup-02: Keep unsafe automatic candidates even if a PR exists."""
     (decision,) = cleanup_plan(REPO, "default", [branch(name, sha, protected)], prs)
@@ -69,9 +62,7 @@ def test_policy(name, sha, protected, prs, eligible):
 
 
 def test_pagination():
-    with patch(
-        "ci.ci_tools.repository.cleanup.operation.gh_json", side_effect=[[{}] * 100, [{}]]
-    ) as api:
+    with patch("ci.ci_tools.repository.cleanup.operation.gh_json", side_effect=[[{}] * 100, [{}]]) as api:
         assert len(pages("repos/owner/repo/pulls?state=all")) == 101
         assert api.call_count == 2
 
@@ -80,19 +71,15 @@ def test_preview_never_deletes(tmp_path, monkeypatch):
     """cleanup-04: Preview never invokes deletion."""
     monkeypatch.chdir(tmp_path)
     decision = BranchDecision("topic", "a", True, "merged", 1)
-    with (
-        patch("ci.ci_tools.repository.cleanup.operation.inspect", return_value=(decision,)),
-        patch("ci.ci_tools.repository.cleanup.operation.delete_branch") as delete,
-    ):
+    with patch("ci.ci_tools.repository.cleanup.operation.inspect", return_value=(decision,)), \
+         patch("ci.ci_tools.repository.cleanup.operation.delete_branch") as delete:
         assert cleanup_cli(["--repo", REPO]) == 0
         delete.assert_not_called()
     assert len(list(tmp_path.glob("build/commands/*/cleanup.json"))) == 1
 
 
 def git(root, *args):
-    return (
-        subprocess.check_output(["git", *args], cwd=root, stderr=subprocess.PIPE).decode().strip()
-    )
+    return subprocess.check_output(["git", *args], cwd=root, stderr=subprocess.PIPE).decode().strip()
 
 
 def test_git_lease_protects_advanced_branch(tmp_path):
@@ -118,49 +105,32 @@ def test_git_lease_protects_advanced_branch(tmp_path):
     assert git(work, "ls-remote", str(remote), "refs/heads/topic") == ""
 
 
-@pytest.mark.parametrize(
-    "old,protected,active,valid,eligible",
-    [
-        (True, False, False, True, True),
-        (False, False, False, True, True),
-        (True, True, False, True, False),
-        (True, False, True, True, False),
-        (True, False, False, False, False),
-    ],
-)
+@pytest.mark.parametrize("old,protected,active,valid,eligible", [
+    (True, False, False, True, True),
+    (False, False, False, True, True),
+    (True, True, False, True, False),
+    (True, False, True, True, False),
+    (True, False, False, False, False),
+])
 def test_explicit_run_retention(old, protected, active, valid, eligible):
     """cleanup-01: remove verified retired run snapshots using the observed ref SHA."""
     import base64
     import json
-    from datetime import datetime, timedelta
-
+    from datetime import datetime, timedelta, timezone
     from ci.ci_tools.repository.cleanup.operation import inspect
 
     name, sha = "runs/42-1", "a" * 40
-    record = {
-        "schema_version": 1,
-        "repository": REPO,
-        "run_id": 42 if valid else 7,
-        "attempt": 1,
-        "updated_at": (datetime.now(UTC) - timedelta(days=31 if old else 1)).isoformat(),
-    }
+    record = {"schema_version": 1, "repository": REPO, "run_id": 42 if valid else 7,
+              "attempt": 1, "updated_at": (datetime.now(timezone.utc) -
+                                         timedelta(days=31 if old else 1)).isoformat()}
     content = base64.b64encode(json.dumps(record).encode()).decode()
     commit = {"sha": sha, "parents": [], "commit": {"message": f"Update {name} snapshot"}}
     pulls = [pull(name, state="open", merged=False)] if active else []
-    with (
-        patch(
-            "ci.ci_tools.repository.cleanup.operation.pages",
-            side_effect=[[branch(name, sha, protected)], pulls],
-        ),
-        patch(
-            "ci.ci_tools.repository.cleanup.operation.gh_json",
-            side_effect=[
-                {"full_name": REPO, "default_branch": "main"},
-                commit,
-                {"encoding": "base64", "content": content},
-            ],
-        ),
-    ):
+    with patch("ci.ci_tools.repository.cleanup.operation.pages",
+               side_effect=[[branch(name, sha, protected)], pulls]), \
+         patch("ci.ci_tools.repository.cleanup.operation.gh_json", side_effect=[
+             {"full_name": REPO, "default_branch": "main"}, commit,
+             {"encoding": "base64", "content": content}]):
         (decision,) = inspect(REPO)
     assert decision.eligible is eligible
     assert decision.sha == sha
@@ -169,9 +139,8 @@ def test_explicit_run_retention(old, protected, active, valid, eligible):
 REV = "a" * 40
 
 
-@pytest.mark.parametrize(
-    "prs", [[], [pull("obsolete", REV, merged=False)], [pull("obsolete", REV)]]
-)
+@pytest.mark.parametrize("prs", [[], [pull("obsolete", REV, merged=False)],
+                                 [pull("obsolete", REV)]])
 def test_targeted_cleanup_selects_only_reviewed_branch(prs):
     """cleanup-03: Select only the requested branch, including unmerged work."""
     branches = [branch("obsolete", REV), branch("other", REV)]
@@ -182,43 +151,40 @@ def test_targeted_cleanup_selects_only_reviewed_branch(prs):
         assert "explicit discard" in decision.reason
 
 
-@pytest.mark.parametrize(
-    "name,sha,protected,prs,expected",
-    [
-        ("main", REV, False, [], REV),
-        ("dev", REV, False, [], REV),
-        ("commands", REV, False, [], REV),
-        ("default", REV, False, [], REV),
-        ("build", REV, False, [], REV),
-        ("build/dev", REV, False, [], REV),
-        ("build/main", REV, False, [], REV),
-        ("build/pr-1", REV, False, [], REV),
-        ("doc/pr-1", REV, False, [], REV),
-        ("run", REV, True, [], REV),
-        ("build123", REV, True, [], REV),
-        ("doc/main", REV, False, [], REV),
-        ("doc/dev", REV, False, [], REV),
-        ("gh-pages", REV, False, [], REV),
-        ("runs/42-1", REV, False, [], REV),
-        ("topic", REV, True, [], REV),
-        ("topic", REV, False, [pull("topic", REV, state="open", merged=False)], REV),
-        ("topic", REV, False, [pull("other", REV, state="open", target="topic")], REV),
-        ("topic", REV, False, [], "b" * 40),
-        ("topic", REV, False, [], "short"),
-    ],
-)
+@pytest.mark.parametrize("name,sha,protected,prs,expected", [
+    ("main", REV, False, [], REV),
+    ("dev", REV, False, [], REV),
+    ("commands", REV, False, [], REV),
+    ("default", REV, False, [], REV),
+    ("build", REV, False, [], REV),
+    ("build/dev", REV, False, [], REV),
+    ("build/main", REV, False, [], REV),
+    ("build/pr-1", REV, False, [], REV),
+    ("doc/pr-1", REV, False, [], REV),
+    ("run", REV, True, [], REV),
+    ("build123", REV, True, [], REV),
+    ("doc/main", REV, False, [], REV),
+    ("doc/dev", REV, False, [], REV),
+    ("gh-pages", REV, False, [], REV),
+    ("runs/42-1", REV, False, [], REV),
+    ("topic", REV, True, [], REV),
+    ("topic", REV, False, [pull("topic", REV, state="open", merged=False)], REV),
+    ("topic", REV, False, [pull("other", REV, state="open", target="topic")], REV),
+    ("topic", REV, False, [], "b" * 40),
+    ("topic", REV, False, [], "short"),
+])
 def test_targeted_cleanup_refuses_unsafe_requests(name, sha, protected, prs, expected):
     """cleanup-03: Refuse permanent, generated, protected, active and stale refs."""
     with pytest.raises(ValueError):
-        cleanup_plan(REPO, "default", [branch(name, sha, protected)], prs, target=(name, expected))
+        cleanup_plan(REPO, "default", [branch(name, sha, protected)], prs,
+                     target=(name, expected))
 
 
 def test_targeted_cleanup_refuses_missing_branch():
     """cleanup-03: Missing target cannot select a different eligible branch."""
     with pytest.raises(ValueError, match="does not exist"):
-        cleanup_plan(
-            REPO, "main", [branch("other", REV)], [pull("other", REV)], target=("missing", REV)
-        )
+        cleanup_plan(REPO, "main", [branch("other", REV)], [pull("other", REV)],
+                     target=("missing", REV))
 
 
 @pytest.mark.parametrize("apply", [False, True])
@@ -226,12 +192,8 @@ def test_local_targeted_cleanup(tmp_path, monkeypatch, apply):
     """sys-19: The local CLI previews or applies only the explicitly selected ref."""
     monkeypatch.chdir(tmp_path)
     decision = BranchDecision("obsolete", REV, True, "explicit discard")
-    with (
-        patch(
-            "ci.ci_tools.repository.cleanup.operation.inspect", return_value=(decision,)
-        ) as inspect,
-        patch("ci.ci_tools.repository.cleanup.operation.delete_branch") as delete,
-    ):
+    with patch("ci.ci_tools.repository.cleanup.operation.inspect", return_value=(decision,)) as inspect, \
+         patch("ci.ci_tools.repository.cleanup.operation.delete_branch") as delete:
         argv = ["--repo", REPO, "--branch", "obsolete", REV]
         assert cleanup_cli(argv + (["--apply"] if apply else [])) == 0
     inspect.assert_called_once_with(REPO, target=("obsolete", REV))
@@ -243,26 +205,13 @@ def test_closed_pr_build_cleanup(state, eligible):
     """cleanup-01: Build output for closed PRs is removable only after snapshot verification."""
     import base64
     import json
-
     from ci.ci_tools.repository.cleanup.operation import inspect
-
     name, sha = "build/pr-1", "a" * 40
     record = {"schema_version": 1, "repository": REPO, "target": name}
     commit = {"sha": sha, "parents": [], "commit": {"message": f"Update {name} snapshot"}}
-    payload = {
-        "encoding": "base64",
-        "content": base64.b64encode(json.dumps(record).encode()).decode(),
-    }
-    with (
-        patch(
-            "ci.ci_tools.repository.cleanup.operation.pages",
-            side_effect=[[branch(name, sha)], [pull("topic", state=state)]],
-        ),
-        patch(
-            "ci.ci_tools.repository.cleanup.operation.gh_json",
-            side_effect=[{"full_name": REPO, "default_branch": "main"}, commit, payload],
-        ),
-    ):
+    payload = {"encoding": "base64", "content": base64.b64encode(json.dumps(record).encode()).decode()}
+    with patch("ci.ci_tools.repository.cleanup.operation.pages", side_effect=[[branch(name, sha)], [pull("topic", state=state)]]), \
+         patch("ci.ci_tools.repository.cleanup.operation.gh_json", side_effect=[{"full_name": REPO, "default_branch": "main"}, commit, payload]):
         (decision,) = inspect(REPO)
     assert decision.eligible is eligible
 
@@ -278,32 +227,19 @@ def test_explicit_legacy_retirement(name):
         cleanup_plan(REPO, "main", [branch(name, REV)], [], target=(name, "b" * 40))
 
 
-@pytest.mark.parametrize(
-    "state,protected,valid,eligible",
-    [
-        ("open", False, True, False),
-        ("closed", False, True, True),
-        ("closed", True, True, False),
-        ("closed", False, False, False),
-    ],
-)
+@pytest.mark.parametrize("state,protected,valid,eligible", [
+    ("open", False, True, False), ("closed", False, True, True),
+    ("closed", True, True, False), ("closed", False, False, False)])
 def test_closed_pr_doc_cleanup(state, protected, valid, eligible):
     """cleanup-01: Keep open and protected PR docs; delete only generated closed PR docs."""
     from ci.ci_tools.repository.cleanup.operation import inspect
-
     name, sha = "doc/pr-1", "a" * 40
     message = f"Update {name} snapshot\n\nRepository: {REPO if valid else 'other/repo'}"
     commit = {"sha": sha, "parents": [], "commit": {"message": message}}
     payload = {"type": "file", "encoding": "base64", "content": "e30="}
-    with (
-        patch(
-            "ci.ci_tools.repository.cleanup.operation.pages",
-            side_effect=[[branch(name, sha, protected)], [pull("topic", state=state)]],
-        ),
-        patch(
-            "ci.ci_tools.repository.cleanup.operation.gh_json",
-            side_effect=[{"full_name": REPO, "default_branch": "main"}, commit, payload],
-        ),
-    ):
+    with patch("ci.ci_tools.repository.cleanup.operation.pages",
+               side_effect=[[branch(name, sha, protected)], [pull("topic", state=state)]]), \
+         patch("ci.ci_tools.repository.cleanup.operation.gh_json",
+               side_effect=[{"full_name": REPO, "default_branch": "main"}, commit, payload]):
         (decision,) = inspect(REPO)
     assert decision.eligible is eligible

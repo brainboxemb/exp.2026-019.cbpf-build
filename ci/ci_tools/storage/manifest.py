@@ -1,4 +1,5 @@
-"""
+"""Inventory completed build output for selective publication and provenance.
+
 ---
 kind: implementation
 component: manifest
@@ -39,13 +40,10 @@ def write_manifest(root: Path) -> dict:
                 raise ValueError(f"Unexpected symlink: {path.relative_to(root)}")
             if path.is_file():
                 inventory[path.relative_to(root).as_posix()] = fingerprint(path)
-    manifest = {
-        "schema_version": 2 if name == "job.json" else 1,
-        "producer": run if name == "job.json" else run["metadata"],
-        "passed": run["passed"],
-        "files": files,
-        "inventory_duration_s": perf_counter() - start,
-    }
+    manifest = {"schema_version": 2 if name == "job.json" else 1,
+                "producer": run if name == "job.json" else run["metadata"],
+                "passed": run["passed"], "files": files,
+                "inventory_duration_s": perf_counter() - start}
     # Separate inventory preserves compatibility with older MAIN publishers.
     if context_files:
         manifest["context_files"] = context_files

@@ -1,7 +1,7 @@
 component: commands
 requirements:
   - id: commands-01
-    text: Receive commands on the default branch and execute the reviewed implementation from the fixed commands ref, without selecting the command implementation from the requested PR.
+    text: Receive commands on the default branch and execute the reviewed implementation from the fixed commands ref, without checking out the requested PR with a write token.
     parent: sys-18
   - id: commands-02
     text: Retain the actual command implementation revision with each command result, and keep the active commands branch during cleanup.
@@ -20,9 +20,9 @@ requirements:
     parent: sys-14
 
   - id: commands-06
-    text: Dispatch explicit PR and DEV builds from the fixed reviewed commands ref, passing the source branch, SHA, PR and mode as data. MAIN verification uses the trusted MAIN workflow. Dispatch explicit Pages publication of one exact retained run and attempt to the MAIN publication workflow. Execute only owner-authorized same-repository candidates; the combined CI job can write generated output.
+    text: Dispatch explicit PR and DEV builds from the fixed reviewed commands ref, passing the source branch, SHA, PR and mode as data. MAIN verification uses the trusted MAIN workflow. Dispatch explicit Pages publication of one exact retained run and attempt to the MAIN publication workflow. Never execute candidate workflow definitions with a write token.
     parent: sys-18
 
   - id: commands-07
-    text: Accept workflow names and optional test selectors after the PR number or DEV target (an explicit source SHA is optional). Pass the validated selection as data to the reviewed controller; without a selection use the standard job. Do not interpret arguments as shell or modify job files.
+    text: Accept workflow names and optional test selectors after the exact PR or DEV source SHA. Pass the validated selection as data to the reviewed controller; without a selection use the standard job. Do not interpret arguments as shell or modify job files.
     parent: sys-14

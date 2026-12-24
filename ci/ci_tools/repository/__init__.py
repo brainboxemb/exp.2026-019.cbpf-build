@@ -1,4 +1,5 @@
-"""
+"""Repository operations and policy.
+
 ---
 kind: implementation
 component: repository

@@ -1,10 +1,9 @@
-"""
+"""Read retained build evidence and validate file paths.
+
 ---
 kind: implementation
 component: evidence
-purpose: >-
-  Read and verify retained build evidence and manifests. Reject unsafe paths and inconsistent
-  retained files before consumers use the output.
+purpose: "Read retained build evidence and validate file paths."
 context:
   architecture: ci/docs/architecture/publication.md
 ---
@@ -21,15 +20,9 @@ MAIN_REQUEST_FILES = ("ci/main-job.yml", "ci/jobs/main.yml", ".ci/main.yml")
 def relative_path(name: str) -> PurePosixPath:
     """Validate a canonical relative inventory path."""
     path = PurePosixPath(name)
-    if (
-        path.is_absolute()
-        or path.as_posix() != name
-        or ".." in path.parts
-        or not path.parts
-        or any(p.casefold() == ".git" for p in path.parts)
-        or "\\" in name
-        or ":" in name
-    ):
+    if (path.is_absolute() or path.as_posix() != name or ".." in path.parts
+            or not path.parts or any(p.casefold() == ".git" for p in path.parts)
+            or "\\" in name or ":" in name):
         raise ValueError("Invalid manifest path")
     return path
 
@@ -61,9 +54,8 @@ def read_evidence(root: Path) -> tuple[str, dict, dict]:
     return name, evidence, evidence if name == "job.json" else evidence["metadata"]
 
 
-def verify_manifest(
-    root: Path, name: str, evidence: dict, metadata: dict, *, successful: bool = False
-) -> dict:
+def verify_manifest(root: Path, name: str, evidence: dict, metadata: dict,
+                    *, successful: bool = False) -> dict:
     """Validate common manifest identity, outcome and original report checksum.
 
     Implements hosted-publication-04.
@@ -71,12 +63,9 @@ def verify_manifest(
     Callers still verify native source identity, target policy and selected files.
     """
     manifest = read_json(root, "manifest.json")
-    if (
-        manifest["schema_version"] != (2 if name == "job.json" else 1)
-        or manifest["producer"] != metadata
-        or manifest["passed"] != evidence["passed"]
-        or (successful and (manifest["passed"] is not True or evidence["passed"] is not True))
-    ):
+    if (manifest["schema_version"] != (2 if name == "job.json" else 1)
+            or manifest["producer"] != metadata or manifest["passed"] != evidence["passed"]
+            or (successful and (manifest["passed"] is not True or evidence["passed"] is not True))):
         raise ValueError("Manifest provenance or result mismatch")
     if fingerprint(safe_file(root, name)) != manifest["files"].get(name):
         raise ValueError("Retained report checksum mismatch")

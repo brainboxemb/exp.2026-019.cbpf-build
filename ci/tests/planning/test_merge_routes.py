@@ -1,4 +1,5 @@
-"""
+"""Verify allowed merge routes.
+
 ---
 kind: tests
 component: merge
@@ -11,7 +12,6 @@ context:
 """
 
 import pytest
-
 from ci.ci_tools.repository.merge.policy import merge_method
 
 

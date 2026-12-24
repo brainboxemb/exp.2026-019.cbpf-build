@@ -7,14 +7,14 @@ requirements:
     text: Resolve the target from native run identity and validated PR information. Refuse closed, changed or ambiguous PRs and changed integrated revisions; recheck before writing. Never replace a newer run number and attempt. Recover only the requested attempt without running CI or publishing other outputs.
     parent: sys-21
   - id: hosted-publication-03
-    text: The trusted default-branch publication workflow must execute the explicitly activated commands revision, record that revision and consume local output in the combined CI job, or retained artifacts on an exact owner request. Store build output and successful context directly; Pages publication is an independent explicit request. Do not schedule run-history scans or create run-history branches.
+    text: The trusted default-branch publication workflow must execute the explicitly activated commands revision, record that revision and consume a completed build job through a reusable workflow or an exact owner request. Store build output and successful context directly; Pages publication is an independent explicit request. Do not schedule run-history scans or create run-history branches.
     parent: sys-21
   - id: hosted-publication-04
     text: Preserve the native outcome even if job evidence is missing or invalid. Validate safe paths and file hashes against the original manifest; record missing or invalid evidence without claiming complete output. Do not publish products from invalid evidence.
     parent: sys-02
 
   - id: hosted-publication-05
-    text: Resolve the selected source SHA, branch and PR from the trusted build request, not the orchestration checkout. Record the actual execution step outcome before storage, including failure. Exact recovery reads that step from a completed single-job attempt or the completed build job in an older attempt. Reject missing or ambiguous identity. Retain the controller revision and job ID separately from the source revision.
+    text: Resolve the selected source SHA, branch and PR from the trusted build request, not the orchestration checkout. Read the actual completed native build job result, including failure, before storage; the enclosing workflow need not have completed. Reject a missing, ambiguous or incomplete build job. Retain the controller revision and build job ID separately from the source revision.
     parent: sys-02
 
   - id: hosted-publication-06

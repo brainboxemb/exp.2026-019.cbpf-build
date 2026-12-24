@@ -1,4 +1,5 @@
-"""
+"""Replace a build snapshot with one retained attempt.
+
 ---
 kind: implementation
 component: snapshot-content
@@ -12,8 +13,8 @@ import json
 import shutil
 from pathlib import Path
 
+from .metadata import read_snapshot_json, producer_order
 from ..refs import is_build_branch
-from .metadata import producer_order, read_snapshot_json
 
 
 def _write_json(path: Path, value: dict) -> None:
@@ -41,10 +42,8 @@ def apply_build_output(root: Path, source: Path, record: dict) -> None:
                 raise ValueError("Build attempt identity mismatch")
             if old.get("output_evidence") == "verified" and record["output_evidence"] != "verified":
                 detail = "; ".join(record.get("output_errors", []))
-                raise ValueError(
-                    "Cannot erase verified output with incomplete recovery"
-                    + (f": {detail}" if detail else "")
-                )
+                raise ValueError("Cannot erase verified output with incomplete recovery" +
+                                 (f": {detail}" if detail else ""))
     for path in root.iterdir():
         if path.name == ".git":
             continue

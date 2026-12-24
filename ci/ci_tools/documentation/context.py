@@ -1,4 +1,5 @@
-"""
+"""Generate scoped navigation from source and requirement YAML without imports.
+
 ---
 kind: implementation
 component: context
@@ -11,21 +12,20 @@ context:
 
 import argparse
 import ast
+from collections import defaultdict
 import hashlib
 import json
+from pathlib import Path, PurePosixPath
 import posixpath
 import re
 import shutil
 import subprocess
 import tempfile
-from collections import defaultdict
-from pathlib import Path, PurePosixPath
 from time import perf_counter
 from urllib.parse import unquote, urlsplit
 
 import yaml
 
-from .header import module_purpose, parse_header
 
 _PAGE_SIZE = 100
 _ID = r"[A-Za-z][A-Za-z0-9_-]*"
@@ -50,15 +50,24 @@ def _write(root, path, value):
     target.write_text(yaml.safe_dump(value, allow_unicode=True, sort_keys=False), encoding="utf-8")
 
 
+def _header(text):
+    lines = text.splitlines()
+    markers = [i for i, line in enumerate(lines) if line == "---"]
+    if len(markers) < 2:
+        return {}
+    raw = "\n".join(lines[markers[0] + 1:markers[1]])
+    if not re.search(r"^(kind|component|purpose|context|subject|catalog|tests|implements|verifies|depends_on):", raw, re.M):
+        return {}
+    data = yaml.safe_load(raw)
+    if not isinstance(data, dict):
+        raise ValueError("Invalid context header")
+    return {key: data[key] for key in ("kind", "component", "catalog", "purpose",
+            "subject", "context", "scope", "tests", "implements", "verifies", "depends_on") if key in data}
+
+
 def _summary(text):
-    return next(
-        (
-            line.strip()[:240]
-            for line in text.splitlines()
-            if line.strip() and line.strip() != "---"
-        ),
-        "",
-    )
+    return next((line.strip()[:240] for line in text.splitlines()
+                 if line.strip() and line.strip() != "---"), "")
 
 
 def _product(path):
@@ -89,13 +98,9 @@ def _section(path):
 
 def _source_record(path, item):
     section = _section(path)
-    filename = (
-        PurePosixPath(path).name
-        if section == "use-cases"
-        else _component(path, item) + ".yml"
-        if section in ("modules", "tests")
-        else "_catalog.yml"
-    )
+    filename = (PurePosixPath(path).name if section == "use-cases" else
+                _component(path, item) + ".yml" if section in ("modules", "tests") else
+                "_catalog.yml")
     return f"{_product(path)}/{section}/{filename}"
 
 
@@ -111,9 +116,8 @@ def _relative(source, value, *, repository_relative=False):
     target = unquote(parsed.path)
     if not target:
         return source, parsed.fragment
-    target = posixpath.normpath(
-        target if repository_relative else posixpath.join(posixpath.dirname(source), target)
-    )
+    target = posixpath.normpath(target if repository_relative else
+                               posixpath.join(posixpath.dirname(source), target))
     if target == ".." or target.startswith("../"):
         return None
     return target, parsed.fragment
@@ -149,9 +153,9 @@ def _contract(record, identity, role, line, **extra):
 def _python(record, text):
     tree = ast.parse(text, filename=record["source"])
     doc = ast.get_docstring(tree) or ""
-    record["metadata"] = parse_header(doc)
-    record["description"] = record["metadata"].get("purpose", doc)
-    record["summary"] = _summary(record["description"])
+    record["metadata"] = _header(doc)
+    record["summary"] = _summary(doc)
+    record["description"] = doc.split("\n---\n", 1)[0].strip()
 
     def visit(node, prefix=""):
         for member in node.body:
@@ -160,27 +164,13 @@ def _python(record, text):
                 if member.name.startswith("_"):
                     continue
                 description = ast.get_docstring(member) or ""
-                record["symbols"].append(
-                    {
-                        "name": name,
-                        "line": member.lineno,
-                        "kind": "class" if isinstance(member, ast.ClassDef) else "function",
-                        "summary": _summary(description),
-                        "description": description,
-                        "signature": (
-                            member.name
-                            + "("
-                            + ast.unparse(member.args)
-                            + ")"
-                            + (" -> " + ast.unparse(member.returns) if member.returns else "")
-                            if not isinstance(member, ast.ClassDef)
-                            else member.name
-                            + "("
-                            + ", ".join(ast.unparse(base) for base in member.bases)
-                            + ")"
-                        ),
-                    }
-                )
+                record["symbols"].append({"name": name, "line": member.lineno,
+                    "kind": "class" if isinstance(member, ast.ClassDef) else "function",
+                    "summary": _summary(description), "description": description,
+                    "signature": (member.name + "(" + ast.unparse(member.args) + ")" +
+                                  (" -> " + ast.unparse(member.returns) if member.returns else "")
+                                  if not isinstance(member, ast.ClassDef) else
+                                  member.name + "(" + ", ".join(ast.unparse(base) for base in member.bases) + ")")})
                 if isinstance(member, ast.ClassDef):
                     visit(member, name + ".")
 
@@ -191,52 +181,33 @@ def _python(record, text):
         if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
             doc = ast.get_docstring(node) or ""
             for identity in sorted(set(_NEED.findall(doc) + _IMPLEMENTS.findall(doc))):
-                _contract(
-                    record,
-                    identity,
-                    "source_reference",
-                    getattr(node, "lineno", 1),
-                    symbol=getattr(node, "name", ""),
-                )
+                _contract(record, identity, "source_reference", getattr(node, "lineno", 1),
+                          symbol=getattr(node, "name", ""))
             match = _TEST_ID.match(doc)
             if match and getattr(node, "name", "").startswith("test_"):
                 extra = {}
                 for call in ast.walk(node):
-                    if (
-                        isinstance(call, ast.Call)
-                        and isinstance(call.func, ast.Name)
-                        and call.func.id == "record_case"
-                        and call.args
-                        and isinstance(call.args[0], ast.Constant)
-                        and isinstance(call.args[0].value, str)
-                    ):
+                    if (isinstance(call, ast.Call) and isinstance(call.func, ast.Name)
+                            and call.func.id == "record_case" and call.args
+                            and isinstance(call.args[0], ast.Constant)
+                            and isinstance(call.args[0].value, str)):
                         extra["case"] = call.args[0].value
                         break
                 _contract(record, match.group(1), "declared_test", node.lineno, **extra)
-        if (
-            isinstance(node, ast.Call)
-            and isinstance(node.func, ast.Name)
-            and node.func.id == "record_case"
-            and len(node.args) >= 2
-            and all(
-                isinstance(arg, ast.Constant) and isinstance(arg.value, str)
-                for arg in node.args[:2]
-            )
-        ):
-            _contract(
-                record, node.args[1].value, "declared_test", node.lineno, case=node.args[0].value
-            )
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "record_case":
+            if len(node.args) >= 2 and all(isinstance(arg, ast.Constant) and
+                    isinstance(arg.value, str) for arg in node.args[:2]):
+                _contract(record, node.args[1].value, "declared_test", node.lineno,
+                          case=node.args[0].value)
 
 
 def _markdown(record, text, modules):
-    profile = "change_request" if "/changes/CR-" in record["source"] else "markdown"
-    record["metadata"] = parse_header(text, profile=profile) if text.startswith("---\n") else {}
-    record["summary"] = next(
-        (line[2:].strip()[:240] for line in text.splitlines() if line.startswith("# ")), ""
-    )
+    record["metadata"] = _header(text) if text.startswith("---\n") else {}
+    record["summary"] = next((line[2:].strip()[:240] for line in text.splitlines()
+                              if line.startswith("# ")), "")
     body = text.splitlines()
     if body and body[0] == "---":
-        body = body[body.index("---", 1) + 1 :]
+        body = body[body.index("---", 1) + 1:]
     intro = []
     for line in body:
         if line.startswith("# "):
@@ -268,13 +239,8 @@ def _markdown(record, text, modules):
             if directive.startswith(("{req}", "{design}")):
                 if line.startswith(":id:"):
                     definition = line.split(":", 2)[2].strip()
-                    _contract(
-                        record,
-                        definition,
-                        "definition",
-                        line_no,
-                        kind="requirement" if directive.startswith("{req}") else "design",
-                    )
+                    _contract(record, definition, "definition", line_no,
+                              kind="requirement" if directive.startswith("{req}") else "design")
                 if line.startswith(":satisfies:"):
                     for identity in line.split(":", 2)[2].split(","):
                         _contract(record, identity.strip(), "satisfies", line_no, design=definition)
@@ -315,7 +281,6 @@ def _use_case_yaml(record, text, groups):
     data = yaml.load(text, Loader=UniqueLoader)
     if not isinstance(data, dict) or set(data) != {"group", "description", "use_cases"}:
         raise ValueError("Invalid use-case group fields: " + source)
-
     def nonempty(value):
         return isinstance(value, str) and bool(value.strip())
 
@@ -328,41 +293,22 @@ def _use_case_yaml(record, text, groups):
     seen = set()
     for row in data["use_cases"]:
         if not isinstance(row, dict) or not {"id", "title", "actor", "steps"} <= row.keys() <= {
-            "id",
-            "title",
-            "actor",
-            "steps",
-            "alternatives",
-            "status",
-        }:
+                "id", "title", "actor", "steps", "alternatives", "status"}:
             raise ValueError("Invalid use-case fields: " + source)
         identity = row["id"]
-        if (
-            not isinstance(identity, str)
-            or not re.fullmatch(prefix + r"-[0-9]{2,}", identity)
-            or identity in seen
-        ):
+        if not isinstance(identity, str) or not re.fullmatch(prefix + r"-[0-9]{2,}", identity) or identity in seen:
             raise ValueError("Invalid or duplicate use-case ID: " + source)
         seen.add(identity)
         if not all(nonempty(row[key]) for key in ("title", "actor")):
             raise ValueError("Use case needs a title and actor: " + identity)
         for key in ("steps", "alternatives"):
-            if key in row and (
-                not isinstance(row[key], list)
-                or not row[key]
-                or not all(nonempty(value) for value in row[key])
-            ):
+            if key in row and (not isinstance(row[key], list) or not row[key]
+                               or not all(nonempty(value) for value in row[key])):
                 raise ValueError("Invalid use-case " + key + ": " + identity)
         if "status" in row and row["status"] not in ("not-built", "partial", "deviates"):
             raise ValueError("Unknown use-case status: " + identity)
-        _contract(
-            record,
-            identity,
-            "definition",
-            1,
-            kind="use_case",
-            **{k: v for k, v in row.items() if k != "id"},
-        )
+        _contract(record, identity, "definition", 1, kind="use_case",
+                  **{k: v for k, v in row.items() if k != "id"})
 
 
 def _contract_path(source, identity):
@@ -377,9 +323,7 @@ def _requirement_yaml(record, text):
     data = yaml.load(text, Loader=UniqueLoader)
     stem = PurePosixPath(record["source"]).stem
     system = stem == "system"
-    if not isinstance(data, dict) or set(data) != (
-        {"requirements"} if system else {"component", "requirements"}
-    ):
+    if not isinstance(data, dict) or set(data) != ({"requirements"} if system else {"component", "requirements"}):
         raise ValueError("Invalid requirements file: " + record["source"])
     if not system and data["component"] != stem:
         raise ValueError("Requirement component must match file name")
@@ -390,21 +334,11 @@ def _requirement_yaml(record, text):
     seen = set()
     for row in rows:
         if not isinstance(row, dict) or not {"id", "text"} <= row.keys() <= {
-            "id",
-            "text",
-            "parent",
-            "status",
-            "cr",
-            "note",
-        }:
+                "id", "text", "parent", "status", "cr", "note"}:
             raise ValueError("Invalid requirement fields")
         identity = row["id"]
         prefix = "sys" if system else stem
-        if (
-            not isinstance(identity, str)
-            or not re.fullmatch(re.escape(prefix) + r"-[0-9]{2,}", identity)
-            or identity in seen
-        ):
+        if not isinstance(identity, str) or not re.fullmatch(re.escape(prefix) + r"-[0-9]{2,}", identity) or identity in seen:
             raise ValueError("Invalid or duplicate requirement ID")
         seen.add(identity)
         if not isinstance(row["text"], str) or not row["text"].strip():
@@ -415,33 +349,19 @@ def _requirement_yaml(record, text):
             raise ValueError("Requirement exception needs a note")
         parent = row.get("parent")
         if system:
-            parents = (
-                [] if "parent" not in row else parent if isinstance(parent, list) else [parent]
-            )
-            if "parent" in row and (
-                not parents
-                or not all(
-                    isinstance(value, str) and re.fullmatch(_UC_ID, value) for value in parents
-                )
-                or len(set(parents)) != len(parents)
-            ):
+            parents = [] if "parent" not in row else parent if isinstance(parent, list) else [parent]
+            if "parent" in row and (not parents or not all(
+                    isinstance(value, str) and re.fullmatch(_UC_ID, value) for value in parents)
+                    or len(set(parents)) != len(parents)):
                 raise ValueError("Invalid system requirement parent")
         else:
-            if not isinstance(parent, str) or not (
-                parent == "architecture" or re.fullmatch(r"sys-[0-9]{2,}", parent)
-            ):
+            if not isinstance(parent, str) or not (parent == "architecture" or re.fullmatch(r"sys-[0-9]{2,}", parent)):
                 raise ValueError("Invalid module requirement parent")
             if parent == "architecture" and not row.get("note"):
                 raise ValueError("Architecture parent needs a note")
             parents = [] if parent == "architecture" else [parent]
-        _contract(
-            record,
-            identity,
-            "definition",
-            1,
-            kind="requirement",
-            **{k: v for k, v in row.items() if k != "id"},
-        )
+        _contract(record, identity, "definition", 1, kind="requirement",
+                  **{k: v for k, v in row.items() if k != "id"})
         for value in parents:
             _contract(record, value, "parent", 1, child=identity)
 
@@ -460,9 +380,8 @@ def _entries(root):
     result = []
     for path in sorted(set(paths.decode("utf-8").split("\0"))):
         parts = PurePosixPath(path).parts
-        if not parts or any(
-            part.startswith(".") or part in ("build", "dist", "__pycache__") for part in parts
-        ):
+        if not parts or any(part.startswith(".") or part in ("build", "dist", "__pycache__")
+                            for part in parts):
             continue
         if "changes" in parts and "docs" in parts:
             continue
@@ -478,29 +397,22 @@ def _entries(root):
 def _relation_values(item, role):
     value = item["metadata"][role]
     values = value if isinstance(value, list) else [value]
-    if (
-        not values
-        or any(not isinstance(v, str) or not v.strip() for v in values)
-        or len(set(values)) != len(values)
-    ):
+    if (not values or any(not isinstance(v, str) or not v.strip() for v in values)
+            or len(set(values)) != len(values)):
         raise ValueError("Invalid " + role + " relation: " + item["source"])
     return values
 
 
 def _typed_contracts(item):
-    for relation, role, section in (
-        ("implements", "source_reference", "modules"),
-        ("verifies", "declared_test", "tests"),
-    ):
+    for relation, role, section in (("implements", "source_reference", "modules"),
+                                    ("verifies", "declared_test", "tests")):
         if relation not in item["metadata"]:
             continue
         path = item["source"]
         if _section(path) != section:
             raise ValueError("Invalid relation source: " + relation + ": " + path)
         for identity in _relation_values(item, relation):
-            if not re.fullmatch(_REQ_ID, identity) or (
-                relation == "implements" and re.fullmatch(_UC_ID, identity)
-            ):
+            if not re.fullmatch(_REQ_ID, identity) or (relation == "implements" and re.fullmatch(_UC_ID, identity)):
                 raise ValueError("Invalid " + relation + " target: " + identity)
             _contract(item, identity, role, 1)
 
@@ -519,42 +431,23 @@ def _compact_module(item):
         if "." in name:
             signature = name.rsplit(".", 1)[0] + "." + signature
         signatures.append(signature)
-    documents = sorted(
-        {
-            link["target"] + ("#" + link["anchor"] if link["anchor"] else "")
-            for link in item["links"]
-            if link["role"] not in ("test_candidate", "depends_on", "tests")
-        }
-        | {
-            link["source"] + ("#" + link["anchor"] if link["anchor"] else "")
-            for link in item["backlinks"]
-            if link["role"] == "api_reference"
-        }
-    )
-    requirements = sorted(
-        {contract["id"] for contract in item["contracts"] if contract["role"] == "source_reference"}
-    )
+    documents = sorted({
+        link["target"] + ("#" + link["anchor"] if link["anchor"] else "")
+        for link in item["links"] if link["role"] not in ("test_candidate", "depends_on", "tests")
+    } | {link["source"] + ("#" + link["anchor"] if link["anchor"] else "")
+         for link in item["backlinks"] if link["role"] == "api_reference"})
+    requirements = sorted({contract["id"] for contract in item["contracts"]
+                           if contract["role"] == "source_reference"})
     direct = {link["source"] for link in item["backlinks"] if link["role"] == "tests"}
     declared = {test["source"] for test in item["declared_tests"]} - direct
     candidates = set(item["candidate_tests"]) - declared - direct
-    dependencies = sorted(
-        {
-            link["target"] + ("::" + link["anchor"] if link["anchor"] else "")
-            for link in item["links"]
-            if link["role"] == "depends_on"
-        }
-    )
+    dependencies = sorted({link["target"] + ("::" + link["anchor"] if link["anchor"] else "")
+                           for link in item["links"] if link["role"] == "depends_on"})
     users = sorted({link["source"] for link in item["backlinks"] if link["role"] == "depends_on"})
-    for key, values in (
-        ("interfaces", signatures),
-        ("implements", requirements),
-        ("documents", documents),
-        ("tested_by", sorted(direct)),
-        ("depends_on", dependencies),
-        ("used_by", users),
-        ("requirement_tests", sorted(declared)),
-        ("candidate_tests", sorted(candidates)),
-    ):
+    for key, values in (("interfaces", signatures), ("implements", requirements),
+                        ("documents", documents), ("tested_by", sorted(direct)),
+                        ("depends_on", dependencies), ("used_by", users),
+                        ("requirement_tests", sorted(declared)), ("candidate_tests", sorted(candidates))):
         if values:
             result[key] = values
     return result
@@ -577,16 +470,9 @@ def _read_records(root: Path) -> tuple[dict, dict]:
         section = _section(path)
         raw = (root / path).read_bytes()
         text = raw.decode("utf-8")
-        item = {
-            "source": path,
-            "sha256": hashlib.sha256(raw).hexdigest(),
-            "summary": "",
-            "metadata": {},
-            "symbols": [],
-            "links": [],
-            "backlinks": [],
-            "contracts": [],
-        }
+        item = {"source": path, "sha256": hashlib.sha256(raw).hexdigest(),
+                "summary": "", "metadata": {}, "symbols": [], "links": [],
+                "backlinks": [], "contracts": []}
         if section in ("modules", "tests"):
             _python(item, text)
             stem = PurePosixPath(path).stem
@@ -625,9 +511,7 @@ def _validate_contracts(contracts: dict) -> None:
             if re.fullmatch(_UC_ID, identity):
                 if definitions[0]["kind"] != "use_case":
                     raise ValueError("Use-case parent must refer to a use case: " + key)
-                if any(
-                    r["role"] == "parent" and not r["child"].startswith("sys-") for r in references
-                ):
+                if any(r["role"] == "parent" and not r["child"].startswith("sys-") for r in references):
                     raise ValueError("Use-case children must be system requirements")
             elif any(r["role"] == "parent" for r in references) and not identity.startswith("sys-"):
                 raise ValueError("Module requirement parent must be a system requirement")
@@ -645,16 +529,11 @@ def _validate_software_links(records: dict) -> None:
             values = _relation_values(item, role)
             for value in values:
                 target, _, symbol = value.partition("::")
-                if (
-                    target not in records
-                    or _section(target) != "modules"
-                    or _product(target) != _product(path)
-                    or target == path
-                ):
+                if (target not in records or _section(target) != "modules"
+                        or _product(target) != _product(path)
+                        or target == path):
                     raise ValueError("Invalid " + role + " target: " + value)
-                if symbol and not any(
-                    member["name"] == symbol for member in records[target]["symbols"]
-                ):
+                if symbol and not any(member["name"] == symbol for member in records[target]["symbols"]):
                     raise ValueError("Invalid " + role + " symbol: " + value)
                 _relation(item, role, target, anchor=symbol)
 
@@ -663,26 +542,21 @@ def _resolve_links(records: dict) -> tuple[dict, dict]:
     """Derive record paths and reverse links from validated references."""
     # Resolve links to functional records only after all definitions are known.
     record_paths = {path: _source_record(path, item) for path, item in records.items()}
-    case_groups = {
-        definition["record"]: record_paths[path]
-        for path, item in records.items()
-        if _section(path) == "use-cases"
-        for definition in item["contracts"]
-    }
+    case_groups = {definition["record"]: record_paths[path]
+                   for path, item in records.items() if _section(path) == "use-cases"
+                   for definition in item["contracts"]}
     for path, item in records.items():
         for link in item["links"]:
             if link["target"] in records:
                 target = link["target"]
                 link["record"] = record_paths[target]
-                records[target]["backlinks"].append(
-                    {"source": path, "role": link["role"], "anchor": link["anchor"]}
-                )
+                records[target]["backlinks"].append({
+                    "source": path, "role": link["role"], "anchor": link["anchor"]})
     return case_groups, record_paths
 
 
-def _write_records(
-    destination: Path, records: dict, contracts: dict, case_groups: dict, record_paths: dict
-) -> dict:
+def _write_records(destination: Path, records: dict, contracts: dict,
+                   case_groups: dict, record_paths: dict) -> dict:
     """Write component and contract records and collect their catalog entries."""
     sections = defaultdict(lambda: defaultdict(dict))
     grouped = defaultdict(list)
@@ -697,32 +571,15 @@ def _write_records(
             cases = []
             for definition in item["contracts"]:
                 refs = contracts[definition["record"]]
-                cases.append(
-                    {
-                        "id": definition["id"],
-                        "title": definition["title"],
-                        "system_requirements": sorted(
-                            r["child"] for r in refs if r["role"] == "parent"
-                        ),
-                        "declared_tests": [
-                            {"source": r["source"], "line": r["line"]}
-                            for r in refs
-                            if r["role"] == "declared_test"
-                        ],
-                        "references": refs,
-                    }
-                )
+                cases.append({
+                    "id": definition["id"], "title": definition["title"],
+                    "system_requirements": sorted(r["child"] for r in refs if r["role"] == "parent"),
+                    "declared_tests": [{"source": r["source"], "line": r["line"]}
+                                       for r in refs if r["role"] == "declared_test"],
+                    "references": refs})
             target = record_paths[path]
-            _write(
-                destination,
-                target,
-                {
-                    "source": path,
-                    "summary": item["summary"],
-                    "description": item["description"],
-                    "use_cases": cases,
-                },
-            )
+            _write(destination, target, {"source": path, "summary": item["summary"],
+                                        "description": item["description"], "use_cases": cases})
             register(product, "use-cases", PurePosixPath(path).stem, target, item["summary"])
         elif section in ("modules", "tests"):
             target = record_paths[path]
@@ -734,27 +591,19 @@ def _write_records(
                     for test in contracts[contract["record"]]:
                         if test["role"] == "declared_test":
                             key = (test["source"], test["line"], contract["id"])
-                            declared[key] = {
-                                "source": test["source"],
-                                "line": test["line"],
-                                "requirement": contract["id"],
-                            }
+                            declared[key] = {"source": test["source"], "line": test["line"],
+                                             "requirement": contract["id"]}
                 contract["record"] = case_groups.get(contract["record"], contract["record"])
             item["declared_tests"] = [declared[key] for key in sorted(declared)]
-            item["candidate_tests"] = sorted(
-                {link["target"] for link in item["links"] if link["role"] == "test_candidate"}
-            )
+            item["candidate_tests"] = sorted({link["target"] for link in item["links"]
+                                               if link["role"] == "test_candidate"})
             grouped[target].append(item)
         elif section == "architecture":
             # Current authored documents are links, not individual mirror records.
             sections[product]["architecture"][path] = {
-                "source": path,
-                "summary": item["metadata"].get("purpose")
-                or item.get("description")
-                or item["summary"],
+                "source": path, "summary": item["metadata"].get("purpose") or item.get("description") or item["summary"],
                 "kind": item["metadata"].get("kind", "document"),
-                "referenced_by": item["backlinks"],
-            }
+                "referenced_by": item["backlinks"]}
     for target, items in sorted(grouped.items()):
         product, section, filename = target.split("/")
         name = PurePosixPath(filename).stem
@@ -767,13 +616,8 @@ def _write_records(
         identity = references[0]["id"]
         _write(destination, key, {"id": identity, "references": references})
         definition = next((r for r in references if r["role"] == "definition"), {})
-        register(
-            key.split("/")[0],
-            "requirements",
-            identity,
-            key,
-            definition.get("text", "").split("\n", 1)[0][:120],
-        )
+        register(key.split("/")[0], "requirements", identity, key,
+                 definition.get("text", "").split("\n", 1)[0][:120])
     return sections
 
 
@@ -794,18 +638,11 @@ def _write_catalogs(destination: Path, sections: dict, records: dict) -> None:
             else:
                 pages = []
                 for start in range(0, len(items), _PAGE_SIZE):
-                    chunk = items[start : start + _PAGE_SIZE]
-                    page = catalog.replace(
-                        "_catalog.yml", f"_catalog-{start // _PAGE_SIZE + 1:04}.yml"
-                    )
+                    chunk = items[start:start + _PAGE_SIZE]
+                    page = catalog.replace("_catalog.yml", f"_catalog-{start // _PAGE_SIZE + 1:04}.yml")
                     _write(destination, page, {"section": section, "entries": chunk})
-                    pages.append(
-                        {
-                            "first": chunk[0].get("name", chunk[0].get("source")),
-                            "last": chunk[-1].get("name", chunk[-1].get("source")),
-                            "path": page,
-                        }
-                    )
+                    pages.append({"first": chunk[0].get("name", chunk[0].get("source")),
+                                  "last": chunk[-1].get("name", chunk[-1].get("source")), "path": page})
                 _write(destination, catalog, {"section": section, "pages": pages})
         product_catalog = f"{product}/_catalog.yml"
         _write(destination, product_catalog, {"product": product, "sections": section_links})
@@ -820,19 +657,9 @@ def _build_index(root: Path, destination: Path, revision: str, state: str) -> in
     case_groups, record_paths = _resolve_links(records)
     sections = _write_records(destination, records, contracts, case_groups, record_paths)
     _write_catalogs(destination, sections, records)
-    _write(
-        destination,
-        "_manifest.yml",
-        {
-            "schema_version": 3,
-            "generator": _GENERATOR,
-            "source_revision": revision,
-            "source_state": state,
-            "entry": "_catalog.yml",
-            "source_files": len(records),
-            "contract_ids": len(contracts),
-        },
-    )
+    _write(destination, "_manifest.yml", {"schema_version": 3, "generator": _GENERATOR,
+           "source_revision": revision, "source_state": state, "entry": "_catalog.yml",
+           "source_files": len(records), "contract_ids": len(contracts)})
     return len(records)
 
 
@@ -848,11 +675,7 @@ def generate(root: Path) -> dict:
         raise ValueError("--root must be the Git working tree root")
     start = perf_counter()
     revision = _git(root, "rev-parse", "HEAD").decode().strip()
-    state = (
-        "dirty"
-        if _git(root, "status", "--porcelain", "--untracked-files=normal").strip()
-        else "clean"
-    )
+    state = "dirty" if _git(root, "status", "--porcelain", "--untracked-files=normal").strip() else "clean"
     build = root / "build"
     output = build / "context"
     if build.is_symlink() or output.is_symlink():
@@ -862,11 +685,7 @@ def generate(root: Path) -> dict:
         manifest = output / "_manifest.yml"
         if not manifest.exists():
             manifest = output / "manifest.yml"
-        if (
-            manifest.is_symlink()
-            or not manifest.is_file()
-            or yaml.safe_load(manifest.read_text(encoding="utf-8")).get("generator") != _GENERATOR
-        ):
+        if manifest.is_symlink() or not manifest.is_file() or yaml.safe_load(manifest.read_text(encoding="utf-8")).get("generator") != _GENERATOR:
             raise ValueError("Refusing to overwrite an unrelated context directory")
     with tempfile.TemporaryDirectory(prefix="context-", dir=build) as temp:
         staging = Path(temp) / "generated"
@@ -876,18 +695,13 @@ def generate(root: Path) -> dict:
         if output.exists():
             shutil.rmtree(output)
         staging.rename(output)
-    return {
-        "output": str(output),
-        "source_files": count,
-        "generated_files": len(generated),
-        "bytes": size,
-        "duration_s": round(perf_counter() - start, 6),
-    }
+    return {"output": str(output), "source_files": count, "generated_files": len(generated),
+            "bytes": size, "duration_s": round(perf_counter() - start, 6)}
 
 
 def context_cli(argv: list[str]) -> int:
     """Generate the local navigation tree and print only compact measurements."""
-    parser = argparse.ArgumentParser(description=module_purpose(__doc__))
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n---\n", 1)[0])
     parser.add_argument("--root", type=Path, default=Path.cwd())
     args = parser.parse_args(argv)
     print(json.dumps(generate(args.root), indent=2))

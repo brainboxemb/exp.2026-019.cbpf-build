@@ -4,7 +4,7 @@ component: job
 purpose: "Independent standard and explicitly customized PR and DEV jobs."
 id: CR-054
 title: Target-specific job selection
-status: done
+status: completed
 requirements: [sys-14, job-01, job-03, commands-05]
 ---
 
