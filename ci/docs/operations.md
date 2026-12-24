@@ -73,7 +73,7 @@ git grep -n "job-01" -- ci/docs ci/ci_tools ci/tests
 python -m ci context
 ```
 
-The context command creates seven YAML files in build/context. Start with _manifest.yml and _catalog.yml; then open use-cases.yml, requirements.yml, architecture.yml, modules.yml or tests.yml as needed. Entries are grouped by project name from pyproject.toml. The index contains source paths, public symbol names and declared traceability, not copied requirement or test descriptions. It does not import source, run tests or build HTML.
+The context command creates eight YAML files in build/context. Start with _manifest.yml and _catalog.yml; then open use-cases.yml, requirements.yml (system), module_requirements.yml, architecture.yml, modules.yml or tests.yml as needed. Entries are grouped by project name from pyproject.toml. The index contains source paths, public symbol names and declared traceability, not copied requirement or test descriptions. It does not import source, run tests or build HTML.
 
 To index another checkout, use `python -m ci context --root PATH`. Keep its build/ directory ignored by Git. The command includes tracked and nonignored untracked Python, current documentation and contract YAML files. Hidden paths and generated build/dist files are excluded. It reports the file count, size and duration.
 

@@ -80,7 +80,7 @@ def apply_context(
     if (
         not isinstance(context, dict)
         or context.get("generator") != "ci-context"
-        or context.get("schema_version") not in (1, 2, 3, 4)
+        or context.get("schema_version") not in (1, 2, 3, 4, 5)
         or context.get("source_revision") != revision
         or context.get("source_state") != "clean"
         or context.get("entry") != catalog_name
@@ -96,7 +96,9 @@ def apply_context(
         "modules.yml",
         "tests.yml",
     }
-    if context["schema_version"] == 4 and set(inventory) != {
+    if context["schema_version"] == 5:
+        flat_files.add("module_requirements.yml")
+    if context["schema_version"] >= 4 and set(inventory) != {
         "context/" + name for name in flat_files
     }:
         raise ValueError("Unexpected or incomplete context inventory")
@@ -113,7 +115,7 @@ def apply_context(
                     or (relative.parts[0] in ("tree", "contracts") and path.suffix == ".yml")
                     or (relative.parts[0] == "docs" and path.suffix == ".md")
                 )
-            elif context["schema_version"] == 4:
+            elif context["schema_version"] >= 4:
                 allowed = relative.as_posix() in flat_files
             else:
                 parts = relative.parts
