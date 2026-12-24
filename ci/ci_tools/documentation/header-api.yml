@@ -1,0 +1,60 @@
+# Canonical API contract, consumed directly by the header parser.
+version: 1
+description: YAML metadata between two standalone --- delimiters in a Python module docstring or Markdown front matter.
+profiles:
+  python:
+    required: [kind, component, purpose, context]
+    allowed_kinds: [implementation, tests, unit_tests, integration_tests, test_support]
+  markdown:
+    required: [kind, component, purpose]
+    allowed_fields: [kind, component, purpose]
+  change_request:
+    required: [kind, component, purpose, id, title, status]
+    allowed_fields: [kind, component, purpose, id, title, status, requirements]
+    allowed_kinds: [change_request]
+fields:
+  kind:
+    type: string
+    description: Document or source classification.
+  component:
+    type: string
+    description: Functional owner used to group related files.
+  purpose:
+    type: string
+    description: Sole authoritative description of the file; may be multiline.
+  context:
+    type: mapping
+    description: Named links to existing repository-relative documents, optionally with anchors.
+  catalog:
+    type: string
+    description: Navigation catalog reference.
+  subject:
+    type: string_or_list
+    description: Navigation subjects; not proof of verification.
+  scope:
+    type: string
+    description: Scope of the source or document.
+  implements:
+    type: string_or_list
+    description: Requirement IDs implemented by software.
+  verifies:
+    type: string_or_list
+    description: Requirement or use-case IDs verified by tests.
+  tests:
+    type: string_or_list
+    description: Software paths, optionally with a double-colon symbol, verified by tests.
+  depends_on:
+    type: string_or_list
+    description: Software dependencies, optionally with a double-colon symbol.
+  id:
+    type: string
+    description: Change request identifier.
+  title:
+    type: string
+    description: Change request title.
+  status:
+    type: string
+    description: Change request workflow status.
+  requirements:
+    type: list
+    description: Requirement IDs affected by a change request; may be empty.
