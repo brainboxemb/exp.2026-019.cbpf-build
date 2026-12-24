@@ -98,9 +98,7 @@ def stage(source: Path, destination: Path, revision: str) -> dict:
 
 def stage_cli(argv: list[str]) -> int:
     """Stage retained output for a named revision without running a rebuild."""
-    parser = argparse.ArgumentParser(
-        description=module_purpose(__doc__), prog="python -m ci stage"
-    )
+    parser = argparse.ArgumentParser(description=module_purpose(__doc__), prog="python -m ci stage")
     parser.add_argument(
         "--source",
         type=Path,
