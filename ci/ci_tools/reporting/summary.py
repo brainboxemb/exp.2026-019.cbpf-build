@@ -222,9 +222,7 @@ def report(
     Missing evidence is reported explicitly even after an early step failure.
     """
     command = (
-        read_json(evidence_root(output, "command") / "command.json")
-        if kind == "command"
-        else None
+        read_json(evidence_root(output, "command") / "command.json") if kind == "command" else None
     )
     request = (command or {}).get("request") or {}
     command_text = None
