@@ -1,9 +1,11 @@
-"""Prepare or draft a release from an exact successful MAIN build artifact.
-
+"""
 ---
 kind: implementation
 component: release
-purpose: "Prepare or draft a release from an exact successful MAIN build artifact."
+purpose: >-
+  Prepare or draft a release from an exact successful MAIN build artifact. Verify the producer
+  run, revision, wheel version and tag before staging retained outputs; create a draft only when
+  explicitly requested.
 context:
   architecture: ci/docs/architecture/publication.md
 ---
@@ -19,6 +21,7 @@ from tempfile import TemporaryDirectory
 from time import perf_counter
 from zipfile import BadZipFile, ZipFile
 
+from ...documentation.header import module_purpose
 from ...reporting.layout import evidence_root
 from ...repository.github import gh_json
 from ...storage.artifact_download import download_group, find_artifact
@@ -193,7 +196,7 @@ def release(
 def release_cli(argv: list[str]) -> int:
     """Prepare a named version from retained MAIN evidence; draft only on request."""
     parser = argparse.ArgumentParser(
-        description=__doc__.split("\n\n---\n", 1)[0], prog="python -m ci release"
+        description=module_purpose(__doc__), prog="python -m ci release"
     )
     parser.add_argument("--repo", required=True)
     parser.add_argument("--run", type=int, required=True)

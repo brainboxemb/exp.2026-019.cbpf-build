@@ -1,5 +1,4 @@
-"""Assemble the Pages snapshot and its overview.
-
+"""
 ---
 kind: implementation
 component: publication

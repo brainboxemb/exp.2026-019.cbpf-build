@@ -1,9 +1,10 @@
-"""Read and retain completed GitHub Actions timing evidence.
-
+"""
 ---
 kind: implementation
 component: hosted
-purpose: "Read and retain completed GitHub Actions timing evidence."
+purpose: >-
+  Read completed GitHub Actions attempts and retain observed job and step timing. Do not invent
+  missing timestamps or treat the first job start as a measured runner queue.
 context:
   architecture: ci/docs/architecture/execution.md
   requirements: ci/docs/requirements/hosted.yml
@@ -16,6 +17,7 @@ import subprocess
 from datetime import datetime
 from pathlib import Path
 
+from ..documentation.header import module_purpose
 from ..repository.github import gh_json
 from ..storage.run_record import requested_source
 
@@ -106,7 +108,7 @@ def collect(repository: str, run_id: int, attempt: int | None = None) -> dict:
 def timing_cli(argv: list[str]) -> int:
     """Save completed hosted timings locally; no extra workflow is required."""
     parser = argparse.ArgumentParser(
-        description=__doc__.split("\n\n---\n", 1)[0], prog="python -m ci timing"
+        description=module_purpose(__doc__), prog="python -m ci timing"
     )
     parser.add_argument("run_id", type=int)
     parser.add_argument("--repo", required=True, metavar="OWNER/REPO")

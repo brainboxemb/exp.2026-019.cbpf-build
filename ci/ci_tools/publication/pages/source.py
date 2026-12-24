@@ -1,5 +1,4 @@
-"""Read native producer identity before consuming retained publication evidence.
-
+"""
 ---
 kind: implementation
 component: publication-source

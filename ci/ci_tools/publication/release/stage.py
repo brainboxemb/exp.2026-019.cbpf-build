@@ -1,9 +1,11 @@
-"""Stage already built wheels from a trusted, successful build result.
-
+"""
 ---
 kind: implementation
 component: stage
-purpose: "Stage already built wheels from a trusted, successful build result."
+purpose: >-
+  Copy verified wheels and evidence from a trusted successful full build into a fresh staging
+  directory. Refuse mismatched revisions, dirty sources or inconsistent manifests; never
+  rebuild.
 context:
   architecture: ci/docs/architecture/publication.md
 ---
@@ -16,6 +18,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import perf_counter
 
+from ...documentation.header import module_purpose
 from ...storage.artifacts import wheel_manifest
 from ...storage.evidence import MAIN_REQUEST_FILES, read_evidence, verify_manifest
 from ...storage.run_record import LEGACY_TASKS, compact_job
@@ -96,7 +99,7 @@ def stage(source: Path, destination: Path, revision: str) -> dict:
 def stage_cli(argv: list[str]) -> int:
     """Stage retained output for a named revision without running a rebuild."""
     parser = argparse.ArgumentParser(
-        description=__doc__.split("\n\n---\n", 1)[0], prog="python -m ci stage"
+        description=module_purpose(__doc__), prog="python -m ci stage"
     )
     parser.add_argument(
         "--source",
