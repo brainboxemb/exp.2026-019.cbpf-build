@@ -4,7 +4,7 @@ component: ci
 purpose: Store local build output on the same runner, removing the second CI job.
 id: CR-068
 title: Single CI job
-status: in-progress
+status: done
 requirements: [sys-08, sys-21, hosted-publication-03, hosted-publication-05, commands-06]
 ---
 
@@ -25,4 +25,19 @@ requirements: [sys-08, sys-21, hosted-publication-03, hosted-publication-05, com
 
 ## Report
 
-Pending verification.
+- [PR #84](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/84) merged to DEV. Candidate [51557604213](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51557604213): 416 passing tests/scenarios; lint, context and documentation passed.
+- [PR #85](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/85) simplified commands and reports. The first activation exposed the missing YAML loader in the stable MAIN listener ([51591681487](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51591681487)); the previous controller was restored. [PR #86](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/86) fixed startup without introducing another parser or install step. Candidate [51592320492](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51592320492): 434 passing tests/scenarios, lint and documentation passed.
+- Active controller `a4c7e8e0693cca183954237175a36ab7c238bae0`, DEV `10e73ab81f25c16a0248b326526224a8ebb980a9`. [Command run 51592714557](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51592714557) successfully resolved the short command and rendered the full command at the top of the report.
+- [Integrated DEV run 51592748552](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51592748552): one runner, 434 passing tests/scenarios, all steps successful; verified local build/context storage with no artifact downloads. Test execution and retained-output status are distinct.
+
+### Observed timing
+
+All runs selected ci-lint, ci-pytest, ci-behave, context and docs. Durations are from GitHub Actions timestamps, not controlled repeated benchmarks.
+
+| Run | Build execution | Runner job time (sum) | Run elapsed (created to updated) |
+| --- | ---: | ---: | ---: |
+| [51588941496](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51588941496), two jobs | 20 s | 53 s | 67 s |
+| [51592320492](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51592320492), two jobs | 21 s | 61 s | 87 s |
+| [51592748552](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51592748552), one job | 20 s | 44 s | 54 s |
+
+The new run used 7 s for local storage; the extra runner and immediate artifact downloads are removed. Runner queues and PR/DEV target differences affect elapsed time. MAIN has not been promoted as part of this change.
