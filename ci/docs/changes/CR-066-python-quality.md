@@ -23,6 +23,8 @@ requirements: []
 
 - First lint-only run [51437907727](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51437907727) installed Ruff 0.17.8 and found 62 lint violations (38 import-order, 4 unused imports, 3 UTC upgrades, 17 other findings). Formatter reported 55 of 110 Python files would change. This is the expected failing baseline.
 
+- Applied the safe Ruff patch to 57 Python files; resolved the remaining nested test context findings manually. [Candidate verification 51543375423](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51543375423) at `90686f46` passed 383 pytest tests and four Behave scenarios, but reported one lint finding and one formatting difference. Corrected both in `afaa525f`; no test expectations or Ruff rules were weakened.
+
 ## Report
 
 Pending verification.
