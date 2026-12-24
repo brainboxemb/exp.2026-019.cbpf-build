@@ -4,7 +4,7 @@ component: context
 purpose: "Define a single source contract for documentation headers and remove duplicated Python module descriptions."
 id: CR-067
 title: Documentation header contract
-status: in-progress
+status: done
 requirements: [context-03, context-04, context-05, context-06]
 ---
 
@@ -29,4 +29,5 @@ requirements: [context-03, context-04, context-05, context-06]
 
 ## Report
 
-Pending verification.
+- Full candidate [51552196188](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51552196188), revision `47eefe8d3d7fc17be3b597296d955e2bbeaca99f`: 402 CI tests, 4 Behave scenarios and 6 consumer tests passed (412 total). Zero failures, errors or skips. Ruff found no lint violations and all 112 scanned Python files were formatted. Context generated 125 files; strict documentation and both wheels built. The CI wheel contains the canonical header API. Build and context storage succeeded; native execution 22.89 s.
+- The final report-only revision requires an exact-head candidate check before merge. No runtime dependency added; existing historical documentation-anchor and pytest warnings are outside this change. Module descriptions were consolidated and complex responsibilities clarified; this is not an exhaustive audit of every individual function docstring.
