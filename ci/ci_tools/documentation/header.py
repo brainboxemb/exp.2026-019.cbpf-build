@@ -19,9 +19,7 @@ from ..execution.yaml_loader import UniqueLoader
 
 @lru_cache(maxsize=1)
 def _api() -> dict:
-    return yaml.safe_load(
-        files(__package__).joinpath("header-api.yml").read_text(encoding="utf-8")
-    )
+    return yaml.safe_load(files(__package__).joinpath("header-api.yml").read_text(encoding="utf-8"))
 
 
 def parse_header(text: str, *, profile: str = "python", required: bool = False) -> dict:
@@ -30,24 +28,32 @@ def parse_header(text: str, *, profile: str = "python", required: bool = False) 
     A missing header is allowed for external source unless required is true.
     Complete headers are mandatory for authored repository files.
     """
-    lines = text.splitlines()
-    markers = [i for i, line in enumerate(lines) if line == "---"]
-    if len(markers) < 2:
-        if required:
-            raise ValueError("Missing documentation header")
-        return {}
-    raw = "\n".join(lines[markers[0] + 1 : markers[1]])
-    data = yaml.load(raw, Loader=UniqueLoader)
-    if not isinstance(data, dict):
-        raise ValueError("Invalid documentation header")
     api = _api()
     rules = api["profiles"][profile]
     fields = api["fields"]
+    lines = text.strip().splitlines() if rules["layout"] == "header_only" else text.splitlines()
+    markers = [i for i, line in enumerate(lines) if line == "---"]
+    if not markers and not required:
+        return {}
+    if len(markers) < 2:
+        raise ValueError("Missing documentation header delimiters")
+    if required and (
+        markers[0] != 0
+        or (rules["layout"] == "header_only" and markers != [0, len(lines) - 1])
+    ):
+        raise ValueError("Invalid documentation header layout")
+    raw = "\n".join(lines[markers[0] + 1 : markers[1]])
+    try:
+        data = yaml.load(raw, Loader=UniqueLoader)
+    except yaml.YAMLError as exc:
+        raise ValueError("Invalid documentation header YAML") from exc
+    if not isinstance(data, dict):
+        raise ValueError("Invalid documentation header")
     allowed = set(rules["allowed_fields"])
     if set(data) - allowed:
         raise ValueError("Unknown documentation header field: " + str(sorted(set(data) - allowed)))
-    mandatory = set(rules["required"])
-    if required and mandatory - set(data):
+    mandatory = set(rules["required"] if required else rules.get("external_required", rules["required"]))
+    if mandatory - set(data):
         raise ValueError("Missing documentation header field: " + str(sorted(mandatory - set(data))))
     for key, value in data.items():
         field_type = fields[key]["type"]
