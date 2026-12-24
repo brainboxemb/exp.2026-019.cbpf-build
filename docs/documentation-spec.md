@@ -19,7 +19,7 @@ This file defines how the project is documented. Skills point to its numbered se
 
 ## 2. Levels
 
-Use cases in `docs/use-cases/uc<nn>-<name>.yml` describe the results a user or another system wants from the software. They precede system requirements; they are not a list of development tasks. Each file has one functional group with a title and description. Aim for no more than about ten cases per group. Link group files from the product's documentation index. The `write-use-cases` skill defines the YAML format. The API in `docs/api.yml` lists command or Python interfaces, signatures, inputs and results as applicable. Keep behavior in requirements and source contracts; put usage examples in operations.
+Use cases in `docs/use-cases/uc<nn>-<name>.yml` describe the results a user or another system wants from the software. They precede system requirements; they are not a list of development tasks. Each file has one functional group with a title and description. Each case identifies its actor and goal; combine variants of the same goal. Put behavior and rules in linked system requirements, not a second rules list. Aim for no more than about ten cases per group. Link group files from the product's documentation index. The `write-use-cases` skill defines the YAML format. The API in `docs/api.yml` lists command or Python interfaces, signatures, inputs and results as applicable. Keep behavior in requirements and source contracts; put usage examples in operations.
 
 | Level | Answers | File | Derived from |
 | --- | --- | --- | --- |

@@ -328,14 +328,16 @@ def _use_case_yaml(record, text, groups):
     record["description"] = data["description"]
     seen = set()
     for row in data["use_cases"]:
-        if not isinstance(row, dict) or not {"id", "title", "actor", "steps"} <= row.keys() <= {
-            "id",
-            "title",
-            "actor",
-            "steps",
-            "alternatives",
-            "status",
-        }:
+        if not isinstance(row, dict):
+            raise ValueError("Invalid use-case fields: " + source)
+        required = {"id", "title", "actor", "goal"}
+        if "goal" in row:
+            allowed = required | {"status"}
+        else:
+            # Read older consumer documents with step-based cases.
+            required = {"id", "title", "actor", "steps"}
+            allowed = required | {"alternatives", "status"}
+        if not required <= row.keys() <= allowed:
             raise ValueError("Invalid use-case fields: " + source)
         identity = row["id"]
         if (
@@ -347,6 +349,8 @@ def _use_case_yaml(record, text, groups):
         seen.add(identity)
         if not all(nonempty(row[key]) for key in ("title", "actor")):
             raise ValueError("Use case needs a title and actor: " + identity)
+        if "goal" in row and not nonempty(row["goal"]):
+            raise ValueError("Use case needs a goal: " + identity)
         for key in ("steps", "alternatives"):
             if key in row and (
                 not isinstance(row[key], list)
