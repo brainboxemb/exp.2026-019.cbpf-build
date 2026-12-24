@@ -24,22 +24,22 @@ Make the output of the latest completed build directly readable in Git. A run ex
 | Actions artifacts | Original output for each attempt, retained 30 days |
 | GitHub Releases | Explicit versioned library releases |
 
-Each build branch has this root layout (only files actually produced are present):
+Each build branch contains only the output of the latest attempt, including a failed attempt. Files appear only when produced by the selected workflows.
 
-```text
-record.json
-job.json (or run.json)
-manifest.json
-products/
-documentation/
-context/
-reports/
-tests/
-logs/
-timing/
-```
+| File or directory | Purpose |
+| --- | --- |
+| record.json | Entry point: exact source, run, outcome, workflow selection, test totals and evidence status. |
+| job.json (or run.json) | Original execution result and measured duration. |
+| manifest.json | Inventory and hashes of the original output for verification and recovery. |
+| reports/ | Short summary and validated source request identity. |
+| tests/ | Native JUnit test reports, if tests ran. |
+| logs/ | Execution log and events, when produced. |
+| timing/ | Additional timing reports, when produced. |
+| products/ | Packages, only when requested. |
+| documentation/ | HTML site, only when the docs workflow is selected. |
+| context/ | Seven YAML navigation files, only when the context workflow is selected. |
 
-record.json identifies the native run, attempt, run number, source, target, conclusion and available verified job results. It lists missing or invalid output when applicable. The original manifest and paths are retained for direct reading. A failed build replaces the previous output too; the website and navigation snapshots still retain the latest eligible successful publication.
+Read record.json first. The original execution record and inventory support evidence validation; do not treat them as separate build results. The latest successful context is also published to the matching doc branch. A failed build replaces the build output but not successful context or website publication.
 
 ## Write rules
 
@@ -71,12 +71,12 @@ For explicit PR and DEV jobs the controller is the reviewed commands ref; the re
 
 The context generator derives an index from the exact source checkout, without importing code or rendering HTML. Source paths are classified by product and functional section. The same classification determines input selection, permitted typed relationships and output location. The generator reads source records and contract declarations, validates contract and typed software references, resolves reverse links, then writes the functional index. Validation completes before index output replaces the previous snapshot. The root catalog lists projects by the names and roots declared in pyproject.toml and links to five flat section indexes: use-cases.yml, requirements.yml, architecture.yml, modules.yml and tests.yml. An unnamed repository uses a root product. Together with _manifest.yml and _catalog.yml, the generated index has seven files. It contains navigation and traceability, not copies of authored documentation.
 
-- Use cases: one record per numbered source group; derived system requirements and explicitly declared tests.
-- Requirements: one record per ID, with authored definition, parent/child relations and source/test references.
-- Architecture: one compact catalog of current authored architecture, design, API and operations documents; read those originals for details.
-- Modules: one record per component with original source paths, one short purpose, public signatures, requirement IDs, relevant document paths and unique test paths. Test modules declare tests paths; software records derive tested_by. Keep requirement_tests and candidate_tests separate. Implements/verifies reference contract IDs; depends_on references software files and derives used_by. Existing parent fields express derives_from. Detailed contracts, test locations and full docstrings are read from requirement/test records or source.
-- Tests: detailed test records per component.
-- No source-tree replica, CR index or copied Markdown. Product-local IDs stay separate. Generated navigation uses _catalog.yml (including numbered pages with the same prefix); source revision and schema are in _manifest.yml.
+- Use cases: source group, case IDs and titles, derived requirements and declared tests.
+- Requirements: source paths, IDs and declared traceability; no copied requirement text.
+- Architecture: source paths and short purposes.
+- Modules: source paths, short purposes, public symbol names and relevant contract, document and test links.
+- Tests: source paths, short purposes and declared requirement or software targets.
+- No mirrored source tree, CR index, copied definitions or catalog pages. Project-local IDs stay separate.
 
 Storage verifies the context manifest and file hashes before replacing the target doc branch. The versioned layout is validated; an earlier retained context can still be recovered without being treated as the new schema.
 

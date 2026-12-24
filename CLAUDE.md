@@ -3,8 +3,9 @@
 EXP-019 is the repository-local Python CI tool. This repository owns its documentation rules and skills.
 
 ## Task skills
+- [Operate CI](.claude/skills/operate-ci/SKILL.md) — select, run and inspect existing CI jobs and merge verified changes.
 - [Software change](.claude/skills/software-change/SKILL.md) — behavior changes, defects and refactoring.
-- [Write use cases](.claude/skills/write-use-cases/SKILL.md) — numbered functional groups, actor and observable steps.
+- [Write use cases](.claude/skills/write-use-cases/SKILL.md) — numbered functional groups, actor and goal.
 - [Write requirements](.claude/skills/write-requirements/SKILL.md) — system and module requirements in YAML.
 - [Write test](.claude/skills/write-test/SKILL.md) — behavioral tests.
 - [Write architecture](.claude/skills/write-architecture/SKILL.md) — architecture and inline exception labels.
@@ -41,7 +42,7 @@ python -m behave ci/features
 - The first pytest example selects a single unit test; the second runs a single integration test using a real Git repository. The first Behave command selects one scenario.
 - The commands above run from source. They do not require a CI wheel or a consumer wheel.
 - Select the relevant tests first. Run the entire CI suite for cross-module changes.
-- Other jobs and repository commands: [API](ci/docs/api.yml) and [operations](ci/docs/operations.md). Connector-only: use `/ci job pr PR HEAD_SHA` or `/ci job dev DEV_SHA`. No local execution claim. No repo_map.py or configured static type checker. Find test intent and API details in source; search with git grep or the existing context generator.
+- Other jobs and repository commands: [API](ci/docs/api.yml) and [operations](ci/docs/operations.md). For hosted operation (including connector-only work), follow `operate-ci`. No local execution claim. No repo_map.py or configured static type checker. Find test intent and API details in source; search with git grep or the existing context generator.
 
 ## Repository policy
 - Topic PR to DEV: squash; DEV to MAIN: merge commit. For DEV, explicitly select candidate work and merge separately; integrated DEV verification is explicit. MAIN verification runs .ci/main.yml. Use the expected-head guard. Never force-push source branches.

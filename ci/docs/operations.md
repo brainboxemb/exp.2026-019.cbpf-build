@@ -41,13 +41,12 @@ Edit job.pr.yml or job.dev.yml for explicit custom work. Standard files are .ci/
 To bypass job files, append workflow names and optional selectors after the PR number or branch target. For example:
 
 ```text
-/ci job dev ci-pytest context docs
 /ci job dev ci-pytest PYTEST_SELECTION=ci/tests/execution
 /ci job pr PR ci-pytest PYTEST_SELECTION=ci/tests/execution/test_job.py::test_changed_checkout
 /ci job dev context
 ```
 
-Without a selector the chosen test workflow runs its full directory. Only explicitly named workflows run. The same selection is available locally:
+Without a selector the chosen test workflow runs its full directory. Only explicitly named workflows run. Ordinary PR and DEV jobs do not build HTML or packages. Select context for navigation; select docs only for HTML verification or publication. The same selection is available locally:
 
 ```sh
 python -m ci job --selection 'ci-pytest context PYTEST_SELECTION=ci/tests/execution'
@@ -125,7 +124,8 @@ An owner can submit a single-line command in a GitHub issue or PR comment, or us
 | `/ci job pr PR custom` | Execute job.pr.yml. |
 | `/ci job dev` | Standard DEV job. |
 | `/ci job dev custom` | Execute job.dev.yml. |
-| `/ci job dev ci-pytest context docs` | Run exactly those workflows. |
+| `/ci job dev context` | Generate only the navigation index. |
+| `/ci job dev docs` | Generate only the HTML site. |
 | `/ci job pr PR ci-pytest PYTEST_SELECTION=ci/tests/execution` | Run a selected test directory on the PR. |
 | `/ci job main` | Execute the full MAIN verification request. |
 | `/ci merge PR check` | Check whether the exact PR head can be merged. |
@@ -206,7 +206,7 @@ Use /ci timing RUN ATTEMPT for actual hosted job and step durations. The native 
 
 ## Build output
 
-Read the latest output directly on build/main, build/dev or build/pr-N. Open record.json first to confirm the exact revision, run, attempt and outcome; then read the original job.json, tests/, reports/, logs/ or other produced files. No checkout or artifact download is needed for these reads.
+Read the latest output directly on build/main, build/dev or build/pr-N. These are outputs of the selected job, not cumulative directories; see the file-by-file [storage layout](architecture/publication.md#storage). Open record.json first to confirm the exact revision, run, attempt and outcome; then read the original job.json, tests/, reports/, logs/ or other produced files. No checkout or artifact download is needed for these reads.
 
 Storage runs after execution on the same runner, using the local output even on failure when the source checkout is available. Verified successful context updates doc/dev, doc/main or doc/pr-N directly. For a PR, request `/ci job pr PR context` or combine context with other workflows. The standard job is unchanged. Closed PR documentation refs are removed by the existing `/ci cleanup apply` command. Each build replaces its entire target branch with one parentless commit, including available output after a failure. No files are carried forward. Historical attempts remain in Actions artifacts. Recover a missed storage operation with /ci build store RUN ATTEMPT. This does not rebuild or publish the website. Closed PR targets are eligible for explicit cleanup.
 
