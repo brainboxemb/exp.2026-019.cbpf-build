@@ -25,8 +25,19 @@ def _api() -> dict:
 def parse_header(text: str, *, profile: str = "python", required: bool = False) -> dict:
     """Parse metadata without importing the documented source.
 
-    A missing header is allowed for external source unless required is true.
-    Complete headers are mandatory for authored repository files.
+    Implements context-06.
+
+    Args:
+        text: Module docstring or Markdown text containing front matter.
+        profile: Header profile defined by the canonical API.
+        required: Enforce the full authored-file contract, including layout.
+
+    Returns:
+        Validated field mapping, or an empty mapping for headerless external source.
+
+    Raises:
+        ValueError: A present header has invalid syntax, fields, values or layout,
+            or a required header is missing.
     """
     api = _api()
     rules = api["profiles"][profile]
@@ -52,7 +63,9 @@ def parse_header(text: str, *, profile: str = "python", required: bool = False) 
     allowed = set(rules["allowed_fields"])
     if set(data) - allowed:
         raise ValueError("Unknown documentation header field: " + str(sorted(set(data) - allowed)))
-    mandatory = set(rules["required"] if required else rules.get("external_required", rules["required"]))
+    mandatory = set(
+        rules["required"] if required else rules.get("external_required", rules["required"])
+    )
     if mandatory - set(data):
         raise ValueError("Missing documentation header field: " + str(sorted(mandatory - set(data))))
     for key, value in data.items():
@@ -62,12 +75,12 @@ def parse_header(text: str, *, profile: str = "python", required: bool = False) 
             isinstance(item, str) and item.strip() for item in value
         )
         mapping = isinstance(value, dict) and all(
-            isinstance(item, str) and item.strip() for item in value.values()
+            name.strip() and isinstance(item, str) and item.strip() for name, item in value.items()
         )
         valid = {
             "string": string,
             "list": sequence,
-            "string_or_list": string or sequence,
+            "string_or_list": string or (sequence and bool(value)),
             "mapping": mapping and bool(value),
         }[field_type]
         if not valid:
