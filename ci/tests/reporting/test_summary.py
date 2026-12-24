@@ -24,9 +24,11 @@ def write_json(path, data):
 
 def test_junit_leaf_counts_and_errors(tmp_path):
     xml = tmp_path / "test.xml"
-    xml.write_text('<testsuites tests="5"><testsuite tests="5">'
-                   '<testsuite tests="5" failures="1" errors="1" skipped="1"/>'
-                   '</testsuite></testsuites>')
+    xml.write_text(
+        '<testsuites tests="5"><testsuite tests="5">'
+        '<testsuite tests="5" failures="1" errors="1" skipped="1"/>'
+        "</testsuite></testsuites>"
+    )
     assert junit_counts([xml]) == (2, 1, 1, 1)
     assert junit_counts([]) is None
     xml.write_text("<broken")
@@ -35,12 +37,18 @@ def test_junit_leaf_counts_and_errors(tmp_path):
 
 def test_job_summary_preserves_status_and_counts(tmp_path):
     output = tmp_path / "output"
-    write_json(output / "job.json", {
-        "revision": "abc", "workflows": ["tests"], "passed": False,
-        "exit_code": 7, "duration_s": 1.2,
-        "test_counts": {"passed": 3, "failed": 1, "errors": 0, "skipped": 0},
-        "error": "Native | failure",
-    })
+    write_json(
+        output / "job.json",
+        {
+            "revision": "abc",
+            "workflows": ["tests"],
+            "passed": False,
+            "exit_code": 7,
+            "duration_s": 1.2,
+            "test_counts": {"passed": 3, "failed": 1, "errors": 0, "skipped": 0},
+            "error": "Native | failure",
+        },
+    )
     result = report(output, "job", job_status="failure")
     assert "| Result | failed |" in result
     assert "| 3 | 1 | 0 | 0 |" in result
@@ -51,22 +59,36 @@ def test_missing_job_evidence(tmp_path):
     assert "evidence unavailable" in report(tmp_path / "out", "job", job_status="failure")
 
 
-@pytest.mark.parametrize("action,result,expected", [
-    ("job", {"state": "requested", "branch": "dev"}, "not yet verified"),
-    ("merge", {"method": "squash", "verification": {"state": "requested"}}, "requested separately"),
-    ("cleanup", {"branches": [{"name": "feature/a", "status": "deleted", "reason": "merged"}]}, "deleted"),
-    ("release", {"status": "prepared", "tag": "v0.1.0", "wheels": {}}, "v0.1.0"),
-    ("timing", {"jobs": [{"name": "Build", "duration_s": 3.0}]}, "3.000 s"),
-])
+@pytest.mark.parametrize(
+    "action,result,expected",
+    [
+        ("job", {"state": "requested", "branch": "dev"}, "not yet verified"),
+        (
+            "merge",
+            {"method": "squash", "verification": {"state": "requested"}},
+            "requested separately",
+        ),
+        (
+            "cleanup",
+            {"branches": [{"name": "feature/a", "status": "deleted", "reason": "merged"}]},
+            "deleted",
+        ),
+        ("release", {"status": "prepared", "tag": "v0.1.0", "wheels": {}}, "v0.1.0"),
+        ("timing", {"jobs": [{"name": "Build", "duration_s": 3.0}]}, "3.000 s"),
+    ],
+)
 def test_command_reports(tmp_path, action, result, expected):
-    write_json(tmp_path / "command/command.json", {"status": "success",
-               "request": {"action": action, "args": []}, "result": result})
+    write_json(
+        tmp_path / "command/command.json",
+        {"status": "success", "request": {"action": action, "args": []}, "result": result},
+    )
     assert expected in report(tmp_path, "command")
 
 
 def test_failed_command_is_not_success(tmp_path):
-    write_json(tmp_path / "command/command.json", {"status": "failed",
-               "error": "<invalid>|request"})
+    write_json(
+        tmp_path / "command/command.json", {"status": "failed", "error": "<invalid>|request"}
+    )
     result = report(tmp_path, "command")
     assert "Command failed" in result
     assert "&lt;invalid&gt;&#124;request" in result

@@ -9,8 +9,6 @@ context:
 ---
 """
 
-from pathlib import Path
-
 import pytest
 
 from ci.ci_tools.storage.partition import partition
@@ -23,8 +21,14 @@ def test_partition_disjoint_and_canonical(tmp_path):
         "products": ["products/ci/a.whl", "products/library/b.whl"],
         "documentation": ["documentation/index.html", "documentation/assets/app.js"],
         "context": ["context/manifest.yml", "context/catalog.yml", "context/docs/README.md"],
-        "diagnostics": ["logs/build.log", "tests/ci-unit.xml", "timing/setup.json",
-                        "benchmark/run.json", "staged/stage.json", "configuration-error.txt"],
+        "diagnostics": [
+            "logs/build.log",
+            "tests/ci-unit.xml",
+            "timing/setup.json",
+            "benchmark/run.json",
+            "staged/stage.json",
+            "configuration-error.txt",
+        ],
     }
     for names in groups.values():
         for name in names:
@@ -33,8 +37,11 @@ def test_partition_disjoint_and_canonical(tmp_path):
             path.write_text(name)
     partition(source, output)
     for group, names in groups.items():
-        assert sorted(p.relative_to(output / group).as_posix()
-                      for p in (output / group).rglob("*") if p.is_file()) == sorted(names)
+        assert sorted(
+            p.relative_to(output / group).as_posix()
+            for p in (output / group).rglob("*")
+            if p.is_file()
+        ) == sorted(names)
         for name in names:
             assert (output / group / name).read_bytes() == (source / name).read_bytes()
     assert len(list(p for p in output.rglob("*") if p.is_file())) == sum(map(len, groups.values()))

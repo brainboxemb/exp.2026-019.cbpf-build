@@ -22,16 +22,31 @@ HEAD = "b" * 40
 
 
 def producer(**overrides):
-    return {"id": 42, "run_attempt": 1, "run_number": 12, "status": "completed", "conclusion": "success",
-            "path": ".github/workflows/ci.yml", "repository": {"full_name": REPO},
-            "head_repository": {"full_name": REPO}, "head_branch": "dev",
-            "head_sha": REV, "event": "push", **overrides}
+    return {
+        "id": 42,
+        "run_attempt": 1,
+        "run_number": 12,
+        "status": "completed",
+        "conclusion": "success",
+        "path": ".github/workflows/ci.yml",
+        "repository": {"full_name": REPO},
+        "head_repository": {"full_name": REPO},
+        "head_branch": "dev",
+        "head_sha": REV,
+        "event": "push",
+        **overrides,
+    }
 
 
 def pr(**overrides):
-    return {"number": 2, "state": "open", "base": {"ref": "dev", "repo": {"full_name": REPO}},
-            "head": {"repo": {"full_name": REPO}, "sha": HEAD},
-            "merge_commit_sha": REV, **overrides}
+    return {
+        "number": 2,
+        "state": "open",
+        "base": {"ref": "dev", "repo": {"full_name": REPO}},
+        "head": {"repo": {"full_name": REPO}, "sha": HEAD},
+        "merge_commit_sha": REV,
+        **overrides,
+    }
 
 
 def responses(monkeypatch, *items):
@@ -44,9 +59,17 @@ def test_permanent_source(monkeypatch):
     assert adapter.verify_source(REPO, 42, 1, Publication("dev", "full")) == (REV, 12)
 
 
-@pytest.mark.parametrize("changes", [{"run_attempt": 2}, {"conclusion": "failure"},
-    {"status": "in_progress"}, {"path": ".github/workflows/other.yml"},
-    {"head_repository": {"full_name": "other/repo"}}, {"head_branch": "main"}])
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"run_attempt": 2},
+        {"conclusion": "failure"},
+        {"status": "in_progress"},
+        {"path": ".github/workflows/other.yml"},
+        {"head_repository": {"full_name": "other/repo"}},
+        {"head_branch": "main"},
+    ],
+)
 def test_invalid_producer(monkeypatch, changes):
     responses(monkeypatch, producer(**changes))
     with pytest.raises(ValueError):
@@ -60,25 +83,40 @@ def test_stale_permanent_source(monkeypatch):
 
 
 def test_test_candidate_identity(monkeypatch):
-    responses(monkeypatch, producer(event="pull_request", head_sha=HEAD,
-                                   pull_requests=[{"number": 2}]), pr())
+    responses(
+        monkeypatch,
+        producer(event="pull_request", head_sha=HEAD, pull_requests=[{"number": 2}]),
+        pr(),
+    )
     assert adapter.verify_source(REPO, 42, 1, Publication("test", "report", 2)) == (REV, 12)
 
 
-@pytest.mark.parametrize("changes", [{"state": "closed"},
-    {"head": {"repo": {"full_name": REPO}, "sha": REV}},
-    {"head": {"repo": {"full_name": "other/repo"}, "sha": HEAD}}])
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"state": "closed"},
+        {"head": {"repo": {"full_name": REPO}, "sha": REV}},
+        {"head": {"repo": {"full_name": "other/repo"}, "sha": HEAD}},
+    ],
+)
 def test_stale_or_invalid_pr(monkeypatch, changes):
-    responses(monkeypatch, producer(event="pull_request", head_sha=HEAD,
-                                   pull_requests=[{"number": 2}]), pr(**changes))
+    responses(
+        monkeypatch,
+        producer(event="pull_request", head_sha=HEAD, pull_requests=[{"number": 2}]),
+        pr(**changes),
+    )
     with pytest.raises(ValueError):
         adapter.verify_source(REPO, 42, 1, Publication("test", "report", 2))
 
 
-@pytest.mark.parametrize("profile,expected", [
-    ("report", ["report"]), ("documentation", ["report", "documentation"]),
-    ("full", ["report", "documentation", "products"]),
-])
+@pytest.mark.parametrize(
+    "profile,expected",
+    [
+        ("report", ["report"]),
+        ("documentation", ["report", "documentation"]),
+        ("full", ["report", "documentation", "products"]),
+    ],
+)
 @pytest.mark.parametrize("stale", [False, True])
 def test_preparation_downloads_only_selected(monkeypatch, tmp_path, profile, expected, stale):
     revisions = iter([(REV, 12), (HEAD if stale else REV, 12)])

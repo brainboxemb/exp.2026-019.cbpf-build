@@ -21,10 +21,14 @@ EXP-019 is the repository-local Python CI tool. This repository owns its documen
 
 ## Develop and test the CI tool
 
+Follow the [Python coding standard](ci/docs/coding-standard.md). Ruff configuration is in `ci/pyproject.toml`.
+
 Python 3.12 and Git. Run from the repository root.
 
 ```sh
 python -m pip install -r ci/requirements-dev.txt
+python -m ruff check --config ci/pyproject.toml ci
+python -m ruff format --check --config ci/pyproject.toml ci
 python -m ci --help
 python -m pytest -c ci/pyproject.toml ci/tests/execution/test_job.py::test_invalid_request -q
 python -m pytest -c ci/pyproject.toml ci/tests/publication/test_hosted_publication.py::test_native_job_context_without_products -q
@@ -37,7 +41,7 @@ python -m behave ci/features
 - The first pytest example selects a single unit test; the second runs a single integration test using a real Git repository. The first Behave command selects one scenario.
 - The commands above run from source. They do not require a CI wheel or a consumer wheel.
 - Select the relevant tests first. Run the entire CI suite for cross-module changes.
-- Other jobs and repository commands: [API](ci/docs/api.yml) and [operations](ci/docs/operations.md). Connector-only: use `/ci job pr PR HEAD_SHA` or `/ci job dev DEV_SHA`. No local execution claim. No repo_map.py or configured lint/type gate. Find test intent and API details in source; search with git grep or the existing context generator.
+- Other jobs and repository commands: [API](ci/docs/api.yml) and [operations](ci/docs/operations.md). Connector-only: use `/ci job pr PR HEAD_SHA` or `/ci job dev DEV_SHA`. No local execution claim. No repo_map.py or configured static type checker. Find test intent and API details in source; search with git grep or the existing context generator.
 
 ## Repository policy
 - Topic PR to DEV: squash; DEV to MAIN: merge commit. For DEV, explicitly select candidate work and merge separately; integrated DEV verification is explicit. MAIN verification runs .ci/main.yml. Use the expected-head guard. Never force-push source branches.

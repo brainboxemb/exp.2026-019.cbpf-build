@@ -16,8 +16,10 @@ from pathlib import Path
 def fingerprint(file: Path) -> dict:
     """Return file size and SHA-256 without loading the complete wheel."""
     with file.open("rb") as stream:
-        return {"size": file.stat().st_size,
-                "sha256": hashlib.file_digest(stream, "sha256").hexdigest()}
+        return {
+            "size": file.stat().st_size,
+            "sha256": hashlib.file_digest(stream, "sha256").hexdigest(),
+        }
 
 
 def wheel_manifest(output: Path) -> dict[str, dict]:

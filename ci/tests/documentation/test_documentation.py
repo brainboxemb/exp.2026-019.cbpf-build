@@ -44,8 +44,14 @@ def test_public_interfaces_have_source_docstrings():
 
 def test_documentation_has_no_duplicate_inventories():
     """The source and tests own their API and case descriptions."""
-    for name in ("history", "reference", "requirements.md", "verification.md",
-                 "storage.md", "architecture-status.md"):
+    for name in (
+        "history",
+        "reference",
+        "requirements.md",
+        "verification.md",
+        "storage.md",
+        "architecture-status.md",
+    ):
         assert not (DOCS / name).exists(), name
     assert (DOCS / "architecture/execution.md").is_file()
     assert (DOCS / "architecture/publication.md").is_file()
@@ -69,8 +75,9 @@ def test_markdown_has_header_and_title():
                 required |= {"id", "title", "status"}
                 allowed |= {"id", "title", "status", "requirements"}
             assert required <= set(header) <= allowed, relative
-            assert all(isinstance(header[key], str) and header[key].strip()
-                       for key in required), relative
+            assert all(isinstance(header[key], str) and header[key].strip() for key in required), (
+                relative
+            )
             assert body.lstrip().startswith("# "), relative
 
 
@@ -80,8 +87,14 @@ def test_claude_is_canonical():
 
     instructions = (ROOT / "CLAUDE.md").read_text(encoding="utf-8")
     assert "CLAUDE.md" in (ROOT / "AGENTS.md").read_text(encoding="utf-8")
-    for name in ("software-change", "write-requirements", "write-test",
-                 "skill-authoring", "write-architecture", "write-use-cases"):
+    for name in (
+        "software-change",
+        "write-requirements",
+        "write-test",
+        "skill-authoring",
+        "write-architecture",
+        "write-use-cases",
+    ):
         canonical = f".claude/skills/{name}/SKILL.md"
         adapter = f".agents/skills/{name}/SKILL.md"
         main = (ROOT / canonical).read_text(encoding="utf-8")
@@ -115,14 +128,21 @@ def test_python_module_headers():
         lines = doc.splitlines()
         markers = [i for i, line in enumerate(lines) if line == "---"]
         assert len(markers) == 2 and markers[0] > 0, f"{relative}: missing module header"
-        header = yaml.safe_load("\n".join(lines[markers[0] + 1:markers[1]]))
+        header = yaml.safe_load("\n".join(lines[markers[0] + 1 : markers[1]]))
         assert isinstance(header, dict), relative
         required = {"kind", "component", "purpose", "context"}
         assert required <= set(header), relative
-        assert all(isinstance(header[key], str) and header[key].strip()
-                   for key in ("kind", "component", "purpose")), relative
-        assert header["kind"] in {"implementation", "tests", "unit_tests", "integration_tests",
-                                  "test_support"}, relative
+        assert all(
+            isinstance(header[key], str) and header[key].strip()
+            for key in ("kind", "component", "purpose")
+        ), relative
+        assert header["kind"] in {
+            "implementation",
+            "tests",
+            "unit_tests",
+            "integration_tests",
+            "test_support",
+        }, relative
         context = header["context"]
         assert isinstance(context, dict) and context, relative
         for link in context.values():

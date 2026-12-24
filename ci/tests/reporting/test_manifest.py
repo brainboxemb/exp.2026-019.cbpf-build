@@ -10,21 +10,28 @@ context:
 """
 
 import json
+
 import pytest
 
+from ci.ci_tools.reporting.layout import evidence_root
 from ci.ci_tools.storage.artifacts import fingerprint
 from ci.ci_tools.storage.manifest import write_manifest
-from ci.ci_tools.reporting.layout import evidence_root
 
 
 def create_run(root):
     root.mkdir()
-    (root / "run.json").write_text(json.dumps({
-        "metadata": {"revision": "rev", "run_id": "42", "run_attempt": "1"},
-        "request": {"scope": "docs"}, "plan": {"tasks": ["docs-build"]},
-        "passed": True, "timing_s": {}, "results": [
-            {"task": "docs-build", "status": "passed", "duration_s": 0.1}],
-    }))
+    (root / "run.json").write_text(
+        json.dumps(
+            {
+                "metadata": {"revision": "rev", "run_id": "42", "run_attempt": "1"},
+                "request": {"scope": "docs"},
+                "plan": {"tasks": ["docs-build"]},
+                "passed": True,
+                "timing_s": {},
+                "results": [{"task": "docs-build", "status": "passed", "duration_s": 0.1}],
+            }
+        )
+    )
     (root / "documentation").mkdir()
     (root / "documentation/index.html").write_text("<html>site</html>")
 
@@ -39,7 +46,9 @@ def test_manifest_inventory_and_report(tmp_path):
     assert manifest["producer"]["revision"] == "rev"
     assert manifest["passed"] is True
     assert set(manifest["files"]) == {"run.json", "documentation/index.html"}
-    assert manifest["files"]["documentation/index.html"] == fingerprint(root / "documentation/index.html")
+    assert manifest["files"]["documentation/index.html"] == fingerprint(
+        root / "documentation/index.html"
+    )
 
 
 def test_manifest_rejects_symlink(tmp_path):

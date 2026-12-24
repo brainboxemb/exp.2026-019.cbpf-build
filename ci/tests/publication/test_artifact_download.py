@@ -22,8 +22,10 @@ def test_exact_name_download(monkeypatch, tmp_path):
 
     def api(*args):
         requests.append(args)
-        return {"total_count": 1, "artifacts": [
-            {"name": "build-report-42-2", "id": 123, "expired": False}]}
+        return {
+            "total_count": 1,
+            "artifacts": [{"name": "build-report-42-2", "id": 123, "expired": False}],
+        }
 
     def download(args, **kwargs):
         requests.append(args)
@@ -42,9 +44,17 @@ def test_exact_name_download(monkeypatch, tmp_path):
     assert requests[1][-1].endswith("/123/zip")
 
 
-@pytest.mark.parametrize("name", ["../outside", "/absolute", "reports/../outside",
-                                  "reports/.git/config", "products/ci/a.whl",
-                                  "reports/evil\\file"])
+@pytest.mark.parametrize(
+    "name",
+    [
+        "../outside",
+        "/absolute",
+        "reports/../outside",
+        "reports/.git/config",
+        "products/ci/a.whl",
+        "reports/evil\\file",
+    ],
+)
 def test_unsafe_archive_paths(tmp_path, name):
     archive = tmp_path / "archive.zip"
     with ZipFile(archive, "w") as output:
@@ -65,13 +75,22 @@ def test_archive_rejects_symlink(tmp_path):
         adapter.unpack(archive, tmp_path / "extracted", "report")
 
 
-@pytest.mark.parametrize("entries", [[], [{"name": "build-report-42-1", "id": 1, "expired": True}],
-    [{"name": "build-report-42-1", "id": i, "expired": False} for i in (1, 2)]])
+@pytest.mark.parametrize(
+    "entries",
+    [
+        [],
+        [{"name": "build-report-42-1", "id": 1, "expired": True}],
+        [{"name": "build-report-42-1", "id": i, "expired": False} for i in (1, 2)],
+    ],
+)
 def test_missing_expired_or_ambiguous(monkeypatch, tmp_path, entries):
-    monkeypatch.setattr(adapter, "gh_json", lambda *args: {
-        "total_count": len(entries), "artifacts": entries})
+    monkeypatch.setattr(
+        adapter, "gh_json", lambda *args: {"total_count": len(entries), "artifacts": entries}
+    )
+
     def unexpected(*args, **kwargs):
         pytest.fail("No download permitted")
+
     monkeypatch.setattr(adapter.subprocess, "run", unexpected)
     with pytest.raises(ValueError):
         adapter.download_group("owner/repo", 42, 1, "report", tmp_path)
@@ -80,6 +99,7 @@ def test_missing_expired_or_ambiguous(monkeypatch, tmp_path, entries):
 def test_native_job_report_is_allowed(tmp_path):
     """The report group includes the actual native job record."""
     from zipfile import ZipFile
+
     from ci.ci_tools.storage.artifact_download import unpack
 
     archive = tmp_path / "report.zip"

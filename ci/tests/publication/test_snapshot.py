@@ -55,7 +55,8 @@ def test_snapshot_replaces_history_and_preserves_other_paths(remote, branch):
     assert git(remote, "show", f"{branch}:main/index.html") == "main"
     assert git(remote, "show", f"{branch}:dev/index.html") == "dev"
     assert git(remote, "ls-tree", "-r", "--name-only", branch).splitlines() == [
-        "dev/index.html", "main/index.html"
+        "dev/index.html",
+        "main/index.html",
     ]
 
 
@@ -85,7 +86,9 @@ def test_failed_mutation_does_not_change_ref(remote):
     assert git(remote, "rev-parse", "gh-pages") == first
 
 
-@pytest.mark.parametrize("branch", ["main", "dev", "run", "build", "build123", "runs/42-1", "feature/test", "build/pr-0"])
+@pytest.mark.parametrize(
+    "branch", ["main", "dev", "run", "build", "build123", "runs/42-1", "feature/test", "build/pr-0"]
+)
 def test_source_branches_cannot_be_updated(remote, branch):
     with pytest.raises(ValueError):
         update_snapshot(str(remote), branch, lambda root: None)

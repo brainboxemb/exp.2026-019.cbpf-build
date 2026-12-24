@@ -13,10 +13,10 @@ context:
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from behave import given, when, then
+from behave import given, then, when
 
-from ci.ci_tools.execution.job import load_job
 from ci.ci_tools.commands.request import parse
+from ci.ci_tools.execution.job import load_job
 
 
 @given("a job selecting the workflow {name}")

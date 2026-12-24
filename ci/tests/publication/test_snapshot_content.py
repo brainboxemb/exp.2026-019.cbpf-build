@@ -15,20 +15,20 @@ context:
 
 import json
 import subprocess
-from datetime import datetime, timezone
 
 import pytest
 
-from ci.ci_tools.storage.snapshot.git import update_snapshot
-from ci.ci_tools.storage.snapshot.build import apply_build_output
-from ci.ci_tools.publication.pages.snapshot import apply_pages, remove_preview
 from ci.ci_tools.publication.pages.policy import Publication
+from ci.ci_tools.publication.pages.snapshot import apply_pages, remove_preview
 from ci.ci_tools.storage.artifacts import fingerprint
+from ci.ci_tools.storage.snapshot.build import apply_build_output
+from ci.ci_tools.storage.snapshot.git import update_snapshot
 
 
 def git(root, *args):
-    return subprocess.check_output(["git", *args], cwd=root,
-                                   stderr=subprocess.PIPE, text=True).strip()
+    return subprocess.check_output(
+        ["git", *args], cwd=root, stderr=subprocess.PIPE, text=True
+    ).strip()
 
 
 @pytest.fixture
@@ -50,19 +50,35 @@ def staged(root, request, number=1, attempt=1):
         path = root / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(f"{request.directory} {number} {attempt}")
-    manifest = {"schema_version": 1, "environment": request.environment,
-                "profile": request.profile, "pr": request.pr,
-                "run_number": number, "attempt": attempt, "run_id": number,
-                "files": {name: fingerprint(root / name) for name in content}}
+    manifest = {
+        "schema_version": 1,
+        "environment": request.environment,
+        "profile": request.profile,
+        "pr": request.pr,
+        "run_number": number,
+        "attempt": attempt,
+        "run_id": number,
+        "files": {name: fingerprint(root / name) for name in content},
+    }
     (root / "manifest.json").write_text(json.dumps(manifest))
     return root
 
 
 def test_independent_pages_and_preview_cleanup(remote, tmp_path):
-    for i, request in enumerate((Publication("main", "full"), Publication("dev", "full"),
-                                 Publication("test", "report", 1), Publication("test", "documentation", 2))):
+    for i, request in enumerate(
+        (
+            Publication("main", "full"),
+            Publication("dev", "full"),
+            Publication("test", "report", 1),
+            Publication("test", "documentation", 2),
+        )
+    ):
         source = staged(tmp_path / f"stage-{i}", request)
-        update_snapshot(str(remote), "gh-pages", lambda root: apply_pages(root, source, request))
+        update_snapshot(
+            str(remote),
+            "gh-pages",
+            lambda root, source=source, request=request: apply_pages(root, source, request),
+        )
     update_snapshot(str(remote), "gh-pages", lambda root: remove_preview(root, 1))
     listing = git(remote, "ls-tree", "-r", "--name-only", "gh-pages")
     assert "main/documentation/index.html" in listing
@@ -78,38 +94,73 @@ def test_build_output_replaces_everything_without_history(remote, tmp_path):
     src = tmp_path / "source"
     src.mkdir()
     (src / "old.txt").write_text("old")
-    record = {"repository": "owner/repo", "target": "build/dev", "run_number": 2,
-              "attempt": 1, "run_id": 42, "head_sha": "a" * 40,
-              "conclusion": "success", "output_evidence": "verified"}
-    first = update_snapshot(str(remote), "build/dev", lambda root: apply_build_output(root, src, record))
+    record = {
+        "repository": "owner/repo",
+        "target": "build/dev",
+        "run_number": 2,
+        "attempt": 1,
+        "run_id": 42,
+        "head_sha": "a" * 40,
+        "conclusion": "success",
+        "output_evidence": "verified",
+    }
+    first = update_snapshot(
+        str(remote), "build/dev", lambda root: apply_build_output(root, src, record)
+    )
     other = {**record, "target": "build/main"}
-    other_sha = update_snapshot(str(remote), "build/main", lambda root: apply_build_output(root, src, other))
+    other_sha = update_snapshot(
+        str(remote), "build/main", lambda root: apply_build_output(root, src, other)
+    )
     (src / "old.txt").unlink()
     (src / "failure.log").write_text("failed")
     newer = {**record, "run_number": 3, "run_id": 43, "conclusion": "failure"}
-    second = update_snapshot(str(remote), "build/dev", lambda root: apply_build_output(root, src, newer))
+    second = update_snapshot(
+        str(remote), "build/dev", lambda root: apply_build_output(root, src, newer)
+    )
     assert first != second
     assert git(remote, "rev-list", "--count", "build/dev") == "1"
-    assert git(remote, "ls-tree", "-r", "--name-only", "build/dev").splitlines() == ["failure.log", "record.json"]
+    assert git(remote, "ls-tree", "-r", "--name-only", "build/dev").splitlines() == [
+        "failure.log",
+        "record.json",
+    ]
     assert git(remote, "rev-parse", "build/main") == other_sha
     with pytest.raises(ValueError, match="newer"):
-        update_snapshot(str(remote), "build/dev", lambda root: apply_build_output(root, src, record))
+        update_snapshot(
+            str(remote), "build/dev", lambda root: apply_build_output(root, src, record)
+        )
     assert git(remote, "rev-parse", "build/dev") == second
-    assert update_snapshot(str(remote), "build/dev", lambda root: apply_build_output(root, src, newer)) == second
+    assert (
+        update_snapshot(str(remote), "build/dev", lambda root: apply_build_output(root, src, newer))
+        == second
+    )
 
 
 def test_incomplete_recovery_does_not_erase_verified_snapshot(remote, tmp_path):
     """hosted-publication-04: Missing artifacts cannot erase the same verified attempt."""
     src = tmp_path / "source"
     src.mkdir()
-    record = {"repository": "owner/repo", "target": "build/dev", "run_number": 2,
-              "attempt": 1, "run_id": 42, "head_sha": "a" * 40,
-              "conclusion": "success", "output_evidence": "verified"}
+    record = {
+        "repository": "owner/repo",
+        "target": "build/dev",
+        "run_number": 2,
+        "attempt": 1,
+        "run_id": 42,
+        "head_sha": "a" * 40,
+        "conclusion": "success",
+        "output_evidence": "verified",
+    }
     (src / "job.json").write_text("{}")
-    first = update_snapshot(str(remote), "build/dev", lambda root: apply_build_output(root, src, record))
+    first = update_snapshot(
+        str(remote), "build/dev", lambda root: apply_build_output(root, src, record)
+    )
     with pytest.raises(ValueError, match="erase"):
-        update_snapshot(str(remote), "build/dev", lambda root: apply_build_output(
-            root, src, {**record, "output_evidence": "unavailable"}))
+        update_snapshot(
+            str(remote),
+            "build/dev",
+            lambda root: apply_build_output(
+                root, src, {**record, "output_evidence": "unavailable"}
+            ),
+        )
     assert git(remote, "rev-parse", "build/dev") == first
 
 
@@ -126,32 +177,57 @@ def test_older_page_attempt_cannot_replace_newer_attempt(remote, tmp_path):
 def test_context_readme_publication(tmp_path):
     """The publisher accepts the generator's root README, but not arbitrary files."""
     import yaml
+
     from ci.ci_tools.storage.snapshot.context import apply_context
 
     source = tmp_path / "source"
     context = source / "context"
     context.mkdir(parents=True)
-    metadata = {"repository": "owner/repo", "revision": "abc", "source_state": "clean",
-                "run_id": "1", "run_attempt": "1", "ref": "refs/heads/dev", "event": "push"}
+    metadata = {
+        "repository": "owner/repo",
+        "revision": "abc",
+        "source_state": "clean",
+        "run_id": "1",
+        "run_attempt": "1",
+        "ref": "refs/heads/dev",
+        "event": "push",
+    }
     (source / "run.json").write_text(json.dumps({"metadata": metadata, "passed": True}))
-    (context / "manifest.yml").write_text(yaml.safe_dump({
-        "generator": "ci-context", "schema_version": 1, "source_revision": "abc",
-        "source_state": "clean", "entry": "catalog.yml"}))
+    (context / "manifest.yml").write_text(
+        yaml.safe_dump(
+            {
+                "generator": "ci-context",
+                "schema_version": 1,
+                "source_revision": "abc",
+                "source_state": "clean",
+                "entry": "catalog.yml",
+            }
+        )
+    )
     (context / "catalog.yml").write_text("entries: []")
     (context / "README.md").write_text("# Navigation")
 
     def inventory():
-        (source / "manifest.json").write_text(json.dumps({
-            "schema_version": 1, "producer": metadata, "passed": True,
-            "files": {"run.json": fingerprint(source / "run.json")},
-            "context_files": {p.relative_to(source).as_posix(): fingerprint(p)
-                              for p in context.iterdir()}}))
+        (source / "manifest.json").write_text(
+            json.dumps(
+                {
+                    "schema_version": 1,
+                    "producer": metadata,
+                    "passed": True,
+                    "files": {"run.json": fingerprint(source / "run.json")},
+                    "context_files": {
+                        p.relative_to(source).as_posix(): fingerprint(p) for p in context.iterdir()
+                    },
+                }
+            )
+        )
 
     inventory()
     root = tmp_path / "published"
     root.mkdir()
-    args = dict(repository="owner/repo", branch="dev", revision="abc",
-                run=1, attempt=1, run_number=1)
+    args = dict(
+        repository="owner/repo", branch="dev", revision="abc", run=1, attempt=1, run_number=1
+    )
     apply_context(root, source, **args)
     assert (root / "README.md").read_text() == "# Navigation"
     (context / "unexpected.txt").write_text("not allowed")
@@ -165,31 +241,54 @@ def test_context_readme_publication(tmp_path):
 def test_functional_context_replaces_previous_layout(tmp_path, schema):
     """context-03: Publish a functional schema, replace old output, and refuse legacy paths."""
     import yaml
-    from ci.ci_tools.storage.snapshot.context import apply_context
+
     from ci.ci_tools.storage.manifest import write_manifest
+    from ci.ci_tools.storage.snapshot.context import apply_context
 
     manifest_name = "_manifest.yml" if schema == 3 else "manifest.yml"
     catalog_name = "_catalog.yml" if schema == 3 else "catalog.yml"
     source = tmp_path / "source"
     context = source / "context"
     (context / "ci/modules").mkdir(parents=True)
-    metadata = {"repository": "owner/repo", "revision": "abc", "source_state": "clean",
-                "run_id": "2", "run_attempt": "1", "ref": "refs/heads/dev", "event": "push"}
+    metadata = {
+        "repository": "owner/repo",
+        "revision": "abc",
+        "source_state": "clean",
+        "run_id": "2",
+        "run_attempt": "1",
+        "ref": "refs/heads/dev",
+        "event": "push",
+    }
     (source / "run.json").write_text(json.dumps({"metadata": metadata, "passed": True}))
-    (context / manifest_name).write_text(yaml.safe_dump({
-        "generator": "ci-context", "schema_version": schema, "source_revision": "abc",
-        "source_state": "clean", "entry": catalog_name}))
+    (context / manifest_name).write_text(
+        yaml.safe_dump(
+            {
+                "generator": "ci-context",
+                "schema_version": schema,
+                "source_revision": "abc",
+                "source_state": "clean",
+                "entry": catalog_name,
+            }
+        )
+    )
     (context / catalog_name).write_text("products: []")
     (context / "ci" / catalog_name).write_text("product: ci")
     (context / "ci/modules/job.yml").write_text("component: job")
     root = tmp_path / "published"
     (root / "tree").mkdir(parents=True)
     (root / "tree/old.yml").write_text("old")
-    (root / "manifest.yml").write_text(yaml.safe_dump({
-        "generator": "ci-context", "schema_version": 1,
-        "publication": {"branch": "dev", "run_number": 1, "attempt": 1}}))
-    args = dict(repository="owner/repo", branch="dev", revision="abc",
-                run=2, attempt=1, run_number=2)
+    (root / "manifest.yml").write_text(
+        yaml.safe_dump(
+            {
+                "generator": "ci-context",
+                "schema_version": 1,
+                "publication": {"branch": "dev", "run_number": 1, "attempt": 1},
+            }
+        )
+    )
+    args = dict(
+        repository="owner/repo", branch="dev", revision="abc", run=2, attempt=1, run_number=2
+    )
     write_manifest(source)
     apply_context(root, source, **args)
     assert not (root / "tree").exists()
