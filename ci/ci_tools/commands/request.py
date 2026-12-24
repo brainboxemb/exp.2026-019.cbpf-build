@@ -74,24 +74,27 @@ def parse(text: str) -> Request:
             and args[3] in ("preview", "apply")
         )
         or action == "merge"
-        and len(args) == 3
+        and bool(args)
         and positive(args[0])
-        and re.fullmatch(r"[0-9a-f]{40}", args[1])
-        and args[2] in ("preview", "apply")
+        and (
+            len(args) == 1
+            or (len(args) == 2 and args[1] == "check")
+            or (
+                len(args) == 3
+                and re.fullmatch(r"[0-9a-f]{40}", args[1])
+                and args[2] in ("check", "preview", "apply")
+            )
+        )
     ):
         pass
     elif action == "job" and (
-        (
-            len(args) >= 3
-            and args[0] == "pr"
-            and positive(args[1])
-            and re.fullmatch(r"[0-9a-f]{40}", args[2])
-        )
-        or (len(args) >= 2 and args[0] == "dev" and re.fullmatch(r"[0-9a-f]{40}", args[1]))
-        or (len(args) == 2 and args[0] == "main" and re.fullmatch(r"[0-9a-f]{40}", args[1]))
+        (len(args) >= 2 and args[0] == "pr" and positive(args[1]))
+        or (bool(args) and args[0] in ("dev", "main"))
     ):
-        tail = args[3:] if args[0] == "pr" else args[2:]
-        if tail and tail != ["custom"]:
+        _, tail = job_options(tuple(args))
+        if args[0] == "main" and tail:
+            raise ValueError("MAIN always uses the standard job")
+        if tail and tail != ("custom",):
             parse_selection(" ".join(tail))
     elif (
         action == "build"
@@ -115,6 +118,14 @@ def parse(text: str) -> Request:
     else:
         raise ValueError("Unknown command or invalid arguments; see remote command reference")
     return Request(action, tuple(args))
+
+
+def job_options(args: tuple[str, ...]) -> tuple[str | None, tuple[str, ...]]:
+    """Extract optional explicit revision and remaining workflow selectors."""
+    tail = args[2:] if args[0] == "pr" else args[1:]
+    if tail and re.fullmatch(r"[0-9a-f]{40}", tail[0]):
+        return tail[0], tail[1:]
+    return None, tail
 
 
 def authorize(event: dict, event_name: str, attempt: str) -> str:

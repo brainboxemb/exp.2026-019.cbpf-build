@@ -6,8 +6,8 @@ use_cases:
     actor: Repository owner
     steps:
       - The owner uses the standard PR job or commits an optional job.pr.yml for specific work.
-      - The owner requests execution for that PR and its exact head revision, explicitly adding custom for the optional job.
-      - GitHub runs only that job against the requested checkout and retains the actual result and revision.
+      - The owner requests execution for that PR, explicitly adding custom for the optional job.
+      - The handler resolves the current head; GitHub runs only that job against the pinned checkout and retains the actual result and revision.
     alternatives:
       - "Changed or closed PR: reject the request; do not silently run another revision."
       - "Failed job: retain the available evidence; do not merge or publish."
@@ -15,16 +15,17 @@ use_cases:
     title: Merge a pull request to DEV
     actor: Repository owner
     steps:
-      - The owner independently requests a merge of the reviewed PR head.
-      - GitHub checks the expected head and applicable merge restrictions and performs a squash merge.
+      - The owner independently requests a merge by PR number.
+      - The handler resolves the current head and checks successful retained build evidence; GitHub checks the expected head and applicable merge restrictions and performs a squash merge.
       - The owner receives the actual merge SHA; no build is started by the merge.
     alternatives:
       - "Changed head, conflict or branch protection refusal: do not merge."
+      - "Merge check: verify eligibility without changing branches."
   - id: uc03-03
     title: Execute a job on integrated DEV
     actor: Repository owner
     steps:
-      - The owner requests the standard DEV job at an exact revision, or explicitly selects custom to use job.dev.yml committed on DEV.
+      - The owner requests the standard DEV job, or explicitly selects custom to use job.dev.yml committed on DEV.
       - GitHub executes only the requested workflows and parameters.
       - The owner receives the result and retained outputs without starting another build.
   - id: uc03-04

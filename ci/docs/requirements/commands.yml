@@ -24,5 +24,5 @@ requirements:
     parent: sys-18
 
   - id: commands-07
-    text: Accept workflow names and optional test selectors after the exact PR or DEV source SHA. Pass the validated selection as data to the reviewed controller; without a selection use the standard job. Do not interpret arguments as shell or modify job files.
+    text: Accept workflow names and optional test selectors after the PR number or DEV target (an explicit source SHA is optional). Pass the validated selection as data to the reviewed controller; without a selection use the standard job. Do not interpret arguments as shell or modify job files.
     parent: sys-14

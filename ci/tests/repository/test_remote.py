@@ -8,6 +8,7 @@ context:
 ---
 """
 
+import base64
 import json
 from unittest.mock import patch
 
@@ -35,6 +36,13 @@ def event(body, *, user_id=42, user_type="User", action="created"):
 @pytest.mark.parametrize(
     "body",
     [
+        "/ci merge 1",
+        "/ci merge 1 check",
+        "/ci job pr 1",
+        "/ci job dev",
+        "/ci job main",
+        "/ci job pr 1 custom",
+        "/ci job dev ci-pytest context",
         "/ci cleanup preview",
         "/ci cleanup apply",
         f"/ci cleanup branch feature/a {REV} preview",
@@ -82,10 +90,13 @@ def test_valid_commands(body):
         f"/ci job dev {REV} docs PYTEST_SELECTION=ci/tests",
         f"/ci job dev {REV} ci-pytest PYTEST_SELECTION=ci/tests/../src",
         f"/ci job dev {REV} ci-pytest PYTEST_SELECTION=--help",
-        "/ci job pr 1",
+        "/ci job pr",
+        "/ci job main custom",
+        "/ci merge 0",
         f"/ci job pr 0 {REV}",
         f"/ci job other {REV}",
         "/ci merge 1 apply",
+        "/ci merge 1 preview",
         "/ci release publish 42 1 " + REV + " v0.1.0",
         "/ci release prepare 42 1 " + REV + " ../../path",
     ],
@@ -151,6 +162,7 @@ def test_main_job_dispatches_exact_revision(tmp_path):
 def test_merge_preview_does_not_dispatch(tmp_path):
     recorder = RunRecorder(tmp_path / "run")
     with (
+        patch("ci.ci_tools.commands.dispatcher.verified_merge_head", return_value=REV),
         patch(
             "ci.ci_tools.commands.dispatcher.merge_pr", return_value={"method": "squash"}
         ) as merge,
@@ -165,6 +177,7 @@ def test_merge_preview_does_not_dispatch(tmp_path):
 def test_dev_merge_does_not_dispatch(tmp_path):
     merged = "b" * 40
     with (
+        patch("ci.ci_tools.commands.dispatcher.verified_merge_head", return_value=REV),
         patch(
             "ci.ci_tools.commands.dispatcher.merge_pr",
             return_value={"target": "dev", "merge_sha": merged},
@@ -185,6 +198,7 @@ def test_merge_dispatch_failure_retains_merge_sha(tmp_path):
     from subprocess import CalledProcessError
 
     with (
+        patch("ci.ci_tools.commands.dispatcher.verified_merge_head", return_value=REV),
         patch(
             "ci.ci_tools.commands.dispatcher.merge_pr",
             return_value={"target": "main", "merge_sha": REV},
@@ -459,3 +473,48 @@ def test_explicit_workflow_dispatch(tmp_path, target, pr):
         "-f",
         "selection=" + selection,
     ]
+
+
+@pytest.mark.parametrize("command", ["/ci job dev", "/ci job main"])
+def test_short_branch_job_resolves_revision(tmp_path, command):
+    with (
+        patch("ci.ci_tools.commands.dispatcher.gh_json", return_value={"object": {"sha": REV}}),
+        patch("ci.ci_tools.commands.dispatcher.dispatch_job") as dispatch,
+    ):
+        execute_request(REPO, parse(command), RunRecorder(tmp_path / "run"))
+    dispatch.assert_called_once_with(REPO, command.split()[-1], REV, None)
+
+
+@pytest.mark.parametrize("check", [False, True])
+@pytest.mark.parametrize("verified", [False, True])
+def test_short_merge_requires_current_verified_head(tmp_path, check, verified):
+    pr = {
+        "number": 1,
+        "state": "open",
+        "head": {"sha": REV, "repo": {"full_name": REPO}},
+        "base": {"ref": "dev", "repo": {"full_name": REPO}},
+    }
+    record = {
+        "repository": REPO,
+        "target": "build/pr-1",
+        "requested_pr": 1,
+        "head_sha": REV if verified else "b" * 40,
+        "conclusion": "success",
+        "build_evidence": "verified",
+        "output_evidence": "verified",
+        "build": {"revision": REV, "exit_code": 0},
+    }
+    response = {"content": base64.b64encode(json.dumps(record).encode()).decode()}
+    recorder = RunRecorder(tmp_path / "run")
+    command = "/ci merge 1 check" if check else "/ci merge 1"
+    with (
+        patch("ci.ci_tools.commands.dispatcher.gh_json", side_effect=[pr, response]),
+        patch("ci.ci_tools.commands.dispatcher.merge_pr", return_value={"target": "dev"}) as merge,
+    ):
+        if verified:
+            execute_request(REPO, parse(command), recorder)
+            merge.assert_called_once_with(REPO, 1, recorder, dry_run=check, expected_head=REV)
+        else:
+            with pytest.raises(ValueError, match="no successful verified build"):
+                execute_request(REPO, parse(command), recorder)
+            merge.assert_not_called()

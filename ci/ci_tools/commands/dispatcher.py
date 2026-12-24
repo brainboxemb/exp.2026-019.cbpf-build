@@ -13,6 +13,7 @@ context:
 ---
 """
 
+import base64
 import json
 import os
 import subprocess
@@ -29,7 +30,7 @@ from ..reporting.recorder import RunRecorder
 from ..repository.cleanup.operation import delete_branch, inspect
 from ..repository.github import gh_json
 from ..repository.merge.operation import merge_pr
-from .request import Request, authorize, parse
+from .request import Request, authorize, job_options, parse
 
 
 def dispatch_job(
@@ -41,7 +42,7 @@ def dispatch_job(
     custom: bool = False,
     selection: str | None = None,
 ) -> dict:
-    """Submit a read-only native CI workflow request for a reviewed source.
+    """Submit a native CI workflow request for an authorized source.
 
     Implements commands-06.
 
@@ -113,6 +114,43 @@ def dispatch_job(
         **({"selection": selection} if selection is not None else {}),
         "state": "requested",
     }
+
+
+def verified_merge_head(repository: str, number: int, expected: str | None) -> str:
+    """Resolve the current PR head and require successful evidence for a DEV merge.
+
+    The merge operation rechecks the head and uses GitHub's exact SHA guard.
+    MAIN promotion retains its existing native status-check requirement.
+    """
+    pr = gh_json("api", f"repos/{repository}/pulls/{number}")
+    head = pr["head"]["sha"]
+    if (
+        pr["number"] != number
+        or pr["state"] != "open"
+        or pr["base"]["repo"]["full_name"] != repository
+        or pr["head"]["repo"]["full_name"] != repository
+        or (expected is not None and head != expected)
+    ):
+        raise ValueError("Expected current same-repository PR head")
+    if pr["base"]["ref"] == "dev":
+        response = gh_json(
+            "api", f"repos/{repository}/contents/record.json?ref=build%2Fpr-{number}"
+        )
+        record = json.loads(base64.b64decode(response["content"]))
+        build = record.get("build") or {}
+        if (
+            record.get("repository") != repository
+            or record.get("target") != f"build/pr-{number}"
+            or record.get("requested_pr") != number
+            or record.get("head_sha") != head
+            or record.get("conclusion") != "success"
+            or record.get("build_evidence") != "verified"
+            or record.get("output_evidence") != "verified"
+            or build.get("revision") != head
+            or build.get("exit_code") != 0
+        ):
+            raise ValueError("Current PR head has no successful verified build; run its CI job")
+    return head
 
 
 def execute_request(repository: str, request: Request, recorder: RunRecorder) -> dict:
@@ -193,7 +231,7 @@ def execute_request(repository: str, request: Request, recorder: RunRecorder) ->
             recorder.event("branch_decision", **item)
         return result
     if action == "job":
-        tail = args[3:] if args[0] == "pr" else args[2:]
+        expected, tail = job_options(args)
         options = (
             {"custom": True}
             if tail == ("custom",)
@@ -202,7 +240,7 @@ def execute_request(repository: str, request: Request, recorder: RunRecorder) ->
             else {}
         )
         if args[0] == "pr":
-            number, revision = int(args[1]), args[2]
+            number = int(args[1])
             pr = gh_json("api", f"repos/{repository}/pulls/{number}")
             if (
                 pr["number"] != number
@@ -210,21 +248,22 @@ def execute_request(repository: str, request: Request, recorder: RunRecorder) ->
                 or pr["base"]["ref"] != "dev"
                 or pr["base"]["repo"]["full_name"] != repository
                 or pr["head"]["repo"]["full_name"] != repository
-                or pr["head"]["sha"] != revision
+                or (expected is not None and pr["head"]["sha"] != expected)
             ):
                 raise ValueError("Expected current same-repository DEV PR head")
-            return dispatch_job(repository, pr["head"]["ref"], revision, number, **options)
-        branch, revision = args[:2]
+            return dispatch_job(repository, pr["head"]["ref"], pr["head"]["sha"], number, **options)
+        branch = args[0]
         current = gh_json("api", f"repos/{repository}/git/ref/heads/{branch}")["object"]["sha"]
-        if current != revision:
+        if expected is not None and current != expected:
             raise ValueError("Branch revision changed since request")
-        return dispatch_job(repository, branch, revision, None, **options)
+        return dispatch_job(repository, branch, current, None, **options)
     if action == "merge":
-        number, expected, mode = args
-        decision = merge_pr(
-            repository, int(number), recorder, dry_run=mode == "preview", expected_head=expected
-        )
-        if mode == "apply" and decision["target"] == "main":
+        number = int(args[0])
+        expected = args[1] if len(args) == 3 else None
+        check = args[-1] in ("check", "preview")
+        head = verified_merge_head(repository, number, expected)
+        decision = merge_pr(repository, number, recorder, dry_run=check, expected_head=head)
+        if not check and decision["target"] == "main":
             # GITHUB_TOKEN merges do not reliably create push-triggered runs.
             # Explicitly dispatch the normal CI workflow for the resulting SHA.
             try:
