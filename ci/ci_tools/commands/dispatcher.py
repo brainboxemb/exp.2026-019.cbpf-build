@@ -41,7 +41,30 @@ def dispatch_job(
     custom: bool = False,
     selection: str | None = None,
 ) -> dict:
-    """Request read-only native job execution at the exact reviewed revision."""
+    """Submit a read-only native CI workflow request for a reviewed source.
+
+    Implements commands-06.
+
+    Args:
+        repository: GitHub owner/repository identifier.
+        branch: Source branch; MAIN uses its own controller, other targets use
+            the reviewed commands ref.
+        revision: Exact source commit expected by the receiving workflow.
+        pr: PR number for a topic candidate, otherwise None.
+        custom: Select the target's explicit custom job file.
+        selection: Explicit native workflow names and optional test selectors.
+
+    Returns:
+        Request evidence with branch, revision, PR, mode and state "requested".
+        This is not a workflow run ID or proof that any tests passed.
+
+    Raises:
+        ValueError: Incompatible job modes or invalid explicit selection.
+        OSError: GitHub CLI cannot be started.
+        subprocess.CalledProcessError: Workflow dispatch fails.
+
+    The caller checks source identity; the receiving workflow checks it again.
+    """
     if (branch == "main" and (custom or selection is not None)) or (
         custom and selection is not None
     ):
@@ -93,9 +116,29 @@ def dispatch_job(
 
 
 def execute_request(repository: str, request: Request, recorder: RunRecorder) -> dict:
-    """Use a fixed mapping to existing functions; never execute request text.
+    """Route one authorized, parsed command to its owning operation.
 
     Implements commands-04.
+
+    Args:
+        repository: Repository from the authenticated GitHub event.
+        request: Validated action and argument tokens from parse().
+        recorder: Current invocation's output directory and event recorder.
+
+    Returns:
+        Operation-specific evidence. Dispatch-only operations report state
+        "requested"; synchronous operations return their actual result.
+        A MAIN merge can succeed while its subsequent verification dispatch
+        fails; that result includes an errors list.
+
+    Raises:
+        ValueError: Unsupported operation or invalid/stale source identity.
+        KeyError: Required GitHub response fields are absent.
+        OSError: Filesystem or process startup fails.
+        subprocess.CalledProcessError: A delegated CLI invocation fails.
+
+    Side effects depend on the command and its explicit mode. Preview must not
+    apply a merge or deletion. Never interpret command tokens as shell text.
     """
     action, args = request.action, request.args
     if action == "build":
@@ -214,7 +257,23 @@ def execute_request(repository: str, request: Request, recorder: RunRecorder) ->
 
 
 def handle(event: dict, event_name: str, attempt: str, recorder: RunRecorder) -> dict:
-    """Authorize, execute once, and persist the actual result even on failure."""
+    """Process an event and retain a command report for the current attempt.
+
+    Args:
+        event: Native GitHub event, not a synthetic command string.
+        event_name: Native event type used by authorize().
+        attempt: Native run-attempt string.
+        recorder: Fresh invocation output and event recorder.
+
+    Returns:
+        Report containing event, attempt, handler revision, duration and status.
+        After authorization and parsing, include actor and request; on execution,
+        include result or error. Successful dispatch means requested, not built.
+
+    Authorization, parsing and expected operation failures produce a failed
+    report. Write command.json and emit command_finished even for those failures.
+    Failure to write the report itself can still propagate to the caller.
+    """
     start = perf_counter()
     report = {
         "event": event_name,
@@ -244,7 +303,17 @@ def handle(event: dict, event_name: str, attempt: str, recorder: RunRecorder) ->
 
 
 def main() -> int:
-    """Read the native event file, return result via artifact and PR comment."""
+    """Run the command handler using the native GitHub Actions environment.
+
+    Read the event file and invocation identity from environment variables,
+    create the output directory, and print the retained report. For a parsed
+    issue-comment request, post a fixed status and evidence link to that issue;
+    never echo arbitrary command text or process output.
+
+    Returns:
+        0 for a successful command result, 1 for a failed command result.
+        Startup, report-write or comment-posting failures may propagate.
+    """
     event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
     recorder = RunRecorder(output_directory("commands"))
     report = handle(

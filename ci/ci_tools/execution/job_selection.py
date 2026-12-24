@@ -19,9 +19,25 @@ TEST_SELECTORS = {
 
 
 def parse_selection(selection: str) -> tuple[list[str], dict[str, str]]:
-    """Return unique workflow names and effective test parameters.
+    """Parse explicit workflow selection without filesystem or process access.
 
     Implements job-04.
+
+    Args:
+        selection: Whitespace-separated unique workflow stems and optional
+            KEY=VALUE test selectors, at most 512 characters on one line.
+
+    Returns:
+        Workflow names in supplied order and effective test parameters,
+        including defaults for selected test workflows.
+
+    Raises:
+        ValueError: Missing or duplicate workflow names, unknown or duplicate
+            selectors, a selector without its workflow, or a test path outside
+            its permitted root.
+
+    Each selector is one native test argument, not shell text or extra options.
+    File existence is checked later when resolving the selected workflows.
     """
     if len(selection) > 512 or "\n" in selection or "\r" in selection:
         raise ValueError("Expected one short workflow selection")
