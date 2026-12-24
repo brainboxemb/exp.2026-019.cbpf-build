@@ -11,7 +11,9 @@ context:
 import ast
 from pathlib import Path
 
-from ci.ci_tools.documentation.header import parse_header
+import pytest
+
+from ci.ci_tools.documentation.header import module_purpose, parse_header
 
 ROOT = Path(__file__).resolve().parents[3]
 CI = ROOT / "ci"
@@ -118,8 +120,50 @@ def test_python_module_headers():
         relative = path.relative_to(ROOT)
         module = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
         doc = ast.get_docstring(module) or ""
-        header = parse_header(doc, required=True)
+        try:
+            header = parse_header(doc, required=True)
+        except ValueError as exc:
+            raise AssertionError(f"{relative}: {exc}") from exc
         for link in header["context"].values():
             target = Path(link.split("#", 1)[0])
             assert not target.is_absolute() and ".." not in target.parts, (relative, link)
             assert (ROOT / target).exists(), (relative, link)
+
+
+VALID_HEADER = """---
+kind: implementation
+component: example
+purpose: >-
+  Validate a request and return
+  its observed result.
+context:
+  architecture: docs/architecture.md
+---
+"""
+
+
+def test_header_purpose_is_canonical():
+    """context-06: The YAML purpose is also the CLI description."""
+    expected = "Validate a request and return its observed result."
+    assert parse_header(VALID_HEADER, required=True)["purpose"] == expected
+    assert module_purpose(VALID_HEADER) == expected
+    assert parse_header("External module.") == {}
+
+
+@pytest.mark.parametrize(
+    "old,new,diagnostic",
+    [
+        ("component: example", "component: example\nextra: unexpected", "Unknown"),
+        ("component: example", "component: example\ncomponent: repeated", "unique"),
+        ("component: example", "component: 123", "Invalid"),
+        ("component: example\n", "", "Missing"),
+        ("kind: implementation", "kind: unsupported", "Invalid"),
+        ("context:\n  architecture: docs/architecture.md", "context: []", "Invalid"),
+        ("---\nkind:", "Duplicate description.\n---\nkind:", "layout"),
+    ],
+)
+def test_invalid_header_is_rejected(old, new, diagnostic):
+    """context-06: Reject malformed or nonconforming authored metadata."""
+    assert old in VALID_HEADER
+    with pytest.raises(ValueError, match=diagnostic):
+        parse_header(VALID_HEADER.replace(old, new, 1), required=True)
