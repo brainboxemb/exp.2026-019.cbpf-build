@@ -6,7 +6,7 @@ purpose: "Python style, design and automated quality checks."
 
 # Python coding standard
 
-- Target Python 3.12. Follow [PEP 8](https://peps.python.org/pep-0008/) and [PEP 257](https://peps.python.org/pep-0257/); use Google-style public docstrings, with the existing traceability header preserved.
+- Target Python 3.12. Follow [PEP 8](https://peps.python.org/pep-0008/) and [PEP 257](https://peps.python.org/pep-0257/); use Google-style public docstrings, with the module description in the YAML purpose only. The shared documentation header API is linked from `ci/docs/api.yml`. Document meaningful contracts, not merely the existence of a docstring.
 - Use four spaces, descriptive snake_case names, PascalCase classes, type hints for public interfaces and a preferred line width of 100. Ruff sorts imports and formats source. Long strings and docstrings are not a hard line-length failure.
 - Keep functional packages and cohesive modules; separate decisions from I/O. Prefer explicit data models where they simplify contracts. Avoid unused code, duplicate logic, unnecessary abstractions and broad exception handling.
 - Preserve test assertions, contract annotations and source metadata when formatting. Do not apply unsafe automatic fixes or blanket suppressions.
