@@ -1,5 +1,4 @@
-"""Source navigation and traceability.
-
+"""
 ---
 kind: implementation
 component: context

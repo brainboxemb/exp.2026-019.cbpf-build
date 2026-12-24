@@ -1,9 +1,8 @@
-"""Validate the small command vocabulary; never interpret shell text.
-
+"""
 ---
 kind: implementation
 component: request
-purpose: "Validate the small command vocabulary; never interpret shell text."
+purpose: "Validate the supported command vocabulary and authorize requests before dispatch. Treat user input as data rather than shell text."
 context:
   architecture: ci/docs/architecture.md
 ---

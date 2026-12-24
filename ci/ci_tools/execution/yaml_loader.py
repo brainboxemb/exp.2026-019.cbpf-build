@@ -1,9 +1,8 @@
-"""Read YAML with unique string mapping keys.
-
+"""
 ---
 kind: implementation
 component: yaml-loader
-purpose: "Shared safe YAML loader for job requests and documentation."
+purpose: "Provide a safe YAML loader for job requests and documentation, rejecting duplicate or non-string mapping keys."
 context:
   architecture: ci/docs/architecture/job.md
 ---
