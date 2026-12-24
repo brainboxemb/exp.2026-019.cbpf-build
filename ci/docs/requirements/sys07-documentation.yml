@@ -1,0 +1,6 @@
+group: Documentation
+description: Original documentation and independent navigation.
+requirements:
+  - id: sys-03
+    text: |-
+      Keep the original documentation in each product's docs/ directory. Make it possible to generate the navigation index without building software or HTML.

@@ -14,7 +14,7 @@ requirements:
     parent: sys-02
 
   - id: hosted-publication-05
-    text: Resolve the selected source SHA, branch and PR from the trusted build request, not the orchestration checkout. Record the actual execution step outcome before storage, including failure. Exact recovery reads that step from a completed single-job attempt or the completed build job in an older attempt. Reject missing or ambiguous identity. Retain the controller revision and job ID separately from the source revision.
+    text: Resolve the selected source SHA, branch and PR from the trusted structured build request, independently of the display title and orchestration checkout. Record the actual execution step outcome before storage, including failure. Exact recovery reads that step from a completed single-job attempt or the completed build job in an older attempt. Reject missing or ambiguous identity. Retain the controller revision and job ID separately from the source revision.
     parent: sys-02
 
   - id: hosted-publication-06

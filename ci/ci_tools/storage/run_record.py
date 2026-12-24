@@ -14,6 +14,11 @@ context:
 import math
 import re
 from datetime import datetime
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from .artifact_download import download_group
+from .evidence import read_json
 
 # Names in retained schema-1 build records; not an execution model.
 LEGACY_TASKS = ("ci-build", "ci-unit", "ci-bdd", "library-build", "library-test", "docs-build")
@@ -184,8 +189,19 @@ def native_record(
     }
 
 
-def requested_source(producer: dict, repository: str) -> dict:
-    """Resolve source identity encoded by the trusted dispatch controller."""
+def requested_source(
+    producer: dict,
+    repository: str,
+    *,
+    source: Path | None = None,
+    transfers: list[dict] | None = None,
+) -> dict:
+    """Resolve the structured request of the native attempt, not its display title.
+
+    Normal storage passes the local source and never downloads. Historical
+    readers may reuse the report directory and transfer list, or read the
+    exact retained report independently. Only older title formats are decoded.
+    """
     if (
         producer.get("head_branch") != "commands"
         or producer.get("path") != ".github/workflows/ci.yml"
@@ -201,15 +217,58 @@ def requested_source(producer: dict, repository: str) -> dict:
     match = re.fullmatch(
         r"CI source ([0-9a-f]{40}) ([^\s]+) (0|[1-9][0-9]*)", producer.get("display_title", "")
     )
-    if match is None:
-        raise ValueError("Missing trusted source request")
-    revision, branch, pr = match.groups()
-    if (int(pr) == 0 and branch != "dev") or branch == "commands":
-        raise ValueError("Invalid trusted source target")
+    if source is not None and (source / "reports/request.json").is_file():
+        request = read_json(source, "reports/request.json")
+    elif match is not None:
+        revision, branch, pr = match.groups()
+        request = {
+            "repository": repository,
+            "run_id": producer["id"],
+            "attempt": producer["run_attempt"],
+            "controller_sha": producer["head_sha"],
+            "head_sha": revision,
+            "head_branch": branch,
+            "requested_pr": int(pr),
+        }
+    elif source is not None:
+        if transfers is None:
+            raise ValueError("Missing local source request")
+        transfer = download_group(
+            repository, producer["id"], producer["run_attempt"], "report", source
+        )
+        transfers.append(transfer)
+        request = read_json(source, "reports/request.json")
+    else:
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            download_group(repository, producer["id"], producer["run_attempt"], "report", root)
+            request = read_json(root, "reports/request.json")
+    revision, branch, pr = (
+        request["head_sha"],
+        request["head_branch"],
+        request["requested_pr"],
+    )
+    if (
+        request["repository"] != repository
+        or type(request["run_id"]) is not int
+        or request["run_id"] != producer["id"]
+        or type(request["attempt"]) is not int
+        or request["attempt"] != producer["run_attempt"]
+        or request["controller_sha"] != producer["head_sha"]
+        or not isinstance(revision, str)
+        or not re.fullmatch(r"[0-9a-f]{40}", revision)
+        or not isinstance(branch, str)
+        or not re.fullmatch(r"[^\s]+", branch)
+        or type(pr) is not int
+        or pr < 0
+        or (pr == 0 and branch != "dev")
+        or branch == "commands"
+    ):
+        raise ValueError("Invalid trusted source request")
     return {
         **producer,
         "controller_sha": producer["head_sha"],
         "head_sha": revision,
         "head_branch": branch,
-        "requested_pr": int(pr),
+        "requested_pr": pr,
     }

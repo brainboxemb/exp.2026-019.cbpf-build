@@ -33,6 +33,7 @@ _NEED = re.compile(r":need:" + chr(96) + "(" + _ID + ")" + chr(96))
 _REQ_ID = r"[a-z][a-z0-9-]*-[0-9]{2,}"
 _UC_ID = r"uc[0-9]{2,}-[0-9]{2,}"
 _UC_GROUP = r"(uc[0-9]{2,})-[a-z0-9]+(?:-[a-z0-9]+)*"
+_SYS_GROUP = r"(sys[0-9]{2,})-[a-z0-9]+(?:-[a-z0-9]+)*"
 _IMPLEMENTS = re.compile(r"^Implements (" + _REQ_ID + r")\.$", re.M)
 _TEST_ID = re.compile(r"^(" + _REQ_ID + r"): ")
 _LINK = re.compile(r"\[[^\]]+\]\(([^)\s]+)\)")
@@ -91,7 +92,7 @@ def _source_record(path, item):
     section = _section(path)
     filename = (
         PurePosixPath(path).name
-        if section == "use-cases"
+        if section == "use-cases" or item.get("requirement_group")
         else _component(path, item) + ".yml"
         if section in ("modules", "tests")
         else "_catalog.yml"
@@ -370,23 +371,42 @@ def _contract_path(source, identity):
     return f"{_product(source)}/requirements/{identity}.yml"
 
 
-def _requirement_yaml(record, text):
+def _requirement_yaml(record, text, groups):
     # Reuse the existing safe, duplicate-key rejecting YAML loader.
     from ..execution.yaml_loader import UniqueLoader
 
     data = yaml.load(text, Loader=UniqueLoader)
     stem = PurePosixPath(record["source"]).stem
-    system = stem == "system"
-    if not isinstance(data, dict) or set(data) != (
-        {"requirements"} if system else {"component", "requirements"}
-    ):
+    group = re.fullmatch(_SYS_GROUP, stem)
+    system = stem == "system" or group is not None
+    if group:
+        expected = {"group", "description", "requirements"}
+    elif system:
+        expected = {"requirements"}
+    else:
+        expected = {"component", "requirements"}
+    if not isinstance(data, dict) or set(data) != expected:
         raise ValueError("Invalid requirements file: " + record["source"])
     if not system and data["component"] != stem:
         raise ValueError("Requirement component must match file name")
     rows = data["requirements"]
     if not isinstance(rows, list) or not rows:
         raise ValueError("Requirements must be a nonempty list")
-    record["summary"] = "System requirements" if system else f"Requirements for {stem}"
+    if group:
+        key = (_product(record["source"]), group[1])
+        if key in groups:
+            raise ValueError("Duplicate system requirement group: " + record["source"])
+        groups.add(key)
+        if not all(
+            isinstance(data[field], str) and data[field].strip()
+            for field in ("group", "description")
+        ):
+            raise ValueError("System requirement group needs a title and description")
+        record["requirement_group"] = group[1]
+        record["summary"] = data["group"]
+        record["description"] = data["description"]
+    else:
+        record["summary"] = "System requirements" if system else f"Requirements for {stem}"
     seen = set()
     for row in rows:
         if not isinstance(row, dict) or not {"id", "text"} <= row.keys() <= {
@@ -596,7 +616,7 @@ def _read_records(root: Path) -> tuple[dict, dict]:
         elif section == "use-cases":
             _use_case_yaml(item, text, groups)
         elif section == "requirements":
-            _requirement_yaml(item, text)
+            _requirement_yaml(item, text, groups)
         elif path.endswith(".yml"):
             item["summary"] = "Public API"
             item["metadata"] = {"kind": "api", "component": _product(path)}
@@ -686,6 +706,7 @@ def _write_records(
     """Write component and contract records and collect their catalog entries."""
     sections = defaultdict(lambda: defaultdict(dict))
     grouped = defaultdict(list)
+    grouped_requirements = set()
 
     def register(product, section, name, path, summary=""):
         sections[product][section][name] = {"name": name, "record": path, "summary": summary}
@@ -724,6 +745,21 @@ def _write_records(
                 },
             )
             register(product, "use-cases", PurePosixPath(path).stem, target, item["summary"])
+        elif section == "requirements" and item.get("requirement_group"):
+            target = record_paths[path]
+            definitions = [r for r in item["contracts"] if r["role"] == "definition"]
+            grouped_requirements.update(r["record"] for r in definitions)
+            _write(
+                destination,
+                target,
+                {
+                    "source": path,
+                    "summary": item["summary"],
+                    "description": item["description"],
+                    "requirements": [{"id": r["id"], "record": r["record"]} for r in definitions],
+                },
+            )
+            register(product, "requirements", PurePosixPath(path).stem, target, item["summary"])
         elif section in ("modules", "tests"):
             target = record_paths[path]
             # Derive explicit tests from the same declared contract, never from a
@@ -767,13 +803,14 @@ def _write_records(
         identity = references[0]["id"]
         _write(destination, key, {"id": identity, "references": references})
         definition = next((r for r in references if r["role"] == "definition"), {})
-        register(
-            key.split("/")[0],
-            "requirements",
-            identity,
-            key,
-            definition.get("text", "").split("\n", 1)[0][:120],
-        )
+        if key not in grouped_requirements:
+            register(
+                key.split("/")[0],
+                "requirements",
+                identity,
+                key,
+                definition.get("text", "").split("\n", 1)[0][:120],
+            )
     return sections
 
 
