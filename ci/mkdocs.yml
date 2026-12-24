@@ -71,3 +71,5 @@ nav:
       - CR 065: changes/CR-065-context-classification.md
 
       - CR 066: changes/CR-066-python-quality.md
+
+      - CR 067: changes/CR-067-header-contract.md
