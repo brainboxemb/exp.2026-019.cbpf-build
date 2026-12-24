@@ -14,6 +14,7 @@ context:
 
 import re
 import subprocess
+from datetime import UTC, datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import BadZipFile
@@ -25,8 +26,15 @@ from .evidence import read_evidence, read_json, safe_file, verify_manifest
 from .run_record import compact_build, compact_job, native_record, requested_source
 
 
-def read_run(repository: str, run: int, attempt: int, *, build_job: bool = False) -> dict:
-    """Read exactly one native completed CI attempt, successful or not."""
+def read_run(
+    repository: str,
+    run: int,
+    attempt: int,
+    *,
+    build_job: bool = False,
+    build_outcome: str | None = None,
+) -> dict:
+    """Read one CI attempt or its completed execution phase during local storage."""
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository):
         raise ValueError("Expected OWNER/REPO")
     if any(type(n) is not int or n < 1 for n in (run, attempt)):
@@ -34,13 +42,22 @@ def read_run(repository: str, run: int, attempt: int, *, build_job: bool = False
     producer = gh_json("api", f"repos/{repository}/actions/runs/{run}/attempts/{attempt}")
     if producer["id"] != run or producer["run_attempt"] != attempt:
         raise ValueError("Native attempt mismatch")
-    producer = completed_build(repository, producer, build_job=build_job)
+    producer = completed_build(
+        repository, producer, build_job=build_job, build_outcome=build_outcome
+    )
     native_record(producer, repository)
     return producer
 
 
-def completed_build(repository: str, producer: dict, *, build_job: bool = False, api=None) -> dict:
-    """Resolve the actual build result for a trusted controller; preserve old run evidence.
+def completed_build(
+    repository: str,
+    producer: dict,
+    *,
+    build_job: bool = False,
+    build_outcome: str | None = None,
+    api=None,
+) -> dict:
+    """Resolve execution outcome independently of later storage and retain older job evidence.
 
     Implements hosted-publication-05.
     """
@@ -71,20 +88,40 @@ def completed_build(repository: str, producer: dict, *, build_job: bool = False,
     if response["total_count"] != len(jobs) or len(selected) != 1:
         raise ValueError("Expected one native build job")
     job = selected[0]
-    if (
-        job["status"] != "completed"
-        or job["run_id"] != run
-        or job["run_attempt"] != attempt
-        or type(job["id"]) is not int
-    ):
-        raise ValueError("Build job is not complete")
+    if job["run_id"] != run or job["run_attempt"] != attempt or type(job["id"]) is not int:
+        raise ValueError("Build job identity mismatch")
+    steps = job.get("steps", [])
+    execution = next((step for step in steps if step["name"] == "Execute selected job"), {})
+    combined = any(step["name"] == "Store build and context" for step in steps)
+    if build_outcome is not None:
+        # The controller supplies the actual step outcome while this job is still running.
+        if build_outcome not in ("success", "failure", "cancelled", "skipped"):
+            raise ValueError("Invalid execution step outcome")
+        if job["status"] != "in_progress" or producer["status"] != "in_progress":
+            raise ValueError("Local storage requires a running job")
+        if execution.get("status") == "completed" and execution.get("conclusion") != build_outcome:
+            raise ValueError("Execution step outcome mismatch")
+        conclusion = "failure" if build_outcome == "skipped" else build_outcome
+        completed_at = execution.get("completed_at") or datetime.now(UTC).isoformat()
+    else:
+        if job["status"] != "completed":
+            raise ValueError("Build job is not complete")
+        conclusion = job["conclusion"]
+        completed_at = job["completed_at"]
+        if combined:
+            outcome = execution.get("conclusion")
+            if outcome in ("success", "failure", "cancelled"):
+                conclusion = outcome
+                completed_at = execution.get("completed_at") or completed_at
+            elif outcome == "skipped" and conclusion not in ("cancelled", "timed_out"):
+                conclusion = "failure"
     return {
         **producer,
         "controller_sha": producer.get("controller_sha", producer["head_sha"]),
         "build_job_id": job["id"],
         "status": "completed",
-        "conclusion": job["conclusion"],
-        "updated_at": job["completed_at"],
+        "conclusion": conclusion,
+        "updated_at": completed_at,
     }
 
 

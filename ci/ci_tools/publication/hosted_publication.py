@@ -26,7 +26,8 @@ from ..documentation.header import module_purpose
 from ..repository.github import gh_json
 from ..storage.build_output import collect_output, target_branch
 from ..storage.evidence import read_evidence
-from ..storage.run_history import read_attempt_evidence, read_run
+from ..storage.run_history import build_record, read_attempt_evidence, read_run
+from ..storage.run_record import native_record
 from ..storage.snapshot.build import apply_build_output
 from ..storage.snapshot.context import apply_context
 from ..storage.snapshot.git import export_pages, update_snapshot
@@ -72,6 +73,8 @@ def process_run(
     *,
     operation: str = "basic",
     within_run: bool = False,
+    local_source: Path | None = None,
+    build_outcome: str | None = None,
 ) -> dict:
     """Store build/context output or publish Pages independently.
 
@@ -80,12 +83,17 @@ def process_run(
     Implements hosted-publication-05.
     Implements hosted-publication-06.
 
-    Storage uses the actual completed build job in the trusted enclosing run.
+    Normal storage uses the local output and observed execution step outcome.
+    Earlier retained runs can still be recovered using native job evidence.
     Exact recovery stores only build output. Pages never rewrites build or doc refs.
     Recheck source identity before each leased update.
     """
     if operation not in ("basic", "store", "publish") or (within_run and operation != "basic"):
         raise ValueError("Invalid publication operation")
+    if (local_source is None) != (build_outcome is None) or (
+        local_source is not None and not within_run
+    ):
+        raise ValueError("Local storage requires a current execution outcome")
     output.mkdir(parents=True, exist_ok=False)
     report = {
         "repository": repository,
@@ -107,19 +115,42 @@ def process_run(
 
     try:
         producer = (
-            read_run(repository, run, attempt, build_job=True)
+            read_run(repository, run, attempt, build_job=True, build_outcome=build_outcome)
             if within_run
             else read_run(repository, run, attempt)
         )
         with TemporaryDirectory() as directory:
-            source = Path(directory) / "source"
-            source.mkdir()
-            transfer, record, evidence_error = read_attempt_evidence(source, producer, repository)
-            if transfer is not None:
-                report["artifacts"].append(transfer)
+            if local_source is None:
+                source = Path(directory) / "source"
+                source.mkdir()
+                transfer, record, evidence_error = read_attempt_evidence(
+                    source, producer, repository
+                )
+                if transfer is not None:
+                    report["artifacts"].append(transfer)
+            else:
+                source = local_source
+                evidence_error = None
+                try:
+                    build = build_record(source, producer, repository)
+                    if build is not None and (build.get("exit_code") == 0) != (
+                        producer["conclusion"] == "success"
+                    ):
+                        raise ValueError("Local build outcome mismatch")
+                    record = native_record(producer, repository, build)
+                except (OSError, ValueError, KeyError, TypeError) as exc:
+                    evidence_error = str(exc)
+                    record = native_record(producer, repository, evidence_invalid=True)
             target = target_branch(repository, producer, record)
             record["target"] = target
-            collect_output(repository, producer, source, record, report["artifacts"])
+            collect_output(
+                repository,
+                producer,
+                source,
+                record,
+                report["artifacts"],
+                local=local_source is not None,
+            )
 
             def verify_target():
                 if target_branch(repository, producer, record) != target:
@@ -261,9 +292,14 @@ def hosted_cli(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=module_purpose(__doc__))
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument(
-        "--basic", action="store_true", help="Store the completed build job in this trusted CI run."
+        "--basic", action="store_true", help="Store output from the current trusted CI run."
+    )
+    parser.add_argument(
+        "--local-source", type=Path, help="Store the current runner output directly."
     )
     args = parser.parse_args(argv)
+    if args.local_source is not None and not args.basic:
+        parser.error("--local-source requires --basic")
     event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
     repository = event["repository"]["full_name"]
     kind = os.environ["GITHUB_EVENT_NAME"]
@@ -281,6 +317,8 @@ def hosted_cli(argv: list[str]) -> int:
             args.output,
             operation="basic",
             within_run=True,
+            local_source=args.local_source,
+            build_outcome=os.environ["BUILD_OUTCOME"] if args.local_source is not None else None,
         )
     else:
         if ref != "refs/heads/main" or kind != "workflow_dispatch":

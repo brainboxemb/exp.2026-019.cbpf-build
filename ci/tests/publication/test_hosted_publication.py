@@ -388,16 +388,19 @@ def test_publication_listener_has_no_history_schedule():
     assert "schedule" not in workflow["on"]
     assert "workflow_run" not in workflow["on"]
     controller = yaml.load((root / ".github/workflows/ci.yml").read_text(), Loader=yaml.BaseLoader)
-    storage = yaml.load(
-        (root / ".github/workflows/storage.yml").read_text(), Loader=yaml.BaseLoader
-    )
-    assert "workflow_call" in storage["on"]
-    assert controller["jobs"]["job"]["permissions"]["contents"] == "read"
-    assert controller["jobs"]["storage"]["needs"] == "job"
-    assert "always()" in controller["jobs"]["storage"]["if"]
-    assert "refs/heads/commands" in controller["jobs"]["storage"]["if"]
-    assert controller["jobs"]["storage"]["uses"] == "./.github/workflows/storage.yml"
-    assert storage["jobs"]["store"]["permissions"]["contents"] == "write"
+    assert set(controller["jobs"]) == {"job"}
+    job = controller["jobs"]["job"]
+    assert job["permissions"]["contents"] == "write"
+    assert "github.event.pull_request.head.repo.full_name == github.repository" in job["if"]
+    assert "github.head_ref == 'dev'" in job["if"]
+    storage = next(step for step in job["steps"] if step.get("name") == "Store build and context")
+    assert "always()" in storage["if"]
+    assert "refs/heads/commands" in storage["if"]
+    assert "steps.identity.outcome == 'success'" in storage["if"]
+    assert "--local-source" in storage["run"]
+    assert "steps.execute.outcome" in storage["env"]["BUILD_OUTCOME"]
+    assert sum(step.get("uses", "").startswith("actions/checkout@") for step in job["steps"]) == 1
+    assert not (root / ".github/workflows/storage.yml").exists()
     assert workflow["on"]["workflow_dispatch"]["inputs"]["operation"]["options"] == [
         "publish",
         "redeploy",
@@ -429,11 +432,12 @@ def test_resolve_explicit_pr(monkeypatch, state, expected):
         assert build_output.target_branch(REPO, producer, record) == expected
 
 
+@pytest.mark.parametrize("local", [False, True])
 @pytest.mark.parametrize(
     "state,passed,with_context",
     [("open", True, True), ("open", False, True), ("open", True, False), ("closed", True, True)],
 )
-def test_pr_context_snapshot(monkeypatch, tmp_path, remote, state, passed, with_context):
+def test_pr_context_snapshot(monkeypatch, tmp_path, remote, state, passed, with_context, local):
     """hosted-publication-06: Store only successful current explicit PR context."""
     import yaml
 
@@ -486,7 +490,7 @@ def test_pr_context_snapshot(monkeypatch, tmp_path, remote, state, passed, with_
         "base": {"ref": "dev", "repo": {"full_name": REPO}},
         "head": {"ref": "feature/topic", "sha": REV, "repo": {"full_name": REPO}},
     }
-    monkeypatch.setattr(adapter, "read_run", lambda *args: producer)
+    monkeypatch.setattr(adapter, "read_run", lambda *args, **kwargs: producer)
     monkeypatch.setattr(build_output, "gh_json", lambda *args: pr)
     monkeypatch.setattr(
         adapter,
@@ -495,6 +499,7 @@ def test_pr_context_snapshot(monkeypatch, tmp_path, remote, state, passed, with_
     )
 
     def download(repository, run, attempt, group, destination, **kwargs):
+        assert not local, "Local storage must not download artifacts"
         if group == "report":
             for name in ("job.json", "manifest.json"):
                 shutil.copyfile(source / name, destination / name)
@@ -507,7 +512,14 @@ def test_pr_context_snapshot(monkeypatch, tmp_path, remote, state, passed, with_
     monkeypatch.setattr(build_output, "download_group", download)
     monkeypatch.setattr(run_history, "download_group", download)
     update_snapshot(str(remote), "doc/dev", lambda root: (root / "keep").write_text("DEV"))
-    result = adapter.process_run(REPO, 42, 1, tmp_path / "output")
+    options = (
+        {"within_run": True, "local_source": source, "build_outcome": producer["conclusion"]}
+        if local
+        else {}
+    )
+    result = adapter.process_run(REPO, 42, 1, tmp_path / "output", **options)
+    if local:
+        assert result["artifacts"] == []
     if state == "closed":
         assert result["status"] == "failed"
         assert not result["snapshots"]
