@@ -89,9 +89,7 @@ def merge_pr(
 
 def merge_cli(argv: list[str]) -> int:
     """Merge a named PR only when explicitly requested; retain local evidence."""
-    parser = argparse.ArgumentParser(
-        description=module_purpose(__doc__), prog="python -m ci merge"
-    )
+    parser = argparse.ArgumentParser(description=module_purpose(__doc__), prog="python -m ci merge")
     parser.add_argument("number", type=int)
     parser.add_argument("--repo", required=True, metavar="OWNER/REPO")
     parser.add_argument("--dry-run", action="store_true")
