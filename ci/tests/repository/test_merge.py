@@ -114,15 +114,17 @@ def test_dry_run_never_writes(tmp_path):
 
 
 def test_expected_head_prevents_stale_merge(tmp_path):
-    with patch("ci.ci_tools.repository.merge.operation.gh_json", return_value=ready_pr()) as gh:
-        with pytest.raises(ValueError, match="head changed"):
-            merge_pr(
-                "owner/repo",
-                1,
-                RunRecorder(tmp_path / "run"),
-                dry_run=False,
-                expected_head="b" * 40,
-            )
+    with (
+        patch("ci.ci_tools.repository.merge.operation.gh_json", return_value=ready_pr()) as gh,
+        pytest.raises(ValueError, match="head changed"),
+    ):
+        merge_pr(
+            "owner/repo",
+            1,
+            RunRecorder(tmp_path / "run"),
+            dry_run=False,
+            expected_head="b" * 40,
+        )
     assert gh.call_count == 1
 
 
