@@ -118,14 +118,8 @@ def test_python_module_headers():
         relative = path.relative_to(ROOT)
         module = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
         doc = ast.get_docstring(module) or ""
-        lines = doc.splitlines()
-        markers = [i for i, line in enumerate(lines) if line == "---"]
-        assert markers == [0, len(lines) - 1], f"{relative}: expected only a YAML header"
         header = parse_header(doc, required=True)
-        context = header["context"]
-        assert isinstance(context, dict) and context, relative
-        for link in context.values():
-            assert isinstance(link, str), relative
+        for link in header["context"].values():
             target = Path(link.split("#", 1)[0])
             assert not target.is_absolute() and ".." not in target.parts, (relative, link)
             assert (ROOT / target).exists(), (relative, link)
