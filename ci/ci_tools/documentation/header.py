@@ -1,0 +1,78 @@
+"""
+---
+kind: implementation
+component: context
+purpose: Load and validate the canonical documentation header API. Reject unknown fields, duplicate YAML keys and invalid field types; callers validate referenced targets in their own repository context.
+context:
+  architecture: ci/docs/architecture/publication.md
+  requirements: ci/docs/requirements/context.yml
+---
+"""
+
+from functools import lru_cache
+from importlib.resources import files
+
+import yaml
+
+from ..execution.yaml_loader import UniqueLoader
+
+
+@lru_cache(maxsize=1)
+def _api() -> dict:
+    return yaml.safe_load(
+        files(__package__).joinpath("header-api.yml").read_text(encoding="utf-8")
+    )
+
+
+def parse_header(text: str, *, profile: str = "python", required: bool = False) -> dict:
+    """Parse metadata without importing the documented source.
+
+    A missing header is allowed for external source unless required is true.
+    Complete headers are mandatory for authored repository files.
+    """
+    lines = text.splitlines()
+    markers = [i for i, line in enumerate(lines) if line == "---"]
+    if len(markers) < 2:
+        if required:
+            raise ValueError("Missing documentation header")
+        return {}
+    raw = "\n".join(lines[markers[0] + 1 : markers[1]])
+    data = yaml.load(raw, Loader=UniqueLoader)
+    if not isinstance(data, dict):
+        raise ValueError("Invalid documentation header")
+    api = _api()
+    rules = api["profiles"][profile]
+    fields = api["fields"]
+    allowed = set(rules.get("allowed_fields", fields))
+    if profile == "python":
+        allowed -= {"id", "title", "status", "requirements"}
+    if set(data) - allowed:
+        raise ValueError("Unknown documentation header field: " + str(sorted(set(data) - allowed)))
+    mandatory = set(rules["required"])
+    if required and mandatory - set(data):
+        raise ValueError("Missing documentation header field: " + str(sorted(mandatory - set(data))))
+    for key, value in data.items():
+        field_type = fields[key]["type"]
+        string = isinstance(value, str) and bool(value.strip())
+        sequence = isinstance(value, list) and all(
+            isinstance(item, str) and item.strip() for item in value
+        )
+        mapping = isinstance(value, dict) and all(
+            isinstance(item, str) and item.strip() for item in value.values()
+        )
+        valid = {
+            "string": string,
+            "list": sequence,
+            "string_or_list": string or sequence,
+            "mapping": mapping and bool(value),
+        }[field_type]
+        if not valid:
+            raise ValueError("Invalid documentation header field: " + key)
+    if "kind" in data and "allowed_kinds" in rules and data["kind"] not in rules["allowed_kinds"]:
+        raise ValueError("Invalid documentation header kind")
+    return data
+
+
+def module_purpose(doc: str) -> str:
+    """Return the sole YAML purpose, without exposing metadata in CLI help."""
+    return parse_header(doc, required=True)["purpose"]
