@@ -8,7 +8,7 @@ purpose: >-
   leases.
 context:
   architecture: ci/docs/architecture/execution.md
-  requirements: ci/docs/requirements/cleanup.yml
+  requirements: ci/docs/design/cleanup.yml
 ---
 """
 

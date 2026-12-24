@@ -5,7 +5,7 @@ component: request
 purpose: "Validate the supported command vocabulary and authorize requests before dispatch. Treat user input as data rather than shell text."
 context:
   architecture: ci/docs/architecture/commands.md
-  requirements: ci/docs/requirements/commands.yml
+  requirements: ci/docs/design/commands.yml
 ---
 """
 

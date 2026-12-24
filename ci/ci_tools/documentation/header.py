@@ -5,7 +5,7 @@ component: context
 purpose: Load and validate the canonical documentation header API. Reject unknown fields, duplicate YAML keys and invalid field types; callers validate referenced targets in their own repository context.
 context:
   architecture: ci/docs/architecture/publication.md
-  requirements: ci/docs/requirements/context.yml
+  requirements: ci/docs/design/context.yml
 ---
 """
 

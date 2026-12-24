@@ -9,7 +9,7 @@ purpose: >-
   dispatch is a request, not proof of a successful build; command text is never executed as shell code.
 context:
   architecture: ci/docs/architecture/commands.md
-  requirements: ci/docs/requirements/commands.yml
+  requirements: ci/docs/design/commands.yml
 ---
 """
 

@@ -7,7 +7,7 @@ purpose: >-
   source and publication branches; keep deletion and remote API calls outside the policy.
 context:
   architecture: ci/docs/architecture/execution.md
-  requirements: ci/docs/requirements/cleanup.yml
+  requirements: ci/docs/design/cleanup.yml
 ---
 """
 
