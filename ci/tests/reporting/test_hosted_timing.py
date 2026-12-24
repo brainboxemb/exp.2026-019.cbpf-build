@@ -59,11 +59,13 @@ def test_collect_exact_attempt_and_job_step_intervals():
 
 
 def test_incomplete_attempt_is_not_reported():
-    with patch(
-        "ci.ci_tools.reporting.hosted.gh_json", return_value={"status": "in_progress"}
-    ) as api:
-        with pytest.raises(ValueError, match="completed"):
-            collect("owner/repo", 42, 1)
+    with (
+        patch(
+            "ci.ci_tools.reporting.hosted.gh_json", return_value={"status": "in_progress"}
+        ) as api,
+        pytest.raises(ValueError, match="completed"),
+    ):
+        collect("owner/repo", 42, 1)
     assert api.call_count == 1
 
 
