@@ -673,14 +673,14 @@ def test_system_requirement_groups_keep_id_links(checkout):
     generate(checkout)
     group = read(checkout, "consumer/requirements/sys01-execution.yml")
     assert group["summary"] == "Execution"
-    assert group["requirements"] == [
-        {"id": "sys-14", "record": "consumer/requirements/sys-14.yml"}
-    ]
+    assert group["requirements"] == [{"id": "sys-14", "record": "consumer/requirements/sys-14.yml"}]
     catalog = read(checkout, "consumer/requirements/_catalog.yml")["entries"]
     assert {row["name"] for row in catalog} == {
         "sys01-execution",
         "sys02-reporting",
         "example-01",
+        "DES_SHAPE",
+        "REQ_SHAPE",
     }
     refs = read(checkout, "consumer/requirements/sys-14.yml")["references"]
     assert any(r.get("child") == "example-01" for r in refs)

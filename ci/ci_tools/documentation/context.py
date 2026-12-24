@@ -756,9 +756,7 @@ def _write_records(
                     "source": path,
                     "summary": item["summary"],
                     "description": item["description"],
-                    "requirements": [
-                        {"id": r["id"], "record": r["record"]} for r in definitions
-                    ],
+                    "requirements": [{"id": r["id"], "record": r["record"]} for r in definitions],
                 },
             )
             register(product, "requirements", PurePosixPath(path).stem, target, item["summary"])
