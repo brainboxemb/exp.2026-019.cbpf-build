@@ -81,7 +81,9 @@ def test_command_reports(tmp_path, action, result, expected):
         tmp_path / "command/command.json",
         {"status": "success", "request": {"action": action, "args": []}, "result": result},
     )
-    assert expected in report(tmp_path, "command")
+    result = report(tmp_path, "command")
+    assert expected in result
+    assert f"| Command | /ci {action} |" in result.split("| Event |")[0]
 
 
 def test_failed_command_is_not_success(tmp_path):
@@ -90,4 +92,23 @@ def test_failed_command_is_not_success(tmp_path):
     )
     result = report(tmp_path, "command")
     assert "Command failed" in result
+    assert "| Command | unavailable |" in result
     assert "&lt;invalid&gt;&#124;request" in result
+
+
+def test_full_command_is_visible_at_top(tmp_path):
+    """summary-02: Retain the full validated command, including arguments."""
+    sha = "a" * 40
+    write_json(
+        tmp_path / "command.json",
+        {
+            "status": "success",
+            "request": {"action": "merge", "args": ["84", sha, "apply"]},
+            "result": {"number": 84, "target": "dev", "method": "squash"},
+        },
+    )
+    summary = tmp_path / "github.md"
+    result = report(tmp_path, "command", github_summary=summary)
+    assert f"| Command | /ci merge 84 {sha} apply |" in result.split("| Event |")[0]
+    assert summary.read_text() == result
+    assert (tmp_path / "reports/summary.md").read_text() == result

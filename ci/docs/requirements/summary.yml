@@ -3,3 +3,6 @@ requirements:
   - id: summary-01
     text: Report the actual recorded revision, aggregate job result and available JUnit counts; report missing or invalid test evidence as unavailable.
     parent: sys-08
+  - id: summary-02
+    text: Show the complete validated /ci command including its arguments in the first table of the native command report and retained Markdown. If no validated request is available, mark the command unavailable. Do not confuse command success with the result of a downstream build.
+    parent: sys-08
