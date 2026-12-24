@@ -17,6 +17,9 @@ ci-tools = "ci_tools.cli:main"
 where = ["."]
 include = ["ci_tools", "ci_tools.*"]
 
+[tool.setuptools.package-data]
+"ci_tools.documentation" = ["header-api.yml"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = [".."]
