@@ -230,9 +230,7 @@ def _python(record, text):
 
 def _markdown(record, text, modules):
     profile = "change_request" if "/changes/CR-" in record["source"] else "markdown"
-    record["metadata"] = (
-        parse_header(text, profile=profile) if text.startswith("---\n") else {}
-    )
+    record["metadata"] = parse_header(text, profile=profile) if text.startswith("---\n") else {}
     record["summary"] = next(
         (line[2:].strip()[:240] for line in text.splitlines() if line.startswith("# ")), ""
     )
