@@ -1,9 +1,11 @@
-"""Trusted hosted publication: consume evidence, update snapshots, never rebuild.
-
+"""
 ---
 kind: implementation
 component: hosted-publication
-purpose: "Trusted hosted publication: consume evidence, update snapshots, never rebuild."
+purpose: >-
+  Coordinate trusted hosted publication. Verify the producer and current source, read retained
+  build evidence and update the selected snapshots. Publication and redeployment consume
+  existing outputs; neither runs a new build.
 context:
   architecture: ci/docs/architecture/publication.md
   requirements: ci/docs/requirements/hosted-publication.yml
@@ -20,6 +22,7 @@ from tempfile import TemporaryDirectory
 from time import perf_counter
 from zipfile import BadZipFile
 
+from ..documentation.header import module_purpose
 from ..repository.github import gh_json
 from ..storage.build_output import collect_output, target_branch
 from ..storage.evidence import read_evidence
@@ -255,7 +258,7 @@ def hosted_cli(argv: list[str]) -> int:
 
     Implements hosted-publication-03.
     """
-    parser = argparse.ArgumentParser(description=__doc__.split("\n\n---\n", 1)[0])
+    parser = argparse.ArgumentParser(description=module_purpose(__doc__))
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument(
         "--basic", action="store_true", help="Store the completed build job in this trusted CI run."

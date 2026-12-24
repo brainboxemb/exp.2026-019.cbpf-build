@@ -1,9 +1,11 @@
-"""Compact, allowlisted run information for generated history and reports.
-
+"""
 ---
 kind: implementation
 component: run-record
-purpose: "Compact, allowlisted run information for generated history and reports."
+purpose: >-
+  Validate and reduce native CI evidence to the allowlisted run record used in generated history
+  and reports. Preserve observed durations, test counts, workflow selection and requested source
+  identity.
 context:
   architecture: ci/docs/architecture/publication.md
 ---

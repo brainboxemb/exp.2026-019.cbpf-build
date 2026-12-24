@@ -1,9 +1,11 @@
-"""Exercise context generation on a working tree without importing its source.
-
+"""
 ---
 kind: tests
 component: context
-purpose: "Exercise context generation on a working tree without importing its source."
+purpose: >-
+  Verify navigation generation from Git working trees without importing documented source. Cover
+  product grouping, traceability, compact records and rejection of invalid input before
+  replacing prior output.
 tests:
   - ci/ci_tools/documentation/context.py
 context:
@@ -632,3 +634,18 @@ def test_source_sections_use_exact_product_paths(checkout):
         for item in read(checkout, "consumer/architecture/_catalog.yml")["entries"]
     )
     assert read(checkout, "_manifest.yml")["source_files"] == 8
+
+
+def test_invalid_header_preserves_previous_index(checkout):
+    """context-06: Reject unknown metadata before replacing a valid index."""
+    generate(checkout)
+    before = (checkout / "build/context/_manifest.yml").read_bytes()
+    write(
+        checkout,
+        "src/pkg/shape.py",
+        '"""\n---\nkind: implementation\ncomponent: geometry\n'
+        'purpose: Own shape construction.\nunknown: true\n---\n"""\n',
+    )
+    with pytest.raises(ValueError, match="Unknown documentation header field"):
+        generate(checkout)
+    assert (checkout / "build/context/_manifest.yml").read_bytes() == before

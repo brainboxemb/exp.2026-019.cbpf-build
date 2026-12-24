@@ -1,9 +1,8 @@
-"""Delegate explicit job requests to the native Woodpecker CLI.
-
+"""
 ---
 kind: implementation
 component: job
-purpose: "Validate a job request and record one Woodpecker invocation."
+purpose: "Validate a selected job and its checkout revision, invoke the native Woodpecker CLI once, and retain the actual workflow selection, exit status, timing and test evidence. Do not schedule work or infer success from a dispatch."
 context:
   architecture: ci/docs/architecture/job.md
   requirements: ci/docs/requirements/job.yml

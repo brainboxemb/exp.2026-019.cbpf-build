@@ -1,9 +1,11 @@
-"""Inspect GitHub branch/PR evidence and optionally delete with a Git lease.
-
+"""
 ---
 kind: implementation
 component: cleanup
-purpose: "Inspect GitHub branch/PR evidence and optionally delete with a Git lease."
+purpose: >-
+  Inspect GitHub branch and PR evidence for automatic or explicitly requested cleanup. Verify
+  generated targets and delete eligible branches only on apply, guarded by their exact Git
+  leases.
 context:
   architecture: ci/docs/architecture/execution.md
   requirements: ci/docs/requirements/cleanup.yml
@@ -20,6 +22,7 @@ from pathlib import Path
 from time import perf_counter
 from uuid import uuid4
 
+from ...documentation.header import module_purpose
 from ...reporting.recorder import RunRecorder
 from ...storage.refs import is_run_branch, run_branch, snapshot_message
 from ..github import gh_json
@@ -152,7 +155,7 @@ def delete_branch(remote: str, decision: BranchDecision) -> None:
 def cleanup_cli(argv: list[str]) -> int:
     """Preview by default. Apply explicitly, with a fresh inventory and logs."""
     parser = argparse.ArgumentParser(
-        description=__doc__.split("\n\n---\n", 1)[0], prog="python -m ci cleanup"
+        description=module_purpose(__doc__), prog="python -m ci cleanup"
     )
     parser.add_argument("--repo", required=True, metavar="OWNER/REPO")
     parser.add_argument("--apply", action="store_true", help="Delete eligible remote branches.")

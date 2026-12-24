@@ -1,5 +1,4 @@
-"""Guarded pull request merge and route policy.
-
+"""
 ---
 kind: implementation
 component: merge

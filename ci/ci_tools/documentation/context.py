@@ -1,5 +1,4 @@
-"""Generate scoped navigation from source and requirement YAML without imports.
-
+"""
 ---
 kind: implementation
 component: context
@@ -26,6 +25,8 @@ from urllib.parse import unquote, urlsplit
 
 import yaml
 
+from .header import module_purpose, parse_header
+
 _PAGE_SIZE = 100
 _ID = r"[A-Za-z][A-Za-z0-9_-]*"
 _NEED = re.compile(r":need:" + chr(96) + "(" + _ID + ")" + chr(96))
@@ -47,40 +48,6 @@ def _write(root, path, value):
     target = root / path
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(yaml.safe_dump(value, allow_unicode=True, sort_keys=False), encoding="utf-8")
-
-
-def _header(text):
-    lines = text.splitlines()
-    markers = [i for i, line in enumerate(lines) if line == "---"]
-    if len(markers) < 2:
-        return {}
-    raw = "\n".join(lines[markers[0] + 1 : markers[1]])
-    if not re.search(
-        r"^(kind|component|purpose|context|subject|catalog|tests|implements|verifies|depends_on):",
-        raw,
-        re.M,
-    ):
-        return {}
-    data = yaml.safe_load(raw)
-    if not isinstance(data, dict):
-        raise ValueError("Invalid context header")
-    return {
-        key: data[key]
-        for key in (
-            "kind",
-            "component",
-            "catalog",
-            "purpose",
-            "subject",
-            "context",
-            "scope",
-            "tests",
-            "implements",
-            "verifies",
-            "depends_on",
-        )
-        if key in data
-    }
 
 
 def _summary(text):
@@ -182,9 +149,9 @@ def _contract(record, identity, role, line, **extra):
 def _python(record, text):
     tree = ast.parse(text, filename=record["source"])
     doc = ast.get_docstring(tree) or ""
-    record["metadata"] = _header(doc)
-    record["summary"] = _summary(doc)
-    record["description"] = doc.split("\n---\n", 1)[0].strip()
+    record["metadata"] = parse_header(doc)
+    record["description"] = record["metadata"].get("purpose", doc)
+    record["summary"] = _summary(record["description"])
 
     def visit(node, prefix=""):
         for member in node.body:
@@ -262,7 +229,8 @@ def _python(record, text):
 
 
 def _markdown(record, text, modules):
-    record["metadata"] = _header(text) if text.startswith("---\n") else {}
+    profile = "change_request" if "/changes/CR-" in record["source"] else "markdown"
+    record["metadata"] = parse_header(text, profile=profile) if text.startswith("---\n") else {}
     record["summary"] = next(
         (line[2:].strip()[:240] for line in text.splitlines() if line.startswith("# ")), ""
     )
@@ -919,7 +887,7 @@ def generate(root: Path) -> dict:
 
 def context_cli(argv: list[str]) -> int:
     """Generate the local navigation tree and print only compact measurements."""
-    parser = argparse.ArgumentParser(description=__doc__.split("\n\n---\n", 1)[0])
+    parser = argparse.ArgumentParser(description=module_purpose(__doc__))
     parser.add_argument("--root", type=Path, default=Path.cwd())
     args = parser.parse_args(argv)
     print(json.dumps(generate(args.root), indent=2))

@@ -1,9 +1,8 @@
-"""Parse explicit native workflow selections without I/O.
-
+"""
 ---
 kind: implementation
 component: job
-purpose: "Validate selected workflows and test selectors as data."
+purpose: "Parse explicit workflow names and test selectors as data without I/O. Reject duplicate workflows, unknown selectors and paths outside their test roots."
 context:
   architecture: ci/docs/architecture/job.md
   requirements: ci/docs/requirements/job.yml

@@ -1,5 +1,4 @@
-"""Verify snapshot updates and leases against a real local bare Git remote.
-
+"""
 ---
 kind: tests
 component: snapshot

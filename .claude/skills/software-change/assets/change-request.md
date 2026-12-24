@@ -1,9 +1,14 @@
 ---
+kind: change_request
+component: <owning component>
+purpose: <concise change purpose>
 id: CR-<nr>
 title: <short title>
-status: planned          # planned | in-progress | done | abandoned
+status: planned
 requirements: [<id>]
 ---
+
+# CR <nr> — <short title>
 
 ## Plan
 <!-- Fill in before the first code change. Do not edit afterwards. -->

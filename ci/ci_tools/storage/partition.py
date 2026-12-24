@@ -1,5 +1,4 @@
-"""Partition build evidence into independent upload groups without duplication.
-
+"""
 ---
 kind: implementation
 component: partition
@@ -12,6 +11,8 @@ context:
 import argparse
 import shutil
 from pathlib import Path
+
+from ..documentation.header import module_purpose
 
 
 def partition(source: Path, destination: Path) -> None:
@@ -44,7 +45,7 @@ def partition(source: Path, destination: Path) -> None:
 
 def partition_cli(argv: list[str]) -> int:
     """Prepare disjoint artifact directories for native Actions upload."""
-    parser = argparse.ArgumentParser(description=__doc__.split("\n\n---\n", 1)[0])
+    parser = argparse.ArgumentParser(description=module_purpose(__doc__))
     parser.add_argument("--source", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)

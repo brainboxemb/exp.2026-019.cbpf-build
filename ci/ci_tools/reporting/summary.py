@@ -1,9 +1,11 @@
-"""Render recorded job and command evidence as Markdown for GitHub Actions.
-
+"""
 ---
 kind: implementation
 component: summary
-purpose: "Render recorded job and command evidence as Markdown for GitHub Actions."
+purpose: >-
+  Render retained job and command evidence as Markdown and count native JUnit results. Escape
+  external data in tables; distinguish unobserved values from zero and requested work from
+  completed work.
 context:
   architecture: ci/docs/architecture/execution.md
   requirements: ci/docs/requirements/summary.yml
@@ -17,6 +19,7 @@ import os
 from pathlib import Path
 from xml.etree import ElementTree
 
+from ..documentation.header import module_purpose
 from .layout import evidence_root
 
 
@@ -260,7 +263,7 @@ def report(
 def report_cli(argv: list[str]) -> int:
     """Render existing evidence without running any build or external command."""
     parser = argparse.ArgumentParser(
-        description=__doc__.split("\n\n---\n", 1)[0], prog="python -m ci report"
+        description=module_purpose(__doc__), prog="python -m ci report"
     )
     parser.add_argument("--kind", choices=("job", "command"), default="job")
     parser.add_argument("--output", type=Path, required=True)

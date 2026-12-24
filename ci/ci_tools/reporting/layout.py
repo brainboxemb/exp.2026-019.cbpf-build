@@ -1,5 +1,4 @@
-"""Canonical per-invocation output paths.
-
+"""
 ---
 kind: implementation
 component: layout

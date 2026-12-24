@@ -1,9 +1,10 @@
-"""Execute an explicitly requested guarded pull request merge.
-
+"""
 ---
 kind: implementation
 component: merge
-purpose: "Execute an explicitly requested guarded pull request merge."
+purpose: >-
+  Execute or preview an explicitly requested PR merge. Check the expected head, repository route
+  and required candidate evidence before allowing a mutation; record the actual merge result.
 context:
   architecture: ci/docs/architecture/execution.md
 ---
@@ -16,6 +17,7 @@ from pathlib import Path
 from time import perf_counter
 from uuid import uuid4
 
+from ...documentation.header import module_purpose
 from ...reporting.recorder import RunRecorder
 from ..github import gh_json
 from .policy import merge_method
@@ -87,9 +89,7 @@ def merge_pr(
 
 def merge_cli(argv: list[str]) -> int:
     """Merge a named PR only when explicitly requested; retain local evidence."""
-    parser = argparse.ArgumentParser(
-        description=__doc__.split("\n\n---\n", 1)[0], prog="python -m ci merge"
-    )
+    parser = argparse.ArgumentParser(description=module_purpose(__doc__), prog="python -m ci merge")
     parser.add_argument("number", type=int)
     parser.add_argument("--repo", required=True, metavar="OWNER/REPO")
     parser.add_argument("--dry-run", action="store_true")

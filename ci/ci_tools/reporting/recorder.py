@@ -1,5 +1,4 @@
-"""Persist structured events, individual process logs and a final summary.
-
+"""
 ---
 kind: implementation
 component: recorder

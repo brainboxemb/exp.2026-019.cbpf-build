@@ -1,9 +1,11 @@
-"""Prepare compact history from one completed native CI attempt.
-
+"""
 ---
 kind: implementation
 component: run-history
-purpose: "Prepare compact history from one completed native CI attempt."
+purpose: >-
+  Retrieve the exact completed CI attempt and its retained evidence, validate build identity,
+  and prepare a compact producer record. Never infer a different attempt or rebuild missing
+  artifacts.
 context:
   architecture: ci/docs/architecture/publication.md
   requirements: ci/docs/requirements/hosted-publication.yml

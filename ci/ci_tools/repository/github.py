@@ -1,5 +1,4 @@
-"""Execute authenticated GitHub CLI requests.
-
+"""
 ---
 kind: implementation
 component: github

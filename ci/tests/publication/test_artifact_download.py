@@ -1,5 +1,4 @@
-"""Check selective download and archive extraction without remote writes.
-
+"""
 ---
 kind: tests
 component: artifact-download

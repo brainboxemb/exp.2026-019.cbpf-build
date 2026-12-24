@@ -1,6 +1,11 @@
 package: cbpf-build-demo-library
 import: demo_library
 
+formats:
+  documentation_header:
+    specification: ../ci/ci_tools/documentation/header-api.yml
+    description: Shared documentation header contract.
+
 python:
   - module: demo_library
     name: volume

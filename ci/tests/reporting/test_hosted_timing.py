@@ -1,5 +1,4 @@
-"""Test the timing collector against mocked native GitHub API responses.
-
+"""
 ---
 kind: tests
 component: hosted

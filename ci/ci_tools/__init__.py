@@ -1,5 +1,4 @@
-"""Implementation modules of the repository-local build environment.
-
+"""
 ---
 kind: implementation
 component: ci-tools

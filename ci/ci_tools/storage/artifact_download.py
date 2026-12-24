@@ -1,5 +1,4 @@
-"""Download exact retained Actions artifacts into an isolated canonical tree.
-
+"""
 ---
 kind: implementation
 component: artifact-download

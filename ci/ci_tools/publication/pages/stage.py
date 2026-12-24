@@ -1,13 +1,11 @@
-"""Validate and stage selected retained build output without running a build.
-
-Native API verification of producer identity and current source revision must
-precede this local operation. The caller supplies the independently verified
-expected identity; checksums alone cannot authenticate a producer.
-
+"""
 ---
 kind: implementation
 component: publication
-purpose: "Validate and stage selected retained build output without running a build."
+purpose: >-
+  Validate and stage selected retained build output without running a build. Require the caller
+  to verify native producer identity and current source revision independently. Checksums alone
+  cannot authenticate a producer.
 context:
   architecture: ci/docs/architecture/publication.md
 ---

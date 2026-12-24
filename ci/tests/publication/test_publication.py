@@ -1,5 +1,4 @@
-"""Test selective staging using actual files; no build tools or network.
-
+"""
 ---
 kind: tests
 component: publication

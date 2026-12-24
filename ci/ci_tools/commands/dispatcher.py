@@ -1,9 +1,12 @@
-"""Run authenticated requests using the active trusted command implementation.
-
+"""
 ---
 kind: implementation
 component: dispatcher
-purpose: "Run authenticated requests using the active command implementation."
+purpose: >-
+  Coordinate authenticated CI commands. Authorize and parse GitHub events, verify requested
+  repository revisions, dispatch read-only workflow jobs, and delegate repository mutations and
+  publication to their owning modules. Retain the command outcome even on failure. A successful
+  dispatch is a request, not proof of a successful build; command text is never executed as shell code.
 context:
   architecture: ci/docs/architecture/commands.md
   requirements: ci/docs/requirements/commands.yml

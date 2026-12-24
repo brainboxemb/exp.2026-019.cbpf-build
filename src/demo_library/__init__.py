@@ -1,5 +1,4 @@
-"""Small consumer fixture, not the CBPF implementation.
-
+"""
 ---
 kind: implementation
 component: demo-library

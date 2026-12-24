@@ -1,9 +1,10 @@
-"""Exercise explicit job and command request behavior.
-
+"""
 ---
 kind: test_support
 component: job
-purpose: "Resolve native job selection and parse explicit repository requests."
+purpose: >-
+  Connect Behave scenarios to native job selection and explicit repository command parsing
+  without running remote operations.
 context:
   architecture: ci/docs/architecture/job.md
   requirements: ci/docs/requirements/job.yml

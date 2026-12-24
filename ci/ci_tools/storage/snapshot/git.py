@@ -1,9 +1,10 @@
-"""Update generated storage without accumulating reachable Git history.
-
+"""
 ---
 kind: implementation
 component: snapshot
-purpose: "Update generated storage without accumulating reachable Git history."
+purpose: >-
+  Transport generated snapshots to Git refs and export Pages content. Replace the generated ref
+  without accumulating reachable snapshot history; guard updates against concurrent ref changes.
 context:
   architecture: ci/docs/architecture/publication.md
 ---

@@ -1,5 +1,4 @@
-"""Verify the real merge entry point without writing to GitHub.
-
+"""
 ---
 kind: tests
 component: merge

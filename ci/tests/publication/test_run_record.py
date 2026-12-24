@@ -1,5 +1,4 @@
-"""Verify compact run metadata and preservation of failed native attempts.
-
+"""
 ---
 kind: tests
 component: run-record

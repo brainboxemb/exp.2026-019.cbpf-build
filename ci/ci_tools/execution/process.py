@@ -1,9 +1,8 @@
-"""Real subprocess adapter, streaming stdout and stderr to console and disk.
-
+"""
 ---
 kind: implementation
 component: process
-purpose: "Real subprocess adapter, streaming stdout and stderr to console and disk."
+purpose: "Adapt real subprocess execution; stream output to the console and log file while retaining the actual exit status."
 context:
   architecture: ci/docs/architecture/execution.md
 ---
