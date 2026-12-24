@@ -1,5 +1,4 @@
-"""Verify artifact reuse with actual filesystem operations and no build processes.
-
+"""
 ---
 kind: tests
 component: stage
@@ -17,9 +16,9 @@ from unittest.mock import patch
 import pytest
 
 from ci.ci_tools.publication.release.stage import stage
-from ci.ci_tools.storage.run_record import LEGACY_TASKS
-from ci.ci_tools.storage.artifacts import wheel_manifest
 from ci.ci_tools.reporting.recorder import RunRecorder
+from ci.ci_tools.storage.artifacts import wheel_manifest
+from ci.ci_tools.storage.run_record import LEGACY_TASKS
 
 
 @pytest.fixture
@@ -30,13 +29,21 @@ def successful_run(tmp_path):
         file.parent.mkdir(parents=True)
         file.write_bytes(content)
     # Retained schema-1 evidence must remain readable after removing its executor.
-    (recorder.output / "run.json").write_text(json.dumps({
-        "metadata": {"revision": "rev", "source_state": "clean", "run_id": "42"},
-        "passed": True, "plan": {"tasks": list(LEGACY_TASKS)},
-        "results": [{"task": task, "status": "passed", "exit_code": 0, "duration_s": 0.1}
-                    for task in LEGACY_TASKS],
-        "timing_s": {"total": 0.51}, "wheels": wheel_manifest(recorder.output),
-    }))
+    (recorder.output / "run.json").write_text(
+        json.dumps(
+            {
+                "metadata": {"revision": "rev", "source_state": "clean", "run_id": "42"},
+                "passed": True,
+                "plan": {"tasks": list(LEGACY_TASKS)},
+                "results": [
+                    {"task": task, "status": "passed", "exit_code": 0, "duration_s": 0.1}
+                    for task in LEGACY_TASKS
+                ],
+                "timing_s": {"total": 0.51},
+                "wheels": wheel_manifest(recorder.output),
+            }
+        )
+    )
     return recorder.output
 
 
@@ -53,8 +60,9 @@ def test_reuse_verified_files_without_processes(successful_run, tmp_path):
     assert json.loads((target / "stage.json").read_text()) == result
 
 
-@pytest.mark.parametrize("change", ["wrong_revision", "dirty", "failed", "partial",
-                                    "task_failed", "tampered", "missing"])
+@pytest.mark.parametrize(
+    "change", ["wrong_revision", "dirty", "failed", "partial", "task_failed", "tampered", "missing"]
+)
 def test_invalid_result_never_stages(successful_run, tmp_path, change):
     path = successful_run / "run.json"
     report = json.loads(path.read_text())
@@ -93,10 +101,18 @@ def test_stage_native_job_and_reject_tampered_wheel(successful_run, tmp_path, re
     from ci.ci_tools.storage.manifest import write_manifest
 
     (successful_run / "run.json").unlink()
-    evidence = {"schema_version": 1, "engine": "woodpecker",
-                "request_file": request_file, "revision": "rev",
-                "source_state": "clean", "workflows": ["packages"], "passed": True,
-                "exit_code": 0, "duration_s": 0.1, "total_s": 0.2}
+    evidence = {
+        "schema_version": 1,
+        "engine": "woodpecker",
+        "request_file": request_file,
+        "revision": "rev",
+        "source_state": "clean",
+        "workflows": ["packages"],
+        "passed": True,
+        "exit_code": 0,
+        "duration_s": 0.1,
+        "total_s": 0.2,
+    }
     (successful_run / "job.json").write_text(json.dumps(evidence))
     write_manifest(successful_run)
     assert len(stage(successful_run, tmp_path / "native", "rev")["wheels"]) == 2

@@ -1,5 +1,4 @@
-"""Read native producer identity before consuming retained publication evidence.
-
+"""
 ---
 kind: implementation
 component: publication-source
@@ -14,15 +13,14 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import perf_counter
 
-from ...storage.artifact_download import download_group
 from ...repository.github import gh_json
+from ...storage.artifact_download import download_group
 from ...storage.run_history import completed_build
-from .stage import stage_publication
 from .policy import Publication
+from .stage import stage_publication
 
 
-def verify_source(repository: str, run: int, attempt: int,
-                  request: Publication) -> tuple[str, int]:
+def verify_source(repository: str, run: int, attempt: int, request: Publication) -> tuple[str, int]:
     """Resolve the current eligible candidate or integrated source revision."""
     request.artifact_names(run, attempt)
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository):
@@ -32,26 +30,36 @@ def verify_source(repository: str, run: int, attempt: int,
     if producer["id"] != run or producer["run_attempt"] != attempt:
         raise ValueError("Expected exact successful CI producer")
     producer = completed_build(repository, producer, api=gh_json)
-    if not (producer["id"] == run and producer["run_attempt"] == attempt
-            and producer["status"] == "completed" and producer["conclusion"] == "success"
-            and producer["path"] == ".github/workflows/ci.yml"
-            and producer["repository"]["full_name"] == repository
-            and producer["head_repository"]["full_name"] == repository):
+    if not (
+        producer["id"] == run
+        and producer["run_attempt"] == attempt
+        and producer["status"] == "completed"
+        and producer["conclusion"] == "success"
+        and producer["path"] == ".github/workflows/ci.yml"
+        and producer["repository"]["full_name"] == repository
+        and producer["head_repository"]["full_name"] == repository
+    ):
         raise ValueError("Expected exact successful CI producer")
     if request.environment == "test":
         pr = gh_json("api", f"{base}/pulls/{request.pr}")
-        if not (producer["event"] == "pull_request"
-                and any(p["number"] == request.pr for p in producer["pull_requests"])
-                and pr["number"] == request.pr and pr["state"] == "open"
-                and pr["base"]["ref"] == "dev"
-                and pr["base"]["repo"]["full_name"] == repository
-                and pr["head"]["repo"]["full_name"] == repository
-                and pr["head"]["sha"] == producer["head_sha"]):
+        if not (
+            producer["event"] == "pull_request"
+            and any(p["number"] == request.pr for p in producer["pull_requests"])
+            and pr["number"] == request.pr
+            and pr["state"] == "open"
+            and pr["base"]["ref"] == "dev"
+            and pr["base"]["repo"]["full_name"] == repository
+            and pr["head"]["repo"]["full_name"] == repository
+            and pr["head"]["sha"] == producer["head_sha"]
+        ):
             raise ValueError("Expected current same-repository TEST candidate")
         revision = pr["merge_commit_sha"]
     else:
-        if (producer["event"] not in ("push", "workflow_dispatch")
-                or producer["head_branch"] != request.environment or producer.get("requested_pr")):
+        if (
+            producer["event"] not in ("push", "workflow_dispatch")
+            or producer["head_branch"] != request.environment
+            or producer.get("requested_pr")
+        ):
             raise ValueError("Expected integrated permanent branch")
         ref = gh_json("api", f"{base}/git/ref/heads/{request.environment}")
         revision = ref["object"]["sha"]
@@ -65,8 +73,9 @@ def verify_source(repository: str, run: int, attempt: int,
     return revision, run_number
 
 
-def prepare_publication(repository: str, run: int, attempt: int,
-                        request: Publication, destination: Path) -> dict:
+def prepare_publication(
+    repository: str, run: int, attempt: int, request: Publication, destination: Path
+) -> dict:
     """Download only selected artifacts and expose staging after revalidation.
 
     This does not deploy Pages or mutate remote refs. The future writer must
@@ -81,11 +90,20 @@ def prepare_publication(repository: str, run: int, attempt: int,
         root = Path(directory)
         source = root / "source"
         source.mkdir()
-        transfers = [download_group(repository, run, attempt, group, source)
-                     for group in request.groups]
+        transfers = [
+            download_group(repository, run, attempt, group, source) for group in request.groups
+        ]
         candidate = root / "publication"
-        public = stage_publication(source, candidate, request, repository=repository,
-                                   run=run, attempt=attempt, revision=revision, run_number=run_number)
+        public = stage_publication(
+            source,
+            candidate,
+            request,
+            repository=repository,
+            run=run,
+            attempt=attempt,
+            revision=revision,
+            run_number=run_number,
+        )
         if verify_source(repository, run, attempt, request) != (revision, run_number):
             raise ValueError("Producer changed during preparation")
         candidate.rename(destination)

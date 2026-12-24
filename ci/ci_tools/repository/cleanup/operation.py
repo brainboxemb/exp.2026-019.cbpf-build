@@ -1,9 +1,11 @@
-"""Inspect GitHub branch/PR evidence and optionally delete with a Git lease.
-
+"""
 ---
 kind: implementation
 component: cleanup
-purpose: "Inspect GitHub branch/PR evidence and optionally delete with a Git lease."
+purpose: >-
+  Inspect GitHub branch and PR evidence for automatic or explicitly requested cleanup. Verify
+  generated targets and delete eligible branches only on apply, guarded by their exact Git
+  leases.
 context:
   architecture: ci/docs/architecture/execution.md
   requirements: ci/docs/requirements/cleanup.yml
@@ -20,10 +22,11 @@ from pathlib import Path
 from time import perf_counter
 from uuid import uuid4
 
-from ..github import gh_json
-from .policy import BranchDecision, cleanup_plan
+from ...documentation.header import module_purpose
 from ...reporting.recorder import RunRecorder
 from ...storage.refs import is_run_branch, run_branch, snapshot_message
+from ..github import gh_json
+from .policy import BranchDecision, cleanup_plan
 
 
 def pages(endpoint: str) -> list[dict]:
@@ -41,7 +44,9 @@ def pages(endpoint: str) -> list[dict]:
         page += 1
 
 
-def inspect(repository: str, *, target: tuple[str, str] | None = None) -> tuple[BranchDecision, ...]:
+def inspect(
+    repository: str, *, target: tuple[str, str] | None = None
+) -> tuple[BranchDecision, ...]:
     """Read branch and PR snapshots from the explicitly requested repository.
 
     Implements cleanup-01.
@@ -58,13 +63,23 @@ def inspect(repository: str, *, target: tuple[str, str] | None = None) -> tuple[
     if target is not None:
         return decisions
     protected = {b["name"] for b in branches if b["protected"]}
-    active = {ref["ref"] for p in pulls if p["state"] == "open"
-              for ref in (p["head"], p["base"])
-              if (ref.get("repo") or {}).get("full_name") == repository}
-    return tuple(_verify_generated(repository, d)
-                 if (is_run_branch(d.name) or d.reason in ("closed PR build; verify snapshot", "closed PR doc; verify snapshot"))
-                 and d.name not in protected | active | {metadata["default_branch"]}
-                 else d for d in decisions)
+    active = {
+        ref["ref"]
+        for p in pulls
+        if p["state"] == "open"
+        for ref in (p["head"], p["base"])
+        if (ref.get("repo") or {}).get("full_name") == repository
+    }
+    return tuple(
+        _verify_generated(repository, d)
+        if (
+            is_run_branch(d.name)
+            or d.reason in ("closed PR build; verify snapshot", "closed PR doc; verify snapshot")
+        )
+        and d.name not in protected | active | {metadata["default_branch"]}
+        else d
+        for d in decisions
+    )
 
 
 def _verify_generated(repository: str, decision: BranchDecision) -> BranchDecision:
@@ -73,8 +88,11 @@ def _verify_generated(repository: str, decision: BranchDecision) -> BranchDecisi
     try:
         base = f"repos/{repository}"
         commit = gh_json("api", f"{base}/commits/{decision.sha}")
-        if (commit["sha"] != decision.sha or commit["parents"] != []
-                or commit["commit"]["message"] != snapshot_message(decision.name, repository)):
+        if (
+            commit["sha"] != decision.sha
+            or commit["parents"] != []
+            or commit["commit"]["message"] != snapshot_message(decision.name, repository)
+        ):
             return decision
         if decision.reason == "closed PR doc; verify snapshot":
             # The parentless commit includes the exact repository and PR target.
@@ -82,8 +100,9 @@ def _verify_generated(repository: str, decision: BranchDecision) -> BranchDecisi
             # in the authenticated command handler.
             payload = gh_json("api", f"{base}/contents/_manifest.yml?ref={decision.sha}")
             if payload.get("type") == "file" and payload.get("encoding") == "base64":
-                return BranchDecision(decision.name, decision.sha, True,
-                                      "closed PR doc snapshot", decision.merged_pr)
+                return BranchDecision(
+                    decision.name, decision.sha, True, "closed PR doc snapshot", decision.merged_pr
+                )
             return decision
         payload = gh_json("api", f"{base}/contents/record.json?ref={decision.sha}")
         if payload["encoding"] != "base64":
@@ -93,9 +112,16 @@ def _verify_generated(repository: str, decision: BranchDecision) -> BranchDecisi
             return decision
         if is_run_branch(decision.name):
             if run_branch(record["run_id"], record["attempt"]) == decision.name:
-                return BranchDecision(decision.name, decision.sha, True, "retired native run snapshot")
-        elif record.get("target") == decision.name and decision.reason == "closed PR build; verify snapshot":
-            return BranchDecision(decision.name, decision.sha, True, "closed PR build snapshot", decision.merged_pr)
+                return BranchDecision(
+                    decision.name, decision.sha, True, "retired native run snapshot"
+                )
+        elif (
+            record.get("target") == decision.name
+            and decision.reason == "closed PR build; verify snapshot"
+        ):
+            return BranchDecision(
+                decision.name, decision.sha, True, "closed PR build snapshot", decision.merged_pr
+            )
     except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError):
         pass
     return decision
@@ -110,25 +136,44 @@ def delete_branch(remote: str, decision: BranchDecision) -> None:
         raise ValueError("Branch is not eligible")
     ref = "refs/heads/" + decision.name
     subprocess.run(["git", "check-ref-format", ref], check=True, capture_output=True)
-    subprocess.run(["git", "push", "--porcelain",
-                    f"--force-with-lease={ref}:{decision.sha}", "--", remote, ":" + ref],
-                   check=True, capture_output=True, text=True)
+    subprocess.run(
+        [
+            "git",
+            "push",
+            "--porcelain",
+            f"--force-with-lease={ref}:{decision.sha}",
+            "--",
+            remote,
+            ":" + ref,
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
 
 
 def cleanup_cli(argv: list[str]) -> int:
     """Preview by default. Apply explicitly, with a fresh inventory and logs."""
-    parser = argparse.ArgumentParser(description=__doc__.split("\n\n---\n", 1)[0], prog="python -m ci cleanup")
+    parser = argparse.ArgumentParser(
+        description=module_purpose(__doc__), prog="python -m ci cleanup"
+    )
     parser.add_argument("--repo", required=True, metavar="OWNER/REPO")
     parser.add_argument("--apply", action="store_true", help="Delete eligible remote branches.")
-    parser.add_argument("--branch", nargs=2, metavar=("NAME", "HEAD_SHA"),
-                        help="Select one reviewed topic branch, even if unmerged.")
+    parser.add_argument(
+        "--branch",
+        nargs=2,
+        metavar=("NAME", "HEAD_SHA"),
+        help="Select one reviewed topic branch, even if unmerged.",
+    )
     args = parser.parse_args(argv)
     recorder = RunRecorder(Path("build/commands") / ("cleanup-" + uuid4().hex))
     start = perf_counter()
     report = {"repository": args.repo, "apply": args.apply, "branches": [], "errors": []}
     recorder.event("cleanup_started", repository=args.repo, apply=args.apply)
     try:
-        decisions = inspect(args.repo, target=tuple(args.branch)) if args.branch else inspect(args.repo)
+        decisions = (
+            inspect(args.repo, target=tuple(args.branch)) if args.branch else inspect(args.repo)
+        )
         for decision in decisions:
             item = {**asdict(decision), "status": "eligible" if decision.eligible else "kept"}
             report["branches"].append(item)
@@ -143,7 +188,11 @@ def cleanup_cli(argv: list[str]) -> int:
     except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as exc:
         report["errors"].append(str(exc))
     report["duration_s"] = perf_counter() - start
-    (recorder.output / "cleanup.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    recorder.event("cleanup_finished", errors=len(report["errors"]), duration_s=report["duration_s"])
+    (recorder.output / "cleanup.json").write_text(
+        json.dumps(report, indent=2) + "\n", encoding="utf-8"
+    )
+    recorder.event(
+        "cleanup_finished", errors=len(report["errors"]), duration_s=report["duration_s"]
+    )
     print(json.dumps(report, indent=2))
     return int(bool(report["errors"]))

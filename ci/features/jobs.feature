@@ -10,11 +10,11 @@ Feature: Explicit CI jobs
     Then the request is rejected
 
   Scenario: Separate merge from job execution
-    Given the owner requests /ci merge 42 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa apply
+    Given the owner requests /ci merge 42
     When the command is parsed
     Then the command action is merge
 
   Scenario: Verify integrated DEV on request
-    Given the owner requests /ci job dev aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    Given the owner requests /ci job dev
     When the command is parsed
     Then the command action is job

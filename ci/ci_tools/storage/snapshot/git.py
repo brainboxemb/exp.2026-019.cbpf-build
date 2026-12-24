@@ -1,9 +1,10 @@
-"""Update generated storage without accumulating reachable Git history.
-
+"""
 ---
 kind: implementation
 component: snapshot
-purpose: "Update generated storage without accumulating reachable Git history."
+purpose: >-
+  Transport generated snapshots to Git refs and export Pages content. Replace the generated ref
+  without accumulating reachable snapshot history; guard updates against concurrent ref changes.
 context:
   architecture: ci/docs/architecture/publication.md
 ---
@@ -46,10 +47,14 @@ def _export(root: Path, destination: Path) -> None:
     if destination.exists() or destination.is_symlink():
         raise FileExistsError(destination)
     destination.mkdir(parents=True)
-    names = subprocess.check_output(["git", "ls-files", "-z"], cwd=root).decode("utf-8").split(chr(0))
+    names = (
+        subprocess.check_output(["git", "ls-files", "-z"], cwd=root).decode("utf-8").split(chr(0))
+    )
     for name in filter(None, names):
         path = PurePosixPath(name)
-        if path.is_absolute() or any(p in (".", "..") or p.casefold() == ".git" for p in path.parts):
+        if path.is_absolute() or any(
+            p in (".", "..") or p.casefold() == ".git" for p in path.parts
+        ):
             raise ValueError("Unsafe snapshot export path")
         source = root
         for part in path.parts:
@@ -74,11 +79,15 @@ def export_pages(remote: str, destination: Path) -> str:
         return revision
 
 
-def update_snapshot(remote: str, branch: str,
-                    mutate: Callable[[Path], None], *,
-                    verify: Callable[[], None] | None = None,
-                    export_to: Path | None = None,
-                    repository: str | None = None) -> str:
+def update_snapshot(
+    remote: str,
+    branch: str,
+    mutate: Callable[[Path], None],
+    *,
+    verify: Callable[[], None] | None = None,
+    export_to: Path | None = None,
+    repository: str | None = None,
+) -> str:
     """Load current tree, apply trusted mutation and push a parentless commit.
 
     A ref lease protects first publication and concurrent updates. On failure
@@ -99,7 +108,9 @@ def update_snapshot(remote: str, branch: str,
         mutate(root)
         _git(root, "add", "--force", "--all", "--", ".")
         tree = _git(root, "write-tree")
-        unchanged = is_build_branch(branch) and expected and tree == _git(root, "rev-parse", "HEAD^{tree}")
+        unchanged = (
+            is_build_branch(branch) and expected and tree == _git(root, "rev-parse", "HEAD^{tree}")
+        )
         if export_to is not None:
             # Export before pushing; a failed export must not mutate the ref.
             _export(root, export_to)
@@ -110,6 +121,13 @@ def update_snapshot(remote: str, branch: str,
                 raise subprocess.CalledProcessError(1, ["git", "ls-remote", ref])
             return expected
         commit = _git(root, "commit-tree", tree, "-m", message)
-        _git(root, "push", "--porcelain", f"--force-with-lease={ref}:{expected}",
-             "--", remote, f"{commit}:{ref}")
+        _git(
+            root,
+            "push",
+            "--porcelain",
+            f"--force-with-lease={ref}:{expected}",
+            "--",
+            remote,
+            f"{commit}:{ref}",
+        )
         return commit

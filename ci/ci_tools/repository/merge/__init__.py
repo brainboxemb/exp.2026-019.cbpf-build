@@ -1,5 +1,4 @@
-"""Guarded pull request merge and route policy.
-
+"""
 ---
 kind: implementation
 component: merge
@@ -8,4 +7,3 @@ context:
   architecture: ci/docs/architecture/execution.md
 ---
 """
-

@@ -5,7 +5,7 @@ description: Implement a requested behavior change, bug fix or refactoring in th
 
 # Software change
 
-Commands and branch policy are in `AGENTS.md`. Documentation structure, IDs and status labels are in `docs/documentation-spec.md`. Never invent commands.
+Commands and branch policy are in `AGENTS.md`. Documentation structure, IDs and status labels are in `docs/documentation-spec.md`. The canonical header API linked there defines the change-request header; use the provided template. Never invent commands.
 
 ## 1. Decide if a change request (CR) is needed
 - Behavior, public API or architecture changes: write a CR (spec section 7).
