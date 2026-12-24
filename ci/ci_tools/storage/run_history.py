@@ -27,10 +27,14 @@ from .run_record import compact_build, compact_job, native_record, requested_sou
 
 
 def read_run(
-    repository: str, run: int, attempt: int, *, build_job: bool = False,
+    repository: str,
+    run: int,
+    attempt: int,
+    *,
+    build_job: bool = False,
     build_outcome: str | None = None,
 ) -> dict:
-    """Read exactly one native completed CI attempt, successful or not."""
+    """Read one CI attempt or its completed execution phase during local storage."""
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository):
         raise ValueError("Expected OWNER/REPO")
     if any(type(n) is not int or n < 1 for n in (run, attempt)):
@@ -44,10 +48,14 @@ def read_run(
 
 
 def completed_build(
-    repository: str, producer: dict, *, build_job: bool = False,
-    build_outcome: str | None = None, api=None,
+    repository: str,
+    producer: dict,
+    *,
+    build_job: bool = False,
+    build_outcome: str | None = None,
+    api=None,
 ) -> dict:
-    """Resolve the actual build result for a trusted controller; preserve old run evidence.
+    """Resolve execution outcome independently of later storage and retain older job evidence.
 
     Implements hosted-publication-05.
     """
@@ -87,9 +95,12 @@ def completed_build(
         # The controller supplies the actual step outcome while this job is still running.
         if build_outcome not in ("success", "failure", "cancelled", "skipped"):
             raise ValueError("Invalid execution step outcome")
-        if job["status"] not in ("in_progress", "completed"):
-            raise ValueError("Build job has not started")
-        if execution.get("status") == "completed" and execution.get("conclusion") != build_outcome:
+        if job["status"] != "in_progress" or producer["status"] != "in_progress":
+            raise ValueError("Local storage requires a running job")
+        if (
+            execution.get("status") == "completed"
+            and execution.get("conclusion") != build_outcome
+        ):
             raise ValueError("Execution step outcome mismatch")
         conclusion = "failure" if build_outcome == "skipped" else build_outcome
         completed_at = execution.get("completed_at") or datetime.now(UTC).isoformat()
@@ -103,8 +114,8 @@ def completed_build(
             if outcome in ("success", "failure", "cancelled"):
                 conclusion = outcome
                 completed_at = execution.get("completed_at") or completed_at
-            elif outcome == "skipped":
-                conclusion = "failure" if conclusion == "success" else conclusion
+            elif outcome == "skipped" and conclusion not in ("cancelled", "timed_out"):
+                conclusion = "failure"
     return {
         **producer,
         "controller_sha": producer.get("controller_sha", producer["head_sha"]),

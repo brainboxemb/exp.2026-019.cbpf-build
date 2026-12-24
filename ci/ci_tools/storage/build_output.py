@@ -70,10 +70,15 @@ def target_branch(repository: str, producer: dict, record: dict) -> str:
 
 
 def collect_output(
-    repository: str, producer: dict, source: Path, record: dict, transfers: list[dict],
-    *, local: bool = False,
+    repository: str,
+    producer: dict,
+    source: Path,
+    record: dict,
+    transfers: list[dict],
+    *,
+    local: bool = False,
 ) -> None:
-    """Read each produced artifact group once; retain original paths.
+    """Verify local output or download each required retained artifact group once.
 
     Implements hosted-publication-04.
     """
