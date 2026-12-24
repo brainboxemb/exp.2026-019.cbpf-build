@@ -4,7 +4,8 @@ kind: implementation
 component: request
 purpose: "Validate the supported command vocabulary and authorize requests before dispatch. Treat user input as data rather than shell text."
 context:
-  architecture: ci/docs/architecture.md
+  architecture: ci/docs/architecture/commands.md
+  requirements: ci/docs/requirements/commands.yml
 ---
 """
 
@@ -16,16 +17,40 @@ from ..execution.job_selection import parse_selection
 
 @dataclass(frozen=True)
 class Request:
-    """One validated operation and its positional parameters."""
+    """Immutable parsed command, independent of the GitHub event that supplied it.
+
+    Attributes:
+        action: Operation name from the supported command vocabulary.
+        args: Positional tokens in that operation's validated argument order.
+
+    Construct through parse() for untrusted text. A Request alone does not prove
+    that the sender was authorized or that a referenced revision still exists.
+    """
 
     action: str
     args: tuple[str, ...]
 
 
 def parse(text: str) -> Request:
-    """Accept an exact single-line /ci request, rejecting extra arguments.
+    """Parse a /ci command without performing repository operations.
 
     Implements commands-03.
+    Implements commands-05.
+    Implements commands-07.
+
+    Args:
+        text: Owner command, at most 512 characters, with no embedded line
+            breaks after stripping outer whitespace.
+
+    Returns:
+        An immutable Request with the operation and its validated tokens.
+        Numeric IDs and revisions remain strings until execution.
+
+    Raises:
+        ValueError: Invalid syntax, unsupported operation, wrong argument count,
+            invalid identifier or incompatible job selection.
+
+    Authorization and current repository identity are checked separately.
     """
     if len(text) > 512 or "\n" in text.strip() or "\r" in text.strip():
         raise ValueError("Expected one short command line")
@@ -93,10 +118,25 @@ def parse(text: str) -> Request:
 
 
 def authorize(event: dict, event_name: str, attempt: str) -> str:
-    """Only the personal repository owner may request operations.
+    """Extract command text only from an authenticated first-attempt owner event.
 
-    Check GitHub event identity, not text, author association or supplied input.
-    Re-running an old event never repeats a potentially mutating command.
+    Args:
+        event: Native GitHub event containing repository and sender identities,
+            and either the created comment or manual command input.
+        event_name: issue_comment or workflow_dispatch.
+        attempt: Native workflow attempt string; only "1" is accepted.
+
+    Returns:
+        The original comment body or manual command input, not a parsed request.
+
+    Raises:
+        ValueError: Sender is not the personal repository owner, event is not
+            supported, comment is not newly created by that sender, or attempt
+            is a rerun.
+        KeyError: Required native event fields are absent.
+
+    Compare numeric GitHub identities, not user-supplied names or author
+    associations. Do not execute or parse the returned text here.
     """
     repo = event["repository"]
     sender = event["sender"]
