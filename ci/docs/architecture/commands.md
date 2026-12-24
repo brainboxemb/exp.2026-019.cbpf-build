@@ -16,7 +16,7 @@ purpose: "Stable remote command listener, independently activated implementation
 | `.github/workflows/ci.yml` | Trusted controller for execution and local output storage on one runner. |
 | `.github/workflows/publication.yml` on MAIN | Explicit Pages publication of retained evidence using the fixed commands ref. |
 
-GitHub requires the issue_comment listener on its default branch. It does not require the implementation to live there. The listener always checks out refs/heads/commands, once, at depth one, without persisted Git credentials. The resulting immutable SHA identifies the implementation used by that invocation. Do not select the handler branch from a comment, PR or user-supplied path.
+GitHub requires the issue_comment listener on its default branch. It does not require the implementation to live there. The listener always checks out refs/heads/commands, once, at depth one, without persisted Git credentials. The resulting immutable SHA identifies the implementation used by that invocation. Do not select the handler branch from a comment, PR or user-supplied path. The stable listener executes the handler and command report with Python alone. Load the YAML documentation parser only when parsing headers or rendering CLI help; ordinary command execution and reporting do not require it.
 
 ## Development and activation
 
