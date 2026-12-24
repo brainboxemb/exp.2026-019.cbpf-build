@@ -2,6 +2,13 @@
 
 EXP-019 is the repository-local Python CI tool. This repository owns its documentation rules and skills.
 
+## Finish the requested work
+
+- Work through the entire authorized task in the current session. A commit, PR, dispatched job or merge request is an intermediate result, not a reason to stop.
+- Continue through the relevant checks, fix failures, confirm the authorized merge and verify any requested publication against the actual target SHA. Follow `operate-ci` for job selection and evidence.
+- While CI runs, continue independent work within the requested scope when possible. Do not start redundant builds, repeatedly request approval already given, or ask the user to say "continue" at each step.
+- Stop only when the requested result is verified, a real blocker prevents further progress, or the execution environment cannot continue. Report the exact outstanding step and evidence in the latter cases. Never claim completion from a queued job or promise background work. Do not expand authorization to MAIN promotion or unrelated changes.
+
 ## Task skills
 - [Operate CI](.claude/skills/operate-ci/SKILL.md) — select, run and inspect existing CI jobs and merge verified changes.
 - [Software change](.claude/skills/software-change/SKILL.md) — behavior changes, defects and refactoring.
