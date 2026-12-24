@@ -90,6 +90,7 @@ def test_claude_is_canonical():
     assert "CLAUDE.md" in (ROOT / "AGENTS.md").read_text(encoding="utf-8")
     for name in (
         "software-change",
+        "operate-ci",
         "write-requirements",
         "write-test",
         "skill-authoring",

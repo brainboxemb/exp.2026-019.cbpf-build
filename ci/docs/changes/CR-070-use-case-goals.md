@@ -4,7 +4,7 @@ component: ci
 purpose: Define actor goals without repeating rules or implementation details.
 id: CR-070
 title: Concise use cases
-status: in-progress
+status: done
 requirements: [context-02, sys-01, sys-02, sys-09, sys-16]
 ---
 
@@ -27,4 +27,4 @@ requirements: [context-02, sys-01, sys-02, sys-09, sys-16]
 
 ## Report
 
-The first candidate [51643942556](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51643942556) passed 453 Pytest tests, four Behave scenarios, Ruff, context and documentation. The next candidate [51644244770](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51644244770) passed 457 tests and scenarios. The final layout moves component requirements to design, not a second requirements hierarchy; the layout and corrected links passed 457 tests and scenarios, Ruff, context and documentation in [51645862142](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51645862142). Verify the compact navigation output on the final candidate.
+The first candidate [51643942556](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51643942556) passed 453 Pytest tests, four Behave scenarios, Ruff, context and documentation. The next candidate [51644244770](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51644244770) passed 457 tests and scenarios. The final layout moves component requirements to design, not a second requirements hierarchy; the layout and corrected links passed 457 tests and scenarios, Ruff, context and documentation in [51645862142](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51645862142). Final candidate [51648297551](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51648297551): 459 tests and scenarios passed; lint, format, context and documentation passed. Context: seven files, 44,042 bytes. [PR #89](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/89) merged to DEV at `0969716e19873a7da4d2d61159b44b54174d85c8`. The separate DEV context publication is not yet verified.
