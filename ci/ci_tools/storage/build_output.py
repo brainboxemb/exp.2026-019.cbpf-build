@@ -70,7 +70,8 @@ def target_branch(repository: str, producer: dict, record: dict) -> str:
 
 
 def collect_output(
-    repository: str, producer: dict, source: Path, record: dict, transfers: list[dict]
+    repository: str, producer: dict, source: Path, record: dict, transfers: list[dict],
+    *, local: bool = False,
 ) -> None:
     """Read each produced artifact group once; retain original paths.
 
@@ -88,7 +89,7 @@ def collect_output(
     expected = {name.split("/")[0] for name in inventory}
     if expected - groups - {"job.json", "run.json", "reports"}:
         expected.add("diagnostics")
-    for group in ("documentation", "products", "context", "diagnostics"):
+    for group in (() if local else ("documentation", "products", "context", "diagnostics")):
         if inventory and group not in expected:
             continue
         try:
