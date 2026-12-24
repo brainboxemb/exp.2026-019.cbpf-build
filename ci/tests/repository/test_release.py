@@ -100,7 +100,8 @@ def artifact(tmp_path):
 def test_wrong_run_is_refused(changes):
     with (
         patch(
-            "ci.ci_tools.publication.release.operation.gh_json", return_value=successful_main(**changes)
+            "ci.ci_tools.publication.release.operation.gh_json",
+            return_value=successful_main(**changes),
         ),
         pytest.raises(ValueError, match="permanent MAIN"),
     ):
