@@ -1,0 +1,24 @@
+group: Execution
+description: Job selection, source verification and execution from source.
+requirements:
+  - id: sys-01
+    text: >-
+      Run full MAIN verification independently of PR and DEV jobs.
+  - id: sys-04
+    text: >-
+      Run the CI tool locally from a source checkout with its required dependencies, without building or installing its wheel.
+    parent: uc01-01
+  - id: sys-07
+    text: A hosted verification request for an exact Git revision must reject a checkout of a different revision.
+    parent: uc02-02
+  - id: sys-13
+    text: Execute the CI tool from the checked-out Python source in GitHub Actions without installing its wheel.
+    parent: uc02-01
+  - id: sys-14
+    text: >-
+      Execute only the workflows and parameters selected for the requested revision. Standard PR and DEV jobs use .ci/pr.yml and .ci/dev.yml; custom jobs use job.pr.yml and job.dev.yml. Explicit PR and DEV selections name workflows and optionally a test directory, file or pytest node ID, without reading a job file. MAIN uses .ci/main.yml.
+    parent: [uc03-01, uc03-03]
+  - id: sys-17
+    text: >-
+      Start PR and DEV jobs only on explicit request; creating a PR, committing or merging does not start a build.
+    parent: [uc03-01, uc03-02, uc03-03]

@@ -114,22 +114,27 @@ def process_run(
         report["snapshots"][branch] = {"sha": sha, "duration_s": perf_counter() - begin}
 
     try:
-        producer = (
-            read_run(repository, run, attempt, build_job=True, build_outcome=build_outcome)
-            if within_run
-            else read_run(repository, run, attempt)
-        )
         with TemporaryDirectory() as directory:
+            source = local_source if local_source is not None else Path(directory) / "source"
             if local_source is None:
-                source = Path(directory) / "source"
                 source.mkdir()
+            producer = read_run(
+                repository,
+                run,
+                attempt,
+                build_job=within_run,
+                build_outcome=build_outcome,
+                source=source,
+                transfers=report["artifacts"] if local_source is None else None,
+            )
+            if local_source is None:
+                preloaded = report["artifacts"][0] if report["artifacts"] else None
                 transfer, record, evidence_error = read_attempt_evidence(
-                    source, producer, repository
+                    source, producer, repository, transfer=preloaded
                 )
-                if transfer is not None:
+                if transfer is not None and preloaded is None:
                     report["artifacts"].append(transfer)
             else:
-                source = local_source
                 evidence_error = None
                 try:
                     build = build_record(source, producer, repository)
@@ -211,7 +216,7 @@ def process_run(
                 request = select_publication(producer, metadata, explicit=True)
                 if request is None:
                     raise ValueError("Run has no eligible recorded Pages publication target")
-                identity = verify_source(repository, run, attempt, request)
+                identity = verify_source(repository, run, attempt, request, source=source)
                 revision, number = identity
                 staged = Path(directory) / "publication"
                 report["publication"] = stage_publication(
@@ -226,7 +231,7 @@ def process_run(
                 )
 
                 def verify():
-                    if verify_source(repository, run, attempt, request) != identity:
+                    if verify_source(repository, run, attempt, request, source=source) != identity:
                         raise ValueError("Source changed before snapshot update")
 
                 enabled = _pages_enabled(repository)

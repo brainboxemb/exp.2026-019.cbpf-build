@@ -28,7 +28,7 @@ Run Python source directly from the checkout. Select individual tests with pytes
 | .github/actions/setup-woodpecker/action.yml | Install the pinned, checksum-verified CLI on the Linux x64 runner. |
 | .github/actions/retain-results/action.yml | Retain actual job output as independent native artifacts. |
 
-- A PR job or DEV job starts only on an explicit request. Dispatch the reviewed commands workflow; its build job checks out the selected source SHA, not the controller SHA.
+- A PR job or DEV job starts only on an explicit request. Dispatch the reviewed commands workflow; its build job checks out the selected source SHA, not the controller SHA. Workflow run titles implement sys-22 and are presentation only.
 - Check out the exact requested revision once, at depth one.
 - Use the Woodpecker local backend without cloning again.
 - Workflows define the commands, dependencies and product-specific output checks. Python does not select extra work. The GitHub CI workflow does not inspect product formats or stage release output.

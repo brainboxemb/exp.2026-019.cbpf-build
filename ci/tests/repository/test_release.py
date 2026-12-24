@@ -44,6 +44,14 @@ def successful_main(**overrides):
     }
 
 
+def legacy_jobs():
+    return {"jobs": [{"name": "Build and test", "steps": []}], "total_count": 1}
+
+
+def api_for_run(**changes):
+    return lambda *args: legacy_jobs() if "/jobs?" in args[-1] else successful_main(**changes)
+
+
 @pytest.fixture(autouse=True)
 def legacy_artifact_by_default(monkeypatch):
     """Existing tests exercise the legacy single-artifact path."""
@@ -100,7 +108,7 @@ def test_wrong_run_is_refused(changes):
     with (
         patch(
             "ci.ci_tools.publication.release.operation.gh_json",
-            return_value=successful_main(**changes),
+            side_effect=api_for_run(**changes),
         ),
         pytest.raises(ValueError, match="permanent MAIN"),
     ):
@@ -125,7 +133,7 @@ def test_prepare_downloads_and_stages_without_writing_github(tmp_path, artifact)
     calls = []
     output = tmp_path / "release"
     with (
-        patch("ci.ci_tools.publication.release.operation.gh_json", return_value=successful_main()),
+        patch("ci.ci_tools.publication.release.operation.gh_json", side_effect=api_for_run()),
         patch(
             "ci.ci_tools.publication.release.operation.subprocess.run",
             side_effect=download_stub(artifact, calls),
@@ -147,6 +155,7 @@ def test_draft_requires_exact_tag_and_notes(tmp_path, artifact):
             "ci.ci_tools.publication.release.operation.gh_json",
             side_effect=[
                 successful_main(),
+                legacy_jobs(),
                 {"object": {"type": "tag", "sha": "b" * 40}},
                 {"object": {"type": "commit", "sha": REV}},
             ],
@@ -167,7 +176,7 @@ def test_wrong_version_never_drafts(tmp_path, artifact):
     notes = tmp_path / "notes.md"
     notes.write_text("Test release")
     with (
-        patch("ci.ci_tools.publication.release.operation.gh_json", return_value=successful_main()),
+        patch("ci.ci_tools.publication.release.operation.gh_json", side_effect=api_for_run()),
         patch(
             "ci.ci_tools.publication.release.operation.subprocess.run",
             side_effect=download_stub(artifact, calls),
@@ -192,7 +201,7 @@ def test_wrong_tag_target_is_refused():
 def test_full_main_dispatch_is_eligible_for_release():
     with patch(
         "ci.ci_tools.publication.release.operation.gh_json",
-        return_value=successful_main(event="workflow_dispatch"),
+        side_effect=api_for_run(event="workflow_dispatch"),
     ):
         assert verify_run(REPO, 42, 1, REV)["event"] == "workflow_dispatch"
 
@@ -203,7 +212,7 @@ def test_split_artifact_preparation_only_fetches_report_and_products(
     from ci.ci_tools.publication.release import operation as module
 
     groups = []
-    monkeypatch.setattr(module, "gh_json", lambda *args: successful_main())
+    monkeypatch.setattr(module, "gh_json", api_for_run())
     monkeypatch.setattr(module, "find_artifact", lambda *args: {"id": 1})
 
     def download(repo, run, attempt, group, destination):
@@ -247,7 +256,7 @@ def test_native_main_release(tmp_path, artifact, monkeypatch, request_file):
     }
     (artifact / "job.json").write_text(json.dumps(evidence))
     write_manifest(artifact)
-    monkeypatch.setattr(module, "gh_json", lambda *args: successful_main())
+    monkeypatch.setattr(module, "gh_json", api_for_run())
     monkeypatch.setattr(module, "find_artifact", lambda *args: {"id": 1})
 
     def download(repo, run, attempt, group, destination):

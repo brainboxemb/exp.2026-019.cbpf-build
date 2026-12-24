@@ -33,6 +33,8 @@ def read_run(
     *,
     build_job: bool = False,
     build_outcome: str | None = None,
+    source: Path | None = None,
+    transfers: list[dict] | None = None,
 ) -> dict:
     """Read one CI attempt or its completed execution phase during local storage."""
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository):
@@ -43,7 +45,12 @@ def read_run(
     if producer["id"] != run or producer["run_attempt"] != attempt:
         raise ValueError("Native attempt mismatch")
     producer = completed_build(
-        repository, producer, build_job=build_job, build_outcome=build_outcome
+        repository,
+        producer,
+        build_job=build_job,
+        build_outcome=build_outcome,
+        source=source,
+        transfers=transfers,
     )
     native_record(producer, repository)
     return producer
@@ -56,19 +63,29 @@ def completed_build(
     build_job: bool = False,
     build_outcome: str | None = None,
     api=None,
+    source: Path | None = None,
+    transfers: list[dict] | None = None,
 ) -> dict:
     """Resolve execution outcome independently of later storage and retain older job evidence.
 
     Implements hosted-publication-05.
     """
     api = api or gh_json
-    producer = requested_source(producer, repository)
+    producer = requested_source(producer, repository, source=source, transfers=transfers)
     marked_main = (
         producer.get("head_branch") == "main"
         and producer.get("path") == ".github/workflows/ci.yml"
         and producer.get("display_title") == f"CI source {producer['head_sha']} main 0"
     )
-    if not (build_job or "controller_sha" in producer or marked_main):
+    main = (
+        producer.get("head_branch") == "main"
+        and producer.get("path") == ".github/workflows/ci.yml"
+        and producer.get("event") in ("push", "workflow_dispatch")
+        and producer["repository"]["full_name"] == repository
+        and producer["head_repository"]["full_name"] == repository
+        and producer.get("status") == "completed"
+    )
+    if not (build_job or "controller_sha" in producer or marked_main or main):
         return producer
     if (
         producer["path"] != ".github/workflows/ci.yml"
@@ -85,7 +102,20 @@ def completed_build(
     )
     jobs = response["jobs"]
     selected = [j for j in jobs if j["name"] in ("Build and test", "Build verification")]
-    if response["total_count"] != len(jobs) or len(selected) != 1:
+    if response["total_count"] != len(jobs):
+        raise ValueError("Incomplete native job response")
+    if (
+        main
+        and not (build_job or marked_main or "controller_sha" in producer)
+        and not any(
+            step["name"] == "Store build and context"
+            for job in selected
+            for step in job.get("steps", [])
+        )
+    ):
+        # Earlier MAIN workflows report their native workflow conclusion.
+        return producer
+    if len(selected) != 1:
         raise ValueError("Expected one native build job")
     job = selected[0]
     if job["run_id"] != run or job["run_attempt"] != attempt or type(job["id"]) is not int:
@@ -197,8 +227,8 @@ def prepare_run(
     Native conclusion is preserved even if report evidence is unavailable.
     A corrupt report fails rather than being recorded as verified.
     """
-    producer = read_run(repository, run, attempt)
     if prepared_publication is not None:
+        producer = read_run(repository, run, attempt)
         public = prepared_publication
         if (
             public["repository"] != repository
@@ -213,24 +243,34 @@ def prepare_run(
             producer, repository, {"revision": public["revision"], **public["build"]}
         )
     with TemporaryDirectory() as directory:
-        _, record, error = read_attempt_evidence(Path(directory), producer, repository)
+        source = Path(directory)
+        transfers = []
+        producer = read_run(repository, run, attempt, source=source, transfers=transfers)
+        _, record, error = read_attempt_evidence(
+            source, producer, repository, transfer=transfers[0] if transfers else None
+        )
     if error is not None:
         raise ValueError(error)
     return record
 
 
 def read_attempt_evidence(
-    source: Path, producer: dict, repository: str
+    source: Path, producer: dict, repository: str, *, transfer: dict | None = None
 ) -> tuple[dict | None, dict, str | None]:
     """Read only the report group; preserve native outcome even if evidence is invalid.
 
     Implements hosted-publication-04.
     """
-    transfer = None
     try:
-        transfer = download_group(
-            repository, producer["id"], producer["run_attempt"], "report", source, required=False
-        )
+        if transfer is None:
+            transfer = download_group(
+                repository,
+                producer["id"],
+                producer["run_attempt"],
+                "report",
+                source,
+                required=False,
+            )
         build = build_record(source, producer, repository) if transfer is not None else None
         return transfer, native_record(producer, repository, build), None
     except (

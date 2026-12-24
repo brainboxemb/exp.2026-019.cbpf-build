@@ -7,7 +7,7 @@ use_cases:
     steps:
       - The developer requests execution of a committed source revision in GitHub Actions.
       - GitHub checks out the requested revision and runs the tool from source.
-      - The developer receives the actual operation, revision and result without installing a CI wheel.
+      - The developer recognizes the requested operation in the Actions run list and receives its exact revision and result without installing a CI wheel.
   - id: uc02-02
     title: Run selected or complete CI tool tests on GitHub Actions
     actor: CI tool developer

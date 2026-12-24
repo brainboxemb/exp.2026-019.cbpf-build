@@ -9,7 +9,9 @@
 # Outputs: job evidence, diagnostics and requested products/docs/context.
 # Trust: owner-authorized same-repository build and storage on one runner.
 name: CI
-run-name: ${{ github.event_name == 'workflow_dispatch' && format('CI source {0} {1} {2}', inputs.expected_revision, inputs.source_branch || github.ref_name, inputs.pr || '0') || (github.event_name == 'push' && format('CI source {0} main 0', github.sha)) || '' }}
+# Implements sys-22. Only display target, mode and explicit selection.
+run-name: >-
+  ${{ github.event_name == 'pull_request' && format('CI — PR #{0}', github.event.pull_request.number) || format('CI — {0}{1}', inputs.pr != '' && format('PR #{0}', inputs.pr) || (inputs.source_branch == 'dev' && 'DEV' || 'MAIN'), inputs.target == 'custom' && ' — custom' || (inputs.target == 'selection' && format(' — {0}', inputs.selection) || '')) }}
 on:
   push:
     branches: [main]
@@ -126,6 +128,16 @@ jobs:
           if [[ "$REQUESTED_TARGET" == selection ]]; then args+=(--selection "$JOB_SELECTION"); else args+=(--request "$JOB_REQUEST"); fi
           if [[ -n "$PR_NUMBER" ]]; then args+=(--pr "$PR_NUMBER"); fi
           python -m ci job "${args[@]}"
+
+      - name: Record validated source request
+        if: always() && steps.identity.outcome == 'success' && steps.checkout.outcome == 'success'
+        run: |
+          mkdir -p "$RUN_OUTPUT/reports"
+          jq -n --arg repository "$GITHUB_REPOSITORY" --arg run "$GITHUB_RUN_ID" \
+            --arg attempt "$GITHUB_RUN_ATTEMPT" --arg controller "$GITHUB_SHA" \
+            --arg revision "$EXPECTED_REVISION" --arg branch "$SOURCE_BRANCH" --arg pr "${PR_NUMBER:-0}" \
+            '{repository:$repository,run_id:($run|tonumber),attempt:($attempt|tonumber),controller_sha:$controller,head_sha:$revision,head_branch:$branch,requested_pr:($pr|tonumber)}' \
+            > "$RUN_OUTPUT/reports/request.json"
 
       - uses: ./.github/actions/retain-results
         if: always() && steps.checkout.outcome == 'success'
