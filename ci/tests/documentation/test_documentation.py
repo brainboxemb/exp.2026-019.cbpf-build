@@ -1,5 +1,4 @@
-"""Check that documentation lives with the code and follows the agreed layout.
-
+"""
 ---
 kind: tests
 component: documentation
@@ -11,6 +10,8 @@ context:
 
 import ast
 from pathlib import Path
+
+from ci.ci_tools.documentation.header import parse_header
 
 ROOT = Path(__file__).resolve().parents[3]
 CI = ROOT / "ci"
@@ -60,24 +61,18 @@ def test_documentation_has_no_duplicate_inventories():
 
 def test_markdown_has_header_and_title():
     """Each authored document has a short YAML header for navigation."""
-    import yaml
-
     for folder in (DOCS, ROOT / "docs"):
         for path in folder.rglob("*.md"):
             content = path.read_text(encoding="utf-8")
             relative = str(path.relative_to(ROOT))
             assert content.startswith("---\n"), relative
-            _, raw, body = content.split("---", 2)
-            header = yaml.safe_load(raw)
-            required = {"kind", "component", "purpose"}
-            allowed = required.copy()
-            if path.parent.name == "changes" and path.name.startswith("CR-"):
-                required |= {"id", "title", "status"}
-                allowed |= {"id", "title", "status", "requirements"}
-            assert required <= set(header) <= allowed, relative
-            assert all(isinstance(header[key], str) and header[key].strip() for key in required), (
-                relative
+            _, _, body = content.split("---", 2)
+            profile = (
+                "change_request"
+                if path.parent.name == "changes" and path.name.startswith("CR-")
+                else "markdown"
             )
+            parse_header(content, profile=profile, required=True)
             assert body.lstrip().startswith("# "), relative
 
 
@@ -116,8 +111,6 @@ def test_ci_owns_its_documentation():
 
 def test_python_module_headers():
     """Each authored Python module has a valid navigation header and existing context links."""
-    import yaml
-
     files = list(CI.glob("*.py"))
     for folder in (CI / "ci_tools", CI / "tests", CI / "features", ROOT / "src", ROOT / "tests"):
         files.extend(folder.rglob("*.py"))
@@ -127,22 +120,8 @@ def test_python_module_headers():
         doc = ast.get_docstring(module) or ""
         lines = doc.splitlines()
         markers = [i for i, line in enumerate(lines) if line == "---"]
-        assert len(markers) == 2 and markers[0] > 0, f"{relative}: missing module header"
-        header = yaml.safe_load("\n".join(lines[markers[0] + 1 : markers[1]]))
-        assert isinstance(header, dict), relative
-        required = {"kind", "component", "purpose", "context"}
-        assert required <= set(header), relative
-        assert all(
-            isinstance(header[key], str) and header[key].strip()
-            for key in ("kind", "component", "purpose")
-        ), relative
-        assert header["kind"] in {
-            "implementation",
-            "tests",
-            "unit_tests",
-            "integration_tests",
-            "test_support",
-        }, relative
+        assert markers == [0, len(lines) - 1], f"{relative}: expected only a YAML header"
+        header = parse_header(doc, required=True)
         context = header["context"]
         assert isinstance(context, dict) and context, relative
         for link in context.values():
