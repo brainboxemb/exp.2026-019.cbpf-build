@@ -123,7 +123,9 @@ def process_run(
             if local_source is None:
                 source = Path(directory) / "source"
                 source.mkdir()
-                transfer, record, evidence_error = read_attempt_evidence(source, producer, repository)
+                transfer, record, evidence_error = read_attempt_evidence(
+                    source, producer, repository
+                )
                 if transfer is not None:
                     report["artifacts"].append(transfer)
             else:
@@ -142,7 +144,12 @@ def process_run(
             target = target_branch(repository, producer, record)
             record["target"] = target
             collect_output(
-                repository, producer, source, record, report["artifacts"], local=local_source is not None
+                repository,
+                producer,
+                source,
+                record,
+                report["artifacts"],
+                local=local_source is not None,
             )
 
             def verify_target():

@@ -42,7 +42,9 @@ def read_run(
     producer = gh_json("api", f"repos/{repository}/actions/runs/{run}/attempts/{attempt}")
     if producer["id"] != run or producer["run_attempt"] != attempt:
         raise ValueError("Native attempt mismatch")
-    producer = completed_build(repository, producer, build_job=build_job, build_outcome=build_outcome)
+    producer = completed_build(
+        repository, producer, build_job=build_job, build_outcome=build_outcome
+    )
     native_record(producer, repository)
     return producer
 
@@ -97,10 +99,7 @@ def completed_build(
             raise ValueError("Invalid execution step outcome")
         if job["status"] != "in_progress" or producer["status"] != "in_progress":
             raise ValueError("Local storage requires a running job")
-        if (
-            execution.get("status") == "completed"
-            and execution.get("conclusion") != build_outcome
-        ):
+        if execution.get("status") == "completed" and execution.get("conclusion") != build_outcome:
             raise ValueError("Execution step outcome mismatch")
         conclusion = "failure" if build_outcome == "skipped" else build_outcome
         completed_at = execution.get("completed_at") or datetime.now(UTC).isoformat()

@@ -94,7 +94,7 @@ def collect_output(
     expected = {name.split("/")[0] for name in inventory}
     if expected - groups - {"job.json", "run.json", "reports"}:
         expected.add("diagnostics")
-    for group in (() if local else ("documentation", "products", "context", "diagnostics")):
+    for group in () if local else ("documentation", "products", "context", "diagnostics"):
         if inventory and group not in expected:
             continue
         try:
