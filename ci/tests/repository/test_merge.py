@@ -96,12 +96,14 @@ def test_merge_method(tmp_path, source, target, method):
     ],
 )
 def test_refused_merge_never_writes(tmp_path, changes):
-    with patch(
-        "ci.ci_tools.repository.merge.operation.gh_json", return_value=ready_pr(**changes)
-    ) as gh:
-        with pytest.raises(ValueError):
-            merge_pr("owner/repo", 1, RunRecorder(tmp_path / "run"), dry_run=False)
-        assert gh.call_count == 1
+    with (
+        patch(
+            "ci.ci_tools.repository.merge.operation.gh_json", return_value=ready_pr(**changes)
+        ) as gh,
+        pytest.raises(ValueError),
+    ):
+        merge_pr("owner/repo", 1, RunRecorder(tmp_path / "run"), dry_run=False)
+    assert gh.call_count == 1
 
 
 def test_dry_run_never_writes(tmp_path):
