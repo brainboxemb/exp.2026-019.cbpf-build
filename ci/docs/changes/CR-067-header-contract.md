@@ -25,6 +25,8 @@ requirements: [context-03, context-04, context-05, context-06]
 - Added the canonical API at `ci/ci_tools/documentation/header-api.yml`, shared by the parser, authoring guidance and validation. Package it with the CI tool so checkout and wheel execution read the same file. Removed unused scope metadata; retained existing traceability fields. Migrated 76 authored Python module headers; preserved substantive descriptions and updated CLI help consumers. Aligned the existing CR template and test skill with the API.
 - First combined candidate [51551128094](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51551128094) at `b44ed3a6`: 402 tests and scenarios passed (392 CI tests, 4 Behave scenarios, 6 consumer tests); context and strict documentation generated; both wheels built, including the canonical header API in the CI wheel. Ruff lint passed, but formatting reported four files. Applied the exact formatting diagnostics. Added template and actual CLI-help regression checks before final verification.
 
+- Second candidate [51551850250](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51551850250): lint passed; one new test needed formatting and authored Markdown validation identified CR-054's nonstandard `completed` status. Its verified merge report confirms completion, so normalize the alias to `done` rather than weaken the contract. All other CI tests passed. No other historical statuses changed.
+
 ## Report
 
 Pending verification.
