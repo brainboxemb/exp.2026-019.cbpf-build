@@ -5,7 +5,7 @@ purpose: "Define a single source contract for documentation headers and remove d
 id: CR-067
 title: Documentation header contract
 status: in-progress
-requirements: [context-03, context-04, context-05]
+requirements: [context-03, context-04, context-05, context-06]
 ---
 
 # CR 067 — Documentation header contract
