@@ -43,9 +43,7 @@ def parse_header(text: str, *, profile: str = "python", required: bool = False) 
     api = _api()
     rules = api["profiles"][profile]
     fields = api["fields"]
-    allowed = set(rules.get("allowed_fields", fields))
-    if profile == "python":
-        allowed -= {"id", "title", "status", "requirements"}
+    allowed = set(rules["allowed_fields"])
     if set(data) - allowed:
         raise ValueError("Unknown documentation header field: " + str(sorted(set(data) - allowed)))
     mandatory = set(rules["required"])
