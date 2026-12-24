@@ -282,3 +282,49 @@ def test_failed_evidence_is_valid_for_storage_not_publication(tmp_path):
     assert verify_manifest(tmp_path, *args) == manifest
     with pytest.raises(ValueError):
         verify_manifest(tmp_path, *args, successful=True)
+
+
+@pytest.mark.parametrize("outcome", ["success", "failure", "skipped"])
+@pytest.mark.parametrize("live", [True, False])
+def test_combined_job_preserves_execution_outcome(monkeypatch, outcome, live):
+    """hosted-publication-05: Storage cannot replace the actual build phase result."""
+    controller = producer(
+        event="workflow_dispatch",
+        head_branch="commands",
+        head_sha="b" * 40,
+        status="in_progress" if live else "completed",
+        conclusion=None if live else "failure",
+        display_title="CI source " + "a" * 40 + " feature/topic 7",
+    )
+    job = {
+        "name": "Build and test",
+        "id": 99,
+        "run_id": 42,
+        "run_attempt": 1,
+        "status": "in_progress" if live else "completed",
+        "conclusion": None if live else "failure",
+        "completed_at": None if live else controller["updated_at"],
+        "steps": [
+            {
+                "name": "Execute selected job",
+                "status": "completed",
+                "conclusion": outcome,
+                "completed_at": controller["updated_at"],
+            },
+            {"name": "Store build and context"},
+        ],
+    }
+    monkeypatch.setattr(
+        run_history,
+        "gh_json",
+        lambda *args: {"jobs": [job], "total_count": 1} if "/jobs?" in args[-1] else controller,
+    )
+    options = {"build_job": True, "build_outcome": outcome} if live else {}
+    record = native_record(run_history.read_run(REPO, 42, 1, **options), REPO)
+    assert record["head_sha"] == "a" * 40
+    assert record["build_job_id"] == 99
+    assert record["controller_sha"] == "b" * 40
+    assert record["conclusion"] == ("failure" if outcome == "skipped" else outcome)
+    if live and outcome == "failure":
+        with pytest.raises(ValueError, match="outcome mismatch"):
+            run_history.read_run(REPO, 42, 1, build_job=True, build_outcome="success")
