@@ -63,9 +63,7 @@ def _summary(text):
 
 
 def _owner(path, products):
-    return next(
-        (prefix for prefix in products if prefix and path.startswith(prefix + "/")), ""
-    )
+    return next((prefix for prefix in products if prefix and path.startswith(prefix + "/")), "")
 
 
 def _product(path, products):
@@ -110,13 +108,12 @@ def _section(path, products):
     local = PurePosixPath(path).parts[len(PurePosixPath(owner).parts) :]
     if path.endswith(".py"):
         return "tests" if {"tests", "features"}.intersection(local) else "modules"
-    if path.endswith(".yml"):
-        if len(local) == 3 and local[:2] in (
-            ("docs", "requirements"),
-            ("docs", "design"),
-            ("docs", "use-cases"),
-        ):
-            return "use-cases" if local[1] == "use-cases" else "requirements"
+    if path.endswith(".yml") and len(local) == 3 and local[:2] in (
+        ("docs", "requirements"),
+        ("docs", "design"),
+        ("docs", "use-cases"),
+    ):
+        return "use-cases" if local[1] == "use-cases" else "requirements"
     if path.endswith(".md") or local == ("docs", "api.yml"):
         return "architecture"
     return None
@@ -562,9 +559,11 @@ def _compact_module(item):
     )
     direct = {link["source"] for link in item["backlinks"] if link["role"] == "tests"}
     declared = set(item["declared_tests"]) - direct
-    candidates = {
-        link["target"] for link in item["links"] if link["role"] == "test_candidate"
-    } - declared - direct
+    candidates = (
+        {link["target"] for link in item["links"] if link["role"] == "test_candidate"}
+        - declared
+        - direct
+    )
     dependencies = sorted(
         {
             link["target"] + ("::" + link["anchor"] if link["anchor"] else "")
@@ -824,8 +823,7 @@ def _write_index(destination, records, contracts, products):
         "_catalog.yml",
         {
             "products": [
-                {"name": name, "root": prefix or "."}
-                for prefix, name in sorted(products.items())
+                {"name": name, "root": prefix or "."} for prefix, name in sorted(products.items())
             ],
             "sections": {section: section + ".yml" for section in _SECTIONS},
         },

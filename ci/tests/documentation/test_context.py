@@ -307,10 +307,7 @@ def test_navigation_preserves_authored_context(checkout):
         "symbols": ["build"],
     }
     docs = section(checkout, "architecture")
-    assert any(
-        item["source"] == "docs/guide.md" and item["purpose"] == "Guide"
-        for item in docs
-    )
+    assert any(item["source"] == "docs/guide.md" and item["purpose"] == "Guide" for item in docs)
 
 
 def test_context_command_without_build_tools(checkout):
@@ -378,9 +375,8 @@ def test_use_case_parent_and_test_links(checkout):
         "requirements:\n  - id: sys-01\n    text: Unlinked\n",
     )
     generate(checkout)
-    assert (
-        section(checkout, "use-cases", "tools")["uc01-example"]["use_cases"][1]["system_requirements"] == []
-    )
+    cases = section(checkout, "use-cases", "tools")["uc01-example"]["use_cases"]
+    assert cases[1]["system_requirements"] == []
 
 
 @pytest.mark.parametrize("parent", ["uc99-01", "sys-02", "[]", "[uc01-01, uc01-01]", "null"])
@@ -631,16 +627,12 @@ def test_source_sections_use_exact_product_paths(checkout):
     assert section(checkout, "requirements", "tools")["sys-01"]["source"] == (
         "ci/docs/requirements/system.yml"
     )
-    assert (
-        section(checkout, "tests", "tools")["shape"][0]["source"] == "ci/features/steps/shape.py"
+    assert section(checkout, "tests", "tools")["shape"][0]["source"] == "ci/features/steps/shape.py"
+    assert any(
+        item["source"] == "ci/docs/api.yml" for item in section(checkout, "architecture", "tools")
     )
     assert any(
-        item["source"] == "ci/docs/api.yml"
-        for item in section(checkout, "architecture", "tools")
-    )
-    assert any(
-        item["source"] == "docs/api.yml"
-        for item in section(checkout, "architecture", "demo")
+        item["source"] == "docs/api.yml" for item in section(checkout, "architecture", "demo")
     )
     assert read(checkout, "_manifest.yml")["source_files"] == 8
 
