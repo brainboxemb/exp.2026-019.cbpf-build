@@ -124,6 +124,7 @@ def test_python_module_headers():
     files = list(CI.glob("*.py"))
     for folder in (CI / "ci_tools", CI / "tests", CI / "features", ROOT / "src", ROOT / "tests"):
         files.extend(folder.rglob("*.py"))
+    missing = []
     for path in sorted(files):
         relative = path.relative_to(ROOT)
         module = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
@@ -135,7 +136,9 @@ def test_python_module_headers():
         for link in header["context"].values():
             target = Path(link.split("#", 1)[0])
             assert not target.is_absolute() and ".." not in target.parts, (relative, link)
-            assert (ROOT / target).exists(), (relative, link)
+            if not (ROOT / target).exists():
+                missing.append(f"{relative}: {link}")
+    assert not missing, "\n".join(missing)
 
 
 VALID_HEADER = """---
