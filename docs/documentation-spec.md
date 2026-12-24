@@ -37,7 +37,7 @@ Black-box tests verify system requirements. Unit tests verify module requirement
 - The module name is the file stem in `src/<pkg>/`. Use it in `docs/requirements/<module>.yml`, `docs/design/<module>.md` and `tests/unit/test_<module>.py`.
 - A subject that crosses modules (error handling, data flow, configuration) goes in `docs/architecture/<topic>.md`, linked from `docs/architecture.md`.
 - Change requests: `docs/changes/CR-<nr>-<short-name>.md`. A CR records one change. It is not a level.
-- Every Markdown document in `docs/` starts with a YAML header, followed by its Markdown title. Use `kind` for the type of document, `component` for the part of the project it describes, and `purpose` for what the reader will find there. Keep the header short. Use the same header in change requests, with their existing workflow fields (`id`, `title`, `status`, and optional `requirements`). Do not repeat requirements, test lists or implementation status in the header.
+- Every Markdown document in `docs/` starts with YAML front matter, followed by its Markdown title. Use the Markdown or change-request profile from the header API. Keep the header short; do not repeat requirement text, test lists or implementation status.
 
 Example:
 
@@ -49,7 +49,7 @@ purpose: Which modules do the work and how they fit together.
 ---
 ```
 
-- Every authored Python file starts with a module docstring containing a short YAML header between `---` lines: `kind`, `component`, `purpose`. Use `implementation` for source, `tests` (or an existing more specific test kind) for test modules, and `test_support` for fixtures and steps. Use the YAML `purpose` as the sole module description; do not repeat it above or below the header. Add `context` links to the relevant architecture and existing requirements, using repository-relative paths. Only link documents that exist; do not invent requirements or coverage. When a module is used as a CLI help description, display the YAML purpose, not the header.
+- Every authored Python file starts with a module docstring containing only the YAML header defined by the Python profile of the header API. Use the YAML `purpose` as the sole module description; do not repeat it above or below the header. Add `context` links to the relevant architecture and existing requirements, using repository-relative paths. Only link documents that exist; do not invent requirements or coverage. When a module is used as a CLI help description, display the YAML purpose, not the header.
 - The [documentation header API](../ci/ci_tools/documentation/header-api.yml) defines field names, types, required fields and applicable profiles. The parser and tests consume this contract directly. Do not invent extra header fields. Python module purposes explain responsibilities and boundaries when needed; use function/class docstrings for their contracts, and architecture documents for cross-module decisions. A structurally valid header or one-line docstring is not evidence of adequate documentation. Review the content for actual responsibilities, inputs, outputs, failure behavior and non-obvious decisions where relevant.
 - File names: lowercase, hyphens, no spaces.
 
