@@ -1,5 +1,4 @@
-"""Exercise the actual remote request boundary without GitHub writes.
-
+"""
 ---
 kind: tests
 component: remote

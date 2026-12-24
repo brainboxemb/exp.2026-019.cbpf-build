@@ -1,5 +1,4 @@
-"""Verify artifact reuse with actual filesystem operations and no build processes.
-
+"""
 ---
 kind: tests
 component: stage

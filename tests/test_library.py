@@ -1,5 +1,4 @@
-"""Verify the example library's public behavior.
-
+"""
 ---
 kind: tests
 component: demo-library

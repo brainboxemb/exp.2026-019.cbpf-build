@@ -1,5 +1,4 @@
-"""Exercise release preparation with mocked GitHub reads and actual wheel staging.
-
+"""
 ---
 kind: tests
 component: release
