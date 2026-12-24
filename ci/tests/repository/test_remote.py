@@ -37,7 +37,7 @@ def event(body, *, user_id=42, user_type="User", action="created"):
     "body",
     [
         "/ci merge 1",
-        "/ci merge 1 preview",
+        "/ci merge 1 check",
         "/ci job pr 1",
         "/ci job dev",
         "/ci job main",
@@ -96,6 +96,7 @@ def test_valid_commands(body):
         f"/ci job pr 0 {REV}",
         f"/ci job other {REV}",
         "/ci merge 1 apply",
+        "/ci merge 1 preview",
         "/ci release publish 42 1 " + REV + " v0.1.0",
         "/ci release prepare 42 1 " + REV + " ../../path",
     ],
@@ -484,9 +485,9 @@ def test_short_branch_job_resolves_revision(tmp_path, command):
     dispatch.assert_called_once_with(REPO, command.split()[-1], REV, None)
 
 
-@pytest.mark.parametrize("preview", [False, True])
+@pytest.mark.parametrize("check", [False, True])
 @pytest.mark.parametrize("verified", [False, True])
-def test_short_merge_requires_current_verified_head(tmp_path, preview, verified):
+def test_short_merge_requires_current_verified_head(tmp_path, check, verified):
     pr = {
         "number": 1,
         "state": "open",
@@ -505,16 +506,14 @@ def test_short_merge_requires_current_verified_head(tmp_path, preview, verified)
     }
     response = {"content": base64.b64encode(json.dumps(record).encode()).decode()}
     recorder = RunRecorder(tmp_path / "run")
-    command = "/ci merge 1 preview" if preview else "/ci merge 1"
+    command = "/ci merge 1 check" if check else "/ci merge 1"
     with (
         patch("ci.ci_tools.commands.dispatcher.gh_json", side_effect=[pr, response]),
-        patch(
-            "ci.ci_tools.commands.dispatcher.merge_pr", return_value={"target": "dev"}
-        ) as merge,
+        patch("ci.ci_tools.commands.dispatcher.merge_pr", return_value={"target": "dev"}) as merge,
     ):
         if verified:
             execute_request(REPO, parse(command), recorder)
-            merge.assert_called_once_with(REPO, 1, recorder, dry_run=preview, expected_head=REV)
+            merge.assert_called_once_with(REPO, 1, recorder, dry_run=check, expected_head=REV)
         else:
             with pytest.raises(ValueError, match="no successful verified build"):
                 execute_request(REPO, parse(command), recorder)

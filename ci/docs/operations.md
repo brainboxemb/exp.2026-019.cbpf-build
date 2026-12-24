@@ -128,7 +128,7 @@ An owner can submit a single-line command in a GitHub issue or PR comment, or us
 | `/ci job dev ci-pytest context docs` | Run exactly those workflows. |
 | `/ci job pr PR ci-pytest PYTEST_SELECTION=ci/tests/execution` | Run a selected test directory on the PR. |
 | `/ci job main` | Execute the full MAIN verification request. |
-| `/ci merge PR preview` | Check whether the exact PR head can be merged. |
+| `/ci merge PR check` | Check whether the exact PR head can be merged. |
 | `/ci merge PR` | Merge with the required method. DEV merge does not dispatch CI. |
 | `/ci cleanup preview` | List branches that can be removed. |
 | `/ci cleanup apply` | Remove eligible branches using exact Git leases. |
@@ -140,7 +140,7 @@ An owner can submit a single-line command in a GitHub issue or PR comment, or us
 | `/ci release prepare RUN ATTEMPT MAIN_SHA v0.1.0` | Verify and download retained MAIN output. |
 | `/ci release draft RUN ATTEMPT MAIN_SHA v0.1.0` | Create a draft release for an existing verified tag. |
 
-The MAIN listener runs the trusted implementation from the fixed commands branch. See [Commands](architecture/commands.md). The workflow and Python both verify the owner's numeric GitHub ID. Only the fixed command grammar is accepted; no arbitrary shell, paths, flags or repository names. Targeted cleanup accepts one validated branch name as data, never as a shell expression. PR and run numbers must be positive integers. Job and merge commands resolve the current SHA; existing commands with an explicit 40-character SHA remain supported. Merge applies by default; preview checks without merging. External or edited comments, bots and reruns cannot execute commands.
+The MAIN listener runs the trusted implementation from the fixed commands branch. See [Commands](architecture/commands.md). The workflow and Python both verify the owner's numeric GitHub ID. Only the fixed command grammar is accepted; no arbitrary shell, paths, flags or repository names. Targeted cleanup accepts one validated branch name as data, never as a shell expression. PR and run numbers must be positive integers. Job and merge commands resolve the current SHA; existing commands with an explicit 40-character SHA remain supported. Merge applies by default; check verifies eligibility without merging. The older explicit-SHA merge syntax with preview or apply is still accepted. External or edited comments, bots and reruns cannot execute commands.
 
 A successful command reports a request or completed operation, not the result of a separately dispatched build. GitHub may suppress a new push workflow after a token-authenticated merge, so MAIN promotion still dispatches its existing full verification. DEV merge does not dispatch. CI refuses to build if the branch moved. If a separate dispatch fails after merge, request verification of the new SHA; do not merge again.
 

@@ -78,19 +78,17 @@ def parse(text: str) -> Request:
         and positive(args[0])
         and (
             len(args) == 1
-            or (len(args) == 2 and args[1] == "preview")
+            or (len(args) == 2 and args[1] == "check")
             or (
                 len(args) == 3
                 and re.fullmatch(r"[0-9a-f]{40}", args[1])
-                and args[2] in ("preview", "apply")
+                and args[2] in ("check", "preview", "apply")
             )
         )
     ):
         pass
     elif action == "job" and (
-        (
-            len(args) >= 2 and args[0] == "pr" and positive(args[1])
-        )
+        (len(args) >= 2 and args[0] == "pr" and positive(args[1]))
         or (bool(args) and args[0] in ("dev", "main"))
     ):
         _, tail = job_options(tuple(args))

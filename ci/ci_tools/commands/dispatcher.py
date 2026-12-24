@@ -260,10 +260,10 @@ def execute_request(repository: str, request: Request, recorder: RunRecorder) ->
     if action == "merge":
         number = int(args[0])
         expected = args[1] if len(args) == 3 else None
-        preview = args[-1] == "preview"
+        check = args[-1] in ("check", "preview")
         head = verified_merge_head(repository, number, expected)
-        decision = merge_pr(repository, number, recorder, dry_run=preview, expected_head=head)
-        if not preview and decision["target"] == "main":
+        decision = merge_pr(repository, number, recorder, dry_run=check, expected_head=head)
+        if not check and decision["target"] == "main":
             # GITHUB_TOKEN merges do not reliably create push-triggered runs.
             # Explicitly dispatch the normal CI workflow for the resulting SHA.
             try:
