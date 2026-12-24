@@ -19,8 +19,8 @@ requirements: [context-02, sys-01, sys-02, sys-09, sys-16]
 - Update the existing use-case skill and parser for concise goal records. Preserve readability of older step-based documents.
 - Verify navigation links and the existing behavior; do not change runtime merge or cleanup policy.
 
-- Separate system requirement groups into `requirements/system/`; keep component files and their existing source links unchanged. Preserve individual generated requirement records.
+- Keep only system requirement groups in `requirements/`; move component requirements beside their design in `design/`. Update source links and preserve individual generated requirement records. Simplify the architecture overview; describe the actual owner-authorized single runner, explicit PR/DEV jobs and full MAIN promotion.
 
 ## Report
 
-The first candidate [51643942556](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51643942556) passed 453 Pytest tests, four Behave scenarios, Ruff, context and documentation. Verify the final directory layout on the updated candidate.
+The first candidate [51643942556](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51643942556) passed 453 Pytest tests, four Behave scenarios, Ruff, context and documentation. The next candidate [51644244770](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51644244770) passed 457 tests and scenarios. The final layout moves component requirements to design, not a second requirements hierarchy; verify it on the next candidate.

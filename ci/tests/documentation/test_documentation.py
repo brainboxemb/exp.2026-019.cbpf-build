@@ -108,9 +108,11 @@ def test_claude_is_canonical():
 def test_ci_owns_its_documentation():
     """CI requirements and design belong to the independently packaged tool."""
     assert (ROOT / "docs/documentation-spec.md").is_file()
-    assert sorted((DOCS / "requirements/system").glob("sys[0-9]*-*.yml"))
-    assert not list((DOCS / "requirements").glob("sys[0-9]*-*.yml"))
-    assert not (DOCS / "requirements/system.yml").exists()
+    groups = sorted((DOCS / "requirements").glob("sys[0-9]*-*.yml"))
+    assert groups == sorted((DOCS / "requirements").glob("*.yml"))
+    assert groups
+    assert not (DOCS / "requirements/system").exists()
+    assert sorted((DOCS / "design").glob("*.yml"))
     assert not (ROOT / "docs/requirements/planning-targets.yml").exists()
     assert not (DOCS / "architecture-status.md").exists()
     assert not (ROOT / "docs/architecture-status.md").exists()
