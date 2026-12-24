@@ -113,7 +113,7 @@ def test_explicit_and_candidate_links(checkout):
     """Preserve authored references and label convention-only candidates."""
     result = generate(checkout)
     assert result["source_files"] == 4
-    assert result["generated_files"] == 7
+    assert result["generated_files"] == 8
     architecture = section(checkout, "architecture")
     document = next(item for item in architecture if item["source"] == "docs/requirements.md")
     assert set(document) == {"source", "purpose"}
@@ -147,6 +147,7 @@ def test_explicit_and_candidate_links(checkout):
         "_catalog.yml",
         "_manifest.yml",
         "architecture.yml",
+        "design.yml",
         "modules.yml",
         "requirements.yml",
         "tests.yml",
@@ -194,7 +195,7 @@ def test_wide_directory_keeps_one_module_index(checkout):
         write(checkout, f"wide/module_{index:03}.py", '"""A module."""\n')
     result = generate(checkout)
     assert len(section(checkout, "modules")) == 206
-    assert result["generated_files"] == 7
+    assert result["generated_files"] == 8
 
 
 def test_unrelated_output_is_not_removed(checkout):
@@ -231,12 +232,16 @@ def test_job_documentation_links():
     root = Path(__file__).resolve().parents[3]
     generate(root)
     requirements = section(root, "requirements", "ci-tools")
-    record = requirements["job-01"]
+    record = section(root, "design", "ci-tools")["job-01"]
     assert record["source"] == "ci/docs/design/job.yml"
     assert record["parent"] == "sys-14"
     assert "ci/ci_tools/execution/job.py::load_job" in record["implemented_by"]
     assert record["verified_by"]
     assert "job-01" in requirements["sys-14"]["derived_requirements"]
+    assert all(identity.startswith("sys-") for identity in requirements)
+    assert all(
+        not identity.startswith("sys-") for identity in section(root, "design", "ci-tools")
+    )
 
 
 def test_product_requirements_remain_separate(checkout):
@@ -268,7 +273,7 @@ def test_product_requirements_remain_separate(checkout):
     for prefix in ("", "ci/"):
         product = "tools" if prefix else "demo"
         requirements = section(checkout, "requirements", product)
-        record = requirements["example-01"]
+        record = section(checkout, "design", product)["example-01"]
         assert record["source"] == prefix + "docs/requirements/example.yml"
         assert record["implemented_by"] == [prefix + "src/example.py::run"]
         assert record["verified_by"] == [{"source": prefix + "tests/test_example.py", "line": 2}]
@@ -281,7 +286,7 @@ def test_product_requirements_remain_separate(checkout):
     )
     with pytest.raises(ValueError, match="Unknown or duplicate requirement"):
         generate(checkout)
-    assert section(checkout, "requirements", "tools")["example-01"]["source"]
+    assert section(checkout, "design", "tools")["example-01"]["source"]
 
 
 def test_navigation_preserves_authored_context(checkout):
@@ -473,7 +478,7 @@ purpose: Own another operation.
     index = checkout / "build/context"
     record = section(checkout, "modules")["geometry"]
     assert {item["source"] for item in record} == {"src/pkg/shape.py", "src/pkg/other.py"}
-    assert read(checkout, "_manifest.yml")["schema_version"] == 4
+    assert read(checkout, "_manifest.yml")["schema_version"] == 5
     assert not any("CR-001-old" in p.read_text(encoding="utf-8") for p in index.rglob("*.yml"))
     assert not (index / "tree").exists()
     assert not (index / "contracts").exists()
@@ -673,10 +678,12 @@ def test_system_requirement_groups_keep_id_links(checkout):
     )
     generate(checkout)
     requirements = section(checkout, "requirements")
-    assert set(requirements) == {"sys-14", "sys-02", "example-01", "DES_SHAPE", "REQ_SHAPE"}
+    assert set(requirements) == {"sys-14", "sys-02", "REQ_SHAPE"}
+    design = section(checkout, "design")
+    assert set(design) == {"example-01", "DES_SHAPE"}
     assert requirements["sys-14"]["source"] == "docs/requirements/sys01-execution.yml"
     assert requirements["sys-14"]["derived_requirements"] == ["example-01"]
-    assert requirements["example-01"]["parent"] == "sys-14"
+    assert design["example-01"]["parent"] == "sys-14"
     cases = section(checkout, "use-cases")["uc01-example"]["use_cases"]
     assert cases[0]["system_requirements"] == ["sys-02", "sys-14"]
     before = (checkout / "build/context/_manifest.yml").read_bytes()

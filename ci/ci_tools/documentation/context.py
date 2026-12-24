@@ -27,7 +27,7 @@ import yaml
 
 from .header import module_purpose, parse_header
 
-_SECTIONS = ("use-cases", "requirements", "architecture", "modules", "tests")
+_SECTIONS = ("use-cases", "requirements", "design", "architecture", "modules", "tests")
 _ID = r"[A-Za-z][A-Za-z0-9_-]*"
 _NEED = re.compile(r":need:" + chr(96) + "(" + _ID + ")" + chr(96))
 _REQ_ID = r"[a-z][a-z0-9-]*-[0-9]{2,}"
@@ -819,7 +819,8 @@ def _write_index(destination, records, contracts, products):
             )
     for (product, identity), refs in sorted(contracts.items()):
         if not re.fullmatch(_UC_ID, identity):
-            mapping("requirements", product)[identity] = _compact_requirement(refs)
+            section = "requirements" if identity.startswith(("sys-", "REQ_")) else "design"
+            mapping(section, product)[identity] = _compact_requirement(refs)
 
     for section, entries in sections.items():
         _write(destination, section + ".yml", {"products": entries})
@@ -847,7 +848,7 @@ def _build_index(root: Path, destination: Path, revision: str, state: str) -> in
         destination,
         "_manifest.yml",
         {
-            "schema_version": 4,
+            "schema_version": 5,
             "generator": _GENERATOR,
             "source_revision": revision,
             "source_state": state,

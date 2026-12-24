@@ -23,7 +23,7 @@ description: Run, inspect or merge a CI job in EXP-019. Use when asked to test a
 | Standard DEV verification | `/ci job dev` |
 
 - Replace PR and PATH with the actual number and test path; do not type placeholders. A normal PR/DEV job uses .ci/pr.yml or .ci/dev.yml and selects lint, pytest and Behave, not HTML or packages.
-- Use `context` for changes that affect the navigation index. It generates seven YAML files, not HTML.
+- Use `context` for changes that affect the navigation index. It generates eight YAML files, not HTML.
 - Select `docs` only when HTML generation or website verification is required. Never add it merely because Markdown, YAML, code or a skill changed.
 - Select `packages` only for requested packaging verification. Do not use the full MAIN job as a development test.
 - Do not change job files just to select a one-off test. Do not add a new workflow or tool to work around an existing command.

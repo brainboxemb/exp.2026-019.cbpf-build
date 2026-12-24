@@ -222,6 +222,8 @@ def test_context_readme_publication(tmp_path):
         )
 
     inventory()
+    if schema == 5:
+        (context / "design.yml").write_text("products: {}")
     root = tmp_path / "published"
     root.mkdir()
     args = dict(
@@ -302,8 +304,9 @@ def test_functional_context_replaces_previous_layout(tmp_path, schema):
     assert (root / "ci/modules/job.yml").read_text() == "component: job"
 
 
-def test_flat_context_snapshot_requires_exact_inventory(tmp_path):
-    """context-03: Publish only the seven flat navigation files for schema 4."""
+@pytest.mark.parametrize("schema", [4, 5])
+def test_flat_context_snapshot_requires_exact_inventory(tmp_path, schema):
+    """context-03: Publish only the flat navigation files of the declared schema."""
     import yaml
 
     from ci.ci_tools.storage.manifest import write_manifest
@@ -326,7 +329,7 @@ def test_flat_context_snapshot_requires_exact_inventory(tmp_path):
         yaml.safe_dump(
             {
                 "generator": "ci-context",
-                "schema_version": 4,
+                "schema_version": schema,
                 "source_revision": "abc",
                 "source_state": "clean",
                 "entry": "_catalog.yml",
@@ -342,7 +345,7 @@ def test_flat_context_snapshot_requires_exact_inventory(tmp_path):
     )
     write_manifest(source)
     apply_context(root, source, **args)
-    assert sorted(p.name for p in root.iterdir()) == [
+    expected = {
         "_catalog.yml",
         "_manifest.yml",
         "architecture.yml",
@@ -350,8 +353,11 @@ def test_flat_context_snapshot_requires_exact_inventory(tmp_path):
         "requirements.yml",
         "tests.yml",
         "use-cases.yml",
-    ]
-    assert yaml.safe_load((root / "_manifest.yml").read_text())["schema_version"] == 4
+    }
+    if schema == 5:
+        expected.add("design.yml")
+    assert {p.name for p in root.iterdir()} == expected
+    assert yaml.safe_load((root / "_manifest.yml").read_text())["schema_version"] == schema
     (context / "extra.yml").write_text("unwanted: true")
     write_manifest(source)
     with pytest.raises(ValueError, match="context inventory"):

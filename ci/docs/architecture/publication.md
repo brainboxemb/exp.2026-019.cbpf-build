@@ -37,7 +37,7 @@ Each build branch contains only the output of the latest attempt, including a fa
 | timing/ | Additional timing reports, when produced. |
 | products/ | Packages, only when requested. |
 | documentation/ | HTML site, only when the docs workflow is selected. |
-| context/ | Seven YAML navigation files, only when the context workflow is selected. |
+| context/ | Eight YAML navigation files, only when the context workflow is selected. |
 
 Read record.json first. The original execution record and inventory support evidence validation; do not treat them as separate build results. The latest successful context is also published to the matching doc branch. A failed build replaces the build output but not successful context or website publication.
 
@@ -69,10 +69,11 @@ For explicit PR and DEV jobs the controller is the reviewed commands ref; the re
 
 ## Functional navigation index
 
-The context generator derives an index from the exact source checkout, without importing code or rendering HTML. Source paths are classified by product and functional section. The same classification determines input selection, permitted typed relationships and output location. The generator reads source records and contract declarations, validates contract and typed software references, resolves reverse links, then writes the functional index. Validation completes before index output replaces the previous snapshot. The root catalog lists projects by the names and roots declared in pyproject.toml and links to five flat section indexes: use-cases.yml, requirements.yml, architecture.yml, modules.yml and tests.yml. An unnamed repository uses a root product. Together with _manifest.yml and _catalog.yml, the generated index has seven files. It contains navigation and traceability, not copies of authored documentation.
+The context generator derives an index from the exact source checkout, without importing code or rendering HTML. Source paths are classified by product and functional section. The same classification determines input selection, permitted typed relationships and output location. The generator reads source records and contract declarations, validates contract and typed software references, resolves reverse links, then writes the functional index. Validation completes before index output replaces the previous snapshot. The root catalog lists projects by the names and roots declared in pyproject.toml and links to six flat section indexes: use-cases.yml, requirements.yml, design.yml, architecture.yml, modules.yml and tests.yml. An unnamed repository uses a root product. Together with _manifest.yml and _catalog.yml, the generated index has eight files. It contains navigation and traceability, not copies of authored documentation.
 
 - Use cases: source group, case IDs and titles, derived requirements and declared tests.
-- Requirements: source paths, IDs and declared traceability; no copied requirement text.
+- Requirements: system requirement IDs, source paths and declared traceability; no copied requirement text.
+- Design: module requirement IDs and source paths, parent system requirements and declared traceability.
 - Architecture: source paths and short purposes.
 - Modules: source paths, short purposes, public symbol names and relevant contract, document and test links.
 - Tests: source paths, short purposes and declared requirement or software targets.

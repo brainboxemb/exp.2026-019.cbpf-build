@@ -9,11 +9,11 @@ requirements:
     parent: sys-03
 
   - id: context-03
-    text: Generate one flat index for each of use cases, requirements, architecture, modules and tests. Group entries by project names from existing pyproject.toml metadata and group software files by component. Use the root product when no project name is declared. Do not generate per-item files, mirrored source trees or historical records.
+    text: Generate one flat index for each of use cases, system requirements, design (module requirements), architecture, modules and tests. Group entries by project names from existing pyproject.toml metadata and group software files by component. Use the root product when no project name is declared. Do not generate per-item files, mirrored source trees or historical records.
     parent: sys-03
 
   - id: context-04
-    text: Add only _catalog.yml and _manifest.yml to the five section indexes. Module records contain source paths, one short purpose, public symbol names and relevant contract, document and test links. Test records contain source paths, a short purpose and declared requirement or software targets. Requirement entries contain source paths and derived traceability; omit requirement text. Keep filename-based test candidates separate from declared coverage.
+    text: Add only _catalog.yml and _manifest.yml to the six section indexes. Module records contain source paths, one short purpose, public symbol names and relevant contract, document and test links. Test records contain source paths, a short purpose and declared requirement or software targets. System and module requirement entries contain source paths and derived traceability; omit requirement text. Keep system requirements in requirements.yml and module requirements in design.yml. Keep filename-based test candidates separate from declared coverage.
     parent: sys-03
 
   - id: context-05
