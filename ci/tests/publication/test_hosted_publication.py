@@ -401,6 +401,21 @@ def test_publication_listener_has_no_history_schedule():
     assert "steps.execute.outcome" in storage["env"]["BUILD_OUTCOME"]
     assert sum(step.get("uses", "").startswith("actions/checkout@") for step in job["steps"]) == 1
     assert not (root / ".github/workflows/storage.yml").exists()
+    # sys-22: title is presentation, not a serialization of request identity.
+    title = controller["run-name"]
+    assert "CI — PR #{0}" in title and "'DEV'" in title and "'MAIN'" in title
+    assert "inputs.expected_revision" not in title and "github.sha" not in title
+    assert " — custom" in title and "inputs.selection" in title
+    request = next(
+        step for step in job["steps"] if step.get("name") == "Record validated source request"
+    )
+    assert "reports/request.json" in request["run"]
+    assert "controller_sha" in request["run"] and "requested_pr" in request["run"]
+    listener = yaml.load(
+        (root / ".github/workflows/commands.yml").read_text(), Loader=yaml.BaseLoader
+    )
+    assert "github.event.comment.body" in listener["run-name"]
+    assert "github.actor_id" in listener["run-name"]
     assert workflow["on"]["workflow_dispatch"]["inputs"]["operation"]["options"] == [
         "publish",
         "redeploy",
