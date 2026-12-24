@@ -365,10 +365,9 @@ def test_use_case_parent_and_test_links(checkout):
         ]
         assert second["system_requirements"] == ["sys-02"]
         assert second["declared_tests"] == []
-        refs = first["references"]
-        assert all(r["source"].startswith("ci/") == bool(prefix) for r in refs)
-        assert any(r["role"] == "definition" and r["kind"] == "use_case" for r in refs)
-        assert any(r["role"] == "parent" and r["child"] == "sys-02" for r in refs)
+        assert group["source"] == prefix + "docs/use-cases/uc01-example.yml"
+        assert set(first) == {"id", "title", "system_requirements", "declared_tests"}
+        assert set(second) == set(first)
     write(
         checkout,
         "ci/docs/requirements/system.yml",

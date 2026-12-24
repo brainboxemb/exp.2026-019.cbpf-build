@@ -738,7 +738,6 @@ def _write_records(
                             for r in refs
                             if r["role"] == "declared_test"
                         ],
-                        "references": refs,
                     }
                 )
             target = record_paths[path]
