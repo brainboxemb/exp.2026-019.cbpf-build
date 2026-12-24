@@ -49,8 +49,7 @@ def parse_header(text: str, *, profile: str = "python", required: bool = False) 
     if len(markers) < 2:
         raise ValueError("Missing documentation header delimiters")
     if required and (
-        markers[0] != 0
-        or (rules["layout"] == "header_only" and markers != [0, len(lines) - 1])
+        markers[0] != 0 or (rules["layout"] == "header_only" and markers != [0, len(lines) - 1])
     ):
         raise ValueError("Invalid documentation header layout")
     raw = "\n".join(lines[markers[0] + 1 : markers[1]])
@@ -67,7 +66,9 @@ def parse_header(text: str, *, profile: str = "python", required: bool = False) 
         rules["required"] if required else rules.get("external_required", rules["required"])
     )
     if mandatory - set(data):
-        raise ValueError("Missing documentation header field: " + str(sorted(mandatory - set(data))))
+        raise ValueError(
+            "Missing documentation header field: " + str(sorted(mandatory - set(data)))
+        )
     for key, value in data.items():
         field_type = fields[key]["type"]
         string = isinstance(value, str) and bool(value.strip())
