@@ -29,4 +29,4 @@ python -m ruff check --fix --config ci/pyproject.toml ci
 python -m ruff format --config ci/pyproject.toml ci
 ```
 
-Review the diff, run the existing tests and verify generated context. The native ci-lint workflow checks the CI tool and its Python tests; it never edits source or installs a runtime dependency. The consumer's lint configuration is independent.
+Review the diff, run the existing tests and verify generated context. The native ci-lint workflow checks the CI tool and its Python tests; it never edits source or installs a runtime dependency. The standard PR, DEV and MAIN jobs all include ci-lint. Explicit custom jobs and explicit workflow selections run only the workflows they name. The consumer's lint configuration is independent.
