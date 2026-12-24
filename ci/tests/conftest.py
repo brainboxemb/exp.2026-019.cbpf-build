@@ -1,5 +1,4 @@
-"""Attach the authored test intent to native JUnit evidence.
-
+"""
 ---
 kind: test_support
 component: verification

@@ -1,9 +1,11 @@
-"""Exercise context generation on a working tree without importing its source.
-
+"""
 ---
 kind: tests
 component: context
-purpose: "Exercise context generation on a working tree without importing its source."
+purpose: >-
+  Verify navigation generation from Git working trees without importing documented source. Cover
+  product grouping, traceability, compact records and rejection of invalid input before
+  replacing prior output.
 tests:
   - ci/ci_tools/documentation/context.py
 context:

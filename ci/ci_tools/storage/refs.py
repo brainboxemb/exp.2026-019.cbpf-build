@@ -1,9 +1,10 @@
-"""Generated snapshot refs are never development targets.
-
+"""
 ---
 kind: implementation
 component: storage
-purpose: "Generated snapshot refs are never development targets."
+purpose: >-
+  Identify generated run, build and documentation refs and their snapshot ownership markers.
+  Keep generated refs distinct from source development targets.
 context:
   architecture: ci/docs/architecture/publication.md
 ---

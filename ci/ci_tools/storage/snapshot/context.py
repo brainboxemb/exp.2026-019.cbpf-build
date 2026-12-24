@@ -1,5 +1,4 @@
-"""Replace a documentation snapshot with verified retained context.
-
+"""
 ---
 kind: implementation
 component: snapshot-content

@@ -1,5 +1,4 @@
-"""Replace a build snapshot with one retained attempt.
-
+"""
 ---
 kind: implementation
 component: snapshot-content
