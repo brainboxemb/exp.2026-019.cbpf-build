@@ -1,9 +1,10 @@
-"""Read and retain completed GitHub Actions timing evidence.
-
+"""
 ---
 kind: implementation
 component: hosted
-purpose: "Read and retain completed GitHub Actions timing evidence."
+purpose: >-
+  Read completed GitHub Actions attempts and retain observed job and step timing. Do not invent
+  missing timestamps or treat the first job start as a measured runner queue.
 context:
   architecture: ci/docs/architecture/execution.md
   requirements: ci/docs/requirements/hosted.yml
@@ -16,6 +17,7 @@ import subprocess
 from datetime import datetime
 from pathlib import Path
 
+from ..documentation.header import module_purpose
 from ..repository.github import gh_json
 from ..storage.run_record import requested_source
 
@@ -68,21 +70,36 @@ def collect(repository: str, run_id: int, attempt: int | None = None) -> dict:
     last = max(ends, default=None)
     started = run.get("run_started_at")
     return {
-        "repository": repository, "run_id": run_id, "attempt": attempt,
-        "revision": source["head_sha"], "event": run["event"],
+        "repository": repository,
+        "run_id": run_id,
+        "attempt": attempt,
+        "revision": source["head_sha"],
+        "event": run["event"],
         **({"controller_revision": source["controller_sha"]} if "controller_sha" in source else {}),
-        "conclusion": run["conclusion"], "url": run["html_url"],
-        "created_at": run.get("created_at"), "run_started_at": started,
-        "first_job_started_at": first, "last_job_completed_at": last,
+        "conclusion": run["conclusion"],
+        "url": run["html_url"],
+        "created_at": run.get("created_at"),
+        "run_started_at": started,
+        "first_job_started_at": first,
+        "last_job_completed_at": last,
         "attempt_to_first_job_s": elapsed(started, first),
         "attempt_to_last_job_s": elapsed(started, last) if len(ends) == len(jobs) else None,
         "jobs": [
-            {"id": job["id"], "name": job["name"], "conclusion": job.get("conclusion"),
-             **interval(job), "steps": [
-                 {"name": step["name"], "number": step["number"],
-                  "conclusion": step.get("conclusion"), **interval(step)}
-                 for step in job.get("steps", [])
-             ]}
+            {
+                "id": job["id"],
+                "name": job["name"],
+                "conclusion": job.get("conclusion"),
+                **interval(job),
+                "steps": [
+                    {
+                        "name": step["name"],
+                        "number": step["number"],
+                        "conclusion": step.get("conclusion"),
+                        **interval(step),
+                    }
+                    for step in job.get("steps", [])
+                ],
+            }
             for job in jobs
         ],
     }
@@ -90,7 +107,9 @@ def collect(repository: str, run_id: int, attempt: int | None = None) -> dict:
 
 def timing_cli(argv: list[str]) -> int:
     """Save completed hosted timings locally; no extra workflow is required."""
-    parser = argparse.ArgumentParser(description=__doc__.split("\n\n---\n", 1)[0], prog="python -m ci timing")
+    parser = argparse.ArgumentParser(
+        description=module_purpose(__doc__), prog="python -m ci timing"
+    )
     parser.add_argument("run_id", type=int)
     parser.add_argument("--repo", required=True, metavar="OWNER/REPO")
     parser.add_argument("--attempt", type=int)
@@ -100,7 +119,9 @@ def timing_cli(argv: list[str]) -> int:
         parser.error("Run and attempt numbers must be positive.")
     try:
         report = collect(args.repo, args.run_id, args.attempt)
-        output = args.output or Path("build/timing") / f"hosted-{args.run_id}-{report['attempt']}.json"
+        output = (
+            args.output or Path("build/timing") / f"hosted-{args.run_id}-{report['attempt']}.json"
+        )
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     except (ValueError, KeyError, OSError, subprocess.CalledProcessError) as exc:

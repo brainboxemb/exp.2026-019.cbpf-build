@@ -1,5 +1,4 @@
-"""Canonical per-invocation output paths.
-
+"""
 ---
 kind: implementation
 component: layout
@@ -25,7 +24,10 @@ def output_directory(kind: str = "runs", root: Path | None = None) -> Path:
 def evidence_root(output: Path, kind: str) -> Path:
     """Read current flat artifacts and the earlier nested artifact format."""
     name = "run" if kind == "build" else "command"
-    if ((output / f"{name}.json").is_file() or (kind == "build" and (output / "job.json").is_file())
-            or not (output / name).is_dir()):
+    if (
+        (output / f"{name}.json").is_file()
+        or (kind == "build" and (output / "job.json").is_file())
+        or not (output / name).is_dir()
+    ):
         return output
     return output / name

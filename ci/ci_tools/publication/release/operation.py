@@ -1,9 +1,11 @@
-"""Prepare or draft a release from an exact successful MAIN build artifact.
-
+"""
 ---
 kind: implementation
 component: release
-purpose: "Prepare or draft a release from an exact successful MAIN build artifact."
+purpose: >-
+  Prepare or draft a release from an exact successful MAIN build artifact. Verify the producer
+  run, revision, wheel version and tag before staging retained outputs; create a draft only when
+  explicitly requested.
 context:
   architecture: ci/docs/architecture/publication.md
 ---
@@ -19,14 +21,14 @@ from tempfile import TemporaryDirectory
 from time import perf_counter
 from zipfile import BadZipFile, ZipFile
 
+from ...documentation.header import module_purpose
 from ...reporting.layout import evidence_root
-from ...storage.artifacts import wheel_manifest
-
-from ...storage.artifact_download import find_artifact, download_group
 from ...repository.github import gh_json
+from ...storage.artifact_download import download_group, find_artifact
+from ...storage.artifacts import wheel_manifest
+from ...storage.evidence import read_evidence
 from ...storage.run_history import completed_build
 from .stage import stage
-from ...storage.evidence import read_evidence
 
 
 def verify_run(repository: str, run_id: int, attempt: int, revision: str) -> dict:
@@ -35,20 +37,27 @@ def verify_run(repository: str, run_id: int, attempt: int, revision: str) -> dic
     if run["id"] != run_id or run["run_attempt"] != attempt:
         raise ValueError("Release requires the exact successful permanent MAIN CI run")
     run = completed_build(repository, run, api=gh_json)
-    if not (run["id"] == run_id and run["run_attempt"] == attempt
-            and run["head_sha"] == revision and run["head_branch"] == "main"
-            and run["event"] in ("push", "workflow_dispatch") and run["status"] == "completed"
-            and run["conclusion"] == "success" and run["path"] == ".github/workflows/ci.yml"
-            and run["repository"]["full_name"] == repository
-            and run["head_repository"]["full_name"] == repository):
+    if not (
+        run["id"] == run_id
+        and run["run_attempt"] == attempt
+        and run["head_sha"] == revision
+        and run["head_branch"] == "main"
+        and run["event"] in ("push", "workflow_dispatch")
+        and run["status"] == "completed"
+        and run["conclusion"] == "success"
+        and run["path"] == ".github/workflows/ci.yml"
+        and run["repository"]["full_name"] == repository
+        and run["head_repository"]["full_name"] == repository
+    ):
         raise ValueError("Release requires the exact successful permanent MAIN CI run")
     return run
 
 
 def library_version(staged: Path) -> str:
     """Read the actual library wheel's distribution metadata."""
-    (wheel,) = [staged / name for name in wheel_manifest(staged)
-                if Path(name).parent.name == "library"]
+    (wheel,) = [
+        staged / name for name in wheel_manifest(staged) if Path(name).parent.name == "library"
+    ]
     with ZipFile(wheel) as archive:
         (name,) = [name for name in archive.namelist() if name.endswith(".dist-info/METADATA")]
         version = BytesParser().parsebytes(archive.read(name))["Version"]
@@ -70,9 +79,17 @@ def verify_tag(repository: str, tag: str, revision: str) -> None:
         raise ValueError("Release tag does not identify the verified MAIN commit")
 
 
-def release(repository: str, run_id: int, attempt: int, revision: str,
-            tag: str, output: Path, *, draft: bool = False,
-            notes: Path | None = None) -> dict:
+def release(
+    repository: str,
+    run_id: int,
+    attempt: int,
+    revision: str,
+    tag: str,
+    output: Path,
+    *,
+    draft: bool = False,
+    notes: Path | None = None,
+) -> dict:
     """Download and verify the retained wheels; optionally create a draft release.
 
     No build, test, tag creation or public release is performed. A draft
@@ -88,8 +105,14 @@ def release(repository: str, run_id: int, attempt: int, revision: str,
         raise ValueError("Draft requires a release notes file")
     output.mkdir(parents=True, exist_ok=False)
     start = perf_counter()
-    report = {"repository": repository, "run_id": run_id, "attempt": attempt,
-              "revision": revision, "tag": tag, "status": "failed"}
+    report = {
+        "repository": repository,
+        "run_id": run_id,
+        "attempt": attempt,
+        "revision": revision,
+        "tag": tag,
+        "status": "failed",
+    }
     try:
         verify_run(repository, run_id, attempt, revision)
         artifact = f"build-evidence-{run_id}-{attempt}"
@@ -104,12 +127,28 @@ def release(repository: str, run_id: int, attempt: int, revision: str,
                 ]
                 report["artifact"] = ", ".join(item["name"] for item in report["artifacts"])
             else:
-                subprocess.run(["gh", "run", "download", str(run_id), "--repo", repository,
-                                "--name", artifact, "--dir", str(download)],
-                               check=True, capture_output=True, text=True)
+                subprocess.run(
+                    [
+                        "gh",
+                        "run",
+                        "download",
+                        str(run_id),
+                        "--repo",
+                        repository,
+                        "--name",
+                        artifact,
+                        "--dir",
+                        str(download),
+                    ],
+                    check=True,
+                    capture_output=True,
+                    text=True,
+                )
             source = evidence_root(download, "build")
             evidence_name, _, metadata = read_evidence(source)
-            if evidence_name == "job.json" and (metadata.get("repository") != repository or metadata.get("ref") != "refs/heads/main"):
+            if evidence_name == "job.json" and (
+                metadata.get("repository") != repository or metadata.get("ref") != "refs/heads/main"
+            ):
                 raise ValueError("Job evidence does not identify MAIN")
             if metadata["run_id"] != str(run_id) or metadata["run_attempt"] != str(attempt):
                 raise ValueError("Downloaded build evidence does not match run/attempt")
@@ -126,9 +165,23 @@ def release(repository: str, run_id: int, attempt: int, revision: str,
             if evidence_name == "job.json":
                 assets.append(str(staged / "manifest.json"))
             response = subprocess.run(
-                ["gh", "release", "create", tag, "--repo", repository,
-                 "--verify-tag", "--draft", "--notes-file", str(notes), *assets],
-                check=True, capture_output=True, text=True)
+                [
+                    "gh",
+                    "release",
+                    "create",
+                    tag,
+                    "--repo",
+                    repository,
+                    "--verify-tag",
+                    "--draft",
+                    "--notes-file",
+                    str(notes),
+                    *assets,
+                ],
+                check=True,
+                capture_output=True,
+                text=True,
+            )
             report["release_url"] = response.stdout.strip()
             report["status"] = "draft"
     except (OSError, ValueError, KeyError, BadZipFile, subprocess.CalledProcessError) as exc:
@@ -136,14 +189,15 @@ def release(repository: str, run_id: int, attempt: int, revision: str,
         report["error"] = str(exc)
     finally:
         report["duration_s"] = perf_counter() - start
-        (output / "release.json").write_text(json.dumps(report, indent=2) + "\n",
-                                              encoding="utf-8")
+        (output / "release.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     return report
 
 
 def release_cli(argv: list[str]) -> int:
     """Prepare a named version from retained MAIN evidence; draft only on request."""
-    parser = argparse.ArgumentParser(description=__doc__.split("\n\n---\n", 1)[0], prog="python -m ci release")
+    parser = argparse.ArgumentParser(
+        description=module_purpose(__doc__), prog="python -m ci release"
+    )
     parser.add_argument("--repo", required=True)
     parser.add_argument("--run", type=int, required=True)
     parser.add_argument("--attempt", type=int, required=True)
@@ -154,8 +208,16 @@ def release_cli(argv: list[str]) -> int:
     parser.add_argument("--notes", type=Path)
     args = parser.parse_args(argv)
     try:
-        report = release(args.repo, args.run, args.attempt, args.revision, args.tag,
-                         args.output, draft=args.draft, notes=args.notes)
+        report = release(
+            args.repo,
+            args.run,
+            args.attempt,
+            args.revision,
+            args.tag,
+            args.output,
+            draft=args.draft,
+            notes=args.notes,
+        )
     except (OSError, ValueError) as exc:
         parser.exit(1, f"Release failed: {exc}\n")
     print(json.dumps(report, indent=2))

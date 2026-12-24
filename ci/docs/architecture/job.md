@@ -31,6 +31,7 @@ Repository-owned standard job definitions live in `.ci/`, alongside `.woodpecker
 
 A selector requires its corresponding workflow. Only paths within that test root are accepted; no shell fragments, pytest option strings or extra arguments. MAIN verification never accepts an explicit selection.
 
+- Standard PR, DEV and MAIN requests include `ci-lint` alongside their existing verification workflows. Lint and formatting checks are read-only and use the CI tool's central Ruff configuration.
 - Standard selection ignores both custom files. Custom selection reads only the target's own file; absence or invalid contents fail the job. The files are independent; no inheritance, overlay or automatic rewrites. A merge never activates a custom job.
 - Root `.woodpecker/<name>.yml` files own commands, step dependencies and tool installation. No replacement custom build.yml, task enum, scheduler or affected-file selection for jobs.
 - `python -m ci job` reads the request, checks names and supplies native CLI arguments. Use the existing checkout and the local backend; native workflows skip cloning.

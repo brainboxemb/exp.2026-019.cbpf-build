@@ -1,5 +1,4 @@
-"""Repository-local build tooling.
-
+"""
 ---
 kind: implementation
 component: ci

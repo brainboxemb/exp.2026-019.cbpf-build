@@ -1,9 +1,9 @@
-"""Reporting responsibilities.
-
+"""
 ---
 kind: implementation
 component: reporting
-purpose: "Record execution evidence and generate reports and navigation."
+purpose: >-
+  Record execution evidence and render reports from retained observations.
 context:
   architecture: ci/docs/architecture.md
 ---

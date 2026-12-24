@@ -1,5 +1,4 @@
-"""Exercise trusted publication orchestration with real generated Git refs.
-
+"""
 ---
 kind: tests
 component: hosted-publication
@@ -15,25 +14,25 @@ context:
 import json
 import shutil
 import subprocess
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 
 from ci.ci_tools.publication import hosted_publication as adapter
-from ci.ci_tools.storage import run_history
-from ci.ci_tools.storage import build_output
-from ci.ci_tools.storage.snapshot.git import update_snapshot, export_pages
-from ci.ci_tools.storage.run_record import LEGACY_TASKS
+from ci.ci_tools.storage import build_output, run_history
 from ci.ci_tools.storage.artifacts import wheel_manifest
 from ci.ci_tools.storage.manifest import write_manifest
+from ci.ci_tools.storage.run_record import LEGACY_TASKS
+from ci.ci_tools.storage.snapshot.git import export_pages, update_snapshot
 
 REPO = "owner/repo"
 REV = "a" * 40
 
 
 def git(root, *args):
-    return subprocess.check_output(["git", *args], cwd=root,
-                                   stderr=subprocess.PIPE, text=True).strip()
+    return subprocess.check_output(
+        ["git", *args], cwd=root, stderr=subprocess.PIPE, text=True
+    ).strip()
 
 
 @pytest.fixture
@@ -44,12 +43,23 @@ def remote(tmp_path):
 
 
 def native(**changes):
-    now = datetime.now(timezone.utc).isoformat()
-    return {"id": 42, "run_attempt": 1, "run_number": 12,
-            "status": "completed", "conclusion": "success",
-            "repository": {"full_name": REPO}, "head_repository": {"full_name": REPO},
-            "path": ".github/workflows/ci.yml", "event": "push", "head_sha": REV,
-            "head_branch": "dev", "run_started_at": now, "updated_at": now, **changes}
+    now = datetime.now(UTC).isoformat()
+    return {
+        "id": 42,
+        "run_attempt": 1,
+        "run_number": 12,
+        "status": "completed",
+        "conclusion": "success",
+        "repository": {"full_name": REPO},
+        "head_repository": {"full_name": REPO},
+        "path": ".github/workflows/ci.yml",
+        "event": "push",
+        "head_sha": REV,
+        "head_branch": "dev",
+        "run_started_at": now,
+        "updated_at": now,
+        **changes,
+    }
 
 
 def fixture(root):
@@ -58,16 +68,32 @@ def fixture(root):
         path = root / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(name)
-    metadata = {"repository": REPO, "run_id": "42", "run_attempt": "1",
-                "event": "push", "ref": "refs/heads/dev", "revision": REV,
-                "source_state": "clean", "publication_policy": "full",
-                "publication_environment": "dev"}
-    (root / "run.json").write_text(json.dumps({
-        "metadata": metadata, "passed": True, "plan": {"tasks": list(LEGACY_TASKS)},
-        "results": [{"task": t, "status": "passed", "exit_code": 0, "duration_s": 0.1}
-                    for t in LEGACY_TASKS],
-        "timing_s": {"total": 0.6}, "wheels": wheel_manifest(root),
-    }))
+    metadata = {
+        "repository": REPO,
+        "run_id": "42",
+        "run_attempt": "1",
+        "event": "push",
+        "ref": "refs/heads/dev",
+        "revision": REV,
+        "source_state": "clean",
+        "publication_policy": "full",
+        "publication_environment": "dev",
+    }
+    (root / "run.json").write_text(
+        json.dumps(
+            {
+                "metadata": metadata,
+                "passed": True,
+                "plan": {"tasks": list(LEGACY_TASKS)},
+                "results": [
+                    {"task": t, "status": "passed", "exit_code": 0, "duration_s": 0.1}
+                    for t in LEGACY_TASKS
+                ],
+                "timing_s": {"total": 0.6},
+                "wheels": wheel_manifest(root),
+            }
+        )
+    )
     write_manifest(root)
 
 
@@ -80,8 +106,11 @@ def test_permanent_storage_uses_one_report_download(monkeypatch, tmp_path, remot
     monkeypatch.setattr(adapter, "_pages_enabled", lambda *args: enabled)
     monkeypatch.setattr(adapter, "gh_json", lambda *args: {"object": {"sha": REV}})
     monkeypatch.setattr(build_output, "gh_json", adapter.gh_json)
-    monkeypatch.setattr(adapter, "update_snapshot",
-                        lambda _, branch, mutation, **kw: update_snapshot(str(remote), branch, mutation, **kw))
+    monkeypatch.setattr(
+        adapter,
+        "update_snapshot",
+        lambda _, branch, mutation, **kw: update_snapshot(str(remote), branch, mutation, **kw),
+    )
     downloads = []
 
     def download(repository, run, attempt, group, destination, **kwargs):
@@ -127,8 +156,11 @@ def test_failed_native_run_is_recorded_without_build_products(monkeypatch, tmp_p
     monkeypatch.setattr(run_history, "download_group", lambda *args, **kw: None)
     monkeypatch.setattr(build_output, "download_group", lambda *args, **kw: None)
     monkeypatch.setattr(build_output, "gh_json", lambda *args: {"object": {"sha": REV}})
-    monkeypatch.setattr(adapter, "update_snapshot",
-                        lambda _, branch, mutation, **kw: update_snapshot(str(remote), branch, mutation, **kw))
+    monkeypatch.setattr(
+        adapter,
+        "update_snapshot",
+        lambda _, branch, mutation, **kw: update_snapshot(str(remote), branch, mutation, **kw),
+    )
     result = adapter.process_run(REPO, 42, 1, tmp_path / "output")
     assert result["status"] == "success"
     assert set(result["snapshots"]) == {"build/dev"}
@@ -139,8 +171,11 @@ def test_failed_native_run_is_recorded_without_build_products(monkeypatch, tmp_p
 
 def test_pr_publication_requires_explicit_request():
     producer = native(event="pull_request", head_branch="feature/topic")
-    metadata = {"publication_environment": "test", "publication_policy": "report",
-                "ref": "refs/pull/5/merge"}
+    metadata = {
+        "publication_environment": "test",
+        "publication_policy": "report",
+        "ref": "refs/pull/5/merge",
+    }
     assert adapter.select_publication(producer, metadata, explicit=False) is None
     assert adapter.select_publication(producer, metadata, explicit=True).directory == "test/pr-5"
     assert adapter.select_publication(native(conclusion="failure"), metadata, explicit=True) is None
@@ -148,18 +183,24 @@ def test_pr_publication_requires_explicit_request():
 
 def test_permanent_publication_must_match_branch():
     with pytest.raises(ValueError, match="differs"):
-        adapter.select_publication(native(), {"publication_environment": "main",
-                                              "publication_policy": "full"}, explicit=False)
+        adapter.select_publication(
+            native(),
+            {"publication_environment": "main", "publication_policy": "full"},
+            explicit=False,
+        )
 
 
 def test_failed_final_verification_never_pushes(remote, tmp_path):
     def mutate(root):
         (root / "index.html").write_text("new")
+
     def verify():
         raise ValueError("source changed")
+
     with pytest.raises(ValueError, match="source changed"):
-        update_snapshot(str(remote), "gh-pages", mutate, verify=verify,
-                        export_to=tmp_path / "export")
+        update_snapshot(
+            str(remote), "gh-pages", mutate, verify=verify, export_to=tmp_path / "export"
+        )
     assert git(remote, "for-each-ref", "refs/heads") == ""
 
 
@@ -170,16 +211,25 @@ def test_documentation_only_updates_independent_ref(monkeypatch, tmp_path, remot
     source = tmp_path / "evidence"
     fixture(source)
     evidence = json.loads((source / "run.json").read_text())
-    evidence["metadata"].update(event="workflow_dispatch", publication_policy="none",
-                                publication_environment="")
+    evidence["metadata"].update(
+        event="workflow_dispatch", publication_policy="none", publication_environment=""
+    )
     evidence["plan"]["tasks"] = ["docs-build"]
     evidence["results"] = [r for r in evidence["results"] if r["task"] == "docs-build"]
     (source / "run.json").write_text(json.dumps(evidence))
     context = source / "context"
     (context / "docs").mkdir(parents=True)
-    (context / "manifest.yml").write_text(yaml.safe_dump({
-        "schema_version": 1, "generator": "ci-context", "source_revision": REV,
-        "source_state": "clean", "entry": "catalog.yml"}))
+    (context / "manifest.yml").write_text(
+        yaml.safe_dump(
+            {
+                "schema_version": 1,
+                "generator": "ci-context",
+                "source_revision": REV,
+                "source_state": "clean",
+                "entry": "catalog.yml",
+            }
+        )
+    )
     (context / "catalog.yml").write_text("entries: []\n")
     (context / "docs/README.md").write_text("# Documentation\n")
     write_manifest(source)
@@ -188,8 +238,11 @@ def test_documentation_only_updates_independent_ref(monkeypatch, tmp_path, remot
     monkeypatch.setattr(adapter, "verify_source", lambda *args: (REV, 12))
     monkeypatch.setattr(adapter, "gh_json", lambda *args: {"object": {"sha": REV}})
     monkeypatch.setattr(build_output, "gh_json", adapter.gh_json)
-    monkeypatch.setattr(adapter, "update_snapshot",
-                        lambda _, branch, mutation, **kw: update_snapshot(str(remote), branch, mutation, **kw))
+    monkeypatch.setattr(
+        adapter,
+        "update_snapshot",
+        lambda _, branch, mutation, **kw: update_snapshot(str(remote), branch, mutation, **kw),
+    )
     downloads = []
 
     def download(repository, run, attempt, group, destination, **kwargs):
@@ -233,27 +286,51 @@ def test_native_job_context_without_products(monkeypatch, tmp_path, remote):
 
     source = tmp_path / "evidence"
     source.mkdir()
-    evidence = {"schema_version": 1, "engine": "woodpecker", "repository": REPO,
-                "run_id": "42", "run_attempt": "1", "event": "workflow_dispatch",
-                "ref": "refs/heads/dev", "revision": REV, "source_state": "clean",
-                "workflows": ["context"], "request_file": "job.yml",
-                "passed": True, "exit_code": 0, "duration_s": 0.2, "total_s": 0.3,
-                "test_counts": None}
+    evidence = {
+        "schema_version": 1,
+        "engine": "woodpecker",
+        "repository": REPO,
+        "run_id": "42",
+        "run_attempt": "1",
+        "event": "workflow_dispatch",
+        "ref": "refs/heads/dev",
+        "revision": REV,
+        "source_state": "clean",
+        "workflows": ["context"],
+        "request_file": "job.yml",
+        "passed": True,
+        "exit_code": 0,
+        "duration_s": 0.2,
+        "total_s": 0.3,
+        "test_counts": None,
+    }
     (source / "job.json").write_text(json.dumps(evidence))
     context = source / "context"
     context.mkdir()
-    (context / "manifest.yml").write_text(yaml.safe_dump({
-        "generator": "ci-context", "schema_version": 1, "source_revision": REV,
-        "source_state": "clean", "entry": "catalog.yml"}))
+    (context / "manifest.yml").write_text(
+        yaml.safe_dump(
+            {
+                "generator": "ci-context",
+                "schema_version": 1,
+                "source_revision": REV,
+                "source_state": "clean",
+                "entry": "catalog.yml",
+            }
+        )
+    )
     (context / "catalog.yml").write_text("entries: []")
     write_manifest(source)
     monkeypatch.setattr(adapter, "read_run", lambda *args: native(event="workflow_dispatch"))
     monkeypatch.setattr(adapter, "verify_source", lambda *args: (REV, 12))
     monkeypatch.setattr(adapter, "gh_json", lambda *args: {"object": {"sha": REV}})
     monkeypatch.setattr(build_output, "gh_json", adapter.gh_json)
-    monkeypatch.setattr(adapter, "update_snapshot",
-                        lambda _, branch, mutation, **kw: update_snapshot(str(remote), branch, mutation, **kw))
+    monkeypatch.setattr(
+        adapter,
+        "update_snapshot",
+        lambda _, branch, mutation, **kw: update_snapshot(str(remote), branch, mutation, **kw),
+    )
     downloads = []
+
     def download(repository, run, attempt, group, destination, **kwargs):
         downloads.append(group)
         if group == "report":
@@ -262,6 +339,7 @@ def test_native_job_context_without_products(monkeypatch, tmp_path, remote):
         else:
             shutil.copytree(source / group, destination / group)
         return {"name": group, "downloaded_bytes": 10}
+
     monkeypatch.setattr(build_output, "download_group", download)
     monkeypatch.setattr(run_history, "download_group", download)
     result = adapter.process_run(REPO, 42, 1, tmp_path / "output")
@@ -275,13 +353,18 @@ def test_native_job_context_without_products(monkeypatch, tmp_path, remote):
 def test_invalid_report_still_records_native_failure(monkeypatch, tmp_path, remote):
     """hosted-publication-04: Corrupt evidence must not hide a completed attempt."""
     monkeypatch.setattr(adapter, "read_run", lambda *args: native(conclusion="failure"))
+
     def invalid(*args, **kw):
         raise ValueError("corrupt report")
+
     monkeypatch.setattr(run_history, "download_group", invalid)
     monkeypatch.setattr(build_output, "download_group", lambda *args, **kw: None)
     monkeypatch.setattr(build_output, "gh_json", lambda *args: {"object": {"sha": REV}})
-    monkeypatch.setattr(adapter, "update_snapshot",
-                        lambda _, branch, mutation, **kw: update_snapshot(str(remote), branch, mutation, **kw))
+    monkeypatch.setattr(
+        adapter,
+        "update_snapshot",
+        lambda _, branch, mutation, **kw: update_snapshot(str(remote), branch, mutation, **kw),
+    )
     result = adapter.process_run(REPO, 42, 1, tmp_path / "output")
     assert result["status"] == "failed"
     assert result["error"] == "corrupt report"
@@ -292,35 +375,53 @@ def test_invalid_report_still_records_native_failure(monkeypatch, tmp_path, remo
     assert git(remote, "for-each-ref", "--format=%(refname:short)", "refs/heads") == "build/dev"
 
 
-
-
 def test_publication_listener_has_no_history_schedule():
     """hosted-publication-03: No historical run scan; use the trusted commands ref."""
     from pathlib import Path
+
     import yaml
+
     root = Path(__file__).resolve().parents[3]
-    workflow = yaml.load((root / ".github/workflows/publication.yml").read_text(), Loader=yaml.BaseLoader)
+    workflow = yaml.load(
+        (root / ".github/workflows/publication.yml").read_text(), Loader=yaml.BaseLoader
+    )
     assert "schedule" not in workflow["on"]
     assert "workflow_run" not in workflow["on"]
     controller = yaml.load((root / ".github/workflows/ci.yml").read_text(), Loader=yaml.BaseLoader)
-    storage = yaml.load((root / ".github/workflows/storage.yml").read_text(), Loader=yaml.BaseLoader)
-    assert "workflow_call" in storage["on"]
-    assert controller["jobs"]["job"]["permissions"]["contents"] == "read"
-    assert controller["jobs"]["storage"]["needs"] == "job"
-    assert "always()" in controller["jobs"]["storage"]["if"]
-    assert "refs/heads/commands" in controller["jobs"]["storage"]["if"]
-    assert controller["jobs"]["storage"]["uses"] == "./.github/workflows/storage.yml"
-    assert storage["jobs"]["store"]["permissions"]["contents"] == "write"
-    assert workflow["on"]["workflow_dispatch"]["inputs"]["operation"]["options"] == ["publish", "redeploy"]
-    checkout = next(step for step in workflow["jobs"]["storage"]["steps"] if step.get("uses", "").startswith("actions/checkout@"))
+    assert set(controller["jobs"]) == {"job"}
+    job = controller["jobs"]["job"]
+    assert job["permissions"]["contents"] == "write"
+    assert "github.event.pull_request.head.repo.full_name == github.repository" in job["if"]
+    assert "github.head_ref == 'dev'" in job["if"]
+    storage = next(step for step in job["steps"] if step.get("name") == "Store build and context")
+    assert "always()" in storage["if"]
+    assert "refs/heads/commands" in storage["if"]
+    assert "steps.identity.outcome == 'success'" in storage["if"]
+    assert "--local-source" in storage["run"]
+    assert "steps.execute.outcome" in storage["env"]["BUILD_OUTCOME"]
+    assert sum(step.get("uses", "").startswith("actions/checkout@") for step in job["steps"]) == 1
+    assert not (root / ".github/workflows/storage.yml").exists()
+    assert workflow["on"]["workflow_dispatch"]["inputs"]["operation"]["options"] == [
+        "publish",
+        "redeploy",
+    ]
+    checkout = next(
+        step
+        for step in workflow["jobs"]["storage"]["steps"]
+        if step.get("uses", "").startswith("actions/checkout@")
+    )
     assert checkout["with"]["ref"] == "refs/heads/commands"
 
 
 @pytest.mark.parametrize("state,expected", [("open", "build/pr-7"), ("closed", None)])
 def test_resolve_explicit_pr(monkeypatch, state, expected):
     """hosted-publication-02: Only the current open PR receives output."""
-    pr = {"number": 7, "state": state, "base": {"ref": "dev", "repo": {"full_name": REPO}},
-          "head": {"ref": "feature/test", "sha": REV, "repo": {"full_name": REPO}}}
+    pr = {
+        "number": 7,
+        "state": state,
+        "base": {"ref": "dev", "repo": {"full_name": REPO}},
+        "head": {"ref": "feature/test", "sha": REV, "repo": {"full_name": REPO}},
+    }
     monkeypatch.setattr(build_output, "gh_json", lambda *args: pr)
     producer = native(event="workflow_dispatch", head_branch="feature/test")
     record = {"build": {"pr": 7}}
@@ -331,39 +432,74 @@ def test_resolve_explicit_pr(monkeypatch, state, expected):
         assert build_output.target_branch(REPO, producer, record) == expected
 
 
-@pytest.mark.parametrize("state,passed,with_context", [
-    ("open", True, True), ("open", False, True), ("open", True, False),
-    ("closed", True, True)])
-def test_pr_context_snapshot(monkeypatch, tmp_path, remote, state, passed, with_context):
+@pytest.mark.parametrize("local", [False, True])
+@pytest.mark.parametrize(
+    "state,passed,with_context",
+    [("open", True, True), ("open", False, True), ("open", True, False), ("closed", True, True)],
+)
+def test_pr_context_snapshot(monkeypatch, tmp_path, remote, state, passed, with_context, local):
     """hosted-publication-06: Store only successful current explicit PR context."""
     import yaml
 
     source = tmp_path / "evidence"
     source.mkdir()
-    evidence = {"schema_version": 1, "engine": "woodpecker", "repository": REPO,
-                "run_id": "42", "run_attempt": "1", "event": "workflow_dispatch",
-                "ref": "refs/heads/feature/topic", "revision": REV, "source_state": "clean",
-                "pr": 7, "workflows": ["context"] if with_context else ["ci-pytest"],
-                "passed": passed, "exit_code": 0 if passed else 1,
-                "duration_s": 0.2, "total_s": 0.3, "test_counts": None}
+    evidence = {
+        "schema_version": 1,
+        "engine": "woodpecker",
+        "repository": REPO,
+        "run_id": "42",
+        "run_attempt": "1",
+        "event": "workflow_dispatch",
+        "ref": "refs/heads/feature/topic",
+        "revision": REV,
+        "source_state": "clean",
+        "pr": 7,
+        "workflows": ["context"] if with_context else ["ci-pytest"],
+        "passed": passed,
+        "exit_code": 0 if passed else 1,
+        "duration_s": 0.2,
+        "total_s": 0.3,
+        "test_counts": None,
+    }
     (source / "job.json").write_text(json.dumps(evidence))
     if with_context:
         context = source / "context"
         context.mkdir()
-        (context / "_manifest.yml").write_text(yaml.safe_dump({
-            "generator": "ci-context", "schema_version": 3, "source_revision": REV,
-            "source_state": "clean", "entry": "_catalog.yml"}))
+        (context / "_manifest.yml").write_text(
+            yaml.safe_dump(
+                {
+                    "generator": "ci-context",
+                    "schema_version": 3,
+                    "source_revision": REV,
+                    "source_state": "clean",
+                    "entry": "_catalog.yml",
+                }
+            )
+        )
         (context / "_catalog.yml").write_text("products: []")
     write_manifest(source)
-    producer = native(event="workflow_dispatch", head_branch="feature/topic", requested_pr=7,
-                      conclusion="success" if passed else "failure")
-    pr = {"number": 7, "state": state, "base": {"ref": "dev", "repo": {"full_name": REPO}},
-          "head": {"ref": "feature/topic", "sha": REV, "repo": {"full_name": REPO}}}
-    monkeypatch.setattr(adapter, "read_run", lambda *args: producer)
+    producer = native(
+        event="workflow_dispatch",
+        head_branch="feature/topic",
+        requested_pr=7,
+        conclusion="success" if passed else "failure",
+    )
+    pr = {
+        "number": 7,
+        "state": state,
+        "base": {"ref": "dev", "repo": {"full_name": REPO}},
+        "head": {"ref": "feature/topic", "sha": REV, "repo": {"full_name": REPO}},
+    }
+    monkeypatch.setattr(adapter, "read_run", lambda *args, **kwargs: producer)
     monkeypatch.setattr(build_output, "gh_json", lambda *args: pr)
-    monkeypatch.setattr(adapter, "update_snapshot",
-                        lambda _, branch, mutation, **kw: update_snapshot(str(remote), branch, mutation, **kw))
+    monkeypatch.setattr(
+        adapter,
+        "update_snapshot",
+        lambda _, branch, mutation, **kw: update_snapshot(str(remote), branch, mutation, **kw),
+    )
+
     def download(repository, run, attempt, group, destination, **kwargs):
+        assert not local, "Local storage must not download artifacts"
         if group == "report":
             for name in ("job.json", "manifest.json"):
                 shutil.copyfile(source / name, destination / name)
@@ -372,10 +508,18 @@ def test_pr_context_snapshot(monkeypatch, tmp_path, remote, state, passed, with_
         else:
             return None
         return {"name": group, "downloaded_bytes": 10}
+
     monkeypatch.setattr(build_output, "download_group", download)
     monkeypatch.setattr(run_history, "download_group", download)
     update_snapshot(str(remote), "doc/dev", lambda root: (root / "keep").write_text("DEV"))
-    result = adapter.process_run(REPO, 42, 1, tmp_path / "output")
+    options = (
+        {"within_run": True, "local_source": source, "build_outcome": producer["conclusion"]}
+        if local
+        else {}
+    )
+    result = adapter.process_run(REPO, 42, 1, tmp_path / "output", **options)
+    if local:
+        assert result["artifacts"] == []
     if state == "closed":
         assert result["status"] == "failed"
         assert not result["snapshots"]
@@ -391,6 +535,9 @@ def test_pr_context_snapshot(monkeypatch, tmp_path, remote, state, passed, with_
         assert manifest["publication"]["revision"] == REV
         assert git(remote, "rev-list", "--count", "doc/pr-7") == "1"
         assert git(remote, "log", "-1", "--format=%B", "doc/pr-7") == (
-            "Update doc/pr-7 snapshot\n\nRepository: owner/repo")
+            "Update doc/pr-7 snapshot\n\nRepository: owner/repo"
+        )
     else:
-        assert "doc/pr-7" not in git(remote, "for-each-ref", "--format=%(refname:short)", "refs/heads")
+        assert "doc/pr-7" not in git(
+            remote, "for-each-ref", "--format=%(refname:short)", "refs/heads"
+        )

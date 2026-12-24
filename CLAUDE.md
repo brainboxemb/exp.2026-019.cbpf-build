@@ -21,10 +21,14 @@ EXP-019 is the repository-local Python CI tool. This repository owns its documen
 
 ## Develop and test the CI tool
 
+Follow the [Python coding standard](ci/docs/coding-standard.md). Ruff configuration is in `ci/pyproject.toml`.
+
 Python 3.12 and Git. Run from the repository root.
 
 ```sh
 python -m pip install -r ci/requirements-dev.txt
+python -m ruff check --config ci/pyproject.toml ci
+python -m ruff format --check --config ci/pyproject.toml ci
 python -m ci --help
 python -m pytest -c ci/pyproject.toml ci/tests/execution/test_job.py::test_invalid_request -q
 python -m pytest -c ci/pyproject.toml ci/tests/publication/test_hosted_publication.py::test_native_job_context_without_products -q
@@ -37,13 +41,13 @@ python -m behave ci/features
 - The first pytest example selects a single unit test; the second runs a single integration test using a real Git repository. The first Behave command selects one scenario.
 - The commands above run from source. They do not require a CI wheel or a consumer wheel.
 - Select the relevant tests first. Run the entire CI suite for cross-module changes.
-- Other jobs and repository commands: [API](ci/docs/api.yml) and [operations](ci/docs/operations.md). Connector-only: use `/ci job pr PR HEAD_SHA` or `/ci job dev DEV_SHA`. No local execution claim. No repo_map.py or configured lint/type gate. Find test intent and API details in source; search with git grep or the existing context generator.
+- Other jobs and repository commands: [API](ci/docs/api.yml) and [operations](ci/docs/operations.md). Connector-only: use `/ci job pr PR HEAD_SHA` or `/ci job dev DEV_SHA`. No local execution claim. No repo_map.py or configured static type checker. Find test intent and API details in source; search with git grep or the existing context generator.
 
 ## Repository policy
 - Topic PR to DEV: squash; DEV to MAIN: merge commit. For DEV, explicitly select candidate work and merge separately; integrated DEV verification is explicit. MAIN verification runs .ci/main.yml. Use the expected-head guard. Never force-push source branches.
-- Keep source build jobs read-only. Reusable storage, privileged commands and publication use the fixed, explicitly activated trusted commands branch; trusted workflows never execute unreviewed candidate code with a write token. Activate reviewed commands independently, not automatically on DEV merge. See ci/docs/architecture/commands.md. Never evaluate user text as shell.
+- The owner-authorized same-repository CI job builds and stores local results on one runner with contents write permission. Do not execute fork PRs. Privileged commands and explicit publication use the fixed, explicitly activated trusted commands branch. Activate reviewed commands independently, not automatically on DEV merge. See ci/docs/architecture/commands.md. Never evaluate user text as shell.
 - Preserve behavior, native job evidence and existing regressions. Never change expectations just to get green. Organize functional packages; keep decisions separate from I/O within each responsibility.
 - Follow the operating manual for cleanup, release provenance and remote commands. Do not silently rebuild or reuse a tag. Do not report queued or unrelated runs as success.
-- Every Python file has a module docstring with a short YAML header (kind, component, purpose and relevant context links), per documentation-spec.md section 3. Keep links to existing documents only. The documentation tests enforce this.
+- Every authored Python file has a YAML-only module docstring, per documentation-spec.md section 3. Use the YAML purpose as the only module description. The [header API](ci/ci_tools/documentation/header-api.yml) defines the format; tests enforce its structure, not the adequacy of the prose. Keep links to existing documents only.
 - Use Google-style public docstrings and type hints. Declare direct unit-test software links with tests in test module metadata. Use Implements <id>. or implements for module contracts, and requirement ID on the first test docstring line or verifies for requirement tests. No new dependency without approval.
 - Measure before optimizing. No extra service or new tooling without a demonstrated need.

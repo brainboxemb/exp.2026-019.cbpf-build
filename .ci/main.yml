@@ -5,6 +5,7 @@
 # context: ci/docs/architecture/execution.md
 # ---
 workflows:
+  - ci-lint
   - ci-pytest
   - ci-behave
   - library-pytest

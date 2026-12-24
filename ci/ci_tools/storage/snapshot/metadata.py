@@ -1,5 +1,4 @@
-"""Validate snapshot metadata and producer ordering.
-
+"""
 ---
 kind: implementation
 component: snapshot

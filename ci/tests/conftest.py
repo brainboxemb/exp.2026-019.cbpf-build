@@ -1,5 +1,4 @@
-"""Attach the authored test intent to native JUnit evidence.
-
+"""
 ---
 kind: test_support
 component: verification
@@ -17,12 +16,15 @@ import pytest
 
 
 @pytest.fixture
-def record_case(request: pytest.FixtureRequest, record_property: Callable[[str, object], None]) -> Callable[[str], None]:
+def record_case(
+    request: pytest.FixtureRequest, record_property: Callable[[str, object], None]
+) -> Callable[[str], None]:
     """Record stable case identity, requirement and the owning test docstring.
 
     Keep the intent in the test itself. Parameterized invocations share that
     intent, but pytest retains their separate execution identities and results.
     """
+
     def record(case_id: str) -> None:
         intent = getdoc(request.function)
         assert intent, f"{request.node.nodeid}: missing test intent"
