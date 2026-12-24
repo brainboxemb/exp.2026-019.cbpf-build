@@ -5,7 +5,7 @@ component: job
 purpose: "Parse explicit workflow names and test selectors as data without I/O. Reject duplicate workflows, unknown selectors and paths outside their test roots."
 context:
   architecture: ci/docs/architecture/job.md
-  requirements: ci/docs/requirements/job.yml
+  requirements: ci/docs/design/job.yml
 ---
 """
 

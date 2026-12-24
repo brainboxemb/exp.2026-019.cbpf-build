@@ -5,7 +5,7 @@ requirements:
     parent: sys-02
 
   - id: cleanup-02
-    text: In automatic cleanup, a topic branch is eligible only when its current head matches a merged same-repository DEV pull request and it is not permanent, generated, protected or the source or target of an open pull request.
+    text: In cleanup with automatic selection, a topic branch is eligible only when its current head matches a merged same-repository DEV pull request and it is not permanent, generated, protected or the source or target of an open pull request.
     parent: sys-19
   - id: cleanup-03
     text: In targeted cleanup, select only the named branch with the exact requested 40-character commit SHA, regardless of merge history. Refuse missing, changed, permanent, generated, protected or open-pull-request branches, except explicitly named retired legacy storage as allowed by cleanup-01.

@@ -40,6 +40,6 @@ When `architecture.md` grows past the limit in spec section 9, move a topic here
 ## 6. Check
 1. Each module in `architecture.md` has a file in `src/<pkg>/`, or the label `[not-built]`.
 2. Each dependency rule holds: `grep -n "^from\|^import" src/<pkg>/<module>.py`.
-3. Each system requirement has a module requirement pointing to it: `grep -rn "parent: sys-<nn>" docs/requirements/`.
+3. Existing module requirements in `docs/design/` refer to their system requirement or architecture rule. Do not invent module requirements to fill a link.
 4. Each link points to a file that exists.
 5. A finished item has no label left (spec section 6).

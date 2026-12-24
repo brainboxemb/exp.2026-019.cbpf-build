@@ -5,8 +5,6 @@ description: Add or change use cases in docs/use-cases/ucNN-name.yml. Use for de
 
 # Write use cases
 
-Provisional: not yet tested on real agent runs.
-
 Use the owning product's paths in AGENTS.md and the documentation specification (sections 2–6).
 
 ## Choose the group
@@ -23,21 +21,17 @@ use_cases:
   - id: uc01-01
     title: Determine whether a tick belongs to an interval
     actor: Calling application
-    steps:
-      - The application supplies interval [2, 5) and tick 4.
-      - The system returns true.
-    alternatives:
-      - "Tick 5: return false."
+    goal: Determine whether a supplied tick belongs to an existing interval.
 ```
 
-Required group fields: group, description, use_cases. Required case fields: id, title, actor, steps. Optional: alternatives and status (exception labels in the specification).
+Required group fields: group, description, use_cases. Required case fields: id, title, actor, goal. Optional: status (exception labels in the specification). Use a short goal, not a workflow or a list of rules.
 
 Use the filename prefix in each ID. Never reuse a group or case number; renaming the descriptive filename does not change IDs.
 
 ## Write
-- Describe one independently useful result, with actor input, action and observable outcome in ordered steps.
-- Combine variations with the same goal. Add alternatives only when the outcome changes.
-- Keep internal classes, algorithms, commands and test procedures out of the use case.
+- Describe one independently useful actor goal and its observable result.
+- Combine selections and variants of the same goal. Do not make each variant a separate case.
+- Put constraints, failure rules and interface contracts in the linked system requirements; put design in architecture. Do not duplicate them in use cases.
 - Check existing behavior. Mark unfinished functionality; do not invent support.
 
 ## Check

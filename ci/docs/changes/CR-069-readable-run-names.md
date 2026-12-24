@@ -4,7 +4,7 @@ component: ci
 purpose: Make Actions run titles readable without using presentation text as source identity.
 id: CR-069
 title: Readable CI run names
-status: in-progress
+status: done
 requirements: [sys-22, hosted-publication-05, context-02]
 ---
 
@@ -21,4 +21,6 @@ requirements: [sys-22, hosted-publication-05, context-02]
 
 ## Report
 
-Pending verification.
+[PR #88](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/88) merged to DEV at `21f01a592984f9e640ff058eafc271fbff95f3a4`. Candidate [51642051570](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51642051570): 455 passing tests and scenarios; Ruff, context and documentation passed.
+
+Activated controller `104c4a16a2a70ef14051a52d941c6e47130bc82b`. [Integrated DEV run 51644304629](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51644304629) displayed **CI — DEV — ci-lint ci-pytest ci-behave context docs**, passed all 455 tests and scenarios and stored the verified source identity in reports/request.json. The stable MAIN listener title changes on normal MAIN promotion; MAIN has not been promoted.

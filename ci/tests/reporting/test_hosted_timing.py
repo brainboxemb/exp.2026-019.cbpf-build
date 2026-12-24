@@ -5,7 +5,7 @@ component: hosted
 purpose: "Test the timing collector against mocked native GitHub API responses."
 context:
   architecture: ci/docs/architecture/execution.md
-  requirements: ci/docs/requirements/hosted.yml
+  requirements: ci/docs/design/hosted.yml
 ---
 """
 

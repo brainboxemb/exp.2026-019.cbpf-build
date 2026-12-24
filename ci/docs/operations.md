@@ -67,14 +67,14 @@ For ordinary PR and DEV jobs, use .ci/pr.yml and .ci/dev.yml. Select a custom fi
 
 ## Find a requirement, code or test
 
-For the CI tool, start with `ci/docs/requirements/`, `ci/ci_tools/` or `ci/tests/`. The consumer uses root `docs/`, `src/` and `tests/`.
+For the CI tool, start with `ci/docs/requirements/` (system), `ci/docs/design/` (module requirements and design), `ci/ci_tools/` or `ci/tests/`. The example library uses root `docs/`, `src/` and `tests/`.
 
 ```sh
 git grep -n "job-01" -- ci/docs ci/ci_tools ci/tests
 python -m ci context
 ```
 
-The context command creates `build/context/_catalog.yml` with links to the CI and consumer product catalogs. It does not import source, run tests or build HTML. Open `ci/modules/<component>.yml` for compact source, signatures and relevant test paths; `ci/requirements/<ID>.yml` for a specific CI requirement; `ci/use-cases/<group>.yml` for use cases; or `ci/architecture/_catalog.yml` for original design documents. Consumer records use the same structure under `consumer/`. Paths are relative to the generated index. Historical change requests remain in source only.
+The context command creates seven YAML files in build/context. Start with _manifest.yml and _catalog.yml; then open use-cases.yml, requirements.yml, architecture.yml, modules.yml or tests.yml as needed. Entries are grouped by project name from pyproject.toml. The index contains source paths, public symbol names and declared traceability, not copied requirement or test descriptions. It does not import source, run tests or build HTML.
 
 To index another checkout, use `python -m ci context --root PATH`. Keep its build/ directory ignored by Git. The command includes tracked and nonignored untracked Python, current documentation and contract YAML files. Hidden paths and generated build/dist files are excluded. It reports the file count, size and duration.
 
@@ -159,7 +159,7 @@ A topic branch is eligible only when its current head matches a merged same-repo
 
 The command reads all API pages. A Git lease prevents deletion of a changed head; it does not prevent creation of a new PR. Do not create PRs for branches while cleaning them. Configure Git authentication before applying (for example `gh auth setup-git`). Read the decisions and results under build/commands/. Do not run cleanup as part of every build.
 
-For an obsolete branch not eligible for automatic cleanup, review its commits and PR status first. Targeted cleanup can discard unmerged work. It selects only the named ref at the requested SHA, rejects permanent, generated, protected and open-PR refs (except explicitly retired legacy run and build123 storage), and uses the same Git lease. Preview before applying:
+For an obsolete branch not eligible under automatic cleanup selection, review its commits and PR status first. Targeted cleanup can discard unmerged work. It selects only the named ref at the requested SHA, rejects permanent, generated, protected and open-PR refs (except explicitly retired legacy run and build123 storage), and uses the same Git lease. Preview before applying:
 
 ```sh
 python -m ci cleanup --repo OWNER/REPO --branch NAME HEAD_SHA

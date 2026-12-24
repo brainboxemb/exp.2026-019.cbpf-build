@@ -8,7 +8,7 @@ purpose: >-
   existing outputs; neither runs a new build.
 context:
   architecture: ci/docs/architecture/publication.md
-  requirements: ci/docs/requirements/hosted-publication.yml
+  requirements: ci/docs/design/hosted-publication.yml
 ---
 """
 

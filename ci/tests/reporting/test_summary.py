@@ -5,7 +5,7 @@ component: summary
 purpose: "Render actual evidence fixtures without invoking GitHub or build tools."
 context:
   architecture: ci/docs/architecture/execution.md
-  requirements: ci/docs/requirements/summary.yml
+  requirements: ci/docs/design/summary.yml
 ---
 """
 

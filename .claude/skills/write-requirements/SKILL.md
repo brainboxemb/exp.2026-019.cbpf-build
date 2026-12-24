@@ -1,6 +1,6 @@
 ---
 name: write-requirements
-description: Add, change or remove a system requirement or module requirement in docs/requirements/*.yml. Use when asked to specify behavior, add a requirement, or link a requirement to its parent. Do not use for architecture or module design (use write-architecture).
+description: Add, change or remove a system requirement or module requirement in system requirement groups or component design YAML. Use when asked to specify behavior, add a requirement, or link a requirement to its parent. Do not use for architecture or module design (use write-architecture).
 ---
 
 # Write requirements
@@ -9,12 +9,12 @@ Levels, paths, ids, links and status labels: `docs/documentation-spec.md` sectio
 
 ## 1. Which file?
 1. Behavior seen from outside the system: the relevant numbered `docs/requirements/sys<group>-<name>.yml` group, linked from the product index.
-2. Behavior of one module, derived from a system requirement or an architecture rule: `docs/requirements/<module>.yml`. Create the file only when the module has none and its system requirements are too coarse.
-3. Search first: `grep -rn "<topic>" docs/requirements/`. If a requirement on the topic exists, change it. Do not add a duplicate.
+2. Behavior of one module, derived from a system requirement or an architecture rule: `docs/design/<module>.yml`. Create the file only when the module has none and its system requirements are too coarse.
+3. Search first: `grep -rn "<topic>" docs/requirements/ docs/design/`. System requirements and component requirements have separate locations. If a requirement on the topic exists, change it. Do not add a duplicate.
 
 ## 2. Format
 ```yaml
-# docs/requirements/<module>.yml
+# docs/design/<module>.yml
 component: <module>          # module file only
 requirements:
   - id: <module>-<nn>
@@ -37,6 +37,6 @@ For a system group, replace `component` with `group` (title) and `description`, 
 - Remove: delete the entry. Never reuse the id. Remove `Implements <id>.` lines and tests that name it, or point them to another requirement.
 
 ## 5. Check
-1. The file loads: `python -c "import sys, yaml; yaml.safe_load(open(sys.argv[1]))" docs/requirements/<file>.yml`.
+1. The file loads: `python -c "import sys, yaml; yaml.safe_load(open(sys.argv[1]))" PATH_TO_REQUIREMENTS`.
 2. The id is unique: `grep -rn "<id>" src tests docs`. Code and tests name it, unless it is `not-built`.
 3. Every module requirement has a `parent` that exists in the system requirement groups, or is `architecture` with a note.

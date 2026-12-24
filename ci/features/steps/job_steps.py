@@ -7,7 +7,7 @@ purpose: >-
   without running remote operations.
 context:
   architecture: ci/docs/architecture/job.md
-  requirements: ci/docs/requirements/job.yml
+  requirements: ci/docs/design/job.yml
 ---
 """
 

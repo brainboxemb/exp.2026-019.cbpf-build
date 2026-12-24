@@ -4,7 +4,7 @@ requirements:
   - id: sys-15
     text: >-
       Accept explicit owner requests for an open same-repository PR or integrated DEV. Resolve its current source SHA when handling the command and reject a stale explicitly supplied SHA.
-    parent: [uc03-01, uc03-03]
+    parent: uc03-01
   - id: sys-18
     text: Develop, test and explicitly activate remote command implementations independently of MAIN product promotion, retaining the exact active implementation revision in command evidence.
     parent: uc03-04
