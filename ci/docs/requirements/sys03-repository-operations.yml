@@ -4,7 +4,6 @@ requirements:
   - id: sys-16
     text: >-
       Merge a DEV PR only on a separate owner request when the current head has successful retained build evidence and GitHub permits the merge. Refuse the merge if the verified head changes.
-
     parent: uc03-02
   - id: sys-19
     text: Preview branch cleanup without deleting anything; apply only when explicitly requested, retaining the decision and actual result for each selected branch.

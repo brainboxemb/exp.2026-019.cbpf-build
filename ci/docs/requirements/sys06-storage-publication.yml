@@ -4,13 +4,10 @@ requirements:
   - id: sys-02
     text: >-
       Expose the latest completed same-repository CI output in Git at build/main, build/dev or build/pr-N, including unsuccessful jobs. Preserve original file paths and the exact run, attempt, source and outcome. Each target has one reachable commit containing output from only that attempt.
-
-      Expose the latest completed same-repository CI output directly in Git at build/main, build/dev or build/pr-N, including unsuccessful jobs. Retain the original file paths and exact run, attempt, source and outcome. Replace the entire target with a parentless commit; never accumulate history or combine runs.
     parent: uc02-04
   - id: sys-08
     text: >-
       Report the actual result and source revision of hosted CI work, including available failure diagnostics. Store local output and eligible context on the same runner after execution, without downloading its artifacts. Deploy Pages only on an independent explicit request.
-
     parent: uc02-02
   - id: sys-21
     text: Recover the output of one exact completed run and attempt on owner request without rerunning CI or changing other build targets, context or website output. Refuse stale sources, closed PRs and older attempts. Historical attempts remain in Actions artifacts.
