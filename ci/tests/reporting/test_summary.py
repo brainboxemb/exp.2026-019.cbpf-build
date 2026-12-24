@@ -130,7 +130,17 @@ def test_command_listener_without_site_packages(tmp_path):
         check=True,
     )
     result = subprocess.run(
-        [sys.executable, "-S", "-m", "ci", "report", "--kind", "command", "--output", str(tmp_path)],
+        [
+            sys.executable,
+            "-S",
+            "-m",
+            "ci",
+            "report",
+            "--kind",
+            "command",
+            "--output",
+            str(tmp_path),
+        ],
         cwd=root,
         check=True,
         capture_output=True,
