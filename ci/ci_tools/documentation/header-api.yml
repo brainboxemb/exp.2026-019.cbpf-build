@@ -15,12 +15,13 @@ profiles:
     layout: header_only
     external_required: [kind, component, purpose]
     required: [kind, component, purpose, context]
-    allowed_fields: [kind, component, purpose, context, catalog, subject, scope, implements, verifies, tests, depends_on]
+    allowed_fields: [kind, component, purpose, context, catalog, subject, implements, verifies, tests, depends_on]
     allowed_kinds: [implementation, tests, unit_tests, integration_tests, test_support]
   markdown:
     layout: front_matter
     required: [kind, component, purpose]
     allowed_fields: [kind, component, purpose]
+    allowed_kinds: [architecture, design, guide, index, operations, specification]
   change_request:
     layout: front_matter
     required: [kind, component, purpose, id, title, status]
@@ -45,9 +46,6 @@ fields:
   subject:
     type: string_or_list
     description: Navigation subjects; not proof of verification.
-  scope:
-    type: string
-    description: Scope of the source or document.
   implements:
     type: string_or_list
     description: Requirement IDs implemented by software.
@@ -68,6 +66,7 @@ fields:
     description: Change request title.
   status:
     type: string
+    allowed_values: [planned, in-progress, done, abandoned]
     description: Change request workflow status.
   requirements:
     type: list
