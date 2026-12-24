@@ -1,5 +1,4 @@
-"""Describe and verify the actual wheel files produced by a build.
-
+"""
 ---
 kind: implementation
 component: artifacts

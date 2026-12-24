@@ -1,9 +1,10 @@
-"""Read retained build evidence and validate file paths.
-
+"""
 ---
 kind: implementation
 component: evidence
-purpose: "Read retained build evidence and validate file paths."
+purpose: >-
+  Read and verify retained build evidence and manifests. Reject unsafe paths and inconsistent
+  retained files before consumers use the output.
 context:
   architecture: ci/docs/architecture/publication.md
 ---

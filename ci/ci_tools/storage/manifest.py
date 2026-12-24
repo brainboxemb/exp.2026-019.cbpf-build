@@ -1,5 +1,4 @@
-"""Inventory completed build output for selective publication and provenance.
-
+"""
 ---
 kind: implementation
 component: manifest

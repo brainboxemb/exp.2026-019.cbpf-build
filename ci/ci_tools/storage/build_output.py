@@ -1,9 +1,10 @@
-"""Resolve and assemble the actual latest build output for one target.
-
+"""
 ---
 kind: implementation
 component: build-output
-purpose: "Resolve build target and validate available output."
+purpose: >-
+  Resolve the build target and validate available retained output against its producer and
+  revision. Assemble only evidence available for that target.
 context:
   architecture: ci/docs/architecture/publication.md
   requirements: ci/docs/requirements/hosted-publication.yml

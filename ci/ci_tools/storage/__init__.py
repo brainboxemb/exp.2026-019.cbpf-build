@@ -1,5 +1,4 @@
-"""Retained evidence and generated snapshots.
-
+"""
 ---
 kind: implementation
 component: storage
