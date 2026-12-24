@@ -634,3 +634,18 @@ def test_source_sections_use_exact_product_paths(checkout):
         for item in read(checkout, "consumer/architecture/_catalog.yml")["entries"]
     )
     assert read(checkout, "_manifest.yml")["source_files"] == 8
+
+
+def test_invalid_header_preserves_previous_index(checkout):
+    """context-06: Reject unknown metadata before replacing a valid index."""
+    generate(checkout)
+    before = (checkout / "build/context/_manifest.yml").read_bytes()
+    write(
+        checkout,
+        "src/pkg/shape.py",
+        '"""\n---\nkind: implementation\ncomponent: geometry\n'
+        'purpose: Own shape construction.\nunknown: true\n---\n"""\n',
+    )
+    with pytest.raises(ValueError, match="Unknown documentation header field"):
+        generate(checkout)
+    assert (checkout / "build/context/_manifest.yml").read_bytes() == before
