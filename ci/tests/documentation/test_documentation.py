@@ -90,6 +90,7 @@ def test_claude_is_canonical():
     assert "CLAUDE.md" in (ROOT / "AGENTS.md").read_text(encoding="utf-8")
     for name in (
         "software-change",
+        "operate-ci",
         "write-requirements",
         "write-test",
         "skill-authoring",
@@ -108,7 +109,11 @@ def test_claude_is_canonical():
 def test_ci_owns_its_documentation():
     """CI requirements and design belong to the independently packaged tool."""
     assert (ROOT / "docs/documentation-spec.md").is_file()
-    assert (DOCS / "requirements/system.yml").is_file()
+    groups = sorted((DOCS / "requirements").glob("sys[0-9]*-*.yml"))
+    assert groups == sorted((DOCS / "requirements").glob("*.yml"))
+    assert groups
+    assert not (DOCS / "requirements/system").exists()
+    assert sorted((DOCS / "design").glob("*.yml"))
     assert not (ROOT / "docs/requirements/planning-targets.yml").exists()
     assert not (DOCS / "architecture-status.md").exists()
     assert not (ROOT / "docs/architecture-status.md").exists()
@@ -120,6 +125,7 @@ def test_python_module_headers():
     files = list(CI.glob("*.py"))
     for folder in (CI / "ci_tools", CI / "tests", CI / "features", ROOT / "src", ROOT / "tests"):
         files.extend(folder.rglob("*.py"))
+    missing = []
     for path in sorted(files):
         relative = path.relative_to(ROOT)
         module = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
@@ -131,7 +137,9 @@ def test_python_module_headers():
         for link in header["context"].values():
             target = Path(link.split("#", 1)[0])
             assert not target.is_absolute() and ".." not in target.parts, (relative, link)
-            assert (ROOT / target).exists(), (relative, link)
+            if not (ROOT / target).exists():
+                missing.append(f"{relative}: {link}")
+    assert not missing, "\n".join(missing)
 
 
 VALID_HEADER = """---

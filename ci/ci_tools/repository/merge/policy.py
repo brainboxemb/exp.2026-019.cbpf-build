@@ -3,8 +3,8 @@
 kind: implementation
 component: merge
 purpose: >-
-  Select the merge method for a branch route. Topic to DEV uses squash; same-repository
-  DEV to MAIN uses a merge commit. Authentication and candidate checks belong to callers.
+  Select the merge method for a branch route. Authentication and candidate checks
+  belong to callers.
 context:
   architecture: ci/docs/architecture/execution.md
 ---
@@ -12,23 +12,10 @@ context:
 
 
 def merge_method(source: str, target: str, *, same_repository: bool = True) -> str:
-    """Select a merge method without reading GitHub or changing branches.
-
-    Args:
-        source: Source branch name.
-        target: Target branch name.
-        same_repository: Whether head and base belong to the same repository.
-
-    Returns:
-        "squash" for a topic to DEV, "merge" for same-repository DEV to MAIN.
+    """Return squash for topic to DEV, merge for same-repository DEV to MAIN.
 
     Raises:
-        ValueError: Any other branch route, including a cross-repository
-            promotion to MAIN.
-
-    This route policy does not itself authenticate topic PRs to DEV. The
-    remote job dispatcher separately restricts its PR builds to the same
-    repository.
+        ValueError: Unsupported branch route.
     """
     if target == "dev" and source not in ("main", "dev"):
         return "squash"

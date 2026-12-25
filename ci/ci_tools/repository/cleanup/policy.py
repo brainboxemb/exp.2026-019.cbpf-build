@@ -7,7 +7,7 @@ purpose: >-
   source and publication branches; keep deletion and remote API calls outside the policy.
 context:
   architecture: ci/docs/architecture/execution.md
-  requirements: ci/docs/requirements/cleanup.yml
+  requirements: ci/docs/design/cleanup.yml
 ---
 """
 
@@ -19,18 +19,7 @@ from ...storage.refs import is_generated_branch
 
 @dataclass(frozen=True)
 class BranchDecision:
-    """Immutable eligibility decision for one observed branch revision.
-
-    Attributes:
-        name: Branch name, without refs/heads/.
-        sha: Exact inspected commit.
-        eligible: Whether the decision permits deletion.
-        reason: Explanation for keeping or deleting the branch.
-        merged_pr: Related PR number, when established by inventory evidence.
-
-    A decision is not proof of deletion. The apply operation must use the
-    inspected SHA as a lease; generated snapshots may need additional evidence.
-    """
+    """An immutable eligibility decision for an observed SHA, not proof of deletion."""
 
     name: str
     sha: str
@@ -47,30 +36,14 @@ def cleanup_plan(
     *,
     target: tuple[str, str] | None = None,
 ) -> tuple[BranchDecision, ...]:
-    """Evaluate branch eligibility from supplied repository snapshots.
+    """Select eligible refs from a complete inventory without side effects.
 
     Implements cleanup-02.
     Implements cleanup-03.
 
-    Args:
-        repository: Repository identity used to distinguish local PR refs.
-        default_branch: Current default branch.
-        branches: Complete GitHub branch inventory including protection and SHA.
-        pulls: Complete PR inventory including open and merged identities.
-        target: Optional exact (branch name, SHA) explicitly selected for removal.
-
-    Returns:
-        Decisions in branch-name order, or the single eligible explicit target.
-
-    Raises:
-        ValueError: Invalid, missing, stale or protected explicit target.
-        KeyError: Required inventory fields are absent.
-
-    Keep permanent, protected and open-PR refs. Automatic topic cleanup needs
-    an exact merged local DEV PR head. Closed PR snapshots are marked for
-    separate verification, not authorized by naming alone. Explicit targeting
-    can discard unmerged topic work at its exact SHA, but does not permit
-    arbitrary generated-storage deletion. This function performs no I/O.
+    Automatic topic cleanup requires exact merged DEV PR evidence. Closed PR
+    snapshots need separate verification. Targeted cleanup may discard unmerged
+    topic work only at the requested current SHA.
     """
     if target is not None and not re.fullmatch(r"[0-9a-f]{40}", target[1]):
         raise ValueError("Expected a 40-character branch SHA")

@@ -20,7 +20,15 @@ from .policy import Publication
 from .stage import stage_publication
 
 
-def verify_source(repository: str, run: int, attempt: int, request: Publication) -> tuple[str, int]:
+def verify_source(
+    repository: str,
+    run: int,
+    attempt: int,
+    request: Publication,
+    *,
+    source: Path | None = None,
+    transfers: list[dict] | None = None,
+) -> tuple[str, int]:
     """Resolve the current eligible candidate or integrated source revision."""
     request.artifact_names(run, attempt)
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository):
@@ -29,7 +37,9 @@ def verify_source(repository: str, run: int, attempt: int, request: Publication)
     producer = gh_json("api", f"{base}/actions/runs/{run}/attempts/{attempt}")
     if producer["id"] != run or producer["run_attempt"] != attempt:
         raise ValueError("Expected exact successful CI producer")
-    producer = completed_build(repository, producer, api=gh_json)
+    producer = completed_build(
+        repository, producer, api=gh_json, source=source, transfers=transfers
+    )
     if not (
         producer["id"] == run
         and producer["run_attempt"] == attempt
@@ -84,15 +94,19 @@ def prepare_publication(
     if destination.exists() or destination.is_symlink():
         raise FileExistsError(destination)
     start = perf_counter()
-    revision, run_number = verify_source(repository, run, attempt, request)
     destination.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=destination.parent) as directory:
         root = Path(directory)
         source = root / "source"
         source.mkdir()
-        transfers = [
-            download_group(repository, run, attempt, group, source) for group in request.groups
-        ]
+        transfers = []
+        revision, run_number = verify_source(
+            repository, run, attempt, request, source=source, transfers=transfers
+        )
+        for group in request.groups:
+            if group == "report" and transfers:
+                continue
+            transfers.append(download_group(repository, run, attempt, group, source))
         candidate = root / "publication"
         public = stage_publication(
             source,
@@ -104,7 +118,10 @@ def prepare_publication(
             revision=revision,
             run_number=run_number,
         )
-        if verify_source(repository, run, attempt, request) != (revision, run_number):
+        if verify_source(repository, run, attempt, request, source=source) != (
+            revision,
+            run_number,
+        ):
             raise ValueError("Producer changed during preparation")
         candidate.rename(destination)
     return {"publication": public, "artifacts": transfers, "duration_s": perf_counter() - start}

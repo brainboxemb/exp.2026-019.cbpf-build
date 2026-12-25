@@ -4,8 +4,8 @@ kind: implementation
 component: merge
 purpose: >-
   Execute or preview an explicitly requested PR merge. Check the expected head, repository route
-  and MAIN candidate status checks before allowing a mutation. DEV candidate verification belongs
-  to the caller; retain the actual merge result.
+  and MAIN candidate checks before allowing a mutation; retain the actual merge result.
+  DEV candidate evidence is checked by the remote command caller.
 context:
   architecture: ci/docs/architecture/execution.md
 ---
@@ -32,31 +32,13 @@ def merge_pr(
     dry_run: bool,
     expected_head: str | None = None,
 ) -> dict:
-    """Preview or apply the permitted merge of an open, ready PR.
+    """Preview or apply a merge guarded by the inspected head SHA.
 
-    Args:
-        repository: GitHub owner/repository identifier.
-        number: Pull request number.
-        recorder: Event recorder for the current command.
-        dry_run: Return the decision without invoking the merge endpoint.
-        expected_head: Optional exact head SHA supplied by the caller.
+    DEV candidate verification belongs to the caller. MAIN requires the
+    successful CI / Build and test check here. This function does not dispatch CI.
 
     Returns:
-        Decision with PR number, merge method, inspected head SHA and target
-        branch. On apply, also include the resulting merge commit SHA.
-
-    Raises:
-        ValueError: Unsupported route, stale head, unavailable mergeability,
-            draft or closed PR, missing or unsuccessful MAIN build check,
-            or GitHub refusing the merge.
-        KeyError: Required response fields are absent.
-        OSError: GitHub CLI cannot be started.
-        subprocess.CalledProcessError: A GitHub request fails.
-
-    For DEV, the caller verifies the exact candidate before requesting a merge.
-    For MAIN, this function also requires successful CI / Build and test checks.
-    Apply binds the merge to the inspected PR head through GitHub's SHA guard.
-    This function does not dispatch subsequent verification or publish products.
+        Decision including the merge SHA on successful apply.
     """
     pr = gh_json(
         "pr",
@@ -114,18 +96,7 @@ def merge_pr(
 
 
 def merge_cli(argv: list[str]) -> int:
-    """Translate merge CLI arguments into an audited preview or apply request.
-
-    Args:
-        argv: Arguments following the merge subcommand.
-
-    Returns:
-        0 for a planned or completed merge, 1 for a recorded operation failure.
-
-    The default is apply; --dry-run is required to preview. A fresh command
-    directory contains merge.json and the event log. Argument parsing and
-    evidence-initialization failures can terminate before that report exists.
-    """
+    """Merge a named PR only when explicitly requested; retain local evidence."""
     parser = argparse.ArgumentParser(description=module_purpose(__doc__), prog="python -m ci merge")
     parser.add_argument("number", type=int)
     parser.add_argument("--repo", required=True, metavar="OWNER/REPO")

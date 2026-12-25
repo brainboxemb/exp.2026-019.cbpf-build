@@ -5,7 +5,7 @@ component: recorder
 purpose: "Persist structured events, individual process logs and a final summary."
 context:
   architecture: ci/docs/architecture/execution.md
-  requirements: ci/docs/requirements/recorder.yml
+  requirements: ci/docs/design/recorder.yml
 ---
 """
 

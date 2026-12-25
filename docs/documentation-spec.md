@@ -19,14 +19,14 @@ This file defines how the project is documented. Skills point to its numbered se
 
 ## 2. Levels
 
-Use cases in `docs/use-cases/uc<nn>-<name>.yml` describe the results a user or another system wants from the software. They precede system requirements; they are not a list of development tasks. Each file has one functional group with a title and description. Aim for no more than about ten cases per group. Link group files from the product's documentation index. The `write-use-cases` skill defines the YAML format. The API in `docs/api.yml` lists command or Python interfaces, signatures, inputs and results as applicable. Keep behavior in requirements and source contracts; put usage examples in operations.
+Use cases in `docs/use-cases/uc<nn>-<name>.yml` describe the results a user or another system wants from the software. They precede system requirements; they are not a list of development tasks. Each file has one functional group with a title and description. Each case identifies its actor and goal; combine variants of the same goal. Put behavior and rules in linked system requirements, not a second rules list. Aim for no more than about ten cases per group. Link group files from the product's documentation index. The `write-use-cases` skill defines the YAML format. The API in `docs/api.yml` lists command or Python interfaces, signatures, inputs and results as applicable. Keep behavior in requirements and source contracts; put usage examples in operations.
 
 | Level | Answers | File | Derived from |
 | --- | --- | --- | --- |
 | 0. Use cases | What does the actor want to accomplish? | `docs/use-cases/uc<nn>-<name>.yml` | the need |
-| 1. System requirements | What does the system do, seen from outside? | `docs/requirements/system.yml` | level 0 |
+| 1. System requirements | What does the system do, seen from outside? | `docs/requirements/sys<group>-<name>.yml` | level 0 |
 | 2. Architecture | Which modules, how do they interact, which rules bind them? | `docs/architecture.md`, `docs/architecture/<topic>.md` | level 1 |
-| 3. Module requirements | What must this module do? | `docs/requirements/<module>.yml` | levels 1 and 2 |
+| 3. Module requirements | What must this module do? | `docs/design/<module>.yml` | levels 1 and 2 |
 | 4. Module design | How is this module built inside? Only when needed. | `docs/design/<module>.md` | level 3 |
 | 5. Code and tests | Implementation and verification | `src/<pkg>/<module>.py`, `tests/unit/test_<module>.py`, `tests/integration/test_<topic>.py` | levels 1-4 |
 
@@ -34,7 +34,8 @@ Black-box tests verify system requirements. Unit tests verify module requirement
 
 ## 3. Paths and names
 - Use-case files: `docs/use-cases/uc<group>-<name>.yml`, e.g. `uc02-export.yml`. The numeric prefix defines ordering and stays fixed when the descriptive name changes.
-- The module name is the file stem in `src/<pkg>/`. Use it in `docs/requirements/<module>.yml`, `docs/design/<module>.md` and `tests/unit/test_<module>.py`.
+- System requirement files: `docs/requirements/sys<group>-<name>.yml`, one functional group with `group`, `description` and `requirements`. Link the groups from the product index. Keep only system requirements in `docs/requirements/`; put module requirements and design together in `docs/design/`. Existing legacy input remains readable for older projects; do not retain a parallel master list.
+- The module name is the file stem in `src/<pkg>/`. Use the same component name for `docs/design/<module>.yml` (module requirements), `docs/design/<module>.md` (design, when needed) and its tests.
 - A subject that crosses modules (error handling, data flow, configuration) goes in `docs/architecture/<topic>.md`, linked from `docs/architecture.md`.
 - Change requests: `docs/changes/CR-<nr>-<short-name>.md`. A CR records one change. It is not a level.
 - Every Markdown document in `docs/` starts with YAML front matter, followed by its Markdown title. Use the Markdown or change-request profile from the header API. Keep the header short; do not repeat requirement text, test lists or implementation status.
@@ -57,8 +58,8 @@ Write requirements so a developer can tell what must happen and when. Use short 
 
 ## 4. IDs
 - Use cases: `uc<group>-<nn>`, e.g. `uc02-03`. The group prefix matches the filename; locate the group with `ls docs/use-cases/uc02-*`. IDs are unique within the owning product.
-- System requirements: `sys-<nn>`. Module requirements: `<module>-<nn>`.
-- Number per file for requirements: the next free number in that file. For a new group use the next unused group number in the product; for a case use the next unused number within its group. Never reuse either number. No repository-wide counter.
+- System requirements: `sys-<nn>`, unique across all system requirement groups in the owning product. Moving a requirement between groups does not change its ID. Module requirements: `<module>-<nn>`.
+- Number system requirements across their owning product and module requirements per file; use the next unused number. For a new group use the next unused group number in the product; for a case use the next unused number within its group. Never reuse either number. No repository-wide counter.
 - Never reuse an ID. A removed requirement leaves a gap.
 
 ## 5. Links
@@ -99,11 +100,11 @@ Only for what is not done. No label means built and conforming.
 - A CR is needed for a behavior change, a public API change or an architecture change. Not for a small correction without contract change.
 
 ## 8. Derived overviews and checks
-The functional context index groups source and test modules by their declared component per product. It points directly to original architecture and API documents, numbered use-case groups and individual requirements; it does not mirror source directories or index historical change requests. Read _manifest.yml and _catalog.yml, then the relevant component or contract record. Module records contain short purposes, source paths, public signatures and links to requirements, documents and tests; detailed docstrings remain in source. The existing context generator should show: modules with their files, requirements per module, system requirements no module requirement points to, requirements without code or test, unknown ids in code, and all labels.
+The generated context is an eight-file navigation index. _manifest.yml identifies the exact checkout; _catalog.yml lists project names from pyproject.toml and the six section files: use-cases.yml, requirements.yml (system requirements only), module_requirements.yml, architecture.yml, modules.yml and tests.yml. Each section groups entries by project. It links original documents and software paths, stable requirement IDs, symbols and explicitly declared tests. It does not copy definitions, full signatures, docstrings, hashes, raw relationship records or change history.
 
 The existing context generator loads use-case and requirement YAML files and rejects: invalid YAML, duplicate id, unknown field, unknown status, unknown parent.
 
-Use the existing `python -m ci context` or `git grep -n "<id>" -- ci src tests docs`. The existing context generator derives requirement records and relationships separately for each owning product; the documentation tests check the source contracts. Each generated use-case group record lists the cases, their derived system requirement IDs and explicitly declared test locations. Empty lists identify missing links; they do not prove that no indirect test coverage exists. No separate parser or manual reverse mapping.
+Use the existing `python -m ci context` or `git grep -n "<id>" -- ci src tests docs`. The context generator validates definitions and derives links per owning project. Each use-case group links its source and lists case IDs, titles, derived requirements and declared tests. Each requirement entry identifies the original source and relevant parent, child, implementation and test links. Test records link only declared requirements or software targets. No separate parser or manual reverse mapping. Missing links do not prove lack of indirect coverage.
 
 ## 9. Split and merge
 - `docs/architecture.md` over about 100 lines: move a topic to `docs/architecture/<topic>.md`. Keep in `architecture.md` everything that binds other parts: module list, dependency rules, public API, invariants and links.

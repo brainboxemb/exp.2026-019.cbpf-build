@@ -7,7 +7,7 @@ purpose: >-
   missing timestamps or treat the first job start as a measured runner queue.
 context:
   architecture: ci/docs/architecture/execution.md
-  requirements: ci/docs/requirements/hosted.yml
+  requirements: ci/docs/design/hosted.yml
 ---
 """
 

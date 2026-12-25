@@ -8,7 +8,7 @@ purpose: >-
   leases.
 context:
   architecture: ci/docs/architecture/execution.md
-  requirements: ci/docs/requirements/cleanup.yml
+  requirements: ci/docs/design/cleanup.yml
 ---
 """
 
@@ -30,20 +30,7 @@ from .policy import BranchDecision, cleanup_plan
 
 
 def pages(endpoint: str) -> list[dict]:
-    """Retrieve a complete paginated GitHub list before making decisions.
-
-    Args:
-        endpoint: GitHub API endpoint, optionally with existing query parameters.
-
-    Returns:
-        All records in API order, ending when a page has fewer than 100 items.
-
-    Raises:
-        ValueError: A response is not a list.
-        subprocess.CalledProcessError: A page request fails.
-
-    Never return a partially retrieved inventory after a failed page.
-    """
+    """Return the complete paginated list, or raise without returning partial results."""
     results = []
     separator = "&" if "?" in endpoint else "?"
     page = 1
@@ -60,27 +47,12 @@ def pages(endpoint: str) -> list[dict]:
 def inspect(
     repository: str, *, target: tuple[str, str] | None = None
 ) -> tuple[BranchDecision, ...]:
-    """Inspect a repository and produce cleanup decisions without deleting refs.
+    """Inspect branch and PR evidence without deleting refs.
 
     Implements cleanup-01.
 
-    Args:
-        repository: Exact owner/repository identity.
-        target: Optional (branch name, expected SHA) for explicit cleanup.
-
-    Returns:
-        Decisions from the complete branch and PR inventory. For automatic
-        cleanup, additionally verify eligible generated snapshot candidates
-        against immutable commit identity and retained metadata.
-
-    Raises:
-        ValueError: Invalid repository identity, invalid inventory response,
-            or a refused explicit target.
-        KeyError: Required GitHub fields are absent.
-        subprocess.CalledProcessError: An inventory request fails.
-
-    Unverifiable generated snapshots remain ineligible. A later apply must
-    still guard deletion against the inspected SHA.
+    Unverifiable generated snapshots remain ineligible. Apply must still use
+    the inspected SHA as a deletion lease.
     """
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository):
         raise ValueError("Expected OWNER/REPO")
@@ -159,22 +131,13 @@ def _verify_generated(repository: str, decision: BranchDecision) -> BranchDecisi
 
 
 def delete_branch(remote: str, decision: BranchDecision) -> None:
-    """Delete one explicitly eligible remote branch at its inspected SHA.
+    """Delete an eligible ref using its inspected SHA as a Git lease.
 
     Implements cleanup-04.
 
-    Args:
-        remote: Git remote URL supplied by the repository operation.
-        decision: Prior eligibility decision with branch name and exact SHA.
-
     Raises:
-        ValueError: The decision is not eligible.
-        OSError: Git cannot be started.
-        subprocess.CalledProcessError: Invalid ref, failed push or stale lease.
-
-    Validate the full ref and use a force-with-lease deletion tied to that SHA.
-    A concurrently advanced branch is not deleted. This function does not
-    recompute eligibility or retrieve a new inventory.
+        ValueError: Ineligible decision.
+        subprocess.CalledProcessError: Invalid ref, stale lease or failed push.
     """
     if not decision.eligible:
         raise ValueError("Branch is not eligible")
@@ -197,19 +160,7 @@ def delete_branch(remote: str, decision: BranchDecision) -> None:
 
 
 def cleanup_cli(argv: list[str]) -> int:
-    """Run local cleanup with preview as the default operation.
-
-    Args:
-        argv: Arguments following the cleanup subcommand.
-
-    Returns:
-        0 when no errors were recorded, 1 when inspection or deletion failed.
-
-    --apply enables deletion after a fresh inspection. --branch selects one
-    exact reviewed ref rather than automatic candidates. Record each decision
-    and actual deletion outcome in cleanup.json and the invocation event log.
-    An individual deletion failure does not authorize deleting a different SHA.
-    """
+    """Preview by default. Apply explicitly, with a fresh inventory and logs."""
     parser = argparse.ArgumentParser(
         description=module_purpose(__doc__), prog="python -m ci cleanup"
     )

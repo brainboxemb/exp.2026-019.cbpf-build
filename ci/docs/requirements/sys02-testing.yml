@@ -1,0 +1,15 @@
+group: Testing
+description: Independent local and hosted verification of the CI tool.
+requirements:
+  - id: sys-05
+    text: Run a selected CI tool unit test, parameter case, file or directory from source without building either package or requiring live GitHub.
+    parent: uc01-02
+  - id: sys-06
+    text: Run the complete CI tool pytest suite and Behave scenarios from source without building or testing the consumer project or requiring live GitHub.
+    parent: uc01-02
+  - id: sys-11
+    text: Run the selected CI tool tests on GitHub, from one test to both complete source test suites, without creating either wheel, building HTML or running consumer tests.
+    parent: uc02-02
+  - id: sys-12
+    text: Run a selected CI tool integration test, file or scenario locally, including tests using local Git repositories or process boundaries, without requiring live GitHub or building either package.
+    parent: uc01-02

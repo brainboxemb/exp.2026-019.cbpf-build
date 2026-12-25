@@ -1,60 +1,60 @@
 ---
 kind: architecture
 component: ci
-purpose: "Module responsibilities, dependencies and interfaces."
+purpose: "How CI work flows through its functional packages."
 ---
 
 # CI tool architecture
 
-The CI tool executes explicitly requested jobs, manages repository operations and publishes verified output.
+The repository owner requests builds, verification, merges, cleanup and
+publication through GitHub. PR and DEV jobs run only on request; MAIN
+promotion triggers full verification.
 
-## Packages
+## How it works
 
-Paths are relative to ci/ci_tools/. Organize by functional responsibility, not by technical layers. An independent responsibility with several related modules receives its own subpackage; a single module does not need a directory.
+```text
+Owner command
+  -> GitHub Actions    receives the request
+  -> Commands         authorizes and identifies the source revision
+       -> Execution   runs the selected Woodpecker workflows
+          -> Storage  retains the output and evidence in Git
+       -> Repository  performs requested merges and cleanup
+       -> Publication publishes verified output on request
+       -> Reporting   retrieves and presents results
+```
 
-| Package | Responsibility |
+MAIN promotion also runs the dedicated MAIN job. Documentation is generated
+when selected as part of a job or requested directly.
+
+## Main parts
+
+Packages are relative to `ci/ci_tools/`.
+
+| Package | Role |
 | --- | --- |
-| commands/ | Parse, authorize and dispatch owner commands. |
-| execution/ | Select jobs and execute native Woodpecker workflows. |
-| repository/ | GitHub communication; merge/ and cleanup/ contain their respective policy and operation. |
-| storage/ | Retain and verify build artifacts, evidence and generated refs; evidence.py reads retained evidence; snapshot/ contains Git transport, metadata, build and context snapshots. |
-| publication/ | Select, verify and publish retained output; pages/ contains policy, source validation, staging and website snapshot assembly; release/ contains release preparation and staging. |
-| documentation/ | Generate the source navigation index and traceability. |
-| reporting/ | Record events, render reports and measure timing. |
+| commands/ | Accepts owner commands and dispatches operations. |
+| execution/ | Runs the selected jobs through Woodpecker. |
+| repository/ | Communicates with GitHub and performs merges and cleanup. |
+| storage/ | Verifies and retains build output and context. |
+| publication/ | Publishes Pages and prepares releases. |
+| reporting/ | Records and presents results and timing. |
+| documentation/ | Generates the source index and traceability. |
 
-## Dependency rules
+## Boundaries
 
-- The CLI dispatches to the responsible functional package.
-- Keep pure decisions separate from side effects within each responsibility. For example, repository/cleanup/policy.py does not call Git or GitHub; operation.py applies the decisions.
-- Use repository/github.py for GitHub operations and storage/snapshot/ for generated ref updates. Keep source build and trusted publication entry points separate.
-- Storage does not import publication. Publication consumes verified storage evidence and uses snapshot transport.
-- Woodpecker owns build execution and step dependencies.
-- The consumer library does not import the CI tool.
+- **Explicit:** Woodpecker owns workflow execution and dependencies; the CI tool selects the work.
+- **Exact:** bind execution, results and merges to the requested source revision.
+- **Trusted:** the stable MAIN listener uses the reviewed commands ref. Owner-authorized same-repository build and storage share one runner with repository write access. Fork PRs are not executed.
+- **Verified:** publication consumes verified storage evidence; storage does not depend on publication.
+- **Independent:** command activation does not require MAIN promotion. The consumer library does not import the CI tool.
+- Keep policy and side effects separate within each responsibility. Reuse `repository/github.py` for GitHub communication and `storage/snapshot/` for generated ref updates.
 
-## Public API
+## Further reading
 
-See [API](api.yml) for interfaces and [Operations](operations.md) for commands.
-
-## Invariants
-
-- Standard job configuration is in `.ci/`, optional explicit custom jobs are in root `job.pr.yml` and `job.dev.yml`, native workflow files in `.woodpecker/`, and GitHub orchestration in `.github/`. The `ci/` directory owns the CI tool itself.
-- Execute only the work selected in the job file or explicit workflow selection.
-- Source tests do not require wheels.
-- Build jobs have read-only repository access; only reviewed storage, command and Pages jobs may write.
-- Commands and publication listeners on MAIN use the fixed, explicitly activated trusted commands ref; never execute producer source with a write token.
-- Bind jobs and merges to exact source revisions.
-- Verify source identity and file hashes before publishing.
-
-## Decisions
-
-- Use native Woodpecker workflows rather than a Python task scheduler.
-- Keep command activation separate from product promotion.
-- Store the latest complete available build output per target, with no reachable Git history; keep historical attempts in native artifacts.
-
-## Topics
-
-- [Execution](architecture/execution.md): inputs, execution and evidence.
-- [Explicit jobs](architecture/job.md): job file format and request rules.
-- [Commands](architecture/commands.md): authorization and activation.
-- [Publication](architecture/publication.md): storage and publication.
-- [System requirements](requirements/system.yml): required behavior.
+- [Execution](architecture/execution.md)
+- [Jobs](architecture/job.md)
+- [Commands](architecture/commands.md)
+- [Publication](architecture/publication.md)
+- [Component requirements and design](design/)
+- [System requirements](requirements/)
+- [Operations](operations.md) and [API](api.yml)

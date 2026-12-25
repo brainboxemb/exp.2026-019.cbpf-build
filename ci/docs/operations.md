@@ -32,22 +32,21 @@ Edit job.pr.yml or job.dev.yml for explicit custom work. Standard files are .ci/
 
 | Command | Operation |
 | --- | --- |
-| `/ci job pr PR HEAD_SHA` | Standard PR job at its exact head. |
-| `/ci job pr PR HEAD_SHA custom` | PR custom job at its exact head. |
-| `/ci merge PR HEAD_SHA apply` | Merge independently; no automatic DEV job. |
-| `/ci job dev DEV_SHA` | Standard integrated DEV job. |
-| `/ci job dev DEV_SHA custom` | Explicit custom integrated DEV job. |
+| `/ci job pr PR` | Standard PR job at its exact head. |
+| `/ci job pr PR custom` | PR custom job at its exact head. |
+| `/ci merge PR` | Merge independently; no automatic DEV job. |
+| `/ci job dev` | Standard integrated DEV job. |
+| `/ci job dev custom` | Explicit custom integrated DEV job. |
 
-To bypass job files, append workflow names and optional selectors after the source SHA. For example:
+To bypass job files, append workflow names and optional selectors after the PR number or branch target. For example:
 
 ```text
-/ci job dev DEV_SHA ci-pytest context docs
-/ci job dev DEV_SHA ci-pytest PYTEST_SELECTION=ci/tests/execution
-/ci job pr PR HEAD_SHA ci-pytest PYTEST_SELECTION=ci/tests/execution/test_job.py::test_changed_checkout
-/ci job dev DEV_SHA context
+/ci job dev ci-pytest PYTEST_SELECTION=ci/tests/execution
+/ci job pr PR ci-pytest PYTEST_SELECTION=ci/tests/execution/test_job.py::test_changed_checkout
+/ci job dev context
 ```
 
-Without a selector the chosen test workflow runs its full directory. Only explicitly named workflows run. The same selection is available locally:
+Without a selector the chosen test workflow runs its full directory. Only explicitly named workflows run. Ordinary PR and DEV jobs do not build HTML or packages. Select context for navigation; select docs only for HTML verification or publication. The same selection is available locally:
 
 ```sh
 python -m ci job --selection 'ci-pytest context PYTEST_SELECTION=ci/tests/execution'
@@ -67,14 +66,14 @@ For ordinary PR and DEV jobs, use .ci/pr.yml and .ci/dev.yml. Select a custom fi
 
 ## Find a requirement, code or test
 
-For the CI tool, start with `ci/docs/requirements/`, `ci/ci_tools/` or `ci/tests/`. The consumer uses root `docs/`, `src/` and `tests/`.
+For the CI tool, start with `ci/docs/requirements/` (system), `ci/docs/design/` (module requirements and design), `ci/ci_tools/` or `ci/tests/`. The example library uses root `docs/`, `src/` and `tests/`.
 
 ```sh
 git grep -n "job-01" -- ci/docs ci/ci_tools ci/tests
 python -m ci context
 ```
 
-The context command creates `build/context/_catalog.yml` with links to the CI and consumer product catalogs. It does not import source, run tests or build HTML. Open `ci/modules/<component>.yml` for compact source, signatures and relevant test paths; `ci/requirements/<ID>.yml` for a specific CI requirement; `ci/use-cases/<group>.yml` for use cases; or `ci/architecture/_catalog.yml` for original design documents. Consumer records use the same structure under `consumer/`. Paths are relative to the generated index. Historical change requests remain in source only.
+The context command creates eight YAML files in build/context. Start with _manifest.yml and _catalog.yml; then open use-cases.yml, requirements.yml (system), module_requirements.yml, architecture.yml, modules.yml or tests.yml as needed. Entries are grouped by project name from pyproject.toml. The index contains source paths, public symbol names and declared traceability, not copied requirement or test descriptions. It does not import source, run tests or build HTML.
 
 To index another checkout, use `python -m ci context --root PATH`. Keep its build/ directory ignored by Git. The command includes tracked and nonignored untracked Python, current documentation and contract YAML files. Hidden paths and generated build/dist files are excluded. It reports the file count, size and duration.
 
@@ -113,7 +112,7 @@ python -m ci merge PR_NUMBER --repo OWNER/REPO --dry-run
 python -m ci merge PR_NUMBER --repo OWNER/REPO
 ```
 
-The merge command checks the PR route, candidate result and exact head SHA. Dry-run makes no changes. The command cannot lock the target branch or replace GitHub branch protection. Never force-push MAIN or DEV.
+The remote merge command resolves the current PR head and checks successful retained evidence for DEV; the merge operation checks route and exact head SHA. Dry-run makes no changes. The command cannot lock the target branch or replace GitHub branch protection. Never force-push MAIN or DEV.
 
 ## Remote commands
 
@@ -121,15 +120,16 @@ An owner can submit a single-line command in a GitHub issue or PR comment, or us
 
 | Command | What it does |
 | --- | --- |
-| `/ci job pr PR HEAD_SHA` | Standard PR job. |
-| `/ci job pr PR HEAD_SHA custom` | Execute job.pr.yml. |
-| `/ci job dev DEV_SHA` | Standard DEV job. |
-| `/ci job dev DEV_SHA custom` | Execute job.dev.yml. |
-| `/ci job dev DEV_SHA ci-pytest context docs` | Run exactly those workflows. |
-| `/ci job pr PR HEAD_SHA ci-pytest PYTEST_SELECTION=ci/tests/execution` | Run a selected test directory on the PR. |
-| `/ci job main MAIN_SHA` | Execute the full MAIN verification request. |
-| `/ci merge PR HEAD_SHA preview` | Check whether the exact PR head can be merged. |
-| `/ci merge PR HEAD_SHA apply` | Merge with the required method. DEV merge does not dispatch CI. |
+| `/ci job pr PR` | Standard PR job. |
+| `/ci job pr PR custom` | Execute job.pr.yml. |
+| `/ci job dev` | Standard DEV job. |
+| `/ci job dev custom` | Execute job.dev.yml. |
+| `/ci job dev context` | Generate only the navigation index. |
+| `/ci job dev docs` | Generate only the HTML site. |
+| `/ci job pr PR ci-pytest PYTEST_SELECTION=ci/tests/execution` | Run a selected test directory on the PR. |
+| `/ci job main` | Execute the full MAIN verification request. |
+| `/ci merge PR check` | Check whether the exact PR head can be merged. |
+| `/ci merge PR` | Merge with the required method. DEV merge does not dispatch CI. |
 | `/ci cleanup preview` | List branches that can be removed. |
 | `/ci cleanup apply` | Remove eligible branches using exact Git leases. |
 | `/ci cleanup branch NAME HEAD_SHA preview` | Preview removal of one reviewed topic branch. |
@@ -140,7 +140,7 @@ An owner can submit a single-line command in a GitHub issue or PR comment, or us
 | `/ci release prepare RUN ATTEMPT MAIN_SHA v0.1.0` | Verify and download retained MAIN output. |
 | `/ci release draft RUN ATTEMPT MAIN_SHA v0.1.0` | Create a draft release for an existing verified tag. |
 
-The MAIN listener runs the trusted implementation from the fixed commands branch. See [Commands](architecture/commands.md). The workflow and Python both verify the owner's numeric GitHub ID. Only the fixed command grammar is accepted; no arbitrary shell, paths, flags or repository names. Targeted cleanup accepts one validated branch name as data, never as a shell expression. PR and run numbers must be positive integers, SHAs must contain 40 characters. External or edited comments, bots and reruns cannot execute commands.
+The MAIN listener runs the trusted implementation from the fixed commands branch. See [Commands](architecture/commands.md). The workflow and Python both verify the owner's numeric GitHub ID. Only the fixed command grammar is accepted; no arbitrary shell, paths, flags or repository names. Targeted cleanup accepts one validated branch name as data, never as a shell expression. PR and run numbers must be positive integers. Job and merge commands resolve the current SHA; existing commands with an explicit 40-character SHA remain supported. Merge applies by default; check verifies eligibility without merging. The older explicit-SHA merge syntax with preview or apply is still accepted. External or edited comments, bots and reruns cannot execute commands.
 
 A successful command reports a request or completed operation, not the result of a separately dispatched build. GitHub may suppress a new push workflow after a token-authenticated merge, so MAIN promotion still dispatches its existing full verification. DEV merge does not dispatch. CI refuses to build if the branch moved. If a separate dispatch fails after merge, request verification of the new SHA; do not merge again.
 
@@ -159,7 +159,7 @@ A topic branch is eligible only when its current head matches a merged same-repo
 
 The command reads all API pages. A Git lease prevents deletion of a changed head; it does not prevent creation of a new PR. Do not create PRs for branches while cleaning them. Configure Git authentication before applying (for example `gh auth setup-git`). Read the decisions and results under build/commands/. Do not run cleanup as part of every build.
 
-For an obsolete branch not eligible for automatic cleanup, review its commits and PR status first. Targeted cleanup can discard unmerged work. It selects only the named ref at the requested SHA, rejects permanent, generated, protected and open-PR refs (except explicitly retired legacy run and build123 storage), and uses the same Git lease. Preview before applying:
+For an obsolete branch not eligible under automatic cleanup selection, review its commits and PR status first. Targeted cleanup can discard unmerged work. It selects only the named ref at the requested SHA, rejects permanent, generated, protected and open-PR refs (except explicitly retired legacy run and build123 storage), and uses the same Git lease. Preview before applying:
 
 ```sh
 python -m ci cleanup --repo OWNER/REPO --branch NAME HEAD_SHA
@@ -206,12 +206,12 @@ Use /ci timing RUN ATTEMPT for actual hosted job and step durations. The native 
 
 ## Build output
 
-Read the latest output directly on build/main, build/dev or build/pr-N. Open record.json first to confirm the exact revision, run, attempt and outcome; then read the original job.json, tests/, reports/, logs/ or other produced files. No checkout or artifact download is needed for these reads.
+Read the latest output directly on build/main, build/dev or build/pr-N. These are outputs of the selected job, not cumulative directories; see the file-by-file [storage layout](architecture/publication.md#storage). Open record.json first to confirm the exact revision, run, attempt and outcome; then read the original job.json, tests/, reports/, logs/ or other produced files. No checkout or artifact download is needed for these reads.
 
-A reusable storage job runs after each trusted build, even on failure. Verified successful context updates doc/dev, doc/main or doc/pr-N directly. For a PR, request `/ci job pr PR HEAD_SHA context` or combine context with other workflows. The standard job is unchanged. Closed PR documentation refs are removed by the existing `/ci cleanup apply` command. Each build replaces its entire target branch with one parentless commit, including available output after a failure. No files are carried forward. Historical attempts remain in Actions artifacts. Recover a missed storage operation with /ci build store RUN ATTEMPT. This does not rebuild or publish the website. Closed PR targets are eligible for explicit cleanup.
+Storage runs after execution on the same runner, using the local output even on failure when the source checkout is available. Verified successful context updates doc/dev, doc/main or doc/pr-N directly. For a PR, request `/ci job pr PR context` or combine context with other workflows. The standard job is unchanged. Closed PR documentation refs are removed by the existing `/ci cleanup apply` command. Each build replaces its entire target branch with one parentless commit, including available output after a failure. No files are carried forward. Historical attempts remain in Actions artifacts. Recover a missed storage operation with /ci build store RUN ATTEMPT. This does not rebuild or publish the website. Closed PR targets are eligible for explicit cleanup.
 
 ## Publication and recovery
 
-For the branch and artifact layout, read [publication](architecture/publication.md). The publisher runs on trusted MAIN after native CI completes. A repository administrator enables Settings → Pages → Source: GitHub Actions. The publisher does not change this setting.
+For the branch and artifact layout, read [publication](architecture/publication.md). Explicit Pages publication runs on trusted MAIN using retained CI output. A repository administrator enables Settings → Pages → Source: GitHub Actions. The publisher does not change this setting.
 
 Pages is separate from build and context storage. Request /ci publish RUN ATTEMPT with the exact successful retained run and attempt. To redeploy the existing website snapshot without downloading producer artifacts or building again, choose redeploy. Verify storage and Pages deployment separately.

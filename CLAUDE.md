@@ -2,9 +2,17 @@
 
 EXP-019 is the repository-local Python CI tool. This repository owns its documentation rules and skills.
 
+## Finish the requested work
+
+- Work through the entire authorized task in the current session. A commit, PR, dispatched job or merge request is an intermediate result, not a reason to stop.
+- Continue through the relevant checks, fix failures, confirm the authorized merge and verify any requested publication against the actual target SHA. Follow `operate-ci` for job selection and evidence.
+- While CI runs, continue independent work within the requested scope when possible. Do not start redundant builds, repeatedly request approval already given, or ask the user to say "continue" at each step.
+- Stop only when the requested result is verified, a real blocker prevents further progress, or the execution environment cannot continue. Report the exact outstanding step and evidence in the latter cases. Never claim completion from a queued job or promise background work. Do not expand authorization to MAIN promotion or unrelated changes.
+
 ## Task skills
+- [Operate CI](.claude/skills/operate-ci/SKILL.md) — select, run and inspect existing CI jobs and merge verified changes.
 - [Software change](.claude/skills/software-change/SKILL.md) — behavior changes, defects and refactoring.
-- [Write use cases](.claude/skills/write-use-cases/SKILL.md) — numbered functional groups, actor and observable steps.
+- [Write use cases](.claude/skills/write-use-cases/SKILL.md) — numbered functional groups, actor and goal.
 - [Write requirements](.claude/skills/write-requirements/SKILL.md) — system and module requirements in YAML.
 - [Write test](.claude/skills/write-test/SKILL.md) — behavioral tests.
 - [Write architecture](.claude/skills/write-architecture/SKILL.md) — architecture and inline exception labels.
@@ -13,9 +21,9 @@ EXP-019 is the repository-local Python CI tool. This repository owns its documen
 ## Project facts
 - Tooling: `ci/ci_tools/` (functional packages); tests: `ci/tests/<responsibility>/`; library: `src/` and `tests/`. Tests are grouped by behavior, not necessarily one module per source file.
 - Shared rules: [docs/documentation-spec.md](docs/documentation-spec.md). Choose owning product first: CI tool docs are `ci/docs/`, code `ci/ci_tools/`, tests `ci/tests/`; root `docs/`, `src/`, `tests/` belong to the consumer. CI [requirements](ci/docs/requirements/), [architecture](ci/docs/architecture.md), [API](ci/docs/api.yml), [use-case groups](ci/docs/index.md), [operations and test commands](ci/docs/operations.md), [publication](ci/docs/architecture/publication.md). Module keys use hyphens instead of underscores.
-- Navigation without checkout: read `_manifest.yml` and `_catalog.yml` on `doc/dev`, `doc/main` or `doc/pr-N`. Check the exact source SHA. Open the product catalog and the relevant component or contract record directly. If absent or stale, read targeted source and docs directly. Locally run `python -m ci context`; open `build/context/_catalog.yml`.
+- Navigation without checkout: read `_manifest.yml` and `_catalog.yml` on `doc/dev`, `doc/main` or `doc/pr-N`. Check the exact source SHA. Open the relevant flat section index (use-cases.yml, requirements.yml (system), module_requirements.yml, architecture.yml, modules.yml or tests.yml), then the original source at the recorded revision. If absent or stale, read targeted source and docs directly. Locally run `python -m ci context`; open `build/context/_catalog.yml`.
 - Architecture and requirements describe the intended design, not migration history, progress or earlier implementations. Put change rationale and verification results in the CR. Mark only actual implementation gaps using the specification's exception labels.
-- Change requests: next unused number in the owning product's docs/changes/ using the software-change template; never reuse existing numbers. For CI, use ci/docs/changes/. No separate approval for explicitly authorized work. Requirement IDs are product-local; use ci/requirements/<ID>.yml for CI and consumer/requirements/<ID>.yml for the consumer in the generated index.
+- Change requests: next unused number in the owning product's docs/changes/ using the software-change template; never reuse existing numbers. For CI, use ci/docs/changes/. No separate approval for explicitly authorized work. Requirement IDs are product-local; look up the project name and ID in requirements.yml for system requirements or module_requirements.yml for module requirements.
 - Standard repository jobs in `.ci/` (`pr.yml`, `dev.yml`, `main.yml`); explicit custom jobs in root `job.pr.yml` / `job.dev.yml` select native `.woodpecker/` workflows; PR and DEV also accept explicit workflow names and test selectors in the owner command; `python -m ci job` invokes Woodpecker. See [Explicit jobs](ci/docs/architecture/job.md).
 - Use-case IDs include the group number; system requirements link via parent. For this project this supersedes the older system-parent restriction in the generic write-requirements skill. Integration tests may name a use-case ID as described in the specification.
 
@@ -41,11 +49,11 @@ python -m behave ci/features
 - The first pytest example selects a single unit test; the second runs a single integration test using a real Git repository. The first Behave command selects one scenario.
 - The commands above run from source. They do not require a CI wheel or a consumer wheel.
 - Select the relevant tests first. Run the entire CI suite for cross-module changes.
-- Other jobs and repository commands: [API](ci/docs/api.yml) and [operations](ci/docs/operations.md). Connector-only: use `/ci job pr PR HEAD_SHA` or `/ci job dev DEV_SHA`. No local execution claim. No repo_map.py or configured static type checker. Find test intent and API details in source; search with git grep or the existing context generator.
+- Other jobs and repository commands: [API](ci/docs/api.yml) and [operations](ci/docs/operations.md). For hosted operation (including connector-only work), follow `operate-ci`. No local execution claim. No repo_map.py or configured static type checker. Find test intent and API details in source; search with git grep or the existing context generator.
 
 ## Repository policy
 - Topic PR to DEV: squash; DEV to MAIN: merge commit. For DEV, explicitly select candidate work and merge separately; integrated DEV verification is explicit. MAIN verification runs .ci/main.yml. Use the expected-head guard. Never force-push source branches.
-- Keep source build jobs read-only. Reusable storage, privileged commands and publication use the fixed, explicitly activated trusted commands branch; trusted workflows never execute unreviewed candidate code with a write token. Activate reviewed commands independently, not automatically on DEV merge. See ci/docs/architecture/commands.md. Never evaluate user text as shell.
+- The owner-authorized same-repository CI job builds and stores local results on one runner with contents write permission. Do not execute fork PRs. Privileged commands and explicit publication use the fixed, explicitly activated trusted commands branch. Activate reviewed commands independently, not automatically on DEV merge. See ci/docs/architecture/commands.md. Never evaluate user text as shell.
 - Preserve behavior, native job evidence and existing regressions. Never change expectations just to get green. Organize functional packages; keep decisions separate from I/O within each responsibility.
 - Follow the operating manual for cleanup, release provenance and remote commands. Do not silently rebuild or reuse a tag. Do not report queued or unrelated runs as success.
 - Every authored Python file has a YAML-only module docstring, per documentation-spec.md section 3. Use the YAML purpose as the only module description. The [header API](ci/ci_tools/documentation/header-api.yml) defines the format; tests enforce its structure, not the adequacy of the prose. Keep links to existing documents only.

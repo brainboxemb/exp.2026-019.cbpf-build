@@ -12,9 +12,12 @@ context:
 ---
 """
 
+import json
+from pathlib import Path
+
 import pytest
 
-from ci.ci_tools.storage import run_history
+from ci.ci_tools.storage import run_history, run_record
 from ci.ci_tools.storage.run_record import compact_build, native_record
 from ci.ci_tools.storage.run_record import test_counts as parse_counts
 
@@ -40,7 +43,7 @@ def producer(**overrides):
 
 
 def test_missing_report_does_not_invent_test_results(monkeypatch):
-    monkeypatch.setattr(run_history, "read_run", lambda *args: producer())
+    monkeypatch.setattr(run_history, "read_run", lambda *args, **kwargs: producer())
     monkeypatch.setattr(run_history, "download_group", lambda *args, **kwargs: None)
     value = run_history.prepare_run(REPO, 42, 1)
     assert value["conclusion"] == "failure"
@@ -49,7 +52,9 @@ def test_missing_report_does_not_invent_test_results(monkeypatch):
 
 
 def test_use_validated_build_without_another_download(monkeypatch):
-    monkeypatch.setattr(run_history, "read_run", lambda *args: producer(conclusion="success"))
+    monkeypatch.setattr(
+        run_history, "read_run", lambda *args, **kwargs: producer(conclusion="success")
+    )
 
     def unexpected(*args, **kwargs):
         pytest.fail("No duplicate download")
@@ -126,8 +131,6 @@ def test_invalid_test_counts_rejected():
 
 def test_native_job_record_verifies_provenance_and_hash(tmp_path):
     """Retain aggregate job evidence, not invented individual task outcomes."""
-    import json
-
     from ci.ci_tools.storage.manifest import write_manifest
 
     evidence = {
@@ -242,8 +245,6 @@ def test_incomplete_build_cannot_publish(monkeypatch, jobs):
 @pytest.mark.parametrize("change", ["none", "schema", "producer", "outcome", "checksum"])
 def test_shared_manifest_validation(tmp_path, native, change):
     """hosted-publication-04: Reject inconsistent manifest or report evidence for either schema."""
-    import json
-
     from ci.ci_tools.storage.evidence import read_evidence, verify_manifest
     from ci.ci_tools.storage.manifest import write_manifest
 
@@ -271,8 +272,6 @@ def test_shared_manifest_validation(tmp_path, native, change):
 
 def test_failed_evidence_is_valid_for_storage_not_publication(tmp_path):
     """hosted-publication-04: Preserve verified failure without authorizing publication."""
-    import json
-
     from ci.ci_tools.storage.evidence import read_evidence, verify_manifest
     from ci.ci_tools.storage.manifest import write_manifest
 
@@ -282,3 +281,171 @@ def test_failed_evidence_is_valid_for_storage_not_publication(tmp_path):
     assert verify_manifest(tmp_path, *args) == manifest
     with pytest.raises(ValueError):
         verify_manifest(tmp_path, *args, successful=True)
+
+
+@pytest.mark.parametrize("outcome", ["success", "failure", "skipped"])
+@pytest.mark.parametrize("live", [True, False])
+@pytest.mark.parametrize("structured", [False, True])
+def test_combined_job_preserves_execution_outcome(monkeypatch, tmp_path, outcome, live, structured):
+    """hosted-publication-05: Storage cannot replace the actual build phase result."""
+    controller = producer(
+        event="workflow_dispatch",
+        head_branch="commands",
+        head_sha="b" * 40,
+        status="in_progress" if live else "completed",
+        conclusion=None if live else "failure",
+        display_title="CI source " + "a" * 40 + " feature/topic 7",
+    )
+    job = {
+        "name": "Build and test",
+        "id": 99,
+        "run_id": 42,
+        "run_attempt": 1,
+        "status": "in_progress" if live else "completed",
+        "conclusion": None if live else "failure",
+        "completed_at": None if live else controller["updated_at"],
+        "steps": [
+            {
+                "name": "Execute selected job",
+                "status": "completed",
+                "conclusion": outcome,
+                "completed_at": controller["updated_at"],
+            },
+            {"name": "Store build and context"},
+        ],
+    }
+    monkeypatch.setattr(
+        run_history,
+        "gh_json",
+        lambda *args: {"jobs": [job], "total_count": 1} if "/jobs?" in args[-1] else controller,
+    )
+    options = {"build_job": True, "build_outcome": outcome} if live else {}
+    if structured:
+        controller["display_title"] = "CI — PR #7"
+        write_request(tmp_path)
+        options["source"] = tmp_path
+        monkeypatch.setattr(run_record, "download_group", no_download)
+    record = native_record(run_history.read_run(REPO, 42, 1, **options), REPO)
+    assert record["head_sha"] == "a" * 40
+    assert record["build_job_id"] == 99
+    assert record["controller_sha"] == "b" * 40
+    assert record["conclusion"] == ("failure" if outcome == "skipped" else outcome)
+    if live and outcome == "failure":
+        with pytest.raises(ValueError, match="outcome mismatch"):
+            run_history.read_run(REPO, 42, 1, **{**options, "build_outcome": "success"})
+
+
+def write_request(root: Path, **changes) -> None:
+    path = root / "reports/request.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        json.dumps(
+            {
+                "repository": REPO,
+                "run_id": 42,
+                "attempt": 1,
+                "controller_sha": "b" * 40,
+                "head_sha": "a" * 40,
+                "head_branch": "feature/topic",
+                "requested_pr": 7,
+                **changes,
+            }
+        )
+    )
+
+
+def no_download(*args, **kwargs):
+    pytest.fail("Local or already retained request must not be downloaded")
+
+
+@pytest.mark.parametrize("title", ["CI — PR #7", "CI — PR #999 — custom", "presentation changed"])
+def test_source_request_is_independent_of_title(tmp_path, monkeypatch, title):
+    """sys-22: The visible title is not a source identity field."""
+    write_request(tmp_path)
+    monkeypatch.setattr(run_record, "download_group", no_download)
+    native = producer(
+        event="workflow_dispatch",
+        head_branch="commands",
+        head_sha="b" * 40,
+        display_title=title,
+    )
+    resolved = run_record.requested_source(native, REPO, source=tmp_path)
+    assert resolved["head_sha"] == "a" * 40
+    assert resolved["requested_pr"] == 7
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"repository": "other/repo"},
+        {"run_id": 43},
+        {"attempt": 2},
+        {"controller_sha": "c" * 40},
+        {"head_sha": "invalid"},
+        {"head_branch": "commands"},
+        {"requested_pr": 0},
+        {"requested_pr": True},
+    ],
+)
+def test_invalid_structured_request_is_refused(tmp_path, changes):
+    write_request(tmp_path, **changes)
+    native = producer(
+        event="workflow_dispatch",
+        head_branch="commands",
+        head_sha="b" * 40,
+        display_title="CI — PR #7",
+    )
+    with pytest.raises(ValueError, match="Invalid trusted source request"):
+        run_record.requested_source(native, REPO, source=tmp_path)
+
+
+def test_recovery_reuses_one_report_download(tmp_path, monkeypatch):
+    native = producer(
+        event="workflow_dispatch",
+        head_branch="commands",
+        head_sha="b" * 40,
+        display_title="CI — PR #7",
+    )
+    calls = []
+
+    def download(repository, run, attempt, group, source):
+        calls.append((repository, run, attempt, group))
+        write_request(source)
+        return {"name": "build-report-42-1", "downloaded_bytes": 100}
+
+    monkeypatch.setattr(run_record, "download_group", download)
+    monkeypatch.setattr(run_history, "download_group", no_download)
+    transfers = []
+    resolved = run_record.requested_source(native, REPO, source=tmp_path, transfers=transfers)
+    _, record, error = run_history.read_attempt_evidence(
+        tmp_path, resolved, REPO, transfer=transfers[0]
+    )
+    assert calls == [(REPO, 42, 1, "report")]
+    assert error is None
+    assert record["head_sha"] == "a" * 40
+    assert record["build_evidence"] == "unavailable"
+
+
+def test_main_build_outcome_is_independent_of_title():
+    native = producer(head_branch="main", display_title="CI — MAIN", conclusion="failure")
+    job = {
+        "name": "Build and test",
+        "id": 99,
+        "run_id": 42,
+        "run_attempt": 1,
+        "status": "completed",
+        "conclusion": "failure",
+        "completed_at": native["updated_at"],
+        "steps": [
+            {
+                "name": "Execute selected job",
+                "conclusion": "success",
+                "completed_at": native["updated_at"],
+            },
+            {"name": "Store build and context", "conclusion": "failure"},
+        ],
+    }
+    resolved = run_history.completed_build(
+        REPO, native, api=lambda *args: {"jobs": [job], "total_count": 1}
+    )
+    assert resolved["conclusion"] == "success"

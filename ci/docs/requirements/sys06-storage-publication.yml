@@ -1,0 +1,14 @@
+group: Storage and publication
+description: Build results, direct storage, publication and exact recovery.
+requirements:
+  - id: sys-02
+    text: >-
+      Make the latest completed same-repository PR, DEV or MAIN output directly readable in Git without downloading artifacts, including unsuccessful jobs. Preserve original file paths and exact run, attempt, source and outcome; never accumulate history or combine attempts.
+    parent: uc02-04
+  - id: sys-08
+    text: >-
+      Report the actual result and source revision of hosted CI work, including available failure diagnostics; report missing or invalid output as unavailable. Store local output and eligible context on the same runner after execution, without downloading its artifacts. Deploy Pages only on an independent explicit request.
+    parent: [uc02-02, uc02-04]
+  - id: sys-21
+    text: Recover the output of one exact completed run and attempt on owner request without rerunning CI or changing other build targets, context or website output. Refuse stale sources, closed PRs and older attempts. Historical attempts remain in Actions artifacts.
+    parent: uc02-04

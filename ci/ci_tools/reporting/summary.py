@@ -8,7 +8,7 @@ purpose: >-
   completed work.
 context:
   architecture: ci/docs/architecture/execution.md
-  requirements: ci/docs/requirements/summary.yml
+  requirements: ci/docs/design/summary.yml
 ---
 """
 
@@ -116,9 +116,8 @@ def job_summary(evidence: dict) -> list[str]:
     ]
 
 
-def command_summary(output: Path) -> list[str]:
+def command_summary(report: dict | None) -> list[str]:
     """Describe actual remote operation results, not an assumed downstream outcome."""
-    report = read_json(evidence_root(output, "command") / "command.json")
     if report is None:
         return ["## ⚠️ Command evidence unavailable", "See the preceding workflow steps."]
     request = report.get("request", {})
@@ -129,8 +128,6 @@ def command_summary(output: Path) -> list[str]:
         table(
             ("Property", "Value"),
             [
-                ("Action", action),
-                ("Arguments", " ".join(request.get("args", []))),
                 ("Actor", report.get("actor")),
                 ("Status", report["status"]),
                 ("Handler revision", report.get("handler_revision")),
@@ -224,11 +221,21 @@ def report(
     Job status is a snapshot before report generation and artifact upload.
     Missing evidence is reported explicitly even after an early step failure.
     """
+    command = (
+        read_json(evidence_root(output, "command") / "command.json") if kind == "command" else None
+    )
+    request = (command or {}).get("request") or {}
+    command_text = None
+    if isinstance(request, dict) and isinstance(request.get("action"), str):
+        args = request.get("args", [])
+        if isinstance(args, list) and all(isinstance(arg, str) for arg in args):
+            command_text = " ".join(("/ci", request["action"], *args))
     lines = [
         "# CI run report",
         table(
             ("Context", "Value"),
             [
+                *([("Command", command_text or "unavailable")] if kind == "command" else []),
                 ("Event", os.getenv("GITHUB_EVENT_NAME", "local")),
                 ("Ref", os.getenv("GITHUB_REF", "local")),
                 (
@@ -246,7 +253,7 @@ def report(
                 job_summary(evidence) if evidence is not None else ["Job evidence unavailable."]
             )
         else:
-            lines.extend(command_summary(output))
+            lines.extend(command_summary(command))
     except (KeyError, TypeError, ValueError) as exc:
         lines.extend(["## ⚠️ Incomplete evidence", table(("Detail",), [(str(exc),)])])
     lines.append("See the Actions artifact upload step for retention status and full evidence.")
@@ -262,9 +269,9 @@ def report(
 
 def report_cli(argv: list[str]) -> int:
     """Render existing evidence without running any build or external command."""
-    parser = argparse.ArgumentParser(
-        description=module_purpose(__doc__), prog="python -m ci report"
-    )
+    # The stable command listener has only Python, not the documentation loader.
+    description = module_purpose(__doc__) if "-h" in argv or "--help" in argv else None
+    parser = argparse.ArgumentParser(description=description, prog="python -m ci report")
     parser.add_argument("--kind", choices=("job", "command"), default="job")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--job-status", default="local")

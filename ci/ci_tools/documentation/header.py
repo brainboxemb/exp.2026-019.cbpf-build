@@ -5,20 +5,18 @@ component: context
 purpose: Load and validate the canonical documentation header API. Reject unknown fields, duplicate YAML keys and invalid field types; callers validate referenced targets in their own repository context.
 context:
   architecture: ci/docs/architecture/publication.md
-  requirements: ci/docs/requirements/context.yml
+  requirements: ci/docs/design/context.yml
 ---
 """
 
 from functools import lru_cache
 from importlib.resources import files
 
-import yaml
-
-from ..execution.yaml_loader import UniqueLoader
-
 
 @lru_cache(maxsize=1)
 def _api() -> dict:
+    import yaml
+
     return yaml.safe_load(files(__package__).joinpath("header-api.yml").read_text(encoding="utf-8"))
 
 
@@ -39,6 +37,10 @@ def parse_header(text: str, *, profile: str = "python", required: bool = False) 
         ValueError: A present header has invalid syntax, fields, values or layout,
             or a required header is missing.
     """
+    import yaml
+
+    from ..execution.yaml_loader import UniqueLoader
+
     api = _api()
     rules = api["profiles"][profile]
     fields = api["fields"]

@@ -5,11 +5,14 @@ component: summary
 purpose: "Render actual evidence fixtures without invoking GitHub or build tools."
 context:
   architecture: ci/docs/architecture/execution.md
-  requirements: ci/docs/requirements/summary.yml
+  requirements: ci/docs/design/summary.yml
 ---
 """
 
 import json
+import subprocess
+import sys
+from pathlib import Path
 
 import pytest
 
@@ -81,7 +84,9 @@ def test_command_reports(tmp_path, action, result, expected):
         tmp_path / "command/command.json",
         {"status": "success", "request": {"action": action, "args": []}, "result": result},
     )
-    assert expected in report(tmp_path, "command")
+    result = report(tmp_path, "command")
+    assert expected in result
+    assert f"| Command | /ci {action} |" in result.split("| Event |")[0]
 
 
 def test_failed_command_is_not_success(tmp_path):
@@ -90,4 +95,55 @@ def test_failed_command_is_not_success(tmp_path):
     )
     result = report(tmp_path, "command")
     assert "Command failed" in result
+    assert "| Command | unavailable |" in result
     assert "&lt;invalid&gt;&#124;request" in result
+
+
+def test_full_command_is_visible_at_top(tmp_path):
+    """summary-02: Retain the full validated command, including arguments."""
+    sha = "a" * 40
+    write_json(
+        tmp_path / "command.json",
+        {
+            "status": "success",
+            "request": {"action": "merge", "args": ["84", sha, "apply"]},
+            "result": {"number": 84, "target": "dev", "method": "squash"},
+        },
+    )
+    summary = tmp_path / "github.md"
+    result = report(tmp_path, "command", github_summary=summary)
+    assert f"| Command | /ci merge 84 {sha} apply |" in result.split("| Event |")[0]
+    assert summary.read_text() == result
+    assert (tmp_path / "reports/summary.md").read_text() == result
+
+
+def test_command_listener_without_site_packages(tmp_path):
+    """The stable MAIN listener runs the handler and report with Python alone."""
+    root = Path(__file__).resolve().parents[3]
+    write_json(
+        tmp_path / "command.json",
+        {"status": "success", "request": {"action": "job", "args": ["dev"]}},
+    )
+    subprocess.run(
+        [sys.executable, "-S", "-c", "from ci.ci_tools.commands.dispatcher import main"],
+        cwd=root,
+        check=True,
+    )
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-S",
+            "-m",
+            "ci",
+            "report",
+            "--kind",
+            "command",
+            "--output",
+            str(tmp_path),
+        ],
+        cwd=root,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assert "| Command | /ci job dev |" in result.stdout
