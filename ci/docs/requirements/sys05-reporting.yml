@@ -45,7 +45,7 @@ requirements:
     text: "The GitHub Actions Summary shall show the build report for successful and failed jobs. If no report was produced, it shall show that the report is unavailable."
     parent: uc02-03
   - id: sys05-15
-    text: "Every hosted PR, DEV and MAIN build report shall begin with a Build request section identifying the requested build target, trigger type, original requester, reason, original command when applicable, source request link, and run and attempt number."
+    text: "Every hosted PR, DEV and MAIN build report shall begin with a Build request section identifying the requested build target, trigger type, original requester, original command when applicable, source request link, and run and attempt number."
     parent: uc02-03
     status: not-built
     cr: CR-078
@@ -55,7 +55,7 @@ requirements:
     status: not-built
     cr: CR-078
   - id: sys05-17
-    text: "The report shall preserve the reason supplied by the requester; for automatically triggered builds it shall identify the actual triggering event as the reason."
+    text: "The report shall distinguish explicit issue comments and manual workflow requests from automatic MAIN updates, promotion candidate checks and verification triggered by a completed promotion."
     parent: [uc02-03, uc03-05]
     status: not-built
     cr: CR-078
@@ -65,7 +65,7 @@ requirements:
     status: not-built
     cr: CR-078
   - id: sys05-19
-    text: "Missing request information shall be identified as unavailable, not supplied or not applicable as appropriate, rather than inferred from the source commit or execution account."
+    text: "Missing request information shall be identified as unavailable or not applicable as appropriate, rather than inferred from the source commit or execution account."
     parent: uc02-03
     status: not-built
     cr: CR-078

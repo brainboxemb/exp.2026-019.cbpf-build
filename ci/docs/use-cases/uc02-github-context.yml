@@ -24,7 +24,7 @@ use_cases:
     actor: Repository owner or CI tool developer
     steps:
       - The user selects a run.
-      - The system shows its revision, outcome, output and timing.
+      - The system shows who or what triggered the run, its revision, outcome, output and timing.
     alternatives:
       - "Missing data: shown as unavailable."
       - "Output not stored: the owner requests storage, without rebuilding."
