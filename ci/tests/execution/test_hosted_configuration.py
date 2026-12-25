@@ -70,9 +70,7 @@ def test_hosted_controller_executes_checkout_source():
     """sys01-04: Hosted execution checks out the requested revision and invokes the source CLI."""
     workflow = read_yaml(".github/workflows/ci.yml")
     steps = workflow["jobs"]["job"]["steps"]
-    checkout = next(
-        step for step in steps if step.get("uses", "").startswith("actions/checkout@")
-    )
+    checkout = next(step for step in steps if step.get("uses", "").startswith("actions/checkout@"))
     assert checkout["with"]["ref"] == "${{ env.EXPECTED_REVISION }}"
     install = next(step for step in steps if step.get("name") == "Install job configuration loader")
     assert install["run"] == "python -m pip install -r ci/requirements-config.txt"

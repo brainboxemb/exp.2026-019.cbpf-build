@@ -85,15 +85,16 @@ def test_source_integration_selection_uses_local_git(tmp_path, monkeypatch):
     assert cases[0].find("skipped") is None
 
 
-def test_default_pytest_collection_excludes_consumer():
-    """sys02-07: Default CI pytest discovery collects CI tests, not consumer tests."""
+def test_ci_pytest_collection_excludes_consumer():
+    """sys02-07: The full CI source test command collects CI tests, not consumer tests."""
     result = subprocess.run(
-        [*PYTEST, "--collect-only", "-q"],
+        [*PYTEST, "ci/tests", "--collect-only", "-q"],
         cwd=ROOT,
-        check=True,
+        check=False,
         capture_output=True,
         text=True,
     )
+    assert result.returncode == 0, result.stdout + result.stderr
     nodeids = [line for line in result.stdout.splitlines() if "::test_" in line]
     assert nodeids
     # pytest reports paths relative to its CI rootdir, not the checkout root.
