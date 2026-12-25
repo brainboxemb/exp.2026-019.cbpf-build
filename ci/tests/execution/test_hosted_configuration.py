@@ -117,7 +117,8 @@ def test_publish_build_summary(tmp_path, monkeypatch, outcome, has_report):
     assert steps.index(execute) < steps.index(publish) < steps.index(retain)
     output = tmp_path / "run"
     report = output / "reports/summary.md"
-    content = f"## Woodpecker job\n\nResult: {outcome}\n"
+    monkeypatch.delenv("RUNNER_TEMP", raising=False)
+    content = f"## Build trigger\n\nOriginal request\n\n## Woodpecker job\n\nResult: {outcome}\n"
     if has_report:
         report.parent.mkdir(parents=True)
         report.write_text(content)
@@ -137,6 +138,8 @@ def test_publish_build_summary(tmp_path, monkeypatch, outcome, has_report):
         assert report.read_text() == content
     else:
         text = summary.read_text()
+        assert "## Build trigger" in text
+        assert "Original request unavailable" in text
         assert "Build report unavailable" in text
         assert "Run: 42 / 3" in text
         assert f"Execution status: {outcome}" in text

@@ -110,7 +110,9 @@ def command_origin(
     """
     repository = event["repository"]["full_name"]
     comment = object_value(event.get("comment"))
-    link = source_link(repository, comment.get("html_url")) if event_name == "issue_comment" else None
+    link = (
+        source_link(repository, comment.get("html_url")) if event_name == "issue_comment" else None
+    )
     return {
         "trigger": "issue_comment" if event_name == "issue_comment" else "manual_command",
         "requested_by": literal(event["sender"]["login"]),
@@ -306,13 +308,13 @@ def render_trigger(trigger: dict) -> str:
 def main() -> None:
     """Prepare trigger evidence in the runner temporary directory."""
     output = Path(sys.argv[1])
-    trigger = collect_trigger(event_data(os.environ), os.getenv("GITHUB_EVENT_NAME", ""), os.environ)
+    trigger = collect_trigger(
+        event_data(os.environ), os.getenv("GITHUB_EVENT_NAME", ""), os.environ
+    )
     (output / "ci-build-trigger.json").write_text(
         json.dumps(trigger, indent=2) + "\n", encoding="utf-8"
     )
-    (output / "ci-build-trigger.md").write_text(
-        render_trigger(trigger) + "\n\n", encoding="utf-8"
-    )
+    (output / "ci-build-trigger.md").write_text(render_trigger(trigger) + "\n\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

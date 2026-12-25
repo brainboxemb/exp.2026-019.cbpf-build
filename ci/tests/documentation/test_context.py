@@ -464,6 +464,12 @@ def test_current_use_case_navigation(checkout):
         "sys05-07",
         "sys05-08",
         "sys05-14",
+        "sys05-15",
+        "sys05-16",
+        "sys05-17",
+        "sys05-18",
+        "sys05-19",
+        "sys05-20",
         "sys06-01",
         "sys06-02",
         "sys06-03",
@@ -518,6 +524,7 @@ def test_current_use_case_navigation(checkout):
         "sys03-03",
         "sys03-04",
         "sys03-05",
+        "sys05-17",
     ]
     assert manual[5]["system_requirements"] == [
         "sys01-01",
@@ -525,6 +532,7 @@ def test_current_use_case_navigation(checkout):
         "sys01-09",
         "sys04-02",
         "sys04-03",
+        "sys04-06",
     ]
     assert manual[6]["system_requirements"] == [
         "sys07-02",

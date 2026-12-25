@@ -156,9 +156,12 @@ jobs:
           BUILD_OUTCOME: ${{ steps.execute.outcome }}
         run: |
           report="$RUN_OUTPUT/reports/summary.md"
-          if [[ -n "${RUNNER_TEMP:-}" && -s "$RUNNER_TEMP/ci-build-trigger.md" ]]; then
-            if [[ ! -s "$report" ]] || [[ "$(head -n 1 "$report")" != "## Build trigger" ]]; then
+          if [[ ! -s "$report" ]] || [[ "$(head -n 1 "$report")" != "## Build trigger" ]]; then
+            if [[ -n "${RUNNER_TEMP:-}" && -s "$RUNNER_TEMP/ci-build-trigger.md" ]]; then
               cat "$RUNNER_TEMP/ci-build-trigger.md" >> "$GITHUB_STEP_SUMMARY"
+            else
+              printf '## Build trigger\n\nOriginal request unavailable.\n\nNative event: %s\n\nWorkflow actor: %s\n\n' \
+                "${GITHUB_EVENT_NAME:-unavailable}" "${GITHUB_ACTOR:-unavailable}" >> "$GITHUB_STEP_SUMMARY"
             fi
           fi
           if [[ -s "$report" ]]; then

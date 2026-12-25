@@ -219,7 +219,11 @@ def report(
     )
     request = (command or {}).get("request") or {}
     command_text = (command or {}).get("command_text")
-    if command_text is None and isinstance(request, dict) and isinstance(request.get("action"), str):
+    if (
+        command_text is None
+        and isinstance(request, dict)
+        and isinstance(request.get("action"), str)
+    ):
         args = request.get("args", [])
         if isinstance(args, list) and all(isinstance(arg, str) for arg in args):
             command_text = " ".join(("/ci", request["action"], *args))

@@ -103,7 +103,12 @@ def test_direct_manual_request_ignores_forged_forwarded_metadata():
         ),
         (
             "workflow_dispatch",
-            {"inputs": {"target": "main", "build_origin": json.dumps(origin(trigger="promotion_verification"))}},
+            {
+                "inputs": {
+                    "target": "main",
+                    "build_origin": json.dumps(origin(trigger="promotion_verification")),
+                }
+            },
             "promotion_verification",
             "MAIN",
         ),
