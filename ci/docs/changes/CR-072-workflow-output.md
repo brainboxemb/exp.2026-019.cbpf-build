@@ -20,6 +20,41 @@ requirements: [sys06-02, sys06-03, sys06-04, sys06-06, sys06-09, sys06-13, sys06
 - Define workflow ownership, native per-workflow outcome evidence, partial failure handling and migration of current build branches before changing storage code.
 - Verify single-workflow updates, multi-workflow jobs, failure, unexecuted workflows, different revisions and test selections, ten-log rotation, duplicate recovery, older recovery, concurrent updates and exact-attempt merge/release evidence.
 
+## Verification approach
+
+Test the storage behavior locally from source before verifying it on GitHub. Reuse the existing test infrastructure; do not add a simulation framework.
+
+- Unit tests: exercise workflow ownership, output replacement, ordering, and log rotation using temporary files and synthetic run records.
+- Integration tests: use a real temporary bare Git repository as the remote. Mock GitHub API responses, native run metadata and artifact downloads at their existing boundaries. Execute the real storage, validation and Git push code.
+- Extend `ci/tests/publication/test_snapshot_content.py`, `ci/tests/publication/test_snapshot.py` and `ci/tests/publication/test_hosted_publication.py`. Use small fixture outputs rather than real wheels or HTML. Extend execution tests for native workflow results and repository tests for exact-attempt merge/release evidence as needed.
+
+| Scenario | Expected result |
+| --- | --- |
+| Job executes multiple workflows | Each workflow has its own output and original execution identity. |
+| Job runs only pytest or navigation | Other workflow directories remain byte-for-byte unchanged. |
+| Workflow fails | Its actual failure and available diagnostics are stored. |
+| Workflow selected but not executed | Previous output for that workflow is unchanged. |
+| Different source commits or test selections | Every workflow record identifies the exact commit and parameters; a single test is not a full-suite result. |
+| Ten, eleven and twelve attempts | Keep at most ten logs; the oldest is removed when the limit is exceeded. |
+| Recover the same attempt twice | No duplicate log; original identity and ordering are preserved. |
+| Recover an older attempt | Refuse replacement of newer affected workflow output; leave all data unchanged on refusal. |
+| Concurrent updates | A changed ref lease prevents an unsafe overwrite; no silent loss of other output. |
+| Merge, release or publication checks | Results from different attempts cannot be combined into successful build evidence. |
+
+The old whole-branch replacement test must change because sys06-04 is intentionally changed. Retain its parentless-commit and isolation checks, and keep the existing incomplete-recovery, source-identity and lease regressions.
+
+Run from the repository root:
+
+```sh
+python -m pytest -c ci/pyproject.toml ci/tests/publication ci/tests/execution ci/tests/repository
+python -m ruff check --config ci/pyproject.toml ci
+python -m ruff format --check --config ci/pyproject.toml ci
+python -m pytest -c ci/pyproject.toml ci/tests
+python -m behave ci/features
+```
+
+These tests do not require live GitHub, MkDocs or actual package builds. The hosted CI job may run the same offline tests when a local checkout is unavailable. After they pass, use an explicitly requested PR job followed by a narrower job on that same PR to verify actual GitHub storage and preserved workflow output. This final check covers the real controller, native result capture, permissions and remote storage; it does not replace the offline acceptance tests.
+
 ## Progress
 
 - Requirements and proposed layout recorded. No runtime changes. The existing job-wide snapshot remains in use until implementation is verified.
