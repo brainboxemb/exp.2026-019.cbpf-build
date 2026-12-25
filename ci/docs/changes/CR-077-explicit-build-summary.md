@@ -4,7 +4,7 @@ component: summary
 purpose: Publish the retained build report explicitly in GitHub Actions.
 id: CR-077
 title: Explicit build summary
-status: in-progress
+status: done
 requirements: [sys05-14, summary-03]
 ---
 
@@ -20,4 +20,6 @@ requirements: [sys05-14, summary-03]
 
 ## Report
 
-- Verification pending.
+- [51828168545](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51828168545): 62 targeted execution tests passed; Ruff and context passed.
+- [51828335128](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51828335128), source `b99bd45b`: 497 pytest cases and four Behave scenarios passed, with Ruff, context and verified build/output evidence. The six new shell cases exercise the actual workflow commands for success, failure and skipped execution, with and without a retained report. Existing job tests verify the retained report hash and absence of an implicit Actions summary write for both exit outcomes.
+- The controller change requires separate activation on commands. The verified source tests do not themselves prove the rendered GitHub web UI; inspect the explicit publication step on the subsequent DEV run. No HTML or package build.
