@@ -11,8 +11,10 @@ context:
 import json
 import shutil
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from ..refs import is_build_branch
+from .logs import retain_build_logs
 from .metadata import producer_order, read_snapshot_json
 
 
@@ -30,6 +32,7 @@ def apply_build_output(root: Path, source: Path, record: dict) -> None:
         raise ValueError("Invalid build target")
     producer_order(record)
     previous = root / "record.json"
+    old = None
     if previous.exists():
         old = read_snapshot_json(previous)
         if any(old.get(k) != record[k] for k in ("repository", "target")):
@@ -45,6 +48,15 @@ def apply_build_output(root: Path, source: Path, record: dict) -> None:
                     "Cannot erase verified output with incomplete recovery"
                     + (f": {detail}" if detail else "")
                 )
+    # Retain logs in a temporary directory while replacing the single-attempt tree.
+    with TemporaryDirectory() as directory:
+        history = Path(directory)
+        log_name = retain_build_logs(root, source, history, old, record)
+        _replace_output(root, source, history)
+    _write_json(root / "record.json", {**record, **({"build_log": log_name} if log_name else {})})
+
+
+def _replace_output(root: Path, source: Path, history: Path) -> None:
     for path in root.iterdir():
         if path.name == ".git":
             continue
@@ -57,9 +69,13 @@ def apply_build_output(root: Path, source: Path, record: dict) -> None:
         if path.is_symlink() or any(p.casefold() == ".git" for p in path.relative_to(source).parts):
             raise ValueError("Unsafe build output")
         if path.is_file():
-            if name == "record.json":
+            if name == "record.json" or name.startswith("logs/build/"):
                 raise ValueError("Reserved build record path")
+            if name == "logs/woodpecker.log":
+                # The original bytes are in the attempt artifact; Git keeps one combined log.
+                continue
             target = root / name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(path, target)
-    _write_json(root / "record.json", record)
+    if any(history.iterdir()):
+        shutil.copytree(history, root / "logs/build")

@@ -369,3 +369,79 @@ def test_flat_context_snapshot_requires_exact_inventory(tmp_path, schema):
     with pytest.raises(ValueError, match="context inventory"):
         apply_context(root, source, **args)
     assert (root / "tests.yml").exists()
+
+
+def test_build_log_rotation_and_original_identity(remote, tmp_path):
+    """sys06-16: Store at most ten combined logs per branch, including failed attempts."""
+    source = tmp_path / "source"
+    (source / "logs").mkdir(parents=True)
+    record = {
+        "repository": "owner/repo",
+        "target": "build/dev",
+        "run_number": 1,
+        "attempt": 1,
+        "run_id": 41,
+        "head_sha": "a" * 40,
+        "conclusion": "success",
+        "output_evidence": "verified",
+    }
+    # Start with a snapshot produced by the previous storage implementation.
+    def legacy(root):
+        (root / "logs").mkdir()
+        (root / "logs/woodpecker.log").write_text("legacy")
+        (root / "record.json").write_text(json.dumps(record))
+
+    update_snapshot(str(remote), "build/dev", legacy)
+    other = {**record, "target": "build/main"}
+    (source / "logs/woodpecker.log").write_text("MAIN")
+    main = update_snapshot(
+        str(remote), "build/main", lambda root: apply_build_output(root, source, other)
+    )
+
+    def store(number, attempt=1, *, has_log=True):
+        current = {
+            **record,
+            "run_number": number,
+            "run_id": 40 + number,
+            "attempt": attempt,
+            "head_sha": "b" * 40,
+            "conclusion": "failure" if number % 2 else "success",
+        }
+        log = source / "logs/woodpecker.log"
+        if has_log:
+            log.write_text(f"log {number}/{attempt}")
+        else:
+            log.unlink(missing_ok=True)
+        return update_snapshot(
+            str(remote), "build/dev", lambda root: apply_build_output(root, source, current)
+        )
+
+    def logs():
+        return [
+            name
+            for name in git(remote, "ls-tree", "-r", "--name-only", "build/dev").splitlines()
+            if name.endswith(".log")
+        ]
+
+    store(2)
+    assert "legacy" in git(remote, "show", "build/dev:logs/build/1-1-41.log")
+    for number in range(3, 13):
+        store(number)
+        assert len(logs()) == min(number, 10)
+    assert "logs/build/2-1-42.log" not in logs()
+    assert "logs/build/3-1-43.log" in logs()
+    newest = store(12, 2)
+    assert len(logs()) == 10
+    assert "logs/build/3-1-43.log" not in logs()
+    assert "logs/build/12-2-52.log" in logs()
+    assert store(12, 2) == newest
+    log = git(remote, "show", "build/dev:logs/build/12-2-52.log")
+    assert "Run: 52" in log and "Attempt: 2" in log and "Source: " + "b" * 40 in log
+    assert log.endswith("log 12/2")
+    current = json.loads(git(remote, "show", "build/dev:record.json"))
+    assert current["build_log"] == "logs/build/12-2-52.log"
+    before = logs()
+    store(13, has_log=False)
+    assert logs() == before
+    assert git(remote, "rev-list", "--count", "build/dev") == "1"
+    assert git(remote, "rev-parse", "build/main") == main

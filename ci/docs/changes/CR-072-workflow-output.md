@@ -4,7 +4,7 @@ component: storage
 purpose: Preserve independent workflow output and rotate build logs.
 id: CR-072
 title: Workflow output and build log retention
-status: planned
+status: in-progress
 requirements: [sys06-02, sys06-03, sys06-04, sys06-06, sys06-09, sys06-13, sys06-14, sys06-15, sys06-16, sys06-17, sys06-18, sys06-19, sys06-20]
 ---
 
@@ -57,7 +57,8 @@ These tests do not require live GitHub, MkDocs or actual package builds. The hos
 
 ## Progress
 
-- Requirements and proposed layout recorded. No runtime changes. The existing job-wide snapshot remains in use until implementation is verified.
+- Requirements and proposed layout recorded and verified in PR #95.
+- First implementation: retain combined build logs across snapshot replacements, migrate the previous available log, preserve original run identity and deduplicate recovery. Workflow output remains single-attempt until the next implementation step.
 
 ## Report
 
