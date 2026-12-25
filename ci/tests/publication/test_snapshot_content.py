@@ -374,7 +374,7 @@ def test_flat_context_snapshot_requires_exact_inventory(tmp_path, schema):
 
 
 def test_build_log_rotation_and_original_identity(remote, tmp_path):
-    """sys06-16: Store at most ten combined logs per branch, including failed attempts."""
+    """sys06-16, hosted-publication-07, sys06-15, sys06-17, sys06-20: Store at most ten combined logs per branch, including failed attempts."""
     source = tmp_path / "source"
     (source / "logs").mkdir(parents=True)
     record = {
@@ -451,7 +451,7 @@ def test_build_log_rotation_and_original_identity(remote, tmp_path):
 
 
 def test_workflow_output_is_independent(remote, tmp_path):
-    """sys06-13: Preserve unexecuted workflow output and exact attempt evidence."""
+    """sys06-13, hosted-publication-01, hosted-publication-08, sys06-02, sys06-03, sys06-04, sys06-14, sys06-18: Preserve unexecuted workflow output and exact attempt evidence."""
     from ci.ci_tools.storage.manifest import write_manifest
 
     def store(number, names, results, files, *, revision="a", attempt=1, parameters=None):

@@ -48,7 +48,7 @@ def ready_pr(**overrides):
     ],
 )
 def test_merge_method(tmp_path, source, target, method):
-    """Use the required merge method and report the resulting merge SHA."""
+    """sys03-05: Use the required merge method and report the resulting merge SHA."""
     recorder = RunRecorder(tmp_path / "run")
     with patch(
         "ci.ci_tools.repository.merge.operation.gh_json",
@@ -96,7 +96,7 @@ def test_merge_method(tmp_path, source, target, method):
     ],
 )
 def test_refused_merge_never_writes(tmp_path, changes):
-    """Reject an ineligible pull request without issuing a merge request."""
+    """sys03-04: Reject an ineligible pull request without issuing a merge request."""
     with (
         patch(
             "ci.ci_tools.repository.merge.operation.gh_json", return_value=ready_pr(**changes)

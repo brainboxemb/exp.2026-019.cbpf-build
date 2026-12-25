@@ -99,7 +99,7 @@ def fixture(root):
 
 @pytest.mark.parametrize("enabled", [True, False])
 def test_permanent_storage_uses_one_report_download(monkeypatch, tmp_path, remote, enabled):
-    """Store build output once and publish Pages separately without rewriting the build ref."""
+    """sys06-12: Store build output once and publish Pages separately without rewriting the build ref."""
     source = tmp_path / "evidence"
     fixture(source)
     monkeypatch.setattr(adapter, "read_run", lambda *args, **kwargs: native())
@@ -210,7 +210,7 @@ def test_failed_final_verification_never_pushes(remote, tmp_path):
 
 
 def test_documentation_only_updates_independent_ref(monkeypatch, tmp_path, remote):
-    """Retain documentation without downloading wheels or rendered HTML."""
+    """sys07-04, sys07-05: Retain documentation without downloading wheels or rendered HTML."""
     import yaml
 
     source = tmp_path / "evidence"
@@ -288,7 +288,7 @@ def test_documentation_only_updates_independent_ref(monkeypatch, tmp_path, remot
 
 
 def test_native_job_context_without_products(monkeypatch, tmp_path, remote):
-    """Publish an explicit context job without downloading or replacing build products."""
+    """sys07-02, sys07-04: Publish an explicit context job without downloading or replacing build products."""
     import yaml
 
     source = tmp_path / "evidence"
@@ -385,7 +385,7 @@ def test_invalid_report_still_records_native_failure(monkeypatch, tmp_path, remo
 
 
 def test_publication_listener_has_no_history_schedule():
-    """hosted-publication-03: No historical run scan; use the trusted commands ref."""
+    """hosted-publication-03, sys05-09, sys05-10, sys05-11, sys05-12: No historical run scan; use the trusted commands ref."""
     from pathlib import Path
 
     import yaml
@@ -568,7 +568,7 @@ def test_pr_context_snapshot(monkeypatch, tmp_path, remote, state, passed, with_
 
 
 def test_workflow_storage_and_exact_recovery(monkeypatch, tmp_path, remote):
-    """sys06-06: Recover only the affected workflows using original attempt evidence."""
+    """sys06-06, hosted-publication-02, sys06-05, sys06-09: Recover only the affected workflows using original attempt evidence."""
 
     def evidence(run, number, name, paths, files):
         source = tmp_path / f"run-{run}"

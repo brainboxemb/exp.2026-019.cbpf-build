@@ -56,7 +56,7 @@ def test_invalid_request(checkout, raw_request):
 
 @pytest.mark.parametrize("exit_code", [0, 7])
 def test_one_native_invocation(checkout, tmp_path, exit_code, monkeypatch):
-    """job-02: Retain the actual exit code, revision and selected workflow."""
+    """job-02, sys01-05, sys05-02, sys05-05: Retain the actual exit code, revision and selected workflow."""
     monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
     output = tmp_path / "run"
     with (
@@ -136,7 +136,7 @@ def test_main_request_uses_separate_native_selection(checkout, tmp_path, monkeyp
     ],
 )
 def test_target_request_is_independent(checkout, tmp_path, monkeypatch, request_file, workflow):
-    """job-03: Execute exactly the selected independent request, not another target."""
+    """job-03, sys01-06, sys01-07: Execute exactly the selected independent request, not another target."""
     monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
     for name, selected in (
         (".ci/dev.yml", "other"),
@@ -360,7 +360,7 @@ def test_job_retains_native_workflow_results(checkout, tmp_path, monkeypatch):
 
 
 def test_repository_workflows_declare_output_and_result():
-    """Each native repository workflow records its own execution and output paths."""
+    """job-05: Each native repository workflow records its own execution and output paths."""
     import yaml
 
     root = Path(__file__).resolve().parents[3]

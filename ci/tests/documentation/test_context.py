@@ -110,7 +110,7 @@ def test_shape(record_case):
 
 
 def test_explicit_and_candidate_links(checkout):
-    """Preserve authored references and label convention-only candidates."""
+    """context-04: Preserve authored references and label convention-only candidates."""
     result = generate(checkout)
     assert result["source_files"] == 4
     assert result["generated_files"] == 8
@@ -156,7 +156,7 @@ def test_explicit_and_candidate_links(checkout):
 
 
 def test_dirty_regeneration_and_deletion(checkout):
-    """Regenerate from actual modified, new and deleted files; ignore ignored files."""
+    """context-01: Regenerate from actual modified, new and deleted files; ignore ignored files."""
     generate(checkout)
     write(checkout, "src/pkg/shape.py", '"""Modified."""\ndef revised():\n    pass\n')
     write(checkout, "src/pkg/new.py", '"""New."""\n')
@@ -180,7 +180,7 @@ def test_dirty_regeneration_and_deletion(checkout):
 
 
 def test_invalid_source_preserves_previous_tree(checkout):
-    """Reject invalid source before replacing the previous valid output."""
+    """context-02: Reject invalid source before replacing the previous valid output."""
     generate(checkout)
     before = (checkout / "build/context/_manifest.yml").read_bytes()
     write(checkout, "src/pkg/shape.py", "def broken(")
@@ -190,7 +190,7 @@ def test_invalid_source_preserves_previous_tree(checkout):
 
 
 def test_wide_directory_keeps_one_module_index(checkout):
-    """A wide source tree does not create per-module files or catalog pages."""
+    """context-03: A wide source tree does not create per-module files or catalog pages."""
     for index in range(205):
         write(checkout, f"wide/module_{index:03}.py", '"""A module."""\n')
     result = generate(checkout)
@@ -826,11 +826,12 @@ def test_invalid_module_requirement_parents(checkout, parent):
 
 
 def test_individual_test_navigation(checkout):
-    """context-07: Index individual test intent and named requirement links without imports."""
+    """context-07, sys07-07: Index individual test intent and named requirement links without imports."""
     write(
         checkout,
         "docs/requirements/system.yml",
-        "requirements:\n  - id: sys-01\n    text: Example behavior\n",
+        "requirements:\n  - id: sys-01\n    text: Example behavior\n"
+        "  - id: sys-02\n    text: Another behavior\n",
     )
     write(
         checkout,
@@ -840,7 +841,7 @@ raise RuntimeError("Do not import")
 
 @pytest.mark.parametrize("value", [1, 2, 3])
 def test_one(value):
-    """sys-01: Check the result for each value."""
+    """sys-01, sys-02: Check the result for each value."""
 
 def test_missing():
     pass
@@ -863,22 +864,29 @@ def helper():
     ]
     assert cases[0]["purpose"] == "Check the result for each value."
     assert cases[0]["parametrized"] is True
-    assert cases[0]["verifies"] == ["sys-01"]
+    assert cases[0]["verifies"] == ["sys-01", "sys-02"]
     assert cases[1]["purpose"] is None
     assert cases[1]["verifies"] == []
     assert cases[2]["purpose"] == "Check another result."
     assert cases[2]["verifies"] == []
-    assert section(checkout, "requirements")["sys-01"]["verified_by"] == [
-        {"source": "tests/test_cases.py", "line": 5, "test": "test_one"}
-    ]
+    for identity in ("sys-01", "sys-02"):
+        assert section(checkout, "requirements")[identity]["verified_by"] == [
+            {"source": "tests/test_cases.py", "line": 5, "test": "test_one"}
+        ]
 
 
 def test_feature_scenarios_are_indexed(checkout):
-    """context-07: Index Gherkin scenarios, not step helpers or docstring contents."""
+    """context-07, sys07-07: Index Gherkin scenarios, not step helpers or docstring contents."""
+    write(
+        checkout,
+        "docs/requirements/system.yml",
+        "requirements:\n  - id: sys-01\n    text: Example behavior\n",
+    )
     write(
         checkout,
         "features/example.feature",
         "Feature: Example behavior\n"
+        "  @verifies.sys-01\n"
         "  Scenario: Execute one job\n"
         "    Given an example\n"
         '      """\n'
@@ -894,14 +902,22 @@ def test_feature_scenarios_are_indexed(checkout):
     record = section(checkout, "tests")["example"][0]
     assert record["purpose"] == "Example behavior"
     assert record["cases"] == [
-        {"name": "Execute one job", "line": 2, "purpose": "Execute one job", "verifies": []},
+        {
+            "name": "Execute one job",
+            "line": 3,
+            "purpose": "Execute one job",
+            "verifies": ["sys-01"],
+        },
         {
             "name": "Reject <input>",
-            "line": 7,
+            "line": 8,
             "purpose": "Reject <input>",
             "parametrized": True,
             "verifies": [],
         },
+    ]
+    assert section(checkout, "requirements")["sys-01"]["verified_by"] == [
+        {"source": "features/example.feature", "line": 3, "test": "Execute one job"}
     ]
 
 
