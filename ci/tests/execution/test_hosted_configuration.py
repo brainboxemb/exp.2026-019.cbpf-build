@@ -8,8 +8,10 @@ context:
 ---
 """
 
+import subprocess
 from pathlib import Path
 
+import pytest
 import yaml
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -75,7 +77,7 @@ def test_hosted_controller_executes_checkout_source():
     install = next(step for step in steps if step.get("name") == "Install job configuration loader")
     assert install["run"] == "python -m pip install -r ci/requirements-config.txt"
     execute = next(step for step in steps if step.get("name") == "Execute selected job")
-    assert 'python -m ci job "${args[@]}"' in execute["run"]
+    assert 'env -u GITHUB_STEP_SUMMARY python -m ci job "${args[@]}"' in execute["run"]
     assert steps.index(checkout) < steps.index(install) < steps.index(execute)
 
 
@@ -99,3 +101,43 @@ def test_source_verification_workflows_are_independent():
             for command in commands
             for forbidden in ("pip install .", "python -m build", "mkdocs", "LIBRARY_SELECTION")
         )
+
+
+@pytest.mark.parametrize("outcome", ["success", "failure", "skipped"])
+@pytest.mark.parametrize("has_report", [True, False])
+def test_publish_build_summary(tmp_path, monkeypatch, outcome, has_report):
+    """summary-03, sys05-14: Publish exact retained Markdown or an honest unavailable report."""
+    workflow = read_yaml(".github/workflows/ci.yml")
+    steps = workflow["jobs"]["job"]["steps"]
+    execute = next(step for step in steps if step.get("name") == "Execute selected job")
+    publish = next(step for step in steps if step.get("name") == "Publish build summary")
+    retain = next(step for step in steps if step.get("uses") == "./.github/actions/retain-results")
+    assert publish["if"] == "always()"
+    assert publish["env"]["BUILD_OUTCOME"] == "${{ steps.execute.outcome }}"
+    assert steps.index(execute) < steps.index(publish) < steps.index(retain)
+    output = tmp_path / "run"
+    report = output / "reports/summary.md"
+    content = f"## Woodpecker job\n\nResult: {outcome}\n"
+    if has_report:
+        report.parent.mkdir(parents=True)
+        report.write_text(content)
+    summary = tmp_path / "github.md"
+    summary.write_text("Existing summary\n")
+    for key, value in {
+        "RUN_OUTPUT": str(output),
+        "GITHUB_STEP_SUMMARY": str(summary),
+        "BUILD_OUTCOME": outcome,
+        "GITHUB_RUN_ID": "42",
+        "GITHUB_RUN_ATTEMPT": "3",
+    }.items():
+        monkeypatch.setenv(key, value)
+    subprocess.run(["bash", "-e", "-o", "pipefail", "-c", publish["run"]], check=True)
+    if has_report:
+        assert summary.read_text() == "Existing summary\n" + content
+        assert report.read_text() == content
+    else:
+        text = summary.read_text()
+        assert "Build report unavailable" in text
+        assert "Run: 42 / 3" in text
+        assert f"Execution status: {outcome}" in text
+        assert not report.exists()

@@ -257,9 +257,6 @@ def execute_job(
         summary = "\n\n".join(job_summary(evidence)) + "\n"
         (reports / "summary.md").write_text(summary, encoding="utf-8")
         write_manifest(output)
-        if os.getenv("GITHUB_STEP_SUMMARY"):
-            with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as file:
-                file.write(summary)
     if "workflow_evidence_error" in evidence:
         return 1
     return evidence["exit_code"] if evidence["exit_code"] is not None else 1
