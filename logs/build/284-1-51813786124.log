@@ -1,0 +1,58 @@
+Run: 51813786124
+Attempt: 1
+Run number: 284
+Source: b8a2f2982993a6fa13705f35e8f02a3e63731ae3
+
+Command: ['woodpecker-cli', 'exec', '--backend-engine', 'local', '--repo-path', '/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build', '--pipeline-event', 'manual', '--env', 'PYTEST_SELECTION=ci/tests/documentation', '--env', 'JOB_OUTPUT=/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/build/runs/51813786124-1', '/tmp/tmp__fkvrd7']
+Working directory: /home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build
+
+⚠️  pipeline has 2 warnings:
+   ⚠️  Consider adding a `when` block with an `event` filter to this step or the entire workflow
+   ⚠️  Consider adding a `when` block with an `event` filter to this step or the entire workflow
+# ci-pytest
+[pytest:L0:0s] ▶  workflow_name=ci-pytest
+[pytest:L1:0s] workflow_paths='tests/ci-unit.xml'
+[pytest:L2:0s] . ci/ci_tools/execution/workflow_result.sh
+[pytest:L3:0s] 
+[pytest:L4:0s] ▶  python -m pip install -r ci/requirements-config.txt pytest==8.4.2
+[pytest:L5:0s] Collecting pytest==8.4.2
+[pytest:L6:0s]   Downloading pytest-8.4.2-py3-none-any.whl.metadata (7.7 kB)
+[pytest:L7:0s] Requirement already satisfied: PyYAML==6.0.3 in /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages (from -r ci/requirements-config.txt (line 1)) (6.0.3)
+[pytest:L8:0s] Collecting iniconfig>=1 (from pytest==8.4.2)
+[pytest:L9:0s]   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+[pytest:L10:0s] Collecting packaging>=20 (from pytest==8.4.2)
+[pytest:L11:0s]   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+[pytest:L12:0s] Collecting pluggy<2,>=1.5 (from pytest==8.4.2)
+[pytest:L13:0s]   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+[pytest:L14:0s] Collecting pygments>=2.7.2 (from pytest==8.4.2)
+[pytest:L15:0s]   Downloading pygments-2.21.1-py3-none-any.whl.metadata (2.5 kB)
+[pytest:L16:0s] Downloading pytest-8.4.2-py3-none-any.whl (365 kB)
+[pytest:L17:0s] Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+[pytest:L18:0s] Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+[pytest:L19:0s] Downloading packaging-26.4-py3-none-any.whl (140 kB)
+[pytest:L20:0s] Downloading pygments-2.21.1-py3-none-any.whl (1.3 MB)
+[pytest:L21:0s]    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 84.3 MB/s  0:00:00
+[pytest:L22:0s] Installing collected packages: pygments, pluggy, packaging, iniconfig, pytest
+[pytest:L23:1s] 
+[pytest:L24:1s] Successfully installed iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pygments-2.21.1 pytest-8.4.2
+[pytest:L25:1s] ▶  mkdir -p "${JOB_OUTPUT}/tests"
+[pytest:L26:1s] ▶  python -m pytest -q -c ci/pyproject.toml "${PYTEST_SELECTION}" --junitxml="${JOB_OUTPUT}/tests/ci-unit.xml"
+[pytest:L27:7s] ....................................................................     [100%]
+[pytest:L28:7s] - generated xml file: /home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/build/runs/51813786124-1/tests/ci-unit.xml -
+[pytest:L29:7s] 68 passed in 5.55s
+
+# context
+[context:L0:0s] ▶  workflow_name=context
+[context:L1:0s] workflow_paths='context'
+[context:L2:0s] . ci/ci_tools/execution/workflow_result.sh
+[context:L3:0s] 
+[context:L4:0s] ▶  python -m ci context
+[context:L5:0s] {
+[context:L6:0s]   "output": "/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/build/context",
+[context:L7:0s]   "source_files": 119,
+[context:L8:0s]   "generated_files": 8,
+[context:L9:0s]   "bytes": 118797,
+[context:L10:0s]   "duration_s": 0.473644
+[context:L11:0s] }
+[context:L12:0s] ▶  mv build/context "${JOB_OUTPUT}/context"
+

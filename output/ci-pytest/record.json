@@ -1,0 +1,20 @@
+{
+  "repository": "brainboxemb/exp.2026-019.cbpf-build",
+  "target": "build/pr-100",
+  "run_id": 51813786124,
+  "run_number": 284,
+  "attempt": 1,
+  "head_sha": "b8a2f2982993a6fa13705f35e8f02a3e63731ae3",
+  "workflow": "ci-pytest",
+  "exit_code": 0,
+  "result": "success",
+  "parameters": {
+    "PYTEST_SELECTION": "ci/tests/documentation"
+  },
+  "files": {
+    "tests/ci-unit.xml": {
+      "size": 13087,
+      "sha256": "f70183c82c69f5c00941815a6f9518be0f456500dc8e8fa875e804f9e5b3a11a"
+    }
+  }
+}

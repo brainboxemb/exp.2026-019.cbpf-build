@@ -1,0 +1,63 @@
+{
+  "controller_sha": "7ba0a271adbae1391fd573d17ad0d0df0e25bdca",
+  "build_job_id": 160184626083,
+  "requested_pr": 100,
+  "schema_version": 1,
+  "repository": "brainboxemb/exp.2026-019.cbpf-build",
+  "run_id": 51813786124,
+  "attempt": 1,
+  "run_number": 284,
+  "event": "workflow_dispatch",
+  "head_sha": "b8a2f2982993a6fa13705f35e8f02a3e63731ae3",
+  "head_branch": "change/storage-acceptance",
+  "created_at": "2026-12-25T16:21:54Z",
+  "url": "https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51813786124/attempts/1",
+  "conclusion": "success",
+  "run_started_at": "2026-12-25T16:21:54Z",
+  "updated_at": "2026-12-25T16:22:17Z",
+  "build_evidence": "verified",
+  "build": {
+    "revision": "b8a2f2982993a6fa13705f35e8f02a3e63731ae3",
+    "engine": "woodpecker",
+    "workflows": [
+      "ci-pytest",
+      "context"
+    ],
+    "exit_code": 0,
+    "timing_s": {
+      "execution": 8.329637211999994,
+      "total": 8.340633617999998
+    },
+    "tests": {
+      "passed": 68,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "workflow_results": {
+      "ci-pytest": {
+        "exit_code": 0,
+        "paths": [
+          "tests/ci-unit.xml"
+        ]
+      },
+      "context": {
+        "exit_code": 0,
+        "paths": [
+          "context"
+        ]
+      }
+    },
+    "parameters": {
+      "PYTEST_SELECTION": "ci/tests/documentation"
+    },
+    "pr": 100,
+    "request_mode": "selection"
+  },
+  "target": "build/pr-100",
+  "missing_files": [],
+  "output_errors": [],
+  "output_evidence": "verified",
+  "build_log": "logs/build/284-1-51813786124.log",
+  "storage_schema": 2
+}

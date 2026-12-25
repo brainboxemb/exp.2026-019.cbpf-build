@@ -1,0 +1,414 @@
+Run: 51812769393
+Attempt: 1
+Run number: 281
+Source: d322cdd534a56449c7c5de73161e42dceac8980a
+
+Command: ['woodpecker-cli', 'exec', '--backend-engine', 'local', '--repo-path', '/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build', '--pipeline-event', 'manual', '--env', 'PYTEST_SELECTION=ci/tests/publication', '--env', 'JOB_OUTPUT=/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/build/runs/51812769393-1', '/tmp/tmpxsa9x9jf']
+Working directory: /home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build
+
+⚠️  pipeline has 3 warnings:
+   ⚠️  Consider adding a `when` block with an `event` filter to this step or the entire workflow
+   ⚠️  Consider adding a `when` block with an `event` filter to this step or the entire workflow
+   ⚠️  Consider adding a `when` block with an `event` filter to this step or the entire workflow
+# ci-lint
+[lint:L0:0s] ▶  workflow_name=ci-lint
+[lint:L1:0s] workflow_paths=''
+[lint:L2:0s] . ci/ci_tools/execution/workflow_result.sh
+[lint:L3:0s] 
+[lint:L4:0s] ▶  python -m pip install ruff==0.17.8
+[lint:L5:0s] Collecting ruff==0.17.8
+[lint:L6:0s]   Downloading ruff-0.17.8-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (20 kB)
+[lint:L7:0s] Downloading ruff-0.17.8-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (10.7 MB)
+[lint:L8:1s]    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 10.7/10.7 MB 56.5 MB/s  0:00:00
+[lint:L9:1s] Installing collected packages: ruff
+[lint:L10:1s] Successfully installed ruff-0.17.8
+[lint:L11:1s] ▶  status=0
+[lint:L12:1s] python -m ruff check --config ci/pyproject.toml ci --statistics || status=1
+[lint:L13:1s] python -m ruff check --config ci/pyproject.toml ci --output-format concise || status=1
+[lint:L14:1s] python -m ruff format --check --config ci/pyproject.toml ci || status=1
+[lint:L15:1s] exit "$status"
+[lint:L16:1s] 
+[lint:L17:1s] All checks passed!
+[lint:L18:1s] 127 files already formatted
+
+# ci-pytest
+[pytest:L0:0s] ▶  workflow_name=ci-pytest
+[pytest:L1:0s] workflow_paths='tests/ci-unit.xml'
+[pytest:L2:0s] . ci/ci_tools/execution/workflow_result.sh
+[pytest:L3:0s] 
+[pytest:L4:0s] ▶  python -m pip install -r ci/requirements-config.txt pytest==8.4.2
+[pytest:L5:0s] Collecting pytest==8.4.2
+[pytest:L6:0s]   Downloading pytest-8.4.2-py3-none-any.whl.metadata (7.7 kB)
+[pytest:L7:0s] Requirement already satisfied: PyYAML==6.0.3 in /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages (from -r ci/requirements-config.txt (line 1)) (6.0.3)
+[pytest:L8:0s] Collecting iniconfig>=1 (from pytest==8.4.2)
+[pytest:L9:0s]   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+[pytest:L10:0s] Collecting packaging>=20 (from pytest==8.4.2)
+[pytest:L11:0s]   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+[pytest:L12:0s] Collecting pluggy<2,>=1.5 (from pytest==8.4.2)
+[pytest:L13:0s]   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+[pytest:L14:0s] Collecting pygments>=2.7.2 (from pytest==8.4.2)
+[pytest:L15:0s]   Downloading pygments-2.21.1-py3-none-any.whl.metadata (2.5 kB)
+[pytest:L16:0s] Downloading pytest-8.4.2-py3-none-any.whl (365 kB)
+[pytest:L17:0s] Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+[pytest:L18:0s] Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+[pytest:L19:0s] Downloading packaging-26.4-py3-none-any.whl (140 kB)
+[pytest:L20:0s] Downloading pygments-2.21.1-py3-none-any.whl (1.3 MB)
+[pytest:L21:0s]    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 143.6 MB/s  0:00:00
+[pytest:L22:0s] Installing collected packages: pygments, pluggy, packaging, iniconfig, pytest
+[pytest:L23:1s] 
+[pytest:L24:1s] Successfully installed iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pygments-2.21.1 pytest-8.4.2
+[pytest:L25:1s] ▶  mkdir -p "${JOB_OUTPUT}/tests"
+[pytest:L26:1s] ▶  python -m pytest -q -c ci/pyproject.toml "${PYTEST_SELECTION}" --junitxml="${JOB_OUTPUT}/tests/ci-unit.xml"
+[pytest:L27:4s] .................................FFFF................................... [ 45%]
+[pytest:L28:5s] ........................................................................ [ 91%]
+[pytest:L29:7s] ..............                                                           [100%]
+[pytest:L30:7s] =================================== FAILURES ===================================
+[pytest:L31:7s] _____________ test_pr_recovery_refusal_preserves_all_refs[closed] ______________
+[pytest:L32:7s] 
+[pytest:L33:7s] monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f23429ed730>
+[pytest:L34:7s] tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_pr_recovery_refusal_prese0')
+[pytest:L35:7s] remote = PosixPath('/tmp/pytest-of-runner/pytest-0/test_pr_recovery_refusal_prese0/remote.git')
+[pytest:L36:7s] reason = 'closed'
+[pytest:L37:7s] 
+[pytest:L38:7s]     @pytest.mark.parametrize("reason", ["closed", "changed", "fork", "changed-before-write"])
+[pytest:L39:7s]     def test_pr_recovery_refusal_preserves_all_refs(monkeypatch, tmp_path, remote, reason):
+[pytest:L40:7s]         """sys06-07, sys06-08, sys06-19: Refused PR recovery cannot alter existing snapshots."""
+[pytest:L41:7s]         source = tmp_path / "source"
+[pytest:L42:7s]         source.mkdir()
+[pytest:L43:7s]         job = {
+[pytest:L44:7s]             "schema_version": 1,
+[pytest:L45:7s]             "engine": "woodpecker",
+[pytest:L46:7s]             "repository": REPO,
+[pytest:L47:7s]             "run_id": "42",
+[pytest:L48:7s]             "run_attempt": "1",
+[pytest:L49:7s]             "event": "workflow_dispatch",
+[pytest:L50:7s]             "ref": "refs/heads/feature/topic",
+[pytest:L51:7s]             "revision": REV,
+[pytest:L52:7s]             "source_state": "clean",
+[pytest:L53:7s]             "pr": 7,
+[pytest:L54:7s]             "workflows": ["ci-pytest"],
+[pytest:L55:7s]             "workflow_results": {"ci-pytest": {"exit_code": 0, "paths": []}},
+[pytest:L56:7s]             "parameters": {},
+[pytest:L57:7s]             "passed": True,
+[pytest:L58:7s]             "exit_code": 0,
+[pytest:L59:7s]             "duration_s": 0.1,
+[pytest:L60:7s]             "total_s": 0.2,
+[pytest:L61:7s]         }
+[pytest:L62:7s]         (source / "job.json").write_text(json.dumps(job))
+[pytest:L63:7s]         write_manifest(source)
+[pytest:L64:7s]         producer = native(event="workflow_dispatch", head_branch="feature/topic", requested_pr=7)
+[pytest:L65:7s]         pr = {
+[pytest:L66:7s]             "number": 7,
+[pytest:L67:7s]             "state": "open",
+[pytest:L68:7s]             "base": {"ref": "dev", "repo": {"full_name": REPO}},
+[pytest:L69:7s]             "head": {"ref": "feature/topic", "sha": REV, "repo": {"full_name": REPO}},
+[pytest:L70:7s]         }
+[pytest:L71:7s]         monkeypatch.setattr(adapter, "read_run", lambda *args, **kwargs: producer)
+[pytest:L72:7s]         monkeypatch.setattr(
+[pytest:L73:7s]             adapter,
+[pytest:L74:7s]             "update_snapshot",
+[pytest:L75:7s]             lambda _, branch, mutation, **kw: update_snapshot(str(remote), branch, mutation, **kw),
+[pytest:L76:7s]         )
+[pytest:L77:7s]     
+[pytest:L78:7s]         def download(repository, run, attempt, group, destination, **kwargs):
+[pytest:L79:7s]             assert (repository, run, attempt) == (REPO, 42, 1)
+[pytest:L80:7s]             if group == "report":
+[pytest:L81:7s]                 for name in ("job.json", "manifest.json"):
+[pytest:L82:7s]                     shutil.copyfile(source / name, destination / name)
+[pytest:L83:7s]                 return {"name": group, "downloaded_bytes": 10}
+[pytest:L84:7s]             return None
+[pytest:L85:7s]     
+[pytest:L86:7s]         monkeypatch.setattr(run_history, "download_group", download)
+[pytest:L87:7s]         monkeypatch.setattr(build_output, "download_group", download)
+[pytest:L88:7s]         monkeypatch.setattr(build_output, "gh_json", lambda *args: pr)
+[pytest:L89:7s]         first = adapter.process_run(REPO, 42, 1, tmp_path / "initial", operation="store")
+[pytest:L90:7s]         assert first["status"] == "success", first
+[pytest:L91:7s]         for branch in ("doc/pr-7", "doc/dev", "gh-pages", "build/dev"):
+[pytest:L92:7s] >           update_snapshot(str(remote), branch, lambda root: (root / "keep").write_text("existing"))
+[pytest:L93:7s] 
+[pytest:L94:7s] ci/tests/publication/test_hosted_publication.py:624: 
+[pytest:L95:7s] _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+[pytest:L96:7s] ci/ci_tools/storage/snapshot/git.py:101: in update_snapshot
+[pytest:L97:7s]     message = snapshot_message(branch, repository)
+[pytest:L98:7s]               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L99:7s] _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+[pytest:L100:7s] 
+[pytest:L101:7s] branch = 'doc/pr-7', repository = None
+[pytest:L102:7s] 
+[pytest:L103:7s]     def snapshot_message(branch: str, repository: str | None = None) -> str:
+[pytest:L104:7s]         """Identify generated PR documentation without adding another metadata file."""
+[pytest:L105:7s]         message = f"Update {branch} snapshot"
+[pytest:L106:7s]         if re.fullmatch(r"doc/pr-[1-9][0-9]*", branch):
+[pytest:L107:7s]             if not repository or not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository):
+[pytest:L108:7s] >               raise ValueError("Missing PR documentation repository")
+[pytest:L109:7s] E               ValueError: Missing PR documentation repository
+[pytest:L110:7s] 
+[pytest:L111:7s] ci/ci_tools/storage/refs.py:52: ValueError
+[pytest:L112:7s] _____________ test_pr_recovery_refusal_preserves_all_refs[changed] _____________
+[pytest:L113:7s] 
+[pytest:L114:7s] monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f23429ed7f0>
+[pytest:L115:7s] tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_pr_recovery_refusal_prese1')
+[pytest:L116:7s] remote = PosixPath('/tmp/pytest-of-runner/pytest-0/test_pr_recovery_refusal_prese1/remote.git')
+[pytest:L117:7s] reason = 'changed'
+[pytest:L118:7s] 
+[pytest:L119:7s]     @pytest.mark.parametrize("reason", ["closed", "changed", "fork", "changed-before-write"])
+[pytest:L120:7s]     def test_pr_recovery_refusal_preserves_all_refs(monkeypatch, tmp_path, remote, reason):
+[pytest:L121:7s]         """sys06-07, sys06-08, sys06-19: Refused PR recovery cannot alter existing snapshots."""
+[pytest:L122:7s]         source = tmp_path / "source"
+[pytest:L123:7s]         source.mkdir()
+[pytest:L124:7s]         job = {
+[pytest:L125:7s]             "schema_version": 1,
+[pytest:L126:7s]             "engine": "woodpecker",
+[pytest:L127:7s]             "repository": REPO,
+[pytest:L128:7s]             "run_id": "42",
+[pytest:L129:7s]             "run_attempt": "1",
+[pytest:L130:7s]             "event": "workflow_dispatch",
+[pytest:L131:7s]             "ref": "refs/heads/feature/topic",
+[pytest:L132:7s]             "revision": REV,
+[pytest:L133:7s]             "source_state": "clean",
+[pytest:L134:7s]             "pr": 7,
+[pytest:L135:7s]             "workflows": ["ci-pytest"],
+[pytest:L136:7s]             "workflow_results": {"ci-pytest": {"exit_code": 0, "paths": []}},
+[pytest:L137:7s]             "parameters": {},
+[pytest:L138:7s]             "passed": True,
+[pytest:L139:7s]             "exit_code": 0,
+[pytest:L140:7s]             "duration_s": 0.1,
+[pytest:L141:7s]             "total_s": 0.2,
+[pytest:L142:7s]         }
+[pytest:L143:7s]         (source / "job.json").write_text(json.dumps(job))
+[pytest:L144:7s]         write_manifest(source)
+[pytest:L145:7s]         producer = native(event="workflow_dispatch", head_branch="feature/topic", requested_pr=7)
+[pytest:L146:7s]         pr = {
+[pytest:L147:7s]             "number": 7,
+[pytest:L148:7s]             "state": "open",
+[pytest:L149:7s]             "base": {"ref": "dev", "repo": {"full_name": REPO}},
+[pytest:L150:7s]             "head": {"ref": "feature/topic", "sha": REV, "repo": {"full_name": REPO}},
+[pytest:L151:7s]         }
+[pytest:L152:7s]         monkeypatch.setattr(adapter, "read_run", lambda *args, **kwargs: producer)
+[pytest:L153:7s]         monkeypatch.setattr(
+[pytest:L154:7s]             adapter,
+[pytest:L155:7s]             "update_snapshot",
+[pytest:L156:7s]             lambda _, branch, mutation, **kw: update_snapshot(str(remote), branch, mutation, **kw),
+[pytest:L157:7s]         )
+[pytest:L158:7s]     
+[pytest:L159:7s]         def download(repository, run, attempt, group, destination, **kwargs):
+[pytest:L160:7s]             assert (repository, run, attempt) == (REPO, 42, 1)
+[pytest:L161:7s]             if group == "report":
+[pytest:L162:7s]                 for name in ("job.json", "manifest.json"):
+[pytest:L163:7s]                     shutil.copyfile(source / name, destination / name)
+[pytest:L164:7s]                 return {"name": group, "downloaded_bytes": 10}
+[pytest:L165:7s]             return None
+[pytest:L166:7s]     
+[pytest:L167:7s]         monkeypatch.setattr(run_history, "download_group", download)
+[pytest:L168:7s]         monkeypatch.setattr(build_output, "download_group", download)
+[pytest:L169:7s]         monkeypatch.setattr(build_output, "gh_json", lambda *args: pr)
+[pytest:L170:7s]         first = adapter.process_run(REPO, 42, 1, tmp_path / "initial", operation="store")
+[pytest:L171:7s]         assert first["status"] == "success", first
+[pytest:L172:7s]         for branch in ("doc/pr-7", "doc/dev", "gh-pages", "build/dev"):
+[pytest:L173:7s] >           update_snapshot(str(remote), branch, lambda root: (root / "keep").write_text("existing"))
+[pytest:L174:7s] 
+[pytest:L175:7s] ci/tests/publication/test_hosted_publication.py:624: 
+[pytest:L176:7s] _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+[pytest:L177:7s] ci/ci_tools/storage/snapshot/git.py:101: in update_snapshot
+[pytest:L178:7s]     message = snapshot_message(branch, repository)
+[pytest:L179:7s]               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L180:7s] _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+[pytest:L181:7s] 
+[pytest:L182:7s] branch = 'doc/pr-7', repository = None
+[pytest:L183:7s] 
+[pytest:L184:7s]     def snapshot_message(branch: str, repository: str | None = None) -> str:
+[pytest:L185:7s]         """Identify generated PR documentation without adding another metadata file."""
+[pytest:L186:7s]         message = f"Update {branch} snapshot"
+[pytest:L187:7s]         if re.fullmatch(r"doc/pr-[1-9][0-9]*", branch):
+[pytest:L188:7s]             if not repository or not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository):
+[pytest:L189:7s] >               raise ValueError("Missing PR documentation repository")
+[pytest:L190:7s] E               ValueError: Missing PR documentation repository
+[pytest:L191:7s] 
+[pytest:L192:7s] ci/ci_tools/storage/refs.py:52: ValueError
+[pytest:L193:7s] ______________ test_pr_recovery_refusal_preserves_all_refs[fork] _______________
+[pytest:L194:7s] 
+[pytest:L195:7s] monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f23429ec0b0>
+[pytest:L196:7s] tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_pr_recovery_refusal_prese2')
+[pytest:L197:7s] remote = PosixPath('/tmp/pytest-of-runner/pytest-0/test_pr_recovery_refusal_prese2/remote.git')
+[pytest:L198:7s] reason = 'fork'
+[pytest:L199:7s] 
+[pytest:L200:7s]     @pytest.mark.parametrize("reason", ["closed", "changed", "fork", "changed-before-write"])
+[pytest:L201:7s]     def test_pr_recovery_refusal_preserves_all_refs(monkeypatch, tmp_path, remote, reason):
+[pytest:L202:7s]         """sys06-07, sys06-08, sys06-19: Refused PR recovery cannot alter existing snapshots."""
+[pytest:L203:7s]         source = tmp_path / "source"
+[pytest:L204:7s]         source.mkdir()
+[pytest:L205:7s]         job = {
+[pytest:L206:7s]             "schema_version": 1,
+[pytest:L207:7s]             "engine": "woodpecker",
+[pytest:L208:7s]             "repository": REPO,
+[pytest:L209:7s]             "run_id": "42",
+[pytest:L210:7s]             "run_attempt": "1",
+[pytest:L211:7s]             "event": "workflow_dispatch",
+[pytest:L212:7s]             "ref": "refs/heads/feature/topic",
+[pytest:L213:7s]             "revision": REV,
+[pytest:L214:7s]             "source_state": "clean",
+[pytest:L215:7s]             "pr": 7,
+[pytest:L216:7s]             "workflows": ["ci-pytest"],
+[pytest:L217:7s]             "workflow_results": {"ci-pytest": {"exit_code": 0, "paths": []}},
+[pytest:L218:7s]             "parameters": {},
+[pytest:L219:7s]             "passed": True,
+[pytest:L220:7s]             "exit_code": 0,
+[pytest:L221:7s]             "duration_s": 0.1,
+[pytest:L222:7s]             "total_s": 0.2,
+[pytest:L223:7s]         }
+[pytest:L224:7s]         (source / "job.json").write_text(json.dumps(job))
+[pytest:L225:7s]         write_manifest(source)
+[pytest:L226:7s]         producer = native(event="workflow_dispatch", head_branch="feature/topic", requested_pr=7)
+[pytest:L227:7s]         pr = {
+[pytest:L228:7s]             "number": 7,
+[pytest:L229:7s]             "state": "open",
+[pytest:L230:7s]             "base": {"ref": "dev", "repo": {"full_name": REPO}},
+[pytest:L231:7s]             "head": {"ref": "feature/topic", "sha": REV, "repo": {"full_name": REPO}},
+[pytest:L232:7s]         }
+[pytest:L233:7s]         monkeypatch.setattr(adapter, "read_run", lambda *args, **kwargs: producer)
+[pytest:L234:7s]         monkeypatch.setattr(
+[pytest:L235:7s]             adapter,
+[pytest:L236:7s]             "update_snapshot",
+[pytest:L237:7s]             lambda _, branch, mutation, **kw: update_snapshot(str(remote), branch, mutation, **kw),
+[pytest:L238:7s]         )
+[pytest:L239:7s]     
+[pytest:L240:7s]         def download(repository, run, attempt, group, destination, **kwargs):
+[pytest:L241:7s]             assert (repository, run, attempt) == (REPO, 42, 1)
+[pytest:L242:7s]             if group == "report":
+[pytest:L243:7s]                 for name in ("job.json", "manifest.json"):
+[pytest:L244:7s]                     shutil.copyfile(source / name, destination / name)
+[pytest:L245:7s]                 return {"name": group, "downloaded_bytes": 10}
+[pytest:L246:7s]             return None
+[pytest:L247:7s]     
+[pytest:L248:7s]         monkeypatch.setattr(run_history, "download_group", download)
+[pytest:L249:7s]         monkeypatch.setattr(build_output, "download_group", download)
+[pytest:L250:7s]         monkeypatch.setattr(build_output, "gh_json", lambda *args: pr)
+[pytest:L251:7s]         first = adapter.process_run(REPO, 42, 1, tmp_path / "initial", operation="store")
+[pytest:L252:7s]         assert first["status"] == "success", first
+[pytest:L253:7s]         for branch in ("doc/pr-7", "doc/dev", "gh-pages", "build/dev"):
+[pytest:L254:7s] >           update_snapshot(str(remote), branch, lambda root: (root / "keep").write_text("existing"))
+[pytest:L255:7s] 
+[pytest:L256:7s] ci/tests/publication/test_hosted_publication.py:624: 
+[pytest:L257:7s] _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+[pytest:L258:7s] ci/ci_tools/storage/snapshot/git.py:101: in update_snapshot
+[pytest:L259:7s]     message = snapshot_message(branch, repository)
+[pytest:L260:7s]               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L261:7s] _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+[pytest:L262:7s] 
+[pytest:L263:7s] branch = 'doc/pr-7', repository = None
+[pytest:L264:7s] 
+[pytest:L265:7s]     def snapshot_message(branch: str, repository: str | None = None) -> str:
+[pytest:L266:7s]         """Identify generated PR documentation without adding another metadata file."""
+[pytest:L267:7s]         message = f"Update {branch} snapshot"
+[pytest:L268:7s]         if re.fullmatch(r"doc/pr-[1-9][0-9]*", branch):
+[pytest:L269:7s]             if not repository or not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository):
+[pytest:L270:7s] >               raise ValueError("Missing PR documentation repository")
+[pytest:L271:7s] E               ValueError: Missing PR documentation repository
+[pytest:L272:7s] 
+[pytest:L273:7s] ci/ci_tools/storage/refs.py:52: ValueError
+[pytest:L274:7s] ______ test_pr_recovery_refusal_preserves_all_refs[changed-before-write] _______
+[pytest:L275:7s] 
+[pytest:L276:7s] monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f23429ed9a0>
+[pytest:L277:7s] tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_pr_recovery_refusal_prese3')
+[pytest:L278:7s] remote = PosixPath('/tmp/pytest-of-runner/pytest-0/test_pr_recovery_refusal_prese3/remote.git')
+[pytest:L279:7s] reason = 'changed-before-write'
+[pytest:L280:7s] 
+[pytest:L281:7s]     @pytest.mark.parametrize("reason", ["closed", "changed", "fork", "changed-before-write"])
+[pytest:L282:7s]     def test_pr_recovery_refusal_preserves_all_refs(monkeypatch, tmp_path, remote, reason):
+[pytest:L283:7s]         """sys06-07, sys06-08, sys06-19: Refused PR recovery cannot alter existing snapshots."""
+[pytest:L284:7s]         source = tmp_path / "source"
+[pytest:L285:7s]         source.mkdir()
+[pytest:L286:7s]         job = {
+[pytest:L287:7s]             "schema_version": 1,
+[pytest:L288:7s]             "engine": "woodpecker",
+[pytest:L289:7s]             "repository": REPO,
+[pytest:L290:7s]             "run_id": "42",
+[pytest:L291:7s]             "run_attempt": "1",
+[pytest:L292:7s]             "event": "workflow_dispatch",
+[pytest:L293:7s]             "ref": "refs/heads/feature/topic",
+[pytest:L294:7s]             "revision": REV,
+[pytest:L295:7s]             "source_state": "clean",
+[pytest:L296:7s]             "pr": 7,
+[pytest:L297:7s]             "workflows": ["ci-pytest"],
+[pytest:L298:7s]             "workflow_results": {"ci-pytest": {"exit_code": 0, "paths": []}},
+[pytest:L299:7s]             "parameters": {},
+[pytest:L300:7s]             "passed": True,
+[pytest:L301:7s]             "exit_code": 0,
+[pytest:L302:7s]             "duration_s": 0.1,
+[pytest:L303:7s]             "total_s": 0.2,
+[pytest:L304:7s]         }
+[pytest:L305:7s]         (source / "job.json").write_text(json.dumps(job))
+[pytest:L306:7s]         write_manifest(source)
+[pytest:L307:7s]         producer = native(event="workflow_dispatch", head_branch="feature/topic", requested_pr=7)
+[pytest:L308:7s]         pr = {
+[pytest:L309:7s]             "number": 7,
+[pytest:L310:7s]             "state": "open",
+[pytest:L311:7s]             "base": {"ref": "dev", "repo": {"full_name": REPO}},
+[pytest:L312:7s]             "head": {"ref": "feature/topic", "sha": REV, "repo": {"full_name": REPO}},
+[pytest:L313:7s]         }
+[pytest:L314:7s]         monkeypatch.setattr(adapter, "read_run", lambda *args, **kwargs: producer)
+[pytest:L315:7s]         monkeypatch.setattr(
+[pytest:L316:7s]             adapter,
+[pytest:L317:7s]             "update_snapshot",
+[pytest:L318:7s]             lambda _, branch, mutation, **kw: update_snapshot(str(remote), branch, mutation, **kw),
+[pytest:L319:7s]         )
+[pytest:L320:7s]     
+[pytest:L321:7s]         def download(repository, run, attempt, group, destination, **kwargs):
+[pytest:L322:7s]             assert (repository, run, attempt) == (REPO, 42, 1)
+[pytest:L323:7s]             if group == "report":
+[pytest:L324:7s]                 for name in ("job.json", "manifest.json"):
+[pytest:L325:7s]                     shutil.copyfile(source / name, destination / name)
+[pytest:L326:7s]                 return {"name": group, "downloaded_bytes": 10}
+[pytest:L327:7s]             return None
+[pytest:L328:7s]     
+[pytest:L329:7s]         monkeypatch.setattr(run_history, "download_group", download)
+[pytest:L330:7s]         monkeypatch.setattr(build_output, "download_group", download)
+[pytest:L331:7s]         monkeypatch.setattr(build_output, "gh_json", lambda *args: pr)
+[pytest:L332:7s]         first = adapter.process_run(REPO, 42, 1, tmp_path / "initial", operation="store")
+[pytest:L333:7s]         assert first["status"] == "success", first
+[pytest:L334:7s]         for branch in ("doc/pr-7", "doc/dev", "gh-pages", "build/dev"):
+[pytest:L335:7s] >           update_snapshot(str(remote), branch, lambda root: (root / "keep").write_text("existing"))
+[pytest:L336:7s] 
+[pytest:L337:7s] ci/tests/publication/test_hosted_publication.py:624: 
+[pytest:L338:7s] _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+[pytest:L339:7s] ci/ci_tools/storage/snapshot/git.py:101: in update_snapshot
+[pytest:L340:7s]     message = snapshot_message(branch, repository)
+[pytest:L341:7s]               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L342:7s] _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+[pytest:L343:7s] 
+[pytest:L344:7s] branch = 'doc/pr-7', repository = None
+[pytest:L345:7s] 
+[pytest:L346:7s]     def snapshot_message(branch: str, repository: str | None = None) -> str:
+[pytest:L347:7s]         """Identify generated PR documentation without adding another metadata file."""
+[pytest:L348:7s]         message = f"Update {branch} snapshot"
+[pytest:L349:7s]         if re.fullmatch(r"doc/pr-[1-9][0-9]*", branch):
+[pytest:L350:7s]             if not repository or not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository):
+[pytest:L351:7s] >               raise ValueError("Missing PR documentation repository")
+[pytest:L352:7s] E               ValueError: Missing PR documentation repository
+[pytest:L353:7s] 
+[pytest:L354:7s] ci/ci_tools/storage/refs.py:52: ValueError
+[pytest:L355:7s] - generated xml file: /home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/build/runs/51812769393-1/tests/ci-unit.xml -
+[pytest:L356:7s] =========================== short test summary info ============================
+[pytest:L357:7s] FAILED ci/tests/publication/test_hosted_publication.py::test_pr_recovery_refusal_preserves_all_refs[closed] - ValueError: Missing PR documentation repository
+[pytest:L358:7s] FAILED ci/tests/publication/test_hosted_publication.py::test_pr_recovery_refusal_preserves_all_refs[changed] - ValueError: Missing PR documentation repository
+[pytest:L359:7s] FAILED ci/tests/publication/test_hosted_publication.py::test_pr_recovery_refusal_preserves_all_refs[fork] - ValueError: Missing PR documentation repository
+[pytest:L360:7s] FAILED ci/tests/publication/test_hosted_publication.py::test_pr_recovery_refusal_preserves_all_refs[changed-before-write] - ValueError: Missing PR documentation repository
+[pytest:L361:7s] 4 failed, 154 passed in 5.49s
+uuid=01MAPZP3R7E5KWYXWXCEGY78A8: exit code 1
+
+# context
+[context:L0:0s] ▶  workflow_name=context
+[context:L1:0s] workflow_paths='context'
+[context:L2:0s] . ci/ci_tools/execution/workflow_result.sh
+[context:L3:0s] 
+[context:L4:0s] ▶  python -m ci context
+[context:L5:0s] {
+[context:L6:0s]   "output": "/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/build/context",
+[context:L7:0s]   "source_files": 119,
+[context:L8:0s]   "generated_files": 8,
+[context:L9:0s]   "bytes": 118797,
+[context:L10:0s]   "duration_s": 0.485921
+[context:L11:0s] }
+[context:L12:0s] ▶  mv build/context "${JOB_OUTPUT}/context"
+
+{"level":"fatal","error":"uuid=01MAPZP3R7E5KWYXWXCEGY78A8: exit code 1","time":"2026-12-25T16:14:10Z","message":"error running cli"}
