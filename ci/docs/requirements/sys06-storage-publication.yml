@@ -8,20 +8,32 @@ requirements:
     text: "After a completed job on an open PR from this repository, DEV or MAIN, the CI tool shall store its available output in Git, even if execution fails after checkout."
     parent: uc02-03
   - id: sys06-02
-    text: "Stored files shall keep their original paths."
+    text: "Stored files shall keep their original paths within the output directory of their workflow."
     parent: uc02-03
+    status: partial
+    cr: CR-072
+    note: The original paths are preserved, but separate workflow directories are not implemented.
   - id: sys06-03
-    text: "Stored output shall show its source commit, run, attempt and result."
+    text: "The stored output of each workflow shall show its source commit, run, attempt and result."
     parent: uc02-03
+    status: partial
+    cr: CR-072
+    note: The current record describes the whole job rather than each workflow.
   - id: sys06-04
-    text: "For each PR, DEV or MAIN, storing a new result shall replace all earlier stored output, without keeping files or history from previous attempts."
+    text: "For each PR, DEV or MAIN, the CI tool shall keep the latest output of each executed workflow separately in Git."
     parent: uc02-03
+    status: deviates
+    cr: CR-072
+    note: The current implementation replaces the entire build branch after each job.
   - id: sys06-05
     text: "The owner shall be able to store the output of a chosen completed run and attempt again, without rerunning it."
     parent: uc02-03
   - id: sys06-06
-    text: "Storing output again shall change only the build output of that PR, DEV or MAIN, not other build output, the navigation index or the website."
+    text: "Storing output again shall update only the workflows executed in that attempt, for the same PR, DEV or MAIN."
     parent: uc02-03
+    status: partial
+    cr: CR-072
+    note: Recovery currently replaces the entire build branch.
   - id: sys06-07
     text: "A request to store output again shall be refused if the source commit is no longer current."
     parent: uc02-03
@@ -29,8 +41,11 @@ requirements:
     text: "A request to store PR output again shall be refused if the PR is closed."
     parent: uc02-03
   - id: sys06-09
-    text: "A request to store output again shall be refused if output from a newer run or attempt is already stored."
+    text: "A request to store output again shall be refused if any workflow it would replace already has output from a newer run or attempt."
     parent: uc02-03
+    status: partial
+    cr: CR-072
+    note: The current age check applies to the whole build branch.
   - id: sys06-10
     text: "Output of earlier attempts shall be retained as GitHub Actions artifacts for 30 days."
     parent: uc02-03
@@ -40,3 +55,40 @@ requirements:
   - id: sys06-12
     text: "The owner shall be able to read stored build output directly in Git, without downloading artifacts."
     parent: uc02-03
+  - id: sys06-13
+    text: "A job shall leave the stored output of workflows it did not execute unchanged."
+    parent: uc02-03
+    status: not-built
+    cr: CR-072
+  - id: sys06-14
+    text: "The stored output of each workflow shall identify the parameters and test selection used."
+    parent: uc02-03
+    status: not-built
+    cr: CR-072
+  - id: sys06-15
+    text: "For each PR, DEV or MAIN, the CI tool shall store one available build log per completed run attempt in Git, including failed attempts."
+    parent: uc02-03
+    status: partial
+    cr: CR-072
+    note: Only the latest job log is currently kept.
+  - id: sys06-16
+    text: "For each PR, DEV or MAIN, the CI tool shall keep at most ten build logs, retaining the ten most recent available run attempts."
+    parent: uc02-03
+    status: not-built
+    cr: CR-072
+  - id: sys06-17
+    text: "Each stored build log shall identify its original run, attempt and source commit."
+    parent: uc02-03
+    status: not-built
+    cr: CR-072
+  - id: sys06-18
+    text: "Results from separate run attempts shall not be reported as one successful build."
+    parent: uc02-03
+  - id: sys06-19
+    text: "Storing build output again shall leave the published navigation index and website unchanged."
+    parent: uc02-03
+  - id: sys06-20
+    text: "A recovered build log shall keep its original run and attempt identity without creating a duplicate log."
+    parent: uc02-03
+    status: not-built
+    cr: CR-072
