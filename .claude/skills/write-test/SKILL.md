@@ -33,7 +33,9 @@ def test_<function>_<situation>_<expected>():
 ```
 - Declare the tested source file in the test module's YAML header using `tests` (a repository-relative path or list of paths). See the header API linked in documentation-spec.md. The test module purpose is a YAML-only description; individual tests document their behavioral contracts.
 - For a requirement test, the first docstring line starts with its requirement ID (`interval-02`, `sys01-01`). Alternatively declare `verifies` in module metadata for a module-level requirement test. A unit test of a software item may instead use a plain description; do not invent a requirement solely for traceability.
+- Give every test function a short docstring describing its observable contract. The navigation index extracts the first line and explicitly declared requirement ID; missing links remain visible and must not be invented.
 - One behavior per test.
+- Actual collected cases and outcomes remain in JUnit, separate from the source index.
 - Same behavior with different inputs: use `@pytest.mark.parametrize`.
 - Errors: `with pytest.raises(<ExactError>):`.
 

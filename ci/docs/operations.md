@@ -83,6 +83,8 @@ The index shows declared links. A filename match is only a suggested test; a req
 
 ## Test a change
 
+Read `tests.yml` on the matching `doc/` branch for individual test functions, scenarios and their declared requirements. Read the native JUnit XML in `output/ci-pytest/tests/ci-unit.xml` or `output/ci-behave/tests/behave/` on the matching `build/` branch for the concrete executed cases and outcomes. Compare the source revisions in the documentation manifest and workflow record; a narrow test selection is not a full-suite result.
+
 To test source code without creating wheels, install `ci/requirements-dev.txt` and run the relevant suite directly:
 
 ```sh

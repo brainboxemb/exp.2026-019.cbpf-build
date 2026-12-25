@@ -141,7 +141,7 @@ def test_explicit_and_candidate_links(checkout):
         "documents",
         "requirement_tests",
     }
-    assert set(section(checkout, "tests")["shape"][0]) == {"source", "purpose", "verifies"}
+    assert set(section(checkout, "tests")["shape"][0]) == {"source", "purpose", "verifies", "cases"}
     assert set(requirement) == {"source", "implemented_by", "verified_by", "satisfied_by"}
     assert sorted(p.name for p in (checkout / "build/context").iterdir()) == [
         "_catalog.yml",
@@ -277,7 +277,9 @@ def test_product_requirements_remain_separate(checkout):
         record = section(checkout, "module_requirements", product)["example-01"]
         assert record["source"] == prefix + "docs/requirements/example.yml"
         assert record["implemented_by"] == [prefix + "src/example.py::run"]
-        assert record["verified_by"] == [{"source": prefix + "tests/test_example.py", "line": 2}]
+        assert record["verified_by"] == [
+            {"source": prefix + "tests/test_example.py", "line": 2, "test": "test_run"}
+        ]
         assert requirements["sys-01"]["derived_requirements"] == ["example-01"]
     write(
         checkout,
@@ -368,7 +370,7 @@ def test_use_case_parent_and_test_links(checkout):
         first, second = group["use_cases"]
         assert first["system_requirements"] == ["sys-01", "sys-02"]
         assert first["declared_tests"] == [
-            {"source": prefix + "tests/integration/test_example.py", "line": 2}
+            {"source": prefix + "tests/integration/test_example.py", "line": 2, "test": "test_run"}
         ]
         assert second["system_requirements"] == ["sys-02"]
         assert second["declared_tests"] == []
@@ -529,6 +531,7 @@ def test_current_use_case_navigation(checkout):
         "sys07-04",
         "sys07-05",
         "sys07-06",
+        "sys07-07",
     ]
     assert manual[7]["system_requirements"] == ["sys06-11"]
 
@@ -604,7 +607,7 @@ def test_shape():
         assert "implements" not in record and "candidate_tests" not in record
     test = section(checkout, "tests")["shape"][0]
     assert test["tests"] == ["src/pkg/other.py", "src/pkg/shape.py::make_shape"]
-    assert set(test) == {"source", "purpose", "tests"}
+    assert set(test) == {"source", "purpose", "tests", "cases"}
 
 
 def test_invalid_software_test_preserves_index(checkout):
@@ -820,3 +823,83 @@ def test_invalid_module_requirement_parents(checkout, parent):
     )
     with pytest.raises(ValueError):
         generate(checkout)
+
+
+def test_individual_test_navigation(checkout):
+    """context-07: Index individual test intent and named requirement links without imports."""
+    write(
+        checkout,
+        "docs/requirements/system.yml",
+        "requirements:\n  - id: sys-01\n    text: Example behavior\n",
+    )
+    write(
+        checkout,
+        "tests/test_cases.py",
+        '''import pytest
+raise RuntimeError("Do not import")
+
+@pytest.mark.parametrize("value", [1, 2, 3])
+def test_one(value):
+    """sys-01: Check the result for each value."""
+
+def test_missing():
+    pass
+
+class TestGroup:
+    def test_method(self):
+        """Check another result."""
+
+def helper():
+    def test_nested():
+        pass
+''',
+    )
+    generate(checkout)
+    cases = section(checkout, "tests")["cases"][0]["cases"]
+    assert [case["name"] for case in cases] == [
+        "test_one",
+        "test_missing",
+        "TestGroup.test_method",
+    ]
+    assert cases[0]["purpose"] == "Check the result for each value."
+    assert cases[0]["parametrized"] is True
+    assert cases[0]["verifies"] == ["sys-01"]
+    assert cases[1]["purpose"] is None
+    assert cases[1]["verifies"] == []
+    assert cases[2]["purpose"] == "Check another result."
+    assert cases[2]["verifies"] == []
+    assert section(checkout, "requirements")["sys-01"]["verified_by"] == [
+        {"source": "tests/test_cases.py", "line": 5, "test": "test_one"}
+    ]
+
+
+def test_feature_scenarios_are_indexed(checkout):
+    """context-07: Index Gherkin scenarios, not step helpers or docstring contents."""
+    write(
+        checkout,
+        "features/example.feature",
+        'Feature: Example behavior\n'
+        '  Scenario: Execute one job\n'
+        '    Given an example\n'
+        '      """\n'
+        '      Scenario: Not a scenario\n'
+        '      """\n'
+        '  Scenario Outline: Reject <input>\n'
+        '    Given <input>\n'
+        '    Examples:\n'
+        '      | input |\n'
+        '      | bad   |\n',
+    )
+    generate(checkout)
+    record = section(checkout, "tests")["example"][0]
+    assert record["purpose"] == "Example behavior"
+    assert record["cases"] == [
+        {"name": "Execute one job", "line": 2, "purpose": "Execute one job", "verifies": []},
+        {
+            "name": "Reject <input>",
+            "line": 7,
+            "purpose": "Reject <input>",
+            "parametrized": True,
+            "verifies": [],
+        },
+    ]
