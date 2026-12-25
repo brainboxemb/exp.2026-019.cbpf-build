@@ -1,0 +1,73 @@
+Run: 51760544618
+Attempt: 1
+Run number: 263
+Source: f6953e85c623aedd78952b465e7e31147617b096
+
+Command: ['woodpecker-cli', 'exec', '--backend-engine', 'local', '--repo-path', '/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build', '--pipeline-event', 'manual', '--env', 'PYTEST_SELECTION=ci/tests/publication', '--env', 'JOB_OUTPUT=/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/build/runs/51760544618-1', '/tmp/tmp4blvsoli']
+Working directory: /home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build
+
+⚠️  pipeline has 2 warnings:
+   ⚠️  Consider adding a `when` block with an `event` filter to this step or the entire workflow
+   ⚠️  Consider adding a `when` block with an `event` filter to this step or the entire workflow
+# ci-lint
+[lint:L0:0s] ▶  python -m pip install ruff==0.17.8
+[lint:L1:0s] Collecting ruff==0.17.8
+[lint:L2:0s]   Downloading ruff-0.17.8-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (20 kB)
+[lint:L3:0s] Downloading ruff-0.17.8-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (10.7 MB)
+[lint:L4:0s]    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 10.7/10.7 MB 57.9 MB/s  0:00:00
+[lint:L5:0s] Installing collected packages: ruff
+[lint:L6:1s] Successfully installed ruff-0.17.8
+[lint:L7:1s] ▶  status=0
+[lint:L8:1s] python -m ruff check --config ci/pyproject.toml ci --statistics || status=1
+[lint:L9:1s] python -m ruff check --config ci/pyproject.toml ci --output-format concise || status=1
+[lint:L10:1s] python -m ruff format --check --config ci/pyproject.toml ci || status=1
+[lint:L11:1s] exit "$status"
+[lint:L12:1s] 
+[lint:L13:1s] 1	UP012	[*] unnecessary-encode-utf8
+[lint:L14:1s] Found 1 error.
+[lint:L15:1s] [*] 1 fixable with `--fix`.
+[lint:L16:1s] ci/ci_tools/storage/snapshot/logs.py:47:14: UP012 [*] Unnecessary UTF-8 `encoding` argument to `encode`
+[lint:L17:1s] Found 1 error.
+[lint:L18:1s] [*] 1 fixable with `--fix`.
+[lint:L19:1s] unformatted: File would be reformatted
+[lint:L20:1s]    --> ci/tests/publication/test_snapshot_content.py:388:1
+[lint:L21:1s]     |
+[lint:L22:1s] 387 |     }
+[lint:L23:1s] 388 +
+[lint:L24:1s] 389 |     # Start with a snapshot produced by the previous storage implementation.
+[lint:L25:1s]     |
+[lint:L26:1s] 
+[lint:L27:1s] 1 file would be reformatted, 117 files already formatted
+uuid=01MAP7CJG8A6DWEE1RQGFK4KQR: exit code 1
+
+# ci-pytest
+[pytest:L0:0s] ▶  python -m pip install -r ci/requirements-config.txt pytest==8.4.2
+[pytest:L1:0s] Collecting pytest==8.4.2
+[pytest:L2:0s]   Downloading pytest-8.4.2-py3-none-any.whl.metadata (7.7 kB)
+[pytest:L3:0s] Requirement already satisfied: PyYAML==6.0.3 in /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages (from -r ci/requirements-config.txt (line 1)) (6.0.3)
+[pytest:L4:0s] Collecting iniconfig>=1 (from pytest==8.4.2)
+[pytest:L5:0s]   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+[pytest:L6:0s] Collecting packaging>=20 (from pytest==8.4.2)
+[pytest:L7:0s]   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+[pytest:L8:0s] Collecting pluggy<2,>=1.5 (from pytest==8.4.2)
+[pytest:L9:0s]   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+[pytest:L10:0s] Collecting pygments>=2.7.2 (from pytest==8.4.2)
+[pytest:L11:0s]   Downloading pygments-2.21.1-py3-none-any.whl.metadata (2.5 kB)
+[pytest:L12:0s] Downloading pytest-8.4.2-py3-none-any.whl (365 kB)
+[pytest:L13:0s] Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+[pytest:L14:0s] Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+[pytest:L15:0s] Downloading packaging-26.4-py3-none-any.whl (140 kB)
+[pytest:L16:0s] Downloading pygments-2.21.1-py3-none-any.whl (1.3 MB)
+[pytest:L17:0s]    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 85.6 MB/s  0:00:00
+[pytest:L18:0s] Installing collected packages: pygments, pluggy, packaging, iniconfig, pytest
+[pytest:L19:2s] 
+[pytest:L20:2s] Successfully installed iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pygments-2.21.1 pytest-8.4.2
+[pytest:L21:2s] ▶  mkdir -p "${JOB_OUTPUT}/tests"
+[pytest:L22:2s] ▶  python -m pytest -q -c ci/pyproject.toml "${PYTEST_SELECTION}" --junitxml="${JOB_OUTPUT}/tests/ci-unit.xml"
+[pytest:L23:4s] ........................................................................ [ 47%]
+[pytest:L24:6s] ........................................................................ [ 95%]
+[pytest:L25:7s] .......                                                                  [100%]
+[pytest:L26:7s] - generated xml file: /home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/build/runs/51760544618-1/tests/ci-unit.xml -
+[pytest:L27:7s] 151 passed in 4.86s
+
+{"level":"fatal","error":"uuid=01MAP7CJG8A6DWEE1RQGFK4KQR: exit code 1","time":"2026-12-25T09:09:31Z","message":"error running cli"}

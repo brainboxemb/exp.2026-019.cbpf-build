@@ -1,0 +1,405 @@
+products:
+  ci-tools:
+    cleanup-01:
+      source: ci/docs/design/cleanup.yml
+      parent: sys06-04
+      implemented_by:
+      - ci/ci_tools/repository/cleanup/operation.py::inspect
+      verified_by:
+      - source: ci/tests/repository/test_cleanup.py
+        line: 131
+      - source: ci/tests/repository/test_cleanup.py
+        line: 242
+      - source: ci/tests/repository/test_cleanup.py
+        line: 271
+      - source: ci/tests/repository/test_cleanup.py
+        line: 290
+    cleanup-02:
+      source: ci/docs/design/cleanup.yml
+      parent: sys03-07
+      implemented_by:
+      - ci/ci_tools/repository/cleanup/policy.py::cleanup_plan
+      verified_by:
+      - source: ci/tests/repository/test_cleanup.py
+        line: 65
+    cleanup-03:
+      source: ci/docs/design/cleanup.yml
+      parent:
+      - sys03-09
+      - sys03-10
+      - sys03-11
+      implemented_by:
+      - ci/ci_tools/repository/cleanup/policy.py::cleanup_plan
+      verified_by:
+      - source: ci/tests/repository/test_cleanup.py
+        line: 175
+      - source: ci/tests/repository/test_cleanup.py
+        line: 210
+      - source: ci/tests/repository/test_cleanup.py
+        line: 216
+    cleanup-04:
+      source: ci/docs/design/cleanup.yml
+      parent:
+      - sys03-06
+      - sys03-07
+      - sys03-08
+      implemented_by:
+      - ci/ci_tools/repository/cleanup/operation.py::delete_branch
+      verified_by:
+      - source: ci/tests/repository/test_cleanup.py
+        line: 79
+      - source: ci/tests/repository/test_cleanup.py
+        line: 98
+    cli-01:
+      source: ci/docs/design/cli.yml
+      parent: sys07-02
+      verified_by:
+      - source: ci/tests/documentation/test_context.py
+        line: 319
+    commands-01:
+      source: ci/docs/design/commands.yml
+      parent: sys04-04
+    commands-02:
+      source: ci/docs/design/commands.yml
+      parent: sys04-05
+      verified_by:
+      - source: ci/tests/repository/test_remote.py
+        line: 302
+    commands-03:
+      source: ci/docs/design/commands.yml
+      parent:
+      - sys03-09
+      - sys03-10
+      implemented_by:
+      - ci/ci_tools/commands/request.py::parse
+      verified_by:
+      - source: ci/tests/repository/test_remote.py
+        line: 313
+    commands-04:
+      source: ci/docs/design/commands.yml
+      parent:
+      - sys06-05
+      - sys06-06
+      implemented_by:
+      - ci/ci_tools/commands/dispatcher.py::execute_request
+      verified_by:
+      - source: ci/tests/repository/test_remote.py
+        line: 347
+    commands-05:
+      source: ci/docs/design/commands.yml
+      parent:
+      - sys01-07
+      - sys01-08
+      - sys01-09
+      implemented_by:
+      - ci/ci_tools/commands/request.py::parse
+      verified_by:
+      - source: ci/tests/repository/test_remote.py
+        line: 370
+    commands-06:
+      source: ci/docs/design/commands.yml
+      parent:
+      - sys04-01
+      - sys04-04
+      - sys06-11
+      implemented_by:
+      - ci/ci_tools/commands/dispatcher.py::dispatch_job
+      verified_by:
+      - source: ci/tests/repository/test_remote.py
+        line: 408
+    commands-07:
+      source: ci/docs/design/commands.yml
+      parent:
+      - sys01-08
+      - sys01-13
+      implemented_by:
+      - ci/ci_tools/commands/request.py::parse
+      verified_by:
+      - source: ci/tests/repository/test_remote.py
+        line: 435
+    context-01:
+      source: ci/docs/design/context.yml
+      parent: sys07-01
+      implemented_by:
+      - ci/ci_tools/documentation/context.py::generate
+      verified_by:
+      - source: ci/tests/documentation/test_context.py
+        line: 248
+    context-02:
+      source: ci/docs/design/context.yml
+      parent:
+      - sys07-02
+      - sys07-03
+      implemented_by:
+      - ci/ci_tools/documentation/context.py::generate
+      verified_by:
+      - source: ci/tests/documentation/test_context.py
+        line: 347
+      - source: ci/tests/documentation/test_context.py
+        line: 389
+      - source: ci/tests/documentation/test_context.py
+        line: 417
+      - source: ci/tests/documentation/test_context.py
+        line: 426
+      - source: ci/tests/documentation/test_context.py
+        line: 435
+      - source: ci/tests/documentation/test_context.py
+        line: 735
+      - source: ci/tests/documentation/test_context.py
+        line: 772
+      - source: ci/tests/documentation/test_context.py
+        line: 807
+    context-03:
+      source: ci/docs/design/context.yml
+      parent:
+      - sys07-02
+      - sys07-03
+      implemented_by:
+      - ci/ci_tools/documentation/context.py::generate
+      verified_by:
+      - source: ci/tests/documentation/test_context.py
+        line: 536
+      - source: ci/tests/documentation/test_context.py
+        line: 693
+      - source: ci/tests/publication/test_snapshot_content.py
+        line: 240
+      - source: ci/tests/publication/test_snapshot_content.py
+        line: 306
+    context-04:
+      source: ci/docs/design/context.yml
+      parent:
+      - sys07-02
+      - sys07-03
+      implemented_by:
+      - ci/ci_tools/documentation/context.py::_compact_module
+      verified_by:
+      - source: ci/tests/documentation/test_context.py
+        line: 562
+    context-05:
+      source: ci/docs/design/context.yml
+      parent:
+      - sys07-02
+      - sys07-03
+      implemented_by:
+      - ci/ci_tools/documentation/context.py::_compact_module
+      verified_by:
+      - source: ci/tests/documentation/test_context.py
+        line: 577
+      - source: ci/tests/documentation/test_context.py
+        line: 610
+      - source: ci/tests/documentation/test_context.py
+        line: 633
+      - source: ci/tests/documentation/test_context.py
+        line: 642
+    context-06:
+      source: ci/docs/design/context.yml
+      parent: sys07-01
+      implemented_by:
+      - ci/ci_tools/documentation/header.py::parse_header
+      verified_by:
+      - source: ci/tests/documentation/test_context.py
+        line: 720
+      - source: ci/tests/documentation/test_documentation.py
+        line: 157
+      - source: ci/tests/documentation/test_documentation.py
+        line: 177
+      - source: ci/tests/documentation/test_documentation.py
+        line: 184
+      - source: ci/tests/documentation/test_documentation.py
+        line: 212
+    hosted-01:
+      source: ci/docs/design/hosted.yml
+      parent:
+      - sys05-07
+      - sys05-08
+    hosted-publication-01:
+      source: ci/docs/design/hosted-publication.yml
+      parent:
+      - sys06-01
+      - sys06-02
+      - sys06-03
+      - sys06-04
+      - sys06-12
+      - sys06-13
+      - sys06-14
+      implemented_by:
+      - ci/ci_tools/publication/hosted_publication.py::process_run
+      - ci/ci_tools/storage/snapshot/build.py::apply_build_output
+      - ci/ci_tools/storage/snapshot/workflows.py::stage_workflow_output
+      verified_by:
+      - source: ci/tests/publication/test_artifact_download.py
+        line: 113
+      - source: ci/tests/publication/test_hosted_publication.py
+        line: 153
+    hosted-publication-02:
+      source: ci/docs/design/hosted-publication.yml
+      parent:
+      - sys06-05
+      - sys06-06
+      - sys06-07
+      - sys06-08
+      - sys06-09
+      - sys06-19
+      implemented_by:
+      - ci/ci_tools/storage/build_output.py::target_branch
+      verified_by:
+      - source: ci/tests/publication/test_hosted_publication.py
+        line: 436
+    hosted-publication-03:
+      source: ci/docs/design/hosted-publication.yml
+      parent:
+      - sys06-05
+      - sys06-11
+      - sys07-04
+      implemented_by:
+      - ci/ci_tools/publication/hosted_publication.py::hosted_cli
+      verified_by:
+      - source: ci/tests/publication/test_hosted_publication.py
+        line: 382
+    hosted-publication-04:
+      source: ci/docs/design/hosted-publication.yml
+      parent:
+      - sys05-04
+      - sys06-03
+      implemented_by:
+      - ci/ci_tools/storage/build_output.py::collect_output
+      - ci/ci_tools/storage/evidence.py::verify_manifest
+      - ci/ci_tools/storage/run_history.py::read_attempt_evidence
+      verified_by:
+      - source: ci/tests/publication/test_hosted_publication.py
+        line: 357
+      - source: ci/tests/publication/test_run_record.py
+        line: 246
+      - source: ci/tests/publication/test_run_record.py
+        line: 273
+      - source: ci/tests/publication/test_snapshot_content.py
+        line: 137
+    hosted-publication-05:
+      source: ci/docs/design/hosted-publication.yml
+      parent:
+      - sys06-03
+      - sys05-13
+      implemented_by:
+      - ci/ci_tools/publication/hosted_publication.py::process_run
+      - ci/ci_tools/storage/run_history.py::completed_build
+      verified_by:
+      - source: ci/tests/publication/test_run_record.py
+        line: 181
+      - source: ci/tests/publication/test_run_record.py
+        line: 230
+      - source: ci/tests/publication/test_run_record.py
+        line: 289
+    hosted-publication-06:
+      source: ci/docs/design/hosted-publication.yml
+      parent:
+      - sys07-04
+      - sys07-05
+      - sys07-06
+      implemented_by:
+      - ci/ci_tools/publication/hosted_publication.py::process_run
+      verified_by:
+      - source: ci/tests/publication/test_hosted_publication.py
+        line: 459
+    hosted-publication-07:
+      source: ci/docs/design/hosted-publication.yml
+      parent:
+      - sys06-15
+      - sys06-16
+      - sys06-17
+      - sys06-20
+      implemented_by:
+      - ci/ci_tools/storage/snapshot/logs.py::retain_build_logs
+    hosted-publication-08:
+      source: ci/docs/design/hosted-publication.yml
+      parent:
+      - sys06-04
+      - sys06-13
+      - sys06-18
+    job-01:
+      source: ci/docs/design/job.yml
+      parent: sys01-05
+      implemented_by:
+      - ci/ci_tools/execution/job.py::execute_job
+      - ci/ci_tools/execution/job.py::load_job
+      verified_by:
+      - source: ci/tests/execution/test_job.py
+        line: 50
+      - source: ci/tests/execution/test_job.py
+        line: 85
+      - source: ci/tests/execution/test_job.py
+        line: 116
+    job-02:
+      source: ci/docs/design/job.yml
+      parent:
+      - sys05-01
+      - sys05-02
+      - sys05-03
+      - sys05-05
+      - sys05-07
+      implemented_by:
+      - ci/ci_tools/execution/job.py::execute_job
+      verified_by:
+      - source: ci/tests/execution/test_job.py
+        line: 58
+    job-03:
+      source: ci/docs/design/job.yml
+      parent:
+      - sys01-06
+      - sys01-07
+      - sys01-09
+      verified_by:
+      - source: ci/tests/execution/test_job.py
+        line: 138
+      - source: ci/tests/execution/test_job.py
+        line: 163
+      - source: ci/tests/execution/test_job.py
+        line: 177
+    job-04:
+      source: ci/docs/design/job.yml
+      parent:
+      - sys01-05
+      - sys01-08
+      - sys01-13
+      implemented_by:
+      - ci/ci_tools/execution/job_selection.py::parse_selection
+      verified_by:
+      - source: ci/tests/execution/test_job.py
+        line: 213
+      - source: ci/tests/execution/test_job.py
+        line: 249
+      - source: ci/tests/execution/test_job.py
+        line: 261
+    job-05:
+      source: ci/docs/design/job.yml
+      parent:
+      - sys06-03
+      - sys06-13
+      - sys06-14
+      implemented_by:
+      - ci/ci_tools/storage/workflow_evidence.py::read_workflow_results
+      verified_by:
+      - source: ci/tests/execution/test_job.py
+        line: 274
+      - source: ci/tests/execution/test_job.py
+        line: 299
+      - source: ci/tests/execution/test_job.py
+        line: 323
+      - source: ci/tests/execution/test_job.py
+        line: 338
+    recorder-01:
+      source: ci/docs/design/recorder.yml
+      parent: sys05-07
+    summary-01:
+      source: ci/docs/design/summary.yml
+      parent:
+      - sys05-01
+      - sys05-02
+      - sys05-04
+    summary-02:
+      source: ci/docs/design/summary.yml
+      parent:
+      - sys05-01
+      - sys05-11
+      verified_by:
+      - source: ci/tests/reporting/test_summary.py
+        line: 102

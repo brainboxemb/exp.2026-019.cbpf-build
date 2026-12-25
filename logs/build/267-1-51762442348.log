@@ -1,0 +1,25 @@
+Run: 51762442348
+Attempt: 1
+Run number: 267
+Source: 67301f1da052e8c831c7496b6357712d47483b45
+
+Command: ['woodpecker-cli', 'exec', '--backend-engine', 'local', '--repo-path', '/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build', '--pipeline-event', 'manual', '--env', 'JOB_OUTPUT=/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/build/runs/51762442348-1', '/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/.woodpecker/context.yml']
+Working directory: /home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build
+
+⚠️  pipeline has 1 warnings:
+   ⚠️  Consider adding a `when` block with an `event` filter to this step or the entire workflow
+# context
+[context:L0:0s] ▶  workflow_name=context
+[context:L1:0s] workflow_paths='context'
+[context:L2:0s] . ci/ci_tools/execution/workflow_result.sh
+[context:L3:0s] 
+[context:L4:0s] ▶  python -m ci context
+[context:L5:0s] {
+[context:L6:0s]   "output": "/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/build/context",
+[context:L7:0s]   "source_files": 115,
+[context:L8:0s]   "generated_files": 8,
+[context:L9:0s]   "bytes": 57519,
+[context:L10:0s]   "duration_s": 0.229111
+[context:L11:0s] }
+[context:L12:0s] ▶  mv build/context "${JOB_OUTPUT}/context"
+

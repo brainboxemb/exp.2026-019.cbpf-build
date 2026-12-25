@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "engine": "woodpecker",
+  "repository": "brainboxemb/exp.2026-019.cbpf-build",
+  "event": "workflow_dispatch",
+  "ref": "refs/heads/change/workflow-output",
+  "run_id": "51762687961",
+  "run_attempt": "1",
+  "pr": 96,
+  "request_file": null,
+  "revision": "8fbde517f52be003d752a174f6a0f4ede94859b1",
+  "workflows": [
+    "ci-pytest"
+  ],
+  "parameters": {
+    "PYTEST_SELECTION": "ci/tests/documentation/test_documentation.py"
+  },
+  "exit_code": 0,
+  "duration_s": 3.194768360000001,
+  "passed": true,
+  "source_state": "clean",
+  "selection": "ci-pytest PYTEST_SELECTION=ci/tests/documentation/test_documentation.py",
+  "job_sha256": "bf757ae2fd2ba0602598dc563bcb85250602b95aa779b4d84ad646bbcf54e83d",
+  "total_s": 3.2053406670000015,
+  "workflow_results": {
+    "ci-pytest": {
+      "exit_code": 0,
+      "paths": [
+        "tests/ci-unit.xml"
+      ]
+    }
+  },
+  "test_counts": {
+    "passed": 24,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}

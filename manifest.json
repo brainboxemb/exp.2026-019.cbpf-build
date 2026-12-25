@@ -1,0 +1,70 @@
+{
+  "schema_version": 2,
+  "producer": {
+    "schema_version": 1,
+    "engine": "woodpecker",
+    "repository": "brainboxemb/exp.2026-019.cbpf-build",
+    "event": "workflow_dispatch",
+    "ref": "refs/heads/change/workflow-output",
+    "run_id": "51762687961",
+    "run_attempt": "1",
+    "pr": 96,
+    "request_file": null,
+    "revision": "8fbde517f52be003d752a174f6a0f4ede94859b1",
+    "workflows": [
+      "ci-pytest"
+    ],
+    "parameters": {
+      "PYTEST_SELECTION": "ci/tests/documentation/test_documentation.py"
+    },
+    "exit_code": 0,
+    "duration_s": 3.194768360000001,
+    "passed": true,
+    "source_state": "clean",
+    "selection": "ci-pytest PYTEST_SELECTION=ci/tests/documentation/test_documentation.py",
+    "job_sha256": "bf757ae2fd2ba0602598dc563bcb85250602b95aa779b4d84ad646bbcf54e83d",
+    "total_s": 3.2053406670000015,
+    "workflow_results": {
+      "ci-pytest": {
+        "exit_code": 0,
+        "paths": [
+          "tests/ci-unit.xml"
+        ]
+      }
+    },
+    "test_counts": {
+      "passed": 24,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "passed": true,
+  "files": {
+    "job.json": {
+      "size": 987,
+      "sha256": "fc6d08e6fc4c09e973f704721550b11af1ab5bb01472075894b77e11de7d8847"
+    },
+    "tests/ci-unit.xml": {
+      "size": 5211,
+      "sha256": "ba76a5fd2204843340aec53f648b7789cc3a0f10e72d2a41d8bf62c7a2d0ae3f"
+    },
+    "reports/summary.md": {
+      "size": 354,
+      "sha256": "eb1947708dea4abb0627ed9a999cfd8ea72e54cdd7da17a36b791c09684bf36a"
+    },
+    "reports/workflows/ci-pytest.txt": {
+      "size": 33,
+      "sha256": "7eb150f4ef9c18f9e35eb433296024682fdd5415e222e61269355db4d114a308"
+    },
+    "logs/events.jsonl": {
+      "size": 991,
+      "sha256": "55847478a366a98861c083a52c3ed69bce1269e1545d5d5dc2a1ca625f59c8e2"
+    },
+    "logs/woodpecker.log": {
+      "size": 3017,
+      "sha256": "721070f64c507f15853ebb7726ceea46f507805c890087e0e4d11628410fa141"
+    }
+  },
+  "inventory_duration_s": 0.001574762000000618
+}

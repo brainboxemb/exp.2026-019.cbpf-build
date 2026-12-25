@@ -1,0 +1,427 @@
+products:
+  ci-tools:
+    sys01-01:
+      source: ci/docs/requirements/sys01-execution.yml
+      parent: uc03-06
+    sys01-02:
+      source: ci/docs/requirements/sys01-execution.yml
+      parent: uc01-01
+    sys01-03:
+      source: ci/docs/requirements/sys01-execution.yml
+      parent: uc02-02
+      verified_by:
+      - source: ci/tests/execution/test_job.py
+        line: 105
+    sys01-04:
+      source: ci/docs/requirements/sys01-execution.yml
+      parent: uc02-01
+    sys01-05:
+      source: ci/docs/requirements/sys01-execution.yml
+      parent: uc03-01
+      derived_requirements:
+      - job-01
+      - job-04
+    sys01-06:
+      source: ci/docs/requirements/sys01-execution.yml
+      parent:
+      - uc03-01
+      - uc03-06
+      derived_requirements:
+      - job-03
+    sys01-07:
+      source: ci/docs/requirements/sys01-execution.yml
+      parent: uc03-01
+      derived_requirements:
+      - commands-05
+      - job-03
+    sys01-08:
+      source: ci/docs/requirements/sys01-execution.yml
+      parent: uc03-01
+      derived_requirements:
+      - commands-05
+      - commands-07
+      - job-04
+    sys01-09:
+      source: ci/docs/requirements/sys01-execution.yml
+      parent:
+      - uc03-05
+      - uc03-06
+      derived_requirements:
+      - commands-05
+      - job-03
+    sys01-10:
+      source: ci/docs/requirements/sys01-execution.yml
+      parent:
+      - uc03-01
+      - uc03-02
+    sys01-11:
+      source: ci/docs/requirements/sys01-execution.yml
+      parent: uc03-05
+    sys01-12:
+      source: ci/docs/requirements/sys01-execution.yml
+      parent: uc03-05
+    sys01-13:
+      source: ci/docs/requirements/sys01-execution.yml
+      parent: uc03-01
+      derived_requirements:
+      - commands-07
+      - job-04
+    sys02-01:
+      source: ci/docs/requirements/sys02-testing.yml
+      parent: uc01-02
+    sys02-02:
+      source: ci/docs/requirements/sys02-testing.yml
+      parent: uc01-02
+    sys02-03:
+      source: ci/docs/requirements/sys02-testing.yml
+      parent: uc02-02
+    sys02-04:
+      source: ci/docs/requirements/sys02-testing.yml
+      parent: uc01-02
+    sys02-05:
+      source: ci/docs/requirements/sys02-testing.yml
+      parent: uc01-02
+    sys02-06:
+      source: ci/docs/requirements/sys02-testing.yml
+      parent: uc01-02
+    sys02-07:
+      source: ci/docs/requirements/sys02-testing.yml
+      parent: uc01-02
+    sys02-08:
+      source: ci/docs/requirements/sys02-testing.yml
+      parent: uc02-02
+    sys02-09:
+      source: ci/docs/requirements/sys02-testing.yml
+      parent: uc02-02
+    sys02-10:
+      source: ci/docs/requirements/sys02-testing.yml
+      parent: uc02-02
+    sys03-01:
+      source: ci/docs/requirements/sys03-repository-operations.yml
+      parent:
+      - uc03-02
+      - uc03-05
+    sys03-02:
+      source: ci/docs/requirements/sys03-repository-operations.yml
+      parent: uc03-02
+      verified_by:
+      - source: ci/tests/repository/test_merge.py
+        line: 130
+    sys03-03:
+      source: ci/docs/requirements/sys03-repository-operations.yml
+      parent: uc03-05
+    sys03-04:
+      source: ci/docs/requirements/sys03-repository-operations.yml
+      parent:
+      - uc03-02
+      - uc03-05
+    sys03-05:
+      source: ci/docs/requirements/sys03-repository-operations.yml
+      parent:
+      - uc03-02
+      - uc03-05
+    sys03-06:
+      source: ci/docs/requirements/sys03-repository-operations.yml
+      parent: uc03-04
+      derived_requirements:
+      - cleanup-04
+    sys03-07:
+      source: ci/docs/requirements/sys03-repository-operations.yml
+      parent: uc03-04
+      derived_requirements:
+      - cleanup-02
+      - cleanup-04
+      verified_by:
+      - source: ci/tests/repository/test_cleanup.py
+        line: 225
+    sys03-08:
+      source: ci/docs/requirements/sys03-repository-operations.yml
+      parent: uc03-04
+      derived_requirements:
+      - cleanup-04
+    sys03-09:
+      source: ci/docs/requirements/sys03-repository-operations.yml
+      parent: uc03-04
+      derived_requirements:
+      - cleanup-03
+      - commands-03
+    sys03-10:
+      source: ci/docs/requirements/sys03-repository-operations.yml
+      parent: uc03-04
+      derived_requirements:
+      - cleanup-03
+      - commands-03
+      verified_by:
+      - source: ci/tests/repository/test_remote.py
+        line: 331
+    sys03-11:
+      source: ci/docs/requirements/sys03-repository-operations.yml
+      parent: uc03-04
+      derived_requirements:
+      - cleanup-03
+    sys04-01:
+      source: ci/docs/requirements/sys04-commands.yml
+      parent: uc03-01
+      derived_requirements:
+      - commands-06
+    sys04-02:
+      source: ci/docs/requirements/sys04-commands.yml
+      parent:
+      - uc03-01
+      - uc03-06
+      verified_by:
+      - source: ci/tests/repository/test_remote.py
+        line: 245
+      - source: ci/tests/repository/test_remote.py
+        line: 292
+    sys04-03:
+      source: ci/docs/requirements/sys04-commands.yml
+      parent:
+      - uc03-01
+      - uc03-06
+      verified_by:
+      - source: ci/tests/repository/test_remote.py
+        line: 279
+    sys04-04:
+      source: ci/docs/requirements/sys04-commands.yml
+      parent: uc03-03
+      derived_requirements:
+      - commands-01
+      - commands-06
+    sys04-05:
+      source: ci/docs/requirements/sys04-commands.yml
+      parent: uc03-03
+      derived_requirements:
+      - commands-02
+    sys05-01:
+      source: ci/docs/requirements/sys05-reporting.yml
+      parent:
+      - uc02-02
+      - uc02-03
+      derived_requirements:
+      - job-02
+      - summary-01
+      - summary-02
+    sys05-02:
+      source: ci/docs/requirements/sys05-reporting.yml
+      parent:
+      - uc02-02
+      - uc02-03
+      derived_requirements:
+      - job-02
+      - summary-01
+    sys05-03:
+      source: ci/docs/requirements/sys05-reporting.yml
+      parent:
+      - uc02-02
+      - uc02-03
+      derived_requirements:
+      - job-02
+    sys05-04:
+      source: ci/docs/requirements/sys05-reporting.yml
+      parent: uc02-03
+      derived_requirements:
+      - hosted-publication-04
+      - summary-01
+    sys05-05:
+      source: ci/docs/requirements/sys05-reporting.yml
+      parent: uc02-03
+      derived_requirements:
+      - job-02
+    sys05-06:
+      source: ci/docs/requirements/sys05-reporting.yml
+      parent: uc02-03
+    sys05-07:
+      source: ci/docs/requirements/sys05-reporting.yml
+      parent: uc02-03
+      derived_requirements:
+      - hosted-01
+      - job-02
+      - recorder-01
+    sys05-08:
+      source: ci/docs/requirements/sys05-reporting.yml
+      parent: uc02-03
+      derived_requirements:
+      - hosted-01
+    sys05-09:
+      source: ci/docs/requirements/sys05-reporting.yml
+      parent: uc02-01
+    sys05-10:
+      source: ci/docs/requirements/sys05-reporting.yml
+      parent: uc02-01
+    sys05-11:
+      source: ci/docs/requirements/sys05-reporting.yml
+      parent: uc02-01
+      derived_requirements:
+      - summary-02
+    sys05-12:
+      source: ci/docs/requirements/sys05-reporting.yml
+      parent: uc02-01
+    sys05-13:
+      source: ci/docs/requirements/sys05-reporting.yml
+      parent: uc02-01
+      derived_requirements:
+      - hosted-publication-05
+      verified_by:
+      - source: ci/tests/publication/test_run_record.py
+        line: 362
+    sys06-01:
+      source: ci/docs/requirements/sys06-storage-publication.yml
+      parent: uc02-03
+      derived_requirements:
+      - hosted-publication-01
+    sys06-02:
+      source: ci/docs/requirements/sys06-storage-publication.yml
+      parent: uc02-03
+      derived_requirements:
+      - hosted-publication-01
+    sys06-03:
+      source: ci/docs/requirements/sys06-storage-publication.yml
+      parent: uc02-03
+      derived_requirements:
+      - hosted-publication-01
+      - hosted-publication-04
+      - hosted-publication-05
+      - job-05
+      verified_by:
+      - source: ci/tests/publication/test_run_record.py
+        line: 164
+    sys06-04:
+      source: ci/docs/requirements/sys06-storage-publication.yml
+      parent: uc02-03
+      derived_requirements:
+      - cleanup-01
+      - hosted-publication-01
+      - hosted-publication-08
+    sys06-05:
+      source: ci/docs/requirements/sys06-storage-publication.yml
+      parent: uc02-03
+      derived_requirements:
+      - commands-04
+      - hosted-publication-02
+      - hosted-publication-03
+    sys06-06:
+      source: ci/docs/requirements/sys06-storage-publication.yml
+      parent: uc02-03
+      derived_requirements:
+      - commands-04
+      - hosted-publication-02
+      verified_by:
+      - source: ci/tests/publication/test_hosted_publication.py
+        line: 565
+    sys06-07:
+      source: ci/docs/requirements/sys06-storage-publication.yml
+      parent: uc02-03
+      derived_requirements:
+      - hosted-publication-02
+    sys06-08:
+      source: ci/docs/requirements/sys06-storage-publication.yml
+      parent: uc02-03
+      derived_requirements:
+      - hosted-publication-02
+    sys06-09:
+      source: ci/docs/requirements/sys06-storage-publication.yml
+      parent: uc02-03
+      derived_requirements:
+      - hosted-publication-02
+    sys06-10:
+      source: ci/docs/requirements/sys06-storage-publication.yml
+      parent: uc02-03
+    sys06-11:
+      source: ci/docs/requirements/sys06-storage-publication.yml
+      parent: uc03-08
+      derived_requirements:
+      - commands-06
+      - hosted-publication-03
+    sys06-12:
+      source: ci/docs/requirements/sys06-storage-publication.yml
+      parent: uc02-03
+      derived_requirements:
+      - hosted-publication-01
+    sys06-13:
+      source: ci/docs/requirements/sys06-storage-publication.yml
+      parent: uc02-03
+      derived_requirements:
+      - hosted-publication-01
+      - hosted-publication-08
+      - job-05
+      verified_by:
+      - source: ci/tests/publication/test_snapshot_content.py
+        line: 451
+    sys06-14:
+      source: ci/docs/requirements/sys06-storage-publication.yml
+      parent: uc02-03
+      derived_requirements:
+      - hosted-publication-01
+      - job-05
+    sys06-15:
+      source: ci/docs/requirements/sys06-storage-publication.yml
+      parent: uc02-03
+      derived_requirements:
+      - hosted-publication-07
+    sys06-16:
+      source: ci/docs/requirements/sys06-storage-publication.yml
+      parent: uc02-03
+      derived_requirements:
+      - hosted-publication-07
+      verified_by:
+      - source: ci/tests/publication/test_snapshot_content.py
+        line: 374
+    sys06-17:
+      source: ci/docs/requirements/sys06-storage-publication.yml
+      parent: uc02-03
+      derived_requirements:
+      - hosted-publication-07
+    sys06-18:
+      source: ci/docs/requirements/sys06-storage-publication.yml
+      parent: uc02-03
+      derived_requirements:
+      - hosted-publication-08
+    sys06-19:
+      source: ci/docs/requirements/sys06-storage-publication.yml
+      parent: uc02-03
+      derived_requirements:
+      - hosted-publication-02
+    sys06-20:
+      source: ci/docs/requirements/sys06-storage-publication.yml
+      parent: uc02-03
+      derived_requirements:
+      - hosted-publication-07
+    sys07-01:
+      source: ci/docs/requirements/sys07-documentation.yml
+      derived_requirements:
+      - context-01
+      - context-06
+    sys07-02:
+      source: ci/docs/requirements/sys07-documentation.yml
+      parent: uc03-07
+      derived_requirements:
+      - cli-01
+      - context-02
+      - context-03
+      - context-04
+      - context-05
+    sys07-03:
+      source: ci/docs/requirements/sys07-documentation.yml
+      parent: uc03-07
+      derived_requirements:
+      - context-02
+      - context-03
+      - context-04
+      - context-05
+    sys07-04:
+      source: ci/docs/requirements/sys07-documentation.yml
+      parent: uc03-07
+      derived_requirements:
+      - hosted-publication-03
+      - hosted-publication-06
+    sys07-05:
+      source: ci/docs/requirements/sys07-documentation.yml
+      parent: uc03-07
+      derived_requirements:
+      - hosted-publication-06
+    sys07-06:
+      source: ci/docs/requirements/sys07-documentation.yml
+      parent: uc03-07
+      derived_requirements:
+      - hosted-publication-06
