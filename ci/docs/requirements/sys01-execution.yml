@@ -1,25 +1,33 @@
 group: Execution
-description: Job selection, source verification and execution from source.
+description: Job selection and execution at the requested source revision.
 requirements:
-  - id: sys-01
-    text: >-
-      Run full MAIN verification on explicit request or after MAIN promotion, independently of PR and DEV jobs.
+  - id: sys01-01
+    text: "Full MAIN verification shall run on explicit request or after MAIN promotion."
     parent: uc03-05
-  - id: sys-04
-    text: >-
-      Run the CI tool locally from a source checkout with its required dependencies, without building or installing its wheel.
+  - id: sys01-02
+    text: "The developer shall be able to run the CI tool directly from local Python source without installing its wheel."
     parent: uc01-01
-  - id: sys-07
-    text: A hosted verification request for an exact Git revision must reject a checkout of a different revision.
+  - id: sys01-03
+    text: "Hosted execution shall reject a checkout of a revision other than the requested revision."
     parent: uc02-02
-  - id: sys-13
-    text: Execute the CI tool from the checked-out Python source in GitHub Actions without installing its wheel.
+  - id: sys01-04
+    text: "The CI tool shall run from checked-out Python source on GitHub without installing its wheel."
     parent: uc02-01
-  - id: sys-14
-    text: >-
-      Execute only the workflows and parameters selected for the requested revision. Standard PR and DEV jobs use .ci/pr.yml and .ci/dev.yml; custom jobs use job.pr.yml and job.dev.yml. Explicit PR and DEV selections name workflows and optionally a test directory, file or pytest node ID, without reading a job file. MAIN uses .ci/main.yml.
+  - id: sys01-05
+    text: "A job shall execute only the selected workflows and parameters."
     parent: uc03-01
-  - id: sys-17
-    text: >-
-      Start PR and DEV jobs only on explicit request; creating a PR, committing or merging does not start a build.
+  - id: sys01-06
+    text: "The owner shall be able to select the standard PR or DEV job."
+    parent: uc03-01
+  - id: sys01-07
+    text: "The owner shall be able to select a custom PR or DEV job."
+    parent: uc03-01
+  - id: sys01-08
+    text: "The owner shall be able to select individual PR or DEV workflows and test selectors without editing a job file."
+    parent: uc03-01
+  - id: sys01-09
+    text: "MAIN verification shall use its full standard job independently of PR and DEV selections."
+    parent: uc03-05
+  - id: sys01-10
+    text: "PR and DEV jobs shall start only on explicit request, not on PR creation, commits or merges."
     parent: [uc03-01, uc03-02]

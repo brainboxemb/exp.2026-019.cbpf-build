@@ -1,6 +1,9 @@
 group: Documentation
 description: Original documentation and independent navigation.
 requirements:
-  - id: sys-03
-    text: |-
-      Keep the original documentation in each product's docs/ directory. Make it possible to generate the navigation index without building software or HTML.
+  - id: sys07-01
+    text: "The original documentation shall remain in the owning product's docs directory."
+  - id: sys07-02
+    text: "The navigation index shall be generatable without building software or HTML."
+  - id: sys07-03
+    text: "Successful verified navigation output shall be readable directly on its matching documentation target."

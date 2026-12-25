@@ -1,10 +1,18 @@
 group: Commands
-description: Owner requests and independent activation of command implementations.
+description: Owner requests and independent command activation.
 requirements:
-  - id: sys-15
-    text: >-
-      Accept explicit owner requests for an open same-repository PR or integrated DEV. Resolve its current source SHA when handling the command and reject a stale explicitly supplied SHA.
+  - id: sys04-01
+    text: "The system shall accept explicit owner job requests for an open same-repository PR or integrated DEV."
     parent: uc03-01
-  - id: sys-18
-    text: Develop, test and explicitly activate remote command implementations independently of MAIN product promotion, retaining the exact active implementation revision in command evidence.
+  - id: sys04-02
+    text: "A job command shall resolve the current source SHA of its target."
+    parent: uc03-01
+  - id: sys04-03
+    text: "A job command shall reject an explicitly supplied stale source SHA."
+    parent: uc03-01
+  - id: sys04-04
+    text: "The owner shall be able to develop, test and explicitly activate a command implementation independently of MAIN promotion."
+    parent: uc03-03
+  - id: sys04-05
+    text: "Command evidence shall identify the exact active implementation revision."
     parent: uc03-03

@@ -1,14 +1,36 @@
 group: Storage and publication
-description: Build results, direct storage, publication and exact recovery.
+description: Direct build output, publication and exact recovery.
 requirements:
-  - id: sys-02
-    text: >-
-      Make the latest completed same-repository PR, DEV or MAIN output directly readable in Git without downloading artifacts, including unsuccessful jobs. Preserve original file paths and exact run, attempt, source and outcome; never accumulate history or combine attempts.
+  - id: sys06-01
+    text: "The latest completed same-repository PR, DEV and MAIN output shall be readable directly in Git without downloading artifacts, including failed jobs."
     parent: uc02-03
-  - id: sys-08
-    text: >-
-      Report the actual result and source revision of hosted CI work, including available failure diagnostics; report missing or invalid output as unavailable. Store local output and eligible context on the same runner after execution, without downloading its artifacts. Deploy Pages only on an independent explicit request.
-    parent: [uc02-02, uc02-03]
-  - id: sys-21
-    text: Recover the output of one exact completed run and attempt on owner request without rerunning CI or changing other build targets, context or website output. Refuse stale sources, closed PRs and older attempts. Historical attempts remain in Actions artifacts.
+  - id: sys06-02
+    text: "Stored output shall preserve its original file paths."
+    parent: uc02-03
+  - id: sys06-03
+    text: "Stored output shall identify its source revision, run, attempt and outcome."
+    parent: uc02-03
+  - id: sys06-04
+    text: "Stored output shall contain one attempt only, without earlier output history."
+    parent: uc02-03
+  - id: sys06-05
+    text: "The owner shall be able to store the output of a specific completed run and attempt without rerunning CI."
+    parent: uc02-03
+  - id: sys06-06
+    text: "Recovery shall modify only the matching build target, not other targets, context or website output."
+    parent: uc02-03
+  - id: sys06-07
+    text: "Recovery shall refuse a changed source revision."
+    parent: uc02-03
+  - id: sys06-08
+    text: "Recovery shall refuse a closed PR."
+    parent: uc02-03
+  - id: sys06-09
+    text: "Recovery shall refuse replacement by an older attempt."
+    parent: uc02-03
+  - id: sys06-10
+    text: "Earlier attempts shall remain available within the configured Actions artifact retention period."
+    parent: uc02-03
+  - id: sys06-11
+    text: "Pages shall be deployed only on an independent explicit request."
     parent: uc02-03
