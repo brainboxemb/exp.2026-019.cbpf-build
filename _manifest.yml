@@ -1,0 +1,16 @@
+schema_version: 5
+generator: ci-context
+source_revision: 9852e24e748ecbbc603cd47294fcb7cd40511c08
+source_state: clean
+entry: _catalog.yml
+source_files: 112
+contract_ids: 125
+publication:
+  repository: brainboxemb/exp.2026-019.cbpf-build
+  branch: pr-95
+  revision: 9852e24e748ecbbc603cd47294fcb7cd40511c08
+  run_id: 51759523516
+  attempt: 1
+  run_number: 262
+  pr: 95
+  source_branch: change/workflow-output-requirements
