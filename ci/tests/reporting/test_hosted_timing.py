@@ -17,7 +17,7 @@ from ci.ci_tools.reporting.hosted import collect, elapsed
 
 
 def test_collect_exact_attempt_and_job_step_intervals():
-    """sys05-07: Measure the requested attempt, job and step intervals from native timestamps."""
+    """sys05-07, hosted-01, sys05-08: Measure the requested attempt, job and step intervals from native timestamps."""
     run = {
         "status": "completed",
         "head_sha": "rev",

@@ -107,7 +107,7 @@ def test_claude_is_canonical():
 
 
 def test_ci_owns_its_documentation():
-    """CI requirements and design belong to the independently packaged tool."""
+    """sys07-01: CI requirements and design belong to the independently packaged tool."""
     assert (ROOT / "docs/documentation-spec.md").is_file()
     groups = sorted((DOCS / "requirements").glob("sys[0-9]*-*.yml"))
     assert groups == sorted((DOCS / "requirements").glob("*.yml"))
@@ -121,7 +121,7 @@ def test_ci_owns_its_documentation():
 
 
 def test_python_module_headers():
-    """Each authored Python module has a valid navigation header and existing context links."""
+    """context-06: Each authored Python module has a valid navigation header and existing context links."""
     files = list(CI.glob("*.py"))
     for folder in (CI / "ci_tools", CI / "tests", CI / "features", ROOT / "src", ROOT / "tests"):
         files.extend(folder.rglob("*.py"))

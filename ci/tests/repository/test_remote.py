@@ -141,7 +141,7 @@ def test_manual_request(tmp_path):
 
 
 def test_main_job_dispatches_exact_revision(tmp_path):
-    """Dispatch MAIN verification at the specified source revision."""
+    """sys01-01: Dispatch MAIN verification at the specified source revision."""
     with (
         patch("ci.ci_tools.commands.dispatcher.gh_json", return_value={"object": {"sha": REV}}),
         patch("ci.ci_tools.commands.dispatcher.subprocess.run") as run,
@@ -202,7 +202,7 @@ def test_dev_merge_does_not_dispatch(tmp_path):
 
 
 def test_merge_dispatch_failure_retains_merge_sha(tmp_path):
-    """Report the actual merge SHA even when subsequent verification dispatch fails."""
+    """sys03-05: Report the actual merge SHA even when subsequent verification dispatch fails."""
     from subprocess import CalledProcessError
 
     with (
@@ -253,7 +253,7 @@ def test_release_prepare_never_creates_draft(tmp_path):
 
 
 def test_pr_job_dispatches_only_requested_revision(tmp_path):
-    """sys04-02: Resolve a same-repository PR and dispatch the exact requested head."""
+    """sys04-02, commands-06, sys04-01: Resolve a same-repository PR and dispatch the exact requested head."""
     pr = {
         "number": 1,
         "state": "open",
@@ -310,7 +310,7 @@ def test_dev_job_dispatches_exact_revision(tmp_path):
 
 
 def test_handler_revision_in_evidence(tmp_path, monkeypatch):
-    """commands-02: Retain the active command implementation SHA."""
+    """commands-02, sys04-05: Retain the active command implementation SHA."""
     monkeypatch.setenv("COMMAND_REVISION", REV)
     recorder = RunRecorder(tmp_path / "run")
     with patch("ci.ci_tools.commands.dispatcher.execute_request", return_value={"branches": []}):

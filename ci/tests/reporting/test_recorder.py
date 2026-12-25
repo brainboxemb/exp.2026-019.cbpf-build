@@ -1,0 +1,39 @@
+"""
+---
+kind: tests
+component: recorder
+purpose: Verify fresh invocation directories and persistent timestamped events.
+tests: [ci/ci_tools/reporting/recorder.py]
+context:
+  architecture: ci/docs/architecture/execution.md
+  requirements: ci/docs/design/recorder.yml
+---
+"""
+
+import json
+from datetime import datetime, timedelta
+
+import pytest
+
+from ci.ci_tools.reporting.recorder import RunRecorder
+
+
+def test_recorder_preserves_original_event_stream(tmp_path):
+    """recorder-01: Append timestamped events and refuse an existing invocation directory."""
+    output = tmp_path / "run"
+    recorder = RunRecorder(output)
+    recorder.event("started", revision="a" * 40)
+    path = output / "logs/events.jsonl"
+    original = path.read_bytes()
+    recorder.event("finished", exit_code=7)
+    combined = path.read_bytes()
+    assert combined.startswith(original)
+    events = [json.loads(line) for line in combined.splitlines()]
+    assert [event["event"] for event in events] == ["started", "finished"]
+    assert events[0]["revision"] == "a" * 40
+    assert events[1]["exit_code"] == 7
+    for event in events:
+        assert datetime.fromisoformat(event["time"]).utcoffset() == timedelta(0)
+    with pytest.raises(FileExistsError):
+        RunRecorder(output)
+    assert path.read_bytes() == combined
