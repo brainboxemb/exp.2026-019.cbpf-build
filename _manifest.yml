@@ -1,0 +1,16 @@
+schema_version: 5
+generator: ci-context
+source_revision: 077c702f3598cb940d488c71534abcc3bc3f54ff
+source_state: clean
+entry: _catalog.yml
+source_files: 118
+contract_ids: 128
+publication:
+  repository: brainboxemb/exp.2026-019.cbpf-build
+  branch: pr-98
+  revision: 077c702f3598cb940d488c71534abcc3bc3f54ff
+  run_id: 51805884986
+  attempt: 1
+  run_number: 275
+  pr: 98
+  source_branch: change/test-requirement-links
