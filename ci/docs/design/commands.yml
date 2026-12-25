@@ -26,3 +26,11 @@ requirements:
   - id: commands-07
     text: Accept workflow names and optional test selectors after the PR number or DEV target (an explicit source SHA is optional). Pass the validated selection as data to the reviewed controller; without a selection use the standard job. Do not interpret arguments as shell or modify job files.
     parent: [sys01-08, sys01-13]
+
+  - id: commands-08
+    text: Accept an optional final --reason argument on job commands without changing the existing job selection or source validation.
+    parent: sys04-06
+
+  - id: commands-09
+    text: Forward the original authorized request metadata as one JSON input, distinguishing post-promotion verification from an explicitly requested build.
+    parent: [sys05-16, sys05-17, sys05-18]

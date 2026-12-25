@@ -117,7 +117,8 @@ def test_publish_build_summary(tmp_path, monkeypatch, outcome, has_report):
     assert steps.index(execute) < steps.index(publish) < steps.index(retain)
     output = tmp_path / "run"
     report = output / "reports/summary.md"
-    content = f"## Woodpecker job\n\nResult: {outcome}\n"
+    monkeypatch.delenv("RUNNER_TEMP", raising=False)
+    content = f"## Build trigger\n\nOriginal request\n\n## Woodpecker job\n\nResult: {outcome}\n"
     if has_report:
         report.parent.mkdir(parents=True)
         report.write_text(content)
@@ -137,7 +138,48 @@ def test_publish_build_summary(tmp_path, monkeypatch, outcome, has_report):
         assert report.read_text() == content
     else:
         text = summary.read_text()
+        assert "## Build trigger" in text
+        assert "Original request unavailable" in text
         assert "Build report unavailable" in text
         assert "Run: 42 / 3" in text
         assert f"Execution status: {outcome}" in text
         assert not report.exists()
+
+
+@pytest.mark.parametrize("has_report", [True, False])
+def test_controller_publishes_prepared_trigger_for_old_or_failed_source(
+    tmp_path, monkeypatch, has_report
+):
+    """summary-05, sys05-15: Show original trigger even when the source has no trigger header."""
+    workflow = read_yaml(".github/workflows/ci.yml")
+    steps = workflow["jobs"]["job"]["steps"]
+    prepare = next(step for step in steps if step.get("name") == "Prepare build trigger")
+    validate = next(step for step in steps if step.get("name") == "Validate explicit job identity")
+    publish = next(step for step in steps if step.get("name") == "Publish build summary")
+    assert steps.index(prepare) < steps.index(validate) < steps.index(publish)
+    runner = tmp_path / "runner"
+    runner.mkdir()
+    header = "## Build trigger\n\nOriginal request\n\n"
+    (runner / "ci-build-trigger.md").write_text(header)
+    output = tmp_path / "run"
+    report = output / "reports/summary.md"
+    if has_report:
+        report.parent.mkdir(parents=True)
+        report.write_text("Old source report\n")
+    summary = tmp_path / "summary.md"
+    for key, value in {
+        "RUNNER_TEMP": str(runner),
+        "RUN_OUTPUT": str(output),
+        "GITHUB_STEP_SUMMARY": str(summary),
+        "BUILD_OUTCOME": "failure",
+        "GITHUB_RUN_ID": "42",
+        "GITHUB_RUN_ATTEMPT": "1",
+    }.items():
+        monkeypatch.setenv(key, value)
+    subprocess.run(["bash", "-e", "-o", "pipefail", "-c", publish["run"]], check=True)
+    assert summary.read_text().startswith(header)
+    if has_report:
+        assert report.read_text() == "Old source report\n"
+        assert summary.read_text() == header + "Old source report\n"
+    else:
+        assert "Build report unavailable" in summary.read_text()

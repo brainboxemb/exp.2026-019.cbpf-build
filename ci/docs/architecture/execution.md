@@ -53,6 +53,9 @@ flowchart TD
 
 ## Reporting
 
+- The trusted controller prepares a small build-trigger JSON object and Markdown header before source validation. Fetch only the standalone reporting helper at the controller SHA (not a second checkout). The source job reads that data from the runner temporary directory and retains it in job.json and the report before writing the manifest. Direct manual requests and automatic events use native event metadata. The run actor and retry initiator are separate from the original requester. Missing fields are explicit; never infer a human from the bot actor.
+- The trigger header shows the PR number or DEV/MAIN, event type, original requester, application, original command, optional reason, source link, workflow actor and run/attempt. A direct manual workflow request may supply the separate reason input. A MAIN promotion candidate is a PR check of the standard MAIN job.
+- The controller displays the prepared trigger header even when source validation or execution prevents a report. An older source report may lack the header: display it separately in the Actions Summary without rewriting the retained manifest-covered report.
 - Retain the requested workflows, parameters, actual revision, exit code and elapsed time in job.json.
 - Keep native logs and JUnit reports in the per-run output directory.
 - The source job writes its Markdown report to reports/summary.md. The CI controller publishes that exact file in the separate Publish build summary step, including after a failed job. If no report exists, the step displays its unavailability and the observed execution status. Artifact retention and storage remain independent.

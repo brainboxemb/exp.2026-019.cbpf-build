@@ -24,6 +24,7 @@ from time import perf_counter
 from ..execution.job_selection import parse_selection
 from ..publication.hosted_publication import process_run
 from ..publication.release.operation import release
+from ..reporting.build_trigger import command_origin
 from ..reporting.hosted import collect
 from ..reporting.layout import output_directory
 from ..reporting.recorder import RunRecorder
@@ -41,10 +42,12 @@ def dispatch_job(
     *,
     custom: bool = False,
     selection: str | None = None,
+    origin: dict | None = None,
 ) -> dict:
     """Submit a native CI workflow request for an authorized source.
 
     Implements commands-06.
+    Implements commands-09.
 
     Args:
         repository: GitHub owner/repository identifier.
@@ -54,6 +57,7 @@ def dispatch_job(
         pr: PR number for a topic candidate, otherwise None.
         custom: Select the target's explicit custom job file.
         selection: Explicit native workflow names and optional test selectors.
+        origin: Original authorized request metadata, independent of job selection.
 
     Returns:
         Request evidence with branch, revision, PR, mode and state "requested".
@@ -81,6 +85,15 @@ def dispatch_job(
         if custom
         else "job"
     )
+    # MAIN is independently promoted. Keep older MAIN controllers callable
+    # without pretending that they retained metadata they cannot accept.
+    forward = origin is not None
+    if forward and branch == "main":
+        workflow = gh_json(
+            "api", f"repos/{repository}/contents/.github/workflows/ci.yml?ref={revision}"
+        )
+        source = base64.b64decode(workflow["content"]).decode("utf-8")
+        forward = "\n      build_origin:" in source
     subprocess.run(
         [
             "gh",
@@ -101,6 +114,11 @@ def dispatch_job(
                 else ["-f", f"source_branch={branch}", "-f", f"pr={pr or ''}"]
             ),
             *([] if selection is None else ["-f", f"selection={selection}"]),
+            *(
+                ["-f", "build_origin=" + json.dumps(origin, separators=(",", ":"))]
+                if forward
+                else []
+            ),
         ],
         check=True,
         capture_output=True,
@@ -113,6 +131,7 @@ def dispatch_job(
         "mode": "selection" if selection is not None else "custom" if custom else "standard",
         **({"selection": selection} if selection is not None else {}),
         "state": "requested",
+        **({"origin_forwarded": forward} if origin is not None else {}),
     }
 
 
@@ -153,7 +172,9 @@ def verified_merge_head(repository: str, number: int, expected: str | None) -> s
     return head
 
 
-def execute_request(repository: str, request: Request, recorder: RunRecorder) -> dict:
+def execute_request(
+    repository: str, request: Request, recorder: RunRecorder, *, origin: dict | None = None
+) -> dict:
     """Route one authorized, parsed command to its owning operation.
 
     Implements commands-04.
@@ -162,6 +183,7 @@ def execute_request(repository: str, request: Request, recorder: RunRecorder) ->
         repository: Repository from the authenticated GitHub event.
         request: Validated action and argument tokens from parse().
         recorder: Current invocation's output directory and event recorder.
+        origin: Original authorized request metadata, when available.
 
     Returns:
         Operation-specific evidence. Dispatch-only operations report state
@@ -239,6 +261,8 @@ def execute_request(repository: str, request: Request, recorder: RunRecorder) ->
             if tail
             else {}
         )
+        if origin is not None:
+            options["origin"] = origin
         if args[0] == "pr":
             number = int(args[1])
             pr = gh_json("api", f"repos/{repository}/pulls/{number}")
@@ -267,8 +291,13 @@ def execute_request(repository: str, request: Request, recorder: RunRecorder) ->
             # GITHUB_TOKEN merges do not reliably create push-triggered runs.
             # Explicitly dispatch the normal CI workflow for the resulting SHA.
             try:
+                promotion = (
+                    {"origin": {**origin, "trigger": "promotion_verification"}}
+                    if origin is not None
+                    else {}
+                )
                 decision["verification"] = dispatch_job(
-                    repository, decision["target"], decision["merge_sha"], None
+                    repository, decision["target"], decision["merge_sha"], None, **promotion
                 )
             except (OSError, subprocess.CalledProcessError) as exc:
                 decision["errors"] = ["Merge succeeded; CI dispatch failed: " + str(exc)]
@@ -323,9 +352,14 @@ def handle(event: dict, event_name: str, attempt: str, recorder: RunRecorder) ->
     try:
         text = authorize(event, event_name, attempt)
         request = parse(text)
-        report.update(request=asdict(request), actor=event["sender"]["login"])
+        report.update(request=asdict(request), actor=event["sender"]["login"], command_text=text)
         recorder.event("command_requested", **report["request"])
-        result = execute_request(event["repository"]["full_name"], request, recorder)
+        options = {}
+        if request.action in ("job", "merge"):
+            origin = command_origin(event, event_name, text, request.reason, os.environ)
+            report["build_origin"] = origin
+            options["origin"] = origin
+        result = execute_request(event["repository"]["full_name"], request, recorder, **options)
         report["result"] = result
         report["status"] = (
             "failed" if result.get("errors") or result.get("status") == "failed" else "success"

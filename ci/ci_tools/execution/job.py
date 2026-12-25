@@ -22,6 +22,7 @@ from time import perf_counter
 
 import yaml
 
+from ..reporting.build_trigger import load_trigger
 from ..reporting.layout import output_directory
 from ..reporting.recorder import RunRecorder
 from ..reporting.summary import job_summary, junit_counts
@@ -113,6 +114,7 @@ def execute_job(
 
     Implements job-01.
     Implements job-02.
+    Implements job-06.
 
     Args:
         root: Existing source checkout; no additional clone is performed.
@@ -168,6 +170,9 @@ def execute_job(
         "duration_s": None,
         "passed": False,
     }
+    trigger = load_trigger(os.environ)
+    if trigger is not None:
+        evidence["build_trigger"] = trigger
     try:
         revision = subprocess.check_output(
             ["git", "rev-parse", "HEAD"], cwd=root, text=True
