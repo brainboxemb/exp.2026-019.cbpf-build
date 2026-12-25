@@ -18,3 +18,7 @@ requirements:
   - id: sys07-06
     text: "The owner shall be able to read the last successfully stored navigation index directly in Git."
     parent: uc03-07
+
+  - id: sys07-07
+    text: "The navigation index shall list each authored pytest test function and Behave scenario, with its source location, available purpose and explicitly declared requirements."
+    parent: uc03-07

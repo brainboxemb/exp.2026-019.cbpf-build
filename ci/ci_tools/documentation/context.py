@@ -116,6 +116,8 @@ def _section(path, products):
     local = PurePosixPath(path).parts[len(PurePosixPath(owner).parts) :]
     if path.endswith(".py"):
         return "tests" if {"tests", "features"}.intersection(local) else "modules"
+    if path.endswith(".feature") and "features" in local:
+        return "tests"
     if (
         path.endswith(".yml")
         and len(local) == 3
@@ -179,6 +181,64 @@ def _contract(record, identity, role, line, **extra):
         record["contracts"].append({"id": identity, "role": role, "line": line, **extra})
 
 
+def _test_functions(tree, prefix=""):
+    """Find authored pytest functions without importing or collecting test modules."""
+    for node in tree.body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            if node.name.startswith("test_"):
+                yield prefix + node.name, node
+        elif isinstance(node, ast.ClassDef) and node.name.startswith("Test"):
+            yield from _test_functions(node, prefix + node.name + ".")
+
+
+def _pytest_cases(record, tree):
+    """Retain test intent and the link to its original declaration."""
+    names = {}
+    calls = {}
+    for name, node in _test_functions(tree):
+        doc = ast.get_docstring(node) or ""
+        purpose = _TEST_ID.sub("", doc, count=1)
+        case = {"name": name, "line": node.lineno, "purpose": _summary(purpose) or None}
+        if any(
+            ast.unparse(decorator).startswith(("pytest.mark.parametrize(", "parametrize("))
+            for decorator in node.decorator_list
+        ):
+            case["parametrized"] = True
+        record["test_cases"].append(case)
+        names[node] = name
+        for child in ast.walk(node):
+            if isinstance(child, ast.Call):
+                calls[child] = name
+    return names, calls
+
+
+def _feature(record, text):
+    """Index the authored English Gherkin feature and scenario headings."""
+    record["description"] = record["summary"] = PurePosixPath(record["source"]).stem
+    in_docstring = None
+    for line, raw in enumerate(text.splitlines(), 1):
+        content = raw.strip()
+        if content.startswith(('"""', "```")):
+            delimiter = content[:3]
+            if in_docstring is None:
+                in_docstring = delimiter
+            elif in_docstring == delimiter:
+                in_docstring = None
+            continue
+        if in_docstring is not None:
+            continue
+        if content.startswith("Feature:"):
+            record["description"] = record["summary"] = content.partition(":")[2].strip()
+        match = re.fullmatch(
+            r"(Scenario Outline|Scenario Template|Scenario|Example):\s*(.+)", content
+        )
+        if match:
+            case = {"name": match[2], "line": line, "purpose": match[2]}
+            if match[1] in ("Scenario Outline", "Scenario Template"):
+                case["parametrized"] = True
+            record["test_cases"].append(case)
+
+
 def _python(record, text):
     tree = ast.parse(text, filename=record["source"])
     doc = ast.get_docstring(tree) or ""
@@ -197,6 +257,7 @@ def _python(record, text):
                     visit(member, name + ".")
 
     visit(tree)
+    names, calls = _pytest_cases(record, tree) if record["section"] == "tests" else ({}, {})
     # Read contract references only from authored docstrings, including private
     # constructors; never infer a contract from an arbitrary string constant.
     for node in ast.walk(tree):
@@ -212,7 +273,7 @@ def _python(record, text):
                 )
             match = _TEST_ID.match(doc)
             if match and getattr(node, "name", "").startswith("test_"):
-                extra = {}
+                extra = {"symbol": names[node]} if node in names else {}
                 for call in ast.walk(node):
                     if (
                         isinstance(call, ast.Call)
@@ -236,7 +297,12 @@ def _python(record, text):
             )
         ):
             _contract(
-                record, node.args[1].value, "declared_test", node.lineno, case=node.args[0].value
+                record,
+                node.args[1].value,
+                "declared_test",
+                node.lineno,
+                case=node.args[0].value,
+                symbol=calls.get(node, ""),
             )
 
 
@@ -612,6 +678,10 @@ def _compact_module(item):
 
 
 def _compact_test(item):
+    """List authored tests separately from execution results.
+
+    Implements context-07.
+    """
     result = {"source": item["source"], "purpose": _summary(item["summary"])}
     verifies = sorted({r["id"] for r in item["contracts"] if r["role"] == "declared_test"})
     subjects = sorted(
@@ -625,6 +695,17 @@ def _compact_test(item):
         result["verifies"] = verifies
     if subjects:
         result["tests"] = subjects
+    cases = []
+    for case in item["test_cases"]:
+        references = [
+            ref
+            for ref in item["contracts"]
+            if ref["role"] == "declared_test" and ref.get("symbol") == case["name"]
+        ]
+        identities = sorted({ref["id"] for ref in references})
+        cases.append({**case, "verifies": identities})
+    if cases:
+        result["cases"] = cases
     return result
 
 
@@ -652,11 +733,14 @@ def _read_records(root: Path, paths, products) -> tuple[dict, dict]:
             "summary": "",
             "metadata": {},
             "symbols": [],
+            "test_cases": [],
             "links": [],
             "backlinks": [],
             "contracts": [],
         }
-        if section in ("modules", "tests"):
+        if path.endswith(".feature"):
+            _feature(item, text)
+        elif section in ("modules", "tests"):
             _python(item, text)
             stem = PurePosixPath(path).stem
             if not stem.startswith("test_") and stem not in ("__init__", "conftest"):
@@ -751,6 +835,8 @@ def _test_locations(refs):
             location["line"] = ref["line"]
         if ref.get("case"):
             location["case"] = ref["case"]
+        if ref.get("symbol"):
+            location["test"] = ref["symbol"]
         key = (ref["source"], ref["line"], ref.get("case", ""))
         locations[key] = location
     return [locations[key] for key in sorted(locations)]
