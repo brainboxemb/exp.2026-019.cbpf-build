@@ -1,0 +1,16 @@
+schema_version: 5
+generator: ci-context
+source_revision: f3b889e1403b99eb1578d3a8dda7cccbf12f0d81
+source_state: clean
+entry: _catalog.yml
+source_files: 116
+contract_ids: 128
+publication:
+  repository: brainboxemb/exp.2026-019.cbpf-build
+  branch: pr-97
+  revision: f3b889e1403b99eb1578d3a8dda7cccbf12f0d81
+  run_id: 51802129549
+  attempt: 1
+  run_number: 272
+  pr: 97
+  source_branch: change/test-case-navigation
