@@ -376,3 +376,42 @@ def test_repository_workflows_declare_output_and_result():
         assert f"workflow_name={path.stem}\n" in commands[0]
         assert "workflow_paths=" in commands[0]
         assert ". ci/ci_tools/execution/workflow_result.sh" in commands[0]
+
+
+@pytest.mark.parametrize("exit_code", [0, 7])
+def test_retained_trigger_is_part_of_build_evidence(checkout, tmp_path, monkeypatch, exit_code):
+    """job-06, sys05-15, sys05-18: Preserve the trigger and reason on success and failure."""
+    from ci.ci_tools.storage.run_record import compact_job
+
+    trigger = {
+        "target": "DEV",
+        "trigger": "issue_comment",
+        "requested_by": "owner",
+        "application": "ChatGPT Codex Connector",
+        "workflow_actor": "github-actions[bot]",
+        "command": '/ci job dev --reason "Verify CR-078"',
+        "reason": "Verify CR-078",
+        "source": "https://github.com/owner/repo/issues/1#issuecomment-42",
+        "run_id": "42",
+        "attempt": "1",
+        "retry_actor": None,
+    }
+    source = tmp_path / "trigger.json"
+    source.write_text(json.dumps(trigger))
+    monkeypatch.setenv("CI_BUILD_TRIGGER_FILE", str(source))
+    monkeypatch.setenv("GITHUB_RUN_ID", "42")
+    monkeypatch.setenv("GITHUB_RUN_ATTEMPT", "1")
+    output = tmp_path / "run"
+    with (
+        patch("ci.ci_tools.execution.job.subprocess.check_output", side_effect=[REV, ""]),
+        patch("ci.ci_tools.execution.job.run_process", return_value=exit_code),
+    ):
+        assert execute_job(checkout, output) == exit_code
+    evidence = json.loads((output / "job.json").read_text())
+    manifest = json.loads((output / "manifest.json").read_text())
+    assert evidence["build_trigger"] == trigger
+    assert manifest["producer"]["build_trigger"] == trigger
+    assert compact_job(evidence)["build_trigger"] == trigger
+    summary = (output / "reports/summary.md").read_text()
+    assert summary.startswith("## Build trigger\n")
+    assert "| Reason | Verify CR-078 |" in summary

@@ -13,24 +13,15 @@ context:
 """
 
 import argparse
-import html
 import json
 import os
 from pathlib import Path
 from xml.etree import ElementTree
 
 from ..documentation.header import module_purpose
+from .build_trigger import escape_cell as cell
+from .build_trigger import render_trigger
 from .layout import evidence_root
-
-
-def cell(value: object) -> str:
-    """Render external data as plain text in a Markdown table."""
-    if value is None:
-        return "—"
-    text = html.escape(str(value)).replace("|", "&#124;")
-    for char in ("\\", "`", "*", "_", "[", "]"):
-        text = text.replace(char, f"&#{ord(char)};")
-    return text.replace("\r", " ").replace("\n", " ")
 
 
 def table(headers: tuple[str, ...], rows) -> str:
@@ -90,7 +81,9 @@ def read_json(path: Path) -> dict | None:
 def job_summary(evidence: dict) -> list[str]:
     """Describe the observed job outcome without inventing step results."""
     counts = evidence.get("test_counts")
+    trigger = evidence.get("build_trigger")
     return [
+        *([render_trigger(trigger)] if isinstance(trigger, dict) else []),
         "## Woodpecker job",
         table(
             ("Property", "Value"),
@@ -225,8 +218,12 @@ def report(
         read_json(evidence_root(output, "command") / "command.json") if kind == "command" else None
     )
     request = (command or {}).get("request") or {}
-    command_text = None
-    if isinstance(request, dict) and isinstance(request.get("action"), str):
+    command_text = (command or {}).get("command_text")
+    if (
+        command_text is None
+        and isinstance(request, dict)
+        and isinstance(request.get("action"), str)
+    ):
         args = request.get("args", [])
         if isinstance(args, list) and all(isinstance(arg, str) for arg in args):
             command_text = " ".join(("/ci", request["action"], *args))

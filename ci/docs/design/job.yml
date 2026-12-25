@@ -18,3 +18,7 @@ requirements:
   - id: job-05
     text: Record a workflow's declared output paths when it starts and its actual shell exit code when it finishes. Do not assign a result to an unexecuted workflow or infer its exit code from the combined job.
     parent: [sys06-03, sys06-13, sys06-14]
+
+  - id: job-06
+    text: Retain the controller-provided build trigger in job.json before writing the manifest; do not allow it to influence the job selection or result.
+    parent: sys05-18

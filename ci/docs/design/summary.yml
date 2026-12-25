@@ -10,3 +10,11 @@ requirements:
   - id: summary-03
     text: The CI controller shall publish the retained reports/summary.md in a separate step that runs regardless of the build outcome. If the file is absent, show the run, attempt and observed execution status without inventing results. The source job shall not write to the GitHub Summary directly.
     parent: sys05-14
+
+  - id: summary-04
+    text: Render the build trigger as the first section of the hosted build report, escaping external text and identifying unavailable and inapplicable values.
+    parent: [sys05-15, sys05-16, sys05-19, sys05-20]
+
+  - id: summary-05
+    text: Prepare the trigger from the native event or trusted forwarded origin before source validation and show it even when the source report is unavailable.
+    parent: [sys05-15, sys05-17, sys05-18]
