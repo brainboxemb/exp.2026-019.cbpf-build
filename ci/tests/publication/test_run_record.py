@@ -43,6 +43,7 @@ def producer(**overrides):
 
 
 def test_missing_report_does_not_invent_test_results(monkeypatch):
+    """sys05-04: Retain the native failure and mark missing build evidence unavailable."""
     monkeypatch.setattr(run_history, "read_run", lambda *args, **kwargs: producer())
     monkeypatch.setattr(run_history, "download_group", lambda *args, **kwargs: None)
     value = run_history.prepare_run(REPO, 42, 1)
@@ -52,6 +53,7 @@ def test_missing_report_does_not_invent_test_results(monkeypatch):
 
 
 def test_use_validated_build_without_another_download(monkeypatch):
+    """Reuse already validated build evidence only for the matching native attempt."""
     monkeypatch.setattr(
         run_history, "read_run", lambda *args, **kwargs: producer(conclusion="success")
     )
@@ -89,11 +91,13 @@ def test_use_validated_build_without_another_download(monkeypatch):
     ],
 )
 def test_invalid_native_record(changes):
+    """Reject invalid native run identity and metadata."""
     with pytest.raises(ValueError):
         native_record(producer(**changes), REPO)
 
 
 def test_compact_build_omits_raw_metadata():
+    """Keep only recognized build evidence fields in the compact record."""
     data = {
         "results": [
             {
@@ -115,6 +119,7 @@ def test_compact_build_omits_raw_metadata():
 
 
 def test_invalid_test_counts_rejected():
+    """Reject invalid native test counts."""
     with pytest.raises(ValueError):
         parse_counts(
             {
@@ -388,6 +393,7 @@ def test_source_request_is_independent_of_title(tmp_path, monkeypatch, title):
     ],
 )
 def test_invalid_structured_request_is_refused(tmp_path, changes):
+    """Reject structured source requests with invalid trusted identity."""
     write_request(tmp_path, **changes)
     native = producer(
         event="workflow_dispatch",
@@ -400,6 +406,7 @@ def test_invalid_structured_request_is_refused(tmp_path, changes):
 
 
 def test_recovery_reuses_one_report_download(tmp_path, monkeypatch):
+    """Reuse the exact report download when resolving source identity and build evidence."""
     native = producer(
         event="workflow_dispatch",
         head_branch="commands",
@@ -427,6 +434,7 @@ def test_recovery_reuses_one_report_download(tmp_path, monkeypatch):
 
 
 def test_main_build_outcome_is_independent_of_title():
+    """Resolve the MAIN build outcome from native evidence rather than the run title."""
     native = producer(head_branch="main", display_title="CI — MAIN", conclusion="failure")
     job = {
         "name": "Build and test",

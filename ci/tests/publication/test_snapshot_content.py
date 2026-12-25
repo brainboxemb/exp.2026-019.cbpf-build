@@ -64,6 +64,7 @@ def staged(root, request, number=1, attempt=1):
 
 
 def test_independent_pages_and_preview_cleanup(remote, tmp_path):
+    """Remove a selected PR preview without deleting other published environments."""
     for i, request in enumerate(
         (
             Publication("main", "full"),
@@ -164,6 +165,7 @@ def test_incomplete_recovery_does_not_erase_verified_snapshot(remote, tmp_path):
 
 
 def test_older_page_attempt_cannot_replace_newer_attempt(remote, tmp_path):
+    """Reject older Pages output without modifying the current published ref."""
     request = Publication("test", "report", 1)
     newer = staged(tmp_path / "new", request, number=2, attempt=2)
     first = update_snapshot(str(remote), "gh-pages", lambda root: apply_pages(root, newer, request))

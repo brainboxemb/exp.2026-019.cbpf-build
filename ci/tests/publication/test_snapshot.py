@@ -38,6 +38,7 @@ def put(root, path, text):
 
 @pytest.mark.parametrize("branch", ["build/dev", "build/pr-42", "gh-pages"])
 def test_snapshot_replaces_history_and_preserves_other_paths(remote, branch):
+    """Update a generated ref with one parentless commit while preserving independent paths."""
     def initial(root):
         put(root, "main/index.html", "main")
         put(root, "dev/old.txt", "old")
@@ -61,6 +62,7 @@ def test_snapshot_replaces_history_and_preserves_other_paths(remote, branch):
 
 @pytest.mark.parametrize("existing", [True, False])
 def test_stale_writer_cannot_overwrite_new_snapshot(remote, existing):
+    """Prevent an older writer from overwriting a concurrent ref update."""
     if existing:
         update_snapshot(str(remote), "build/pr-42", lambda root: put(root, "value", "initial"))
 
@@ -74,6 +76,7 @@ def test_stale_writer_cannot_overwrite_new_snapshot(remote, existing):
 
 
 def test_failed_mutation_does_not_change_ref(remote):
+    """Keep the existing ref unchanged when snapshot mutation fails."""
     first = update_snapshot(str(remote), "gh-pages", lambda root: put(root, "index", "old"))
 
     def fail(root):
@@ -89,6 +92,7 @@ def test_failed_mutation_does_not_change_ref(remote):
     "branch", ["main", "dev", "run", "build", "build123", "runs/42-1", "feature/test", "build/pr-0"]
 )
 def test_source_branches_cannot_be_updated(remote, branch):
+    """Reject snapshot writes to source branches and unsupported refs."""
     with pytest.raises(ValueError):
         update_snapshot(str(remote), branch, lambda root: None)
     assert git(remote, "for-each-ref", "refs/heads") == ""

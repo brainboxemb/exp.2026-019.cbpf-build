@@ -99,6 +99,7 @@ def fixture(root):
 
 @pytest.mark.parametrize("enabled", [True, False])
 def test_permanent_storage_uses_one_report_download(monkeypatch, tmp_path, remote, enabled):
+    """Store build output once and publish Pages separately without rewriting the build ref."""
     source = tmp_path / "evidence"
     fixture(source)
     monkeypatch.setattr(adapter, "read_run", lambda *args, **kwargs: native())
@@ -170,6 +171,7 @@ def test_failed_native_run_is_recorded_without_build_products(monkeypatch, tmp_p
 
 
 def test_pr_publication_requires_explicit_request():
+    """sys06-11: Publish successful PR output only on an explicit request."""
     producer = native(event="pull_request", head_branch="feature/topic")
     metadata = {
         "publication_environment": "test",
@@ -182,6 +184,7 @@ def test_pr_publication_requires_explicit_request():
 
 
 def test_permanent_publication_must_match_branch():
+    """Reject publication when the requested environment differs from the producer branch."""
     with pytest.raises(ValueError, match="differs"):
         adapter.select_publication(
             native(),
@@ -191,6 +194,7 @@ def test_permanent_publication_must_match_branch():
 
 
 def test_failed_final_verification_never_pushes(remote, tmp_path):
+    """Do not push a snapshot if the final source check fails."""
     def mutate(root):
         (root / "index.html").write_text("new")
 

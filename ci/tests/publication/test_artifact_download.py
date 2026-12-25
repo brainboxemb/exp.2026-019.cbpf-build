@@ -17,6 +17,7 @@ from ci.ci_tools.storage import artifact_download as adapter
 
 
 def test_exact_name_download(monkeypatch, tmp_path):
+    """Download only the named artifact for the exact run and attempt."""
     requests = []
 
     def api(*args):
@@ -55,6 +56,7 @@ def test_exact_name_download(monkeypatch, tmp_path):
     ],
 )
 def test_unsafe_archive_paths(tmp_path, name):
+    """Reject unsafe archive paths before extracting any files."""
     archive = tmp_path / "archive.zip"
     with ZipFile(archive, "w") as output:
         output.writestr(name, "bad")
@@ -64,6 +66,7 @@ def test_unsafe_archive_paths(tmp_path, name):
 
 
 def test_archive_rejects_symlink(tmp_path):
+    """Reject symbolic links in downloaded artifacts."""
     archive = tmp_path / "archive.zip"
     with ZipFile(archive, "w") as output:
         entry = ZipInfo("reports/link")
@@ -83,6 +86,7 @@ def test_archive_rejects_symlink(tmp_path):
     ],
 )
 def test_missing_expired_or_ambiguous(monkeypatch, tmp_path, entries):
+    """Refuse missing, expired or ambiguous artifact matches."""
     monkeypatch.setattr(
         adapter, "gh_json", lambda *args: {"total_count": len(entries), "artifacts": entries}
     )

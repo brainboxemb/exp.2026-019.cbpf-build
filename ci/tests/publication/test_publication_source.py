@@ -54,6 +54,7 @@ def responses(monkeypatch, *items):
 
 
 def test_permanent_source(monkeypatch):
+    """Accept current integrated source evidence for the requested environment."""
     responses(monkeypatch, producer(), {"object": {"sha": REV}})
     assert adapter.verify_source(REPO, 42, 1, Publication("dev", "full")) == (REV, 12)
 
@@ -70,18 +71,21 @@ def test_permanent_source(monkeypatch):
     ],
 )
 def test_invalid_producer(monkeypatch, changes):
+    """Refuse invalid or mismatched native publication producers."""
     responses(monkeypatch, producer(**changes), {"jobs": [], "total_count": 0})
     with pytest.raises(ValueError):
         adapter.verify_source(REPO, 42, 1, Publication("dev", "full"))
 
 
 def test_stale_permanent_source(monkeypatch):
+    """Reject publication from an integrated commit that is no longer current."""
     responses(monkeypatch, producer(), {"object": {"sha": HEAD}})
     with pytest.raises(ValueError, match="stale"):
         adapter.verify_source(REPO, 42, 1, Publication("dev", "full"))
 
 
 def test_test_candidate_identity(monkeypatch):
+    """Resolve the exact source identity of the requested PR publication."""
     responses(
         monkeypatch,
         producer(event="pull_request", head_sha=HEAD, pull_requests=[{"number": 2}]),
@@ -99,6 +103,7 @@ def test_test_candidate_identity(monkeypatch):
     ],
 )
 def test_stale_or_invalid_pr(monkeypatch, changes):
+    """Reject stale or invalid PR publication candidates."""
     responses(
         monkeypatch,
         producer(event="pull_request", head_sha=HEAD, pull_requests=[{"number": 2}]),
@@ -118,6 +123,7 @@ def test_stale_or_invalid_pr(monkeypatch, changes):
 )
 @pytest.mark.parametrize("stale", [False, True])
 def test_preparation_downloads_only_selected(monkeypatch, tmp_path, profile, expected, stale):
+    """Download only requested publication groups and refuse a source that changes during preparation."""
     revisions = iter([(REV, 12), (HEAD if stale else REV, 12)])
     monkeypatch.setattr(adapter, "verify_source", lambda *args, **kwargs: next(revisions))
     groups = []
