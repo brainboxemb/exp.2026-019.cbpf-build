@@ -36,6 +36,7 @@ def create_run(root):
 
 
 def test_manifest_inventory_and_report(tmp_path):
+    """Record original producer identity and hashes of the available retained files."""
     root = tmp_path / "run"
     create_run(root)
     (root / "staged").mkdir()
@@ -51,6 +52,7 @@ def test_manifest_inventory_and_report(tmp_path):
 
 
 def test_manifest_rejects_symlink(tmp_path):
+    """Reject symbolic links when creating the retained file inventory."""
     root = tmp_path / "run"
     create_run(root)
     try:
@@ -62,6 +64,7 @@ def test_manifest_rejects_symlink(tmp_path):
 
 
 def test_legacy_evidence_root(tmp_path):
+    """Resolve the evidence directory of a legacy build."""
     root = tmp_path / "old"
     root.mkdir()
     create_run(root / "run")

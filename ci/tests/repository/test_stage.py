@@ -48,6 +48,7 @@ def successful_run(tmp_path):
 
 
 def test_reuse_verified_files_without_processes(successful_run, tmp_path):
+    """Reuse verified wheel bytes and original evidence without rebuilding."""
     target = tmp_path / "stage"
     with patch("subprocess.run") as process:
         result = stage(successful_run, target, "rev")
@@ -64,6 +65,7 @@ def test_reuse_verified_files_without_processes(successful_run, tmp_path):
     "change", ["wrong_revision", "dirty", "failed", "partial", "task_failed", "tampered", "missing"]
 )
 def test_invalid_result_never_stages(successful_run, tmp_path, change):
+    """Reject invalid retained results without creating release staging output."""
     path = successful_run / "run.json"
     report = json.loads(path.read_text())
     revision = "rev"
@@ -89,6 +91,7 @@ def test_invalid_result_never_stages(successful_run, tmp_path, change):
 
 
 def test_existing_destination_is_not_overwritten(successful_run, tmp_path):
+    """Refuse to replace an existing release staging destination."""
     target = tmp_path / "stage"
     target.mkdir()
     with pytest.raises(FileExistsError):

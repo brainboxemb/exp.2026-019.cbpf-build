@@ -14,6 +14,7 @@ from ci.ci_tools.storage.partition import partition
 
 
 def test_partition_disjoint_and_canonical(tmp_path):
+    """Partition retained files into disjoint artifact groups without changing paths or bytes."""
     source, output = tmp_path / "source", tmp_path / "output"
     groups = {
         "report": ["run.json", "job.json", "manifest.json", "reports/summary.md"],
@@ -47,6 +48,7 @@ def test_partition_disjoint_and_canonical(tmp_path):
 
 
 def test_partition_early_failure(tmp_path):
+    """Retain early failure diagnostics without inventing product output."""
     source = tmp_path / "source"
     source.mkdir()
     (source / "configuration-error.txt").write_text("invalid configuration")
@@ -57,6 +59,7 @@ def test_partition_early_failure(tmp_path):
 
 
 def test_partition_rejects_symlink(tmp_path):
+    """Reject symbolic links when partitioning retained output."""
     source = tmp_path / "source"
     source.mkdir()
     (source / "link").symlink_to(tmp_path / "external")

@@ -25,6 +25,7 @@ def write_json(path, data):
 
 
 def test_junit_leaf_counts_and_errors(tmp_path):
+    """Count leaf JUnit results and mark absent or malformed reports unavailable."""
     xml = tmp_path / "test.xml"
     xml.write_text(
         '<testsuites tests="5"><testsuite tests="5">'
@@ -38,6 +39,7 @@ def test_junit_leaf_counts_and_errors(tmp_path):
 
 
 def test_job_summary_preserves_status_and_counts(tmp_path):
+    """Report the actual failure, native test counts and escaped diagnostic text."""
     output = tmp_path / "output"
     write_json(
         output / "job.json",
@@ -58,6 +60,7 @@ def test_job_summary_preserves_status_and_counts(tmp_path):
 
 
 def test_missing_job_evidence(tmp_path):
+    """sys05-04: Report missing job evidence as unavailable."""
     assert "evidence unavailable" in report(tmp_path / "out", "job", job_status="failure")
 
 
@@ -80,6 +83,7 @@ def test_missing_job_evidence(tmp_path):
     ],
 )
 def test_command_reports(tmp_path, action, result, expected):
+    """Render the actual command and operation result in the command report."""
     write_json(
         tmp_path / "command/command.json",
         {"status": "success", "request": {"action": action, "args": []}, "result": result},
@@ -90,6 +94,7 @@ def test_command_reports(tmp_path, action, result, expected):
 
 
 def test_failed_command_is_not_success(tmp_path):
+    """Report rejected command evidence as failure and escape external diagnostic text."""
     write_json(
         tmp_path / "command/command.json", {"status": "failed", "error": "<invalid>|request"}
     )

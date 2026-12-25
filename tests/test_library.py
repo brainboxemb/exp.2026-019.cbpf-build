@@ -13,6 +13,7 @@ from demo_library import volume
 
 
 def test_volume():
+    """Calculate the volume from three positive dimensions."""
     assert volume(10, 20, 30) == 6000
 
 
@@ -21,5 +22,6 @@ def test_volume():
     (float("nan"), 20, 30), (10, float("inf"), 30),
 ])
 def test_invalid_dimension(dimensions):
+    """Reject invalid dimensions instead of returning a volume."""
     with pytest.raises(ValueError):
         volume(*dimensions)

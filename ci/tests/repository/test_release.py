@@ -105,6 +105,7 @@ def artifact(tmp_path):
     ],
 )
 def test_wrong_run_is_refused(changes):
+    """Refuse release evidence that does not identify a valid permanent MAIN run."""
     with (
         patch(
             "ci.ci_tools.publication.release.operation.gh_json",
@@ -130,6 +131,7 @@ def download_stub(artifact, calls):
 
 
 def test_prepare_downloads_and_stages_without_writing_github(tmp_path, artifact):
+    """Prepare the exact retained wheels and release report without creating a GitHub release."""
     calls = []
     output = tmp_path / "release"
     with (
@@ -147,6 +149,7 @@ def test_prepare_downloads_and_stages_without_writing_github(tmp_path, artifact)
 
 
 def test_draft_requires_exact_tag_and_notes(tmp_path, artifact):
+    """Create a draft only with the verified tag, version and release notes."""
     calls = []
     notes = tmp_path / "notes.md"
     notes.write_text("Test release")
@@ -172,6 +175,7 @@ def test_draft_requires_exact_tag_and_notes(tmp_path, artifact):
 
 
 def test_wrong_version_never_drafts(tmp_path, artifact):
+    """Refuse a mismatched release version before creating a draft."""
     calls = []
     notes = tmp_path / "notes.md"
     notes.write_text("Test release")
@@ -188,6 +192,7 @@ def test_wrong_version_never_drafts(tmp_path, artifact):
 
 
 def test_wrong_tag_target_is_refused():
+    """Refuse a release tag that does not identify the expected source commit."""
     with (
         patch(
             "ci.ci_tools.publication.release.operation.gh_json",
@@ -199,6 +204,7 @@ def test_wrong_tag_target_is_refused():
 
 
 def test_full_main_dispatch_is_eligible_for_release():
+    """Accept a verified full MAIN workflow dispatch as release input."""
     with patch(
         "ci.ci_tools.publication.release.operation.gh_json",
         side_effect=api_for_run(event="workflow_dispatch"),
@@ -209,6 +215,7 @@ def test_full_main_dispatch_is_eligible_for_release():
 def test_split_artifact_preparation_only_fetches_report_and_products(
     tmp_path, artifact, monkeypatch
 ):
+    """Download only the exact report and product groups needed for release preparation."""
     from ci.ci_tools.publication.release import operation as module
 
     groups = []
