@@ -1,0 +1,16 @@
+schema_version: 5
+generator: ci-context
+source_revision: 512f5a1dbe33a37df37262356e7c72253476dbb7
+source_state: clean
+entry: _catalog.yml
+source_files: 121
+contract_ids: 142
+publication:
+  repository: brainboxemb/exp.2026-019.cbpf-build
+  branch: pr-102
+  revision: 512f5a1dbe33a37df37262356e7c72253476dbb7
+  run_id: 51834040096
+  attempt: 1
+  run_number: 292
+  pr: 102
+  source_branch: cr-078-build-request-provenance
