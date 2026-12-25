@@ -463,6 +463,7 @@ def test_current_use_case_navigation(checkout):
         "sys05-06",
         "sys05-07",
         "sys05-08",
+        "sys05-14",
         "sys06-01",
         "sys06-02",
         "sys06-03",

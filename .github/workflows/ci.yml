@@ -138,9 +138,11 @@ jobs:
           report="$RUN_OUTPUT/reports/summary.md"
           if [[ -s "$report" ]]; then
             cat "$report" >> "$GITHUB_STEP_SUMMARY"
+            printf 'Published retained build summary (%s bytes).\n' "$(wc -c < "$report")"
           else
             printf '## Build report unavailable\n\nRun: %s / %s\n\nExecution status: %s\n\nSee the workflow steps for details.\n' \
               "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "${BUILD_OUTCOME:-unavailable}" >> "$GITHUB_STEP_SUMMARY"
+            echo "Published build summary unavailable notice."
           fi
 
       - name: Record validated source request
