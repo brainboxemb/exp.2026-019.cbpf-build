@@ -56,6 +56,8 @@ purpose: Which modules do the work and how they fit together.
 
 Write requirements so a developer can tell what must happen and when. Use short sentences, name actual inputs and results, and state limits with numbers and units. List separate conditions when they are easier to read than a long sentence. Use technical terms only when they identify a real interface or rule. For example, say that a branch may be deleted only if its commit SHA has not changed since inspection, rather than describing an exact SHA lease.
 
+Write requirements in plain English, with one independently verifiable obligation per ID. State the relevant conditions, observable result and measurable limits. Define unfamiliar product terms in the documentation index. Keep implementation details in design, except user-facing interfaces that are themselves requirements.
+
 ## 4. IDs
 - Use cases: `uc<group>-<nn>`, e.g. `uc02-03`. The group prefix matches the filename; locate the group with `ls docs/use-cases/uc02-*`. IDs are unique within the owning product. Explicit renumbering requires updating every current reference.
 - System requirements: `sys<group>-<nn>`, for example `sys06-02` in `sys06-storage-publication.yml`. The ID prefix matches the group filename. Module requirements: `<module>-<nn>`. IDs are unique within the owning product. Moving a requirement to a different group requires updating its references.

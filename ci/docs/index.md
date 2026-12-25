@@ -11,7 +11,9 @@ This tool executes requested native jobs, manages repository operations and publ
 - Use cases by functional group:
     - [UC01 — Standalone CI tool development](use-cases/uc01-standalone-development.yml): run the CI tool from source and test it locally.
     - [UC02 — CI tool in GitHub context](use-cases/uc02-github-context.yml): run and test the CI tool on GitHub and see the results.
-    - [UC03 — Explicit repository operations](use-cases/uc03-manual-flows.yml): run jobs, merge, activate commands, clean up branches and promote DEV to MAIN.
+    - [UC03 — Explicit repository operations](use-cases/uc03-manual-flows.yml): run jobs, merge, activate commands, clean up branches, verify MAIN, generate navigation and publish the website.
+A workflow is a selectable unit of work, such as a test suite. A job selects workflows and their parameters. A run is one GitHub Actions execution; an attempt is one execution or rerun of that run. A source revision is a Git commit identified by its SHA. Promotion means merging DEV into MAIN, not publishing a release. The product is the software that uses the CI tool. The navigation index (the `context` workflow) links the original documents, code and tests; it is not the HTML website.
+
 - System requirements by functional group:
     - [SYS01 — Execution](requirements/sys01-execution.yml): Job selection, source verification and execution from source.
     - [SYS02 — Testing](requirements/sys02-testing.yml): Independent local and hosted verification of the CI tool.

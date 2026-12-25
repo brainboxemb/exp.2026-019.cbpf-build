@@ -49,6 +49,8 @@ requirements: [context-02, context-04]
 | sys-21 | sys06-05–10 |
 | sys-22 | sys05-09–13 |
 
+- Reviewed every system group for plain English, clear conditions and correct actor goals. Added use cases for the manual MAIN job, navigation and website publication. Verified the MAIN triggers and 30-day artifact setting against existing workflow definitions. Appended new IDs for independent obligations; existing candidate IDs were retained. No CI runtime changes.
+
 ## Report
 
 Candidate `24717f73` ([run 51749596814](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51749596814)): 460 pytest tests passed; the eight-file context index was generated successfully. Ruff lint passed; formatting required two corrections, applied in the subsequent commit. Final verification must match the merged candidate. Splitting requirements does not itself establish additional test coverage.

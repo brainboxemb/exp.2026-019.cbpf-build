@@ -1,33 +1,33 @@
 group: Testing
-description: Independent verification of the CI tool.
+description: Testing the CI tool independently of the product that uses it.
 requirements:
   - id: sys02-01
-    text: "The developer shall be able to run a selected local unit test, parameter case, file or directory."
+    text: "The developer shall be able to run local unit tests by selecting one test, one parameter case, a file or a directory."
     parent: uc01-02
   - id: sys02-02
-    text: "The developer shall be able to run the complete local CI tool pytest and Behave suites."
+    text: "The developer shall be able to run all CI tool pytest tests and Behave scenarios locally."
     parent: uc01-02
   - id: sys02-03
-    text: "The developer shall be able to select hosted CI tool tests from one test to both complete suites."
+    text: "The developer shall be able to run CI tool tests in GitHub Actions, from one selected test to both complete test suites."
     parent: uc02-02
   - id: sys02-04
-    text: "The developer shall be able to run a selected local integration test, file or scenario, including local Git or process boundaries."
+    text: "The developer shall be able to select local integration tests, including tests using local Git repositories or processes."
     parent: uc01-02
   - id: sys02-05
-    text: "Local CI tool tests shall run from source without building either package."
+    text: "Local CI tool tests shall run from source without building a wheel for either the CI tool or the product that uses it."
     parent: uc01-02
   - id: sys02-06
-    text: "Local CI tool tests shall not require live GitHub access."
+    text: "Local CI tool tests shall run without connecting to GitHub."
     parent: uc01-02
   - id: sys02-07
-    text: "The complete local CI tool test suite shall not run consumer product tests."
+    text: "Running all CI tool tests locally shall not run the tests of the product that uses the CI tool."
     parent: uc01-02
   - id: sys02-08
-    text: "Hosted CI tool test-only jobs shall not build either wheel."
+    text: "A GitHub Actions job that selects only CI tool tests shall not build either wheel."
     parent: uc02-02
   - id: sys02-09
-    text: "Hosted CI tool test-only jobs shall not build HTML."
+    text: "A GitHub Actions job that selects only CI tool tests shall not generate HTML documentation."
     parent: uc02-02
   - id: sys02-10
-    text: "Hosted CI tool test-only jobs shall not run consumer product tests."
+    text: "A GitHub Actions job that selects only CI tool tests shall not run the tests of the product that uses the CI tool."
     parent: uc02-02

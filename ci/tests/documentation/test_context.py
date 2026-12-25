@@ -471,7 +471,7 @@ def test_current_use_case_navigation(checkout):
         "sys06-08",
         "sys06-09",
         "sys06-10",
-        "sys06-11",
+        "sys06-12",
     ]
     manual = cases["uc03-manual-flows"]["use_cases"]
     assert [case["id"] for case in manual] == [
@@ -480,6 +480,9 @@ def test_current_use_case_navigation(checkout):
         "uc03-03",
         "uc03-04",
         "uc03-05",
+        "uc03-06",
+        "uc03-07",
+        "uc03-08",
     ]
     assert manual[1]["system_requirements"] == [
         "sys01-10",
@@ -497,13 +500,29 @@ def test_current_use_case_navigation(checkout):
         "sys03-11",
     ]
     assert manual[4]["system_requirements"] == [
-        "sys01-01",
         "sys01-09",
+        "sys01-11",
+        "sys01-12",
         "sys03-01",
         "sys03-03",
         "sys03-04",
         "sys03-05",
     ]
+    assert manual[5]["system_requirements"] == [
+        "sys01-01",
+        "sys01-06",
+        "sys01-09",
+        "sys04-02",
+        "sys04-03",
+    ]
+    assert manual[6]["system_requirements"] == [
+        "sys07-02",
+        "sys07-03",
+        "sys07-04",
+        "sys07-05",
+        "sys07-06",
+    ]
+    assert manual[7]["system_requirements"] == ["sys06-11"]
 
 
 def test_functional_component_index(checkout):

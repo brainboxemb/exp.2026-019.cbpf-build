@@ -27,8 +27,10 @@ requirements:
 For a system group, replace `component` with `group` (title) and `description`, use `sys<group>-<nn>` IDs matching the filename (e.g. `sys06-02`) and link the relevant use-case ID(s) via `parent`. Keep one definition per ID. Only the shown requirement fields are allowed. `id` and `text` are required; module requirements require `parent`.
 
 ## 3. Write the text
-- One sentence, one obligation, testable: "<Subject> <does or returns> <result> when <condition>."
-- No implementation details. How it is built belongs in the design.
+- One independently testable obligation per ID. Prefer short sentences in plain English. State the actor, action, result and condition where needed.
+- Define unfamiliar domain terms in the product index before using them. Prefer explicit names over words such as target, context or stale. Use measurable limits (e.g. retention days) when the contract specifies them.
+- Check the current implementation for triggers, failure conditions and time limits. Link to the actual use case; do not invent behavior or coverage.
+- Keep implementation mechanisms in design. User-facing command and configuration file names may be requirements when they are part of the interface.
 - Put the text in quotes if it contains a colon followed by a space.
 
 ## 4. Add, change, remove

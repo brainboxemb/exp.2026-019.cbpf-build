@@ -1,33 +1,42 @@
 group: Execution
-description: Job selection and execution at the requested source revision.
+description: What runs, and from which source.
 requirements:
   - id: sys01-01
-    text: "Full MAIN verification shall run on explicit request or after MAIN promotion."
-    parent: uc03-05
+    text: "The owner shall be able to run the standard MAIN job on request."
+    parent: uc03-06
   - id: sys01-02
-    text: "The developer shall be able to run the CI tool directly from local Python source without installing its wheel."
+    text: "The CI tool shall run locally from source, without building or installing its wheel."
     parent: uc01-01
   - id: sys01-03
-    text: "Hosted execution shall reject a checkout of a revision other than the requested revision."
+    text: "A run for a specific commit shall fail if a different commit is checked out."
     parent: uc02-02
   - id: sys01-04
-    text: "The CI tool shall run from checked-out Python source on GitHub without installing its wheel."
+    text: "The CI tool shall run in GitHub Actions from the checked-out source, without installing its wheel."
     parent: uc02-01
   - id: sys01-05
-    text: "A job shall execute only the selected workflows and parameters."
+    text: "A run shall execute only the selected workflows, with the selected parameters."
     parent: uc03-01
   - id: sys01-06
-    text: "The owner shall be able to select the standard PR or DEV job."
-    parent: uc03-01
+    text: "The standard job shall be defined in .ci/pr.yml for PRs, .ci/dev.yml for DEV and .ci/main.yml for MAIN."
+    parent: [uc03-01, uc03-06]
   - id: sys01-07
-    text: "The owner shall be able to select a custom PR or DEV job."
+    text: "For PR and DEV, the owner shall be able to select a custom job defined in job.pr.yml or job.dev.yml."
     parent: uc03-01
   - id: sys01-08
-    text: "The owner shall be able to select individual PR or DEV workflows and test selectors without editing a job file."
+    text: "For PR and DEV, the owner shall be able to name workflows directly in the command. No job file is then used."
     parent: uc03-01
   - id: sys01-09
-    text: "MAIN verification shall use its full standard job independently of PR and DEV selections."
-    parent: uc03-05
+    text: "MAIN verification shall always use the standard MAIN job, not a custom job or direct workflow selection."
+    parent: [uc03-05, uc03-06]
   - id: sys01-10
-    text: "PR and DEV jobs shall start only on explicit request, not on PR creation, commits or merges."
+    text: "PR and DEV jobs shall start only on explicit request, never because of a commit, new PR or merge."
     parent: [uc03-01, uc03-02]
+  - id: sys01-11
+    text: "The standard MAIN job shall start automatically when MAIN is updated."
+    parent: uc03-05
+  - id: sys01-12
+    text: "A PR from DEV to MAIN shall automatically run the standard MAIN job on the proposed merge result."
+    parent: uc03-05
+  - id: sys01-13
+    text: "A direct workflow selection may limit tests to a directory, file or pytest node ID."
+    parent: uc03-01

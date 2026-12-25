@@ -6,19 +6,19 @@ requirements:
     parent: sys07-01
   - id: context-02
     text: Index use-case groups and individual requirement IDs per owning product, with original source paths and links to derived requirements and declared tests. Reject invalid group definitions, duplicate IDs and invalid parent references before replacing generated output.
-    parent: sys07-02
+    parent: [sys07-02, sys07-03]
 
   - id: context-03
     text: Generate one flat index for each of use cases, system requirements, module requirements, architecture, modules and tests. Group entries by project names from existing pyproject.toml metadata and group software files by component. Use the root product when no project name is declared. Do not generate per-item files, mirrored source trees or historical records.
-    parent: sys07-02
+    parent: [sys07-02, sys07-03]
 
   - id: context-04
     text: Add only _catalog.yml and _manifest.yml to the six section indexes. Module records contain source paths, one short purpose, public symbol names and relevant contract, document and test links. Test records contain source paths, a short purpose and declared requirement or software targets. System and module requirement entries contain source paths and derived traceability; omit requirement text. Keep system requirements in requirements.yml and module requirements in module_requirements.yml. Keep filename-based test candidates separate from declared coverage.
-    parent: sys07-02
+    parent: [sys07-02, sys07-03]
 
   - id: context-05
     text: A test module may declare software files through tests, independently of requirement IDs. Derive tested_by in the software module record. Support typed implements and verifies relations to requirement IDs and depends_on between software files. Keep requirement-derived tests and filename candidates distinct. Reject invalid typed relation targets before replacing the index.
-    parent: sys07-02
+    parent: [sys07-02, sys07-03]
 
   - id: context-06
     text: >-
