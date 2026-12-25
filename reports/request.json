@@ -1,0 +1,9 @@
+{
+  "repository": "brainboxemb/exp.2026-019.cbpf-build",
+  "run_id": 51802129549,
+  "attempt": 1,
+  "controller_sha": "7ba0a271adbae1391fd573d17ad0d0df0e25bdca",
+  "head_sha": "f3b889e1403b99eb1578d3a8dda7cccbf12f0d81",
+  "head_branch": "change/test-case-navigation",
+  "requested_pr": 97
+}

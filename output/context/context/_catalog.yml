@@ -1,0 +1,12 @@
+products:
+- name: cbpf-build-demo-library
+  root: .
+- name: ci-tools
+  root: ci
+sections:
+  use-cases: use-cases.yml
+  requirements: requirements.yml
+  module_requirements: module_requirements.yml
+  architecture: architecture.yml
+  modules: modules.yml
+  tests: tests.yml
