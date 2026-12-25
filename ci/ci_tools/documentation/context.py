@@ -699,7 +699,9 @@ def _validate_contracts(contracts: dict) -> None:
                     for r in references
                 ):
                     raise ValueError("Use-case children must be system requirements")
-            elif any(r["role"] == "parent" for r in references) and not re.fullmatch(_SYS_ID, identity):
+            elif any(r["role"] == "parent" for r in references) and not re.fullmatch(
+                _SYS_ID, identity
+            ):
                 raise ValueError("Module requirement parent must be a system requirement")
 
 

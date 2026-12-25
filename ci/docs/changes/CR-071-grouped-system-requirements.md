@@ -51,4 +51,4 @@ requirements: [context-02, context-04]
 
 ## Report
 
-Verification is recorded against the candidate revision. This change does not establish additional test coverage merely by splitting requirements.
+Candidate `24717f73` ([run 51749596814](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51749596814)): 460 pytest tests passed; the eight-file context index was generated successfully. Ruff lint passed; formatting required two corrections, applied in the subsequent commit. Final verification must match the merged candidate. Splitting requirements does not itself establish additional test coverage.

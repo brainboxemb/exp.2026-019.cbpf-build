@@ -774,7 +774,9 @@ def test_product_names_and_nested_roots(checkout):
     assert "tool" not in section(checkout, "modules", "demo")
 
 
-@pytest.mark.parametrize("parent", ["[]", "[sys01-01, sys01-01]", "[sys01-01, sys99-01]", "[uc01-01]"])
+@pytest.mark.parametrize(
+    "parent", ["[]", "[sys01-01, sys01-01]", "[sys01-01, sys99-01]", "[uc01-01]"]
+)
 def test_invalid_module_requirement_parents(checkout, parent):
     """context-02: Reject empty, duplicate, unknown and non-system parent links."""
     write(
