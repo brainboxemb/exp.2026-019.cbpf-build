@@ -621,7 +621,9 @@ def test_pr_recovery_refusal_preserves_all_refs(monkeypatch, tmp_path, remote, r
     first = adapter.process_run(REPO, 42, 1, tmp_path / "initial", operation="store")
     assert first["status"] == "success", first
     for branch in ("doc/pr-7", "doc/dev", "gh-pages", "build/dev"):
-        update_snapshot(str(remote), branch, lambda root: (root / "keep").write_text("existing"))
+        update_snapshot(
+            str(remote), branch, lambda root: (root / "keep").write_text("existing"), repository=REPO
+        )
     before = git(remote, "for-each-ref", "--format=%(refname) %(objectname)", "refs/heads")
 
     def current_pr(*args):
