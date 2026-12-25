@@ -1,0 +1,62 @@
+{
+  "controller_sha": "c5fb21a10aa041a2dd1243da61f7defd3d26add1",
+  "build_job_id": 160250806506,
+  "requested_pr": 103,
+  "schema_version": 1,
+  "repository": "brainboxemb/exp.2026-019.cbpf-build",
+  "run_id": 51834526726,
+  "attempt": 1,
+  "run_number": 294,
+  "event": "workflow_dispatch",
+  "head_sha": "6fe30bd50be366cb7c4e8a72aab01e427c5f7009",
+  "head_branch": "cr-078-close-verification",
+  "created_at": "2026-12-25T19:11:53Z",
+  "url": "https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51834526726/attempts/1",
+  "conclusion": "success",
+  "run_started_at": "2026-12-25T19:11:53Z",
+  "updated_at": "2026-12-25T19:12:05Z",
+  "build_evidence": "verified",
+  "build": {
+    "revision": "6fe30bd50be366cb7c4e8a72aab01e427c5f7009",
+    "engine": "woodpecker",
+    "workflows": [
+      "context"
+    ],
+    "build_trigger": {
+      "trigger": "issue_comment",
+      "requested_by": "brainboxemb",
+      "application": "ChatGPT Codex Connector",
+      "command": "/ci job pr 103 context --reason \"Close CR-078 verification\"",
+      "reason": "Close CR-078 verification",
+      "source": "https://github.com/brainboxemb/exp.2026-019.cbpf-build/issues/63#issuecomment-8074274562",
+      "target": "PR #103",
+      "workflow_actor": "github-actions[bot]",
+      "retry_actor": null,
+      "run_id": "51834526726",
+      "attempt": "1"
+    },
+    "exit_code": 0,
+    "timing_s": {
+      "execution": 0.3718191050000996,
+      "total": 0.37976350400003867
+    },
+    "tests": null,
+    "workflow_results": {
+      "context": {
+        "exit_code": 0,
+        "paths": [
+          "context"
+        ]
+      }
+    },
+    "parameters": {},
+    "pr": 103,
+    "request_mode": "selection"
+  },
+  "target": "build/pr-103",
+  "missing_files": [],
+  "output_errors": [],
+  "output_evidence": "verified",
+  "build_log": "logs/build/294-1-51834526726.log",
+  "storage_schema": 2
+}

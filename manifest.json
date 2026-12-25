@@ -1,0 +1,106 @@
+{
+  "schema_version": 2,
+  "producer": {
+    "schema_version": 1,
+    "engine": "woodpecker",
+    "repository": "brainboxemb/exp.2026-019.cbpf-build",
+    "event": "workflow_dispatch",
+    "ref": "refs/heads/cr-078-close-verification",
+    "run_id": "51834526726",
+    "run_attempt": "1",
+    "pr": 103,
+    "request_file": null,
+    "revision": "6fe30bd50be366cb7c4e8a72aab01e427c5f7009",
+    "workflows": [
+      "context"
+    ],
+    "parameters": {},
+    "exit_code": 0,
+    "duration_s": 0.3718191050000996,
+    "passed": true,
+    "build_trigger": {
+      "trigger": "issue_comment",
+      "requested_by": "brainboxemb",
+      "application": "ChatGPT Codex Connector",
+      "command": "/ci job pr 103 context --reason \"Close CR-078 verification\"",
+      "reason": "Close CR-078 verification",
+      "source": "https://github.com/brainboxemb/exp.2026-019.cbpf-build/issues/63#issuecomment-8074274562",
+      "target": "PR #103",
+      "workflow_actor": "github-actions[bot]",
+      "retry_actor": null,
+      "run_id": "51834526726",
+      "attempt": "1"
+    },
+    "source_state": "clean",
+    "selection": "context",
+    "job_sha256": "939d07c04ef28b420c53801d6406e7f7ce3c5168f7f6c8965f8a639c457717dd",
+    "total_s": 0.37976350400003867,
+    "workflow_results": {
+      "context": {
+        "exit_code": 0,
+        "paths": [
+          "context"
+        ]
+      }
+    },
+    "test_counts": null
+  },
+  "passed": true,
+  "files": {
+    "job.json": {
+      "size": 1282,
+      "sha256": "a022c7cfae0e165480d4530ce5869f1e9b4ae94d356da74460a3f10b040ed758"
+    },
+    "reports/summary.md": {
+      "size": 847,
+      "sha256": "c3eae7cd244ec3f7877232e8136dc9ea3d528732502fa144e2d51257a823bb4a"
+    },
+    "reports/workflows/context.txt": {
+      "size": 23,
+      "sha256": "f10675924879471c735ddf07b52b1ed8847782c952283271b1789106361d6caf"
+    },
+    "logs/events.jsonl": {
+      "size": 1312,
+      "sha256": "a6ec62e1f200f064283a89106f647bae16866897bbba8778fb90a65b5e0d4e4e"
+    },
+    "logs/woodpecker.log": {
+      "size": 1186,
+      "sha256": "421e5b0f58fc479487c903b6cf35fecb6647b45f509c6b8cb9106e7d62d824b2"
+    }
+  },
+  "inventory_duration_s": 0.001229596000030142,
+  "context_files": {
+    "context/_catalog.yml": {
+      "size": 272,
+      "sha256": "4e39ed5c370ecac10887f15c2989b40eaf22697962de764d500b5ffd135179c0"
+    },
+    "context/_manifest.yml": {
+      "size": 174,
+      "sha256": "0a89521d21f63bcd00442c8fd532be62300ccffcde8001ab7cd433f8b6b235f6"
+    },
+    "context/architecture.yml": {
+      "size": 1558,
+      "sha256": "bbee38618fb8bf9ac26be6d39e79721d86e22d0a57ede4feab64c13666efc485"
+    },
+    "context/module_requirements.yml": {
+      "size": 21251,
+      "sha256": "3e9329cb037dff3decb2538218b3014c5a4677172dd8d2ca186825128f84953a"
+    },
+    "context/modules.yml": {
+      "size": 23284,
+      "sha256": "625342aad925d4bfd78e4db89d9144c5096ec6a6427263d8584e1893dc796ac2"
+    },
+    "context/requirements.yml": {
+      "size": 27186,
+      "sha256": "9ffa96e8d5bffa7c0b5a98d9d5e747c18229983dc073bb475809f6675228e953"
+    },
+    "context/tests.yml": {
+      "size": 51820,
+      "sha256": "4c84fa3c680a98ce92008d759c801325c8e6da875ca153d8af43eadb97396097"
+    },
+    "context/use-cases.yml": {
+      "size": 3856,
+      "sha256": "add63b31a9b9b78dfc6caca55b3afa2f58de2b92ef45a0dcd1381f6c6f46b3c8"
+    }
+  }
+}
