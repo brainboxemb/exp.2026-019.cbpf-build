@@ -772,3 +772,22 @@ def test_product_names_and_nested_roots(checkout):
         "plugins/extra/src/tool.py"
     )
     assert "tool" not in section(checkout, "modules", "demo")
+
+
+@pytest.mark.parametrize("parent", ["[]", "[sys01-01, sys01-01]", "[sys01-01, sys99-01]", "[uc01-01]"])
+def test_invalid_module_requirement_parents(checkout, parent):
+    """context-02: Reject empty, duplicate, unknown and non-system parent links."""
+    write(
+        checkout,
+        "docs/requirements/sys01-execution.yml",
+        "group: Execution\ndescription: Run work.\nrequirements:\n"
+        "  - id: sys01-01\n    text: Execute a job\n",
+    )
+    write(
+        checkout,
+        "docs/design/example.yml",
+        "component: example\nrequirements:\n  - id: example-01\n"
+        f"    text: Execute\n    parent: {parent}\n",
+    )
+    with pytest.raises(ValueError):
+        generate(checkout)
