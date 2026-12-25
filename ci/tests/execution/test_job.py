@@ -268,3 +268,105 @@ def test_explicit_cli(tmp_path):
     assert execute.call_args.kwargs["request_file"] is None
     with pytest.raises(SystemExit):
         job_cli(["--selection", "context", "--request", ".ci/main.yml"])
+
+
+@pytest.mark.parametrize("code", [0, 7])
+def test_native_workflow_marker_uses_actual_shell_exit(tmp_path, code, monkeypatch):
+    """job-05: Record actual workflow exit status independently of the aggregate job."""
+    import subprocess
+
+    from ci.ci_tools.storage.workflow_evidence import read_workflow_results
+
+    script = Path(__file__).resolve().parents[2] / "ci_tools/execution/workflow_result.sh"
+    monkeypatch.setenv("JOB_OUTPUT", str(tmp_path))
+    result = subprocess.run(
+        [
+            "sh",
+            "-c",
+            'workflow_name=selected; workflow_paths=tests/unit.xml; . "$1"; exit "$2"',
+            "sh",
+            str(script),
+            str(code),
+        ],
+        check=False,
+    )
+    assert result.returncode == code
+    assert read_workflow_results(tmp_path, ["selected", "other"]) == {
+        "selected": {"exit_code": code, "paths": ["tests/unit.xml"]}
+    }
+
+
+def test_native_workflow_marker_records_command_failure(tmp_path, monkeypatch):
+    """job-05: A failing command stops the workflow and records failure."""
+    import subprocess
+
+    from ci.ci_tools.storage.workflow_evidence import read_workflow_results
+
+    script = Path(__file__).resolve().parents[2] / "ci_tools/execution/workflow_result.sh"
+    monkeypatch.setenv("JOB_OUTPUT", str(tmp_path))
+    result = subprocess.run(
+        [
+            "sh",
+            "-c",
+            'workflow_name=selected; workflow_paths=""; . "$1"; false; exit 0',
+            "sh",
+            str(script),
+        ],
+        check=False,
+    )
+    assert result.returncode == 1
+    assert read_workflow_results(tmp_path, ["selected"]) == {
+        "selected": {"exit_code": 1, "paths": []}
+    }
+
+
+def test_workflow_evidence_distinguishes_unfinished_and_unexecuted(tmp_path):
+    """job-05: Do not invent a result for a workflow that did not finish."""
+    from ci.ci_tools.storage.workflow_evidence import read_workflow_results
+
+    reports = tmp_path / "reports/workflows"
+    reports.mkdir(parents=True)
+    (reports / "selected.txt").write_text("started\ntests/unit.xml\n")
+    assert read_workflow_results(tmp_path, ["selected", "other"]) == {
+        "selected": {"exit_code": None, "paths": ["tests/unit.xml"]}
+    }
+    (reports / "other.txt").write_text("started\ntests\nexit=0\n")
+    with pytest.raises(ValueError, match="Overlapping"):
+        read_workflow_results(tmp_path, ["selected", "other"])
+
+
+def test_job_retains_native_workflow_results(checkout, tmp_path, monkeypatch):
+    """job-05: Keep separate observed outcomes and the actual request parameters."""
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    (checkout / ".ci/pr.yml").write_text(
+        "workflows: [selected, other]\nparameters: {SELECTION: one}\n"
+    )
+    output = tmp_path / "run"
+
+    def native(root, argv, log, *, label):
+        reports = output / "reports/workflows"
+        reports.mkdir(parents=True)
+        (reports / "selected.txt").write_text("started\ntests/unit.xml\nexit=7\n")
+        return 7
+
+    with (
+        patch("ci.ci_tools.execution.job.subprocess.check_output", side_effect=[REV, ""]),
+        patch("ci.ci_tools.execution.job.run_process", side_effect=native),
+    ):
+        assert execute_job(checkout, output) == 7
+    record = json.loads((output / "job.json").read_text())
+    assert record["workflow_results"] == {"selected": {"exit_code": 7, "paths": ["tests/unit.xml"]}}
+    assert record["parameters"] == {"SELECTION": "one"}
+
+
+def test_repository_workflows_declare_output_and_result():
+    """Each native repository workflow records its own execution and output paths."""
+    import yaml
+
+    root = Path(__file__).resolve().parents[3]
+    for path in (root / ".woodpecker").glob("*.yml"):
+        definition = yaml.safe_load(path.read_text())
+        commands = definition["steps"][0]["commands"]
+        assert f"workflow_name={path.stem}\n" in commands[0]
+        assert "workflow_paths=" in commands[0]
+        assert ". ci/ci_tools/execution/workflow_result.sh" in commands[0]

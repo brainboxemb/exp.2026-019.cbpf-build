@@ -4,7 +4,7 @@ component: storage
 purpose: Preserve independent workflow output and rotate build logs.
 id: CR-072
 title: Workflow output and build log retention
-status: planned
+status: done
 requirements: [sys06-02, sys06-03, sys06-04, sys06-06, sys06-09, sys06-13, sys06-14, sys06-15, sys06-16, sys06-17, sys06-18, sys06-19, sys06-20]
 ---
 
@@ -57,8 +57,14 @@ These tests do not require live GitHub, MkDocs or actual package builds. The hos
 
 ## Progress
 
-- Requirements and proposed layout recorded. No runtime changes. The existing job-wide snapshot remains in use until implementation is verified.
+- Requirements and proposed layout recorded and verified in PR #95.
+- Implemented combined log retention, native workflow start/exit markers and declared output paths, independent workflow storage and per-workflow recovery ordering. Legacy output is migrated where the original ownership is known, without inferring an individual result.
+- [51760544618](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51760544618): 151 publication tests passed; lint/format required corrections.
+- [51761222085](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51761222085): 467 pytest tests and four Behave scenarios passed. The native lint workflow failed on formatting while the three other workflows recorded success separately. The actual build/pr-96 snapshot contained independent output and two logs; exact evidence verified. Formatting corrected and additional adapter recovery coverage added.
 
 ## Report
 
-- Documentation verification only; runtime acceptance remains open.
+- [51762286394](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51762286394), candidate `67301f1d`: 470 pytest tests, four Behave scenarios, Ruff and context passed. Verified native output and build evidence.
+- [51762442348](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51762442348): context-only run on the identical source commit. The ci-lint, ci-pytest and ci-behave directory tree hashes were unchanged. Only the context directory changed; five combined logs were retained. No HTML or package build was selected.
+- Local bare-Git tests cover rotation through twelve runs and a rerun, independent workflow storage, failure, unexecuted workflows, original revisions and parameters, legacy migration, missing output, exact recovery and repeated recovery. Existing lease, publication and merge/release evidence regressions remain green.
+- Remaining deployment action: activate the reviewed recovery implementation on the commands branch separately from the DEV merge. MAIN promotion is not part of CR-072. Older artifacts cannot retrospectively supply individual exit codes or output that was already overwritten.

@@ -2,7 +2,7 @@
 ---
 kind: implementation
 component: snapshot-content
-purpose: "Replace a build snapshot with one retained attempt."
+purpose: "Update latest job evidence, independent workflow output and bounded build logs in one snapshot."
 context:
   architecture: ci/docs/architecture/publication.md
 ---
@@ -11,9 +11,12 @@ context:
 import json
 import shutil
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from ..refs import is_build_branch
+from .logs import retain_build_logs
 from .metadata import producer_order, read_snapshot_json
+from .workflows import stage_workflow_output
 
 
 def _write_json(path: Path, value: dict) -> None:
@@ -22,19 +25,27 @@ def _write_json(path: Path, value: dict) -> None:
 
 
 def apply_build_output(root: Path, source: Path, record: dict) -> None:
-    """Replace the entire target with one attempt; refuse older or mixed output.
+    """Update a generated branch without combining separate attempts as job evidence.
 
     Implements hosted-publication-01.
     """
     if not is_build_branch(record["target"]):
         raise ValueError("Invalid build target")
     producer_order(record)
+    build = record.get("build") or {}
+    independent = "workflow_results" in build or (root / "output").exists()
     previous = root / "record.json"
+    old = None
     if previous.exists():
         old = read_snapshot_json(previous)
         if any(old.get(k) != record[k] for k in ("repository", "target")):
             raise ValueError("Build target identity mismatch")
-        if producer_order(old) > producer_order(record):
+        independent = independent or old.get("storage_schema") == 2
+        if producer_order(old) > producer_order(record) and (
+            not independent
+            or not build.get("workflow_results")
+            or record.get("output_evidence") != "verified"
+        ):
             raise ValueError("Cannot replace a newer snapshot")
         if producer_order(old) == producer_order(record):
             if any(old.get(k) != record[k] for k in ("run_id", "head_sha", "conclusion")):
@@ -45,21 +56,56 @@ def apply_build_output(root: Path, source: Path, record: dict) -> None:
                     "Cannot erase verified output with incomplete recovery"
                     + (f": {detail}" if detail else "")
                 )
-    for path in root.iterdir():
-        if path.name == ".git":
-            continue
-        if path.is_dir() and not path.is_symlink():
-            shutil.rmtree(path)
+    latest = old is None or producer_order(record) >= producer_order(old)
+    # Stage retained data before replacing any files in the temporary Git checkout.
+    with TemporaryDirectory() as directory:
+        staged = Path(directory)
+        history = staged / "logs"
+        history.mkdir()
+        log_name = retain_build_logs(root, source, history, old, record)
+        workflows = staged / "output"
+        workflows.mkdir()
+        claimed = (
+            stage_workflow_output(root, source, workflows, old, record) if independent else set()
+        )
+        if latest:
+            _replace_output(root, source, claimed)
+            stored = {**record, **({"build_log": log_name} if log_name else {})}
+            if independent:
+                stored["storage_schema"] = 2
+            _write_json(root / "record.json", stored)
         else:
-            path.unlink()
+            # Older recovery may fill a different workflow, but never changes
+            # the evidence of the latest whole job.
+            _remove(root / "output")
+            _remove(root / "logs/build")
+        if any(workflows.iterdir()):
+            shutil.copytree(workflows, root / "output")
+        if any(history.iterdir()):
+            shutil.copytree(history, root / "logs/build")
+
+
+def _remove(path: Path) -> None:
+    if path.is_dir() and not path.is_symlink():
+        shutil.rmtree(path)
+    else:
+        path.unlink(missing_ok=True)
+
+
+def _replace_output(root: Path, source: Path, claimed: set[str]) -> None:
+    for path in root.iterdir():
+        if path.name != ".git":
+            _remove(path)
     for path in sorted(source.rglob("*")):
         name = path.relative_to(source).as_posix()
         if path.is_symlink() or any(p.casefold() == ".git" for p in path.relative_to(source).parts):
             raise ValueError("Unsafe build output")
         if path.is_file():
-            if name == "record.json":
+            if name == "record.json" or name.startswith(("logs/build/", "output/")):
                 raise ValueError("Reserved build record path")
+            if name == "logs/woodpecker.log" or name in claimed:
+                # The exact original layout remains in the retained artifact.
+                continue
             target = root / name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(path, target)
-    _write_json(root / "record.json", record)

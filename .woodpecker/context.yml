@@ -12,5 +12,9 @@ steps:
   - name: context
     image: bash
     commands:
+      - |
+        workflow_name=context
+        workflow_paths='context'
+        . ci/ci_tools/execution/workflow_result.sh
       - python -m ci context
       - mv build/context "$${JOB_OUTPUT}/context"

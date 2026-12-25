@@ -31,4 +31,4 @@ description: Run, inspect or merge a CI job in EXP-019. Use when asked to test a
 
 ## Read outputs
 
-Read `record.json` first, not an entire build branch. The build branch holds the actual output of the last attempt; it is replaced, not appended. Read the navigation index on `doc/<target>` when needed. See the [build output](../../../ci/docs/architecture/publication.md#storage) layout.
+Read `record.json` first, not an entire build branch. The root record describes the latest job only. Read output/<workflow>/record.json for that workflow's own revision, attempt, result and parameters. Do not combine independent workflow records as proof of one successful build. Read logs/build/ for up to ten recent logs. Read the navigation index on `doc/<target>` when needed. See the [build output](../../../ci/docs/architecture/publication.md#storage) layout.
