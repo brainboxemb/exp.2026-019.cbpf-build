@@ -1,6 +1,20 @@
 group: Documentation
-description: Original documentation and independent navigation.
+description: Original documents and the navigation index that links documents, source code and tests.
 requirements:
-  - id: sys-03
-    text: |-
-      Keep the original documentation in each product's docs/ directory. Make it possible to generate the navigation index without building software or HTML.
+  - id: sys07-01
+    text: "The original documentation shall remain in the product's docs directory."
+  - id: sys07-02
+    text: "The owner shall be able to generate the navigation index without building software or HTML."
+    parent: uc03-07
+  - id: sys07-03
+    text: "The navigation index shall link use cases, system requirements, module requirements, architecture documents, source code and tests."
+    parent: uc03-07
+  - id: sys07-04
+    text: "After a successful job on DEV, MAIN or an explicitly requested open PR from this repository, the CI tool shall store any valid navigation index produced by that job in Git, provided the source commit is still current."
+    parent: uc03-07
+  - id: sys07-05
+    text: "A failed run or a run without index generation shall leave the stored navigation index unchanged."
+    parent: uc03-07
+  - id: sys07-06
+    text: "The owner shall be able to read the last successfully stored navigation index directly in Git."
+    parent: uc03-07

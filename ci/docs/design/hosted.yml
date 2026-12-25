@@ -2,4 +2,4 @@ component: hosted
 requirements:
   - id: hosted-01
     text: Return observed job and step durations for the requested completed GitHub run attempt, leaving missing timestamps unavailable.
-    parent: sys-09
+    parent: [sys05-07, sys05-08]

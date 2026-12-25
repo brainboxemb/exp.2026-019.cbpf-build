@@ -1,14 +1,42 @@
 group: Storage and publication
-description: Build results, direct storage, publication and exact recovery.
+description: Storing, reading, publishing and recovering build output.
+# PR storage is for an explicitly requested job on an open PR from this repository.
+# The automatic DEV-to-MAIN merge check does not update stored build output.
+# Storage requires a successful checkout and the source commit to remain current.
 requirements:
-  - id: sys-02
-    text: >-
-      Make the latest completed same-repository PR, DEV or MAIN output directly readable in Git without downloading artifacts, including unsuccessful jobs. Preserve original file paths and exact run, attempt, source and outcome; never accumulate history or combine attempts.
+  - id: sys06-01
+    text: "After a completed job on an open PR from this repository, DEV or MAIN, the CI tool shall store its available output in Git, even if execution fails after checkout."
     parent: uc02-03
-  - id: sys-08
-    text: >-
-      Report the actual result and source revision of hosted CI work, including available failure diagnostics; report missing or invalid output as unavailable. Store local output and eligible context on the same runner after execution, without downloading its artifacts. Deploy Pages only on an independent explicit request.
-    parent: [uc02-02, uc02-03]
-  - id: sys-21
-    text: Recover the output of one exact completed run and attempt on owner request without rerunning CI or changing other build targets, context or website output. Refuse stale sources, closed PRs and older attempts. Historical attempts remain in Actions artifacts.
+  - id: sys06-02
+    text: "Stored files shall keep their original paths."
+    parent: uc02-03
+  - id: sys06-03
+    text: "Stored output shall show its source commit, run, attempt and result."
+    parent: uc02-03
+  - id: sys06-04
+    text: "For each PR, DEV or MAIN, storing a new result shall replace all earlier stored output, without keeping files or history from previous attempts."
+    parent: uc02-03
+  - id: sys06-05
+    text: "The owner shall be able to store the output of a chosen completed run and attempt again, without rerunning it."
+    parent: uc02-03
+  - id: sys06-06
+    text: "Storing output again shall change only the build output of that PR, DEV or MAIN, not other build output, the navigation index or the website."
+    parent: uc02-03
+  - id: sys06-07
+    text: "A request to store output again shall be refused if the source commit is no longer current."
+    parent: uc02-03
+  - id: sys06-08
+    text: "A request to store PR output again shall be refused if the PR is closed."
+    parent: uc02-03
+  - id: sys06-09
+    text: "A request to store output again shall be refused if output from a newer run or attempt is already stored."
+    parent: uc02-03
+  - id: sys06-10
+    text: "Output of earlier attempts shall be retained as GitHub Actions artifacts for 30 days."
+    parent: uc02-03
+  - id: sys06-11
+    text: "GitHub Pages shall be updated only on explicit request."
+    parent: uc03-08
+  - id: sys06-12
+    text: "The owner shall be able to read stored build output directly in Git, without downloading artifacts."
     parent: uc02-03

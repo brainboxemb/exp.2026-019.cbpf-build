@@ -1,13 +1,36 @@
 group: Repository operations
-description: Explicit merges and branch cleanup.
+description: Checking and merging PRs, and removing obsolete branches.
 requirements:
-  - id: sys-16
-    text: >-
-      Check merge eligibility without changing branches. On a separate owner request, squash merge a DEV PR with successful build evidence for its current head, or promote DEV to MAIN by merge commit after full candidate verification. Refuse a changed head or a merge GitHub does not permit; report the actual merge SHA.
+  - id: sys03-01
+    text: "The owner shall be able to check whether a PR can be merged without merging it."
     parent: [uc03-02, uc03-05]
-  - id: sys-19
-    text: Preview branch cleanup without deleting anything; apply only when explicitly requested, retaining the decision and actual result for each selected branch.
+  - id: sys03-02
+    text: "The remote merge command shall squash merge a PR to DEV only on the owner's request, after CI passes on its current commit and GitHub allows the merge."
+    parent: uc03-02
+  - id: sys03-03
+    text: "On the owner's request, DEV shall be merged into MAIN using a merge commit, only after the standard MAIN job passes on the proposed merge result."
+    parent: uc03-05
+  - id: sys03-04
+    text: "A merge shall be refused if the PR's source commit has changed since the check, or if GitHub refuses the merge."
+    parent: [uc03-02, uc03-05]
+  - id: sys03-05
+    text: "After a successful merge, the CI tool shall report the SHA of the resulting commit."
+    parent: [uc03-02, uc03-05]
+  - id: sys03-06
+    text: "A cleanup preview shall show which branches can be deleted and which must be kept, without deleting anything."
     parent: uc03-04
-  - id: sys-20
-    text: Allow the owner to discard one reviewed obsolete topic branch by name and exact current commit SHA, including a branch without a merged pull request. Never remove active, protected or permanent branches or current generated storage through this targeted operation. Explicit retirement of obsolete storage is allowed.
+  - id: sys03-07
+    text: "Cleanup shall delete only branches that pass its safety checks, and only on an explicit delete request."
+    parent: uc03-04
+  - id: sys03-08
+    text: "Cleanup shall report why each selected branch was kept or deleted, and whether deletion succeeded."
+    parent: uc03-04
+  - id: sys03-09
+    text: "The owner shall be able to request deletion of one reviewed obsolete branch by name and current commit SHA, even if it has not been merged."
+    parent: uc03-04
+  - id: sys03-10
+    text: "A request to delete a named branch shall refuse MAIN, DEV, the active commands branch, the default branch, protected branches, branches used by open PRs and current build, navigation or website storage branches."
+    parent: uc03-04
+  - id: sys03-11
+    text: "The owner shall be able to explicitly delete the retired run and build123 storage branches by name and current commit SHA."
     parent: uc03-04

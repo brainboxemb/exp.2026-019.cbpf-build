@@ -56,10 +56,12 @@ purpose: Which modules do the work and how they fit together.
 
 Write requirements so a developer can tell what must happen and when. Use short sentences, name actual inputs and results, and state limits with numbers and units. List separate conditions when they are easier to read than a long sentence. Use technical terms only when they identify a real interface or rule. For example, say that a branch may be deleted only if its commit SHA has not changed since inspection, rather than describing an exact SHA lease.
 
+Write requirements in plain English, with one independently verifiable obligation per ID. State the relevant conditions, observable result and measurable limits. Define unfamiliar product terms in the documentation index. Keep implementation details in design, except user-facing interfaces that are themselves requirements.
+
 ## 4. IDs
 - Use cases: `uc<group>-<nn>`, e.g. `uc02-03`. The group prefix matches the filename; locate the group with `ls docs/use-cases/uc02-*`. IDs are unique within the owning product. Explicit renumbering requires updating every current reference.
-- System requirements: `sys-<nn>`, unique across all system requirement groups in the owning product. Moving a requirement between groups does not change its ID. Module requirements: `<module>-<nn>`.
-- Number system requirements across their owning product and module requirements per file; use the next unused number. For a new group use the next unused group number in the product; for a case use the next unused number within its group. Never reuse either number. No repository-wide counter.
+- System requirements: `sys<group>-<nn>`, for example `sys06-02` in `sys06-storage-publication.yml`. The ID prefix matches the group filename. Module requirements: `<module>-<nn>`. IDs are unique within the owning product. Moving a requirement to a different group requires updating its references.
+- Number system requirements within their group and module requirements within their file; use the next unused number. For a new group use the next unused group number in the product; for a case use the next unused number within its group. Never reuse either number. No repository-wide counter.
 - Never reuse an ID. A removed requirement leaves a gap.
 
 ## 5. Links
@@ -74,7 +76,7 @@ Declare a relationship once, at its source. Its inverse is generated.
 | tests | Test | Software file | tested_by |
 | depends_on | Software | Software file | used_by |
 
-- Requirements declare derives_from using the existing `parent` field. System parents may be a use-case ID or list; module parents remain a system requirement ID or architecture with a section note.
+- Requirements declare derives_from using the existing `parent` field. System parents may be a use-case ID or list; module parents may name one system requirement ID or a list of the relevant system requirement IDs, or `architecture` with a section note.
 - Software may declare `implements` as a YAML ID list or use `Implements <id>.` in a docstring. Tests may declare `verifies` as a YAML ID list or use the requirement ID on the first test docstring line.
 - A unit test can declare `tests: [ci/ci_tools/storage/run_record.py]` in its module metadata without a requirement. File links may include `::symbol`. A software module can declare `depends_on` using the same path format. Do not invent requirements or dependencies.
 - Keep existing general `subject` metadata for navigation only; it is not proof of verification. Candidate tests inferred from filenames are not declared tests.

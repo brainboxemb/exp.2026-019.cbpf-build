@@ -1,10 +1,18 @@
 group: Commands
-description: Owner requests and independent activation of command implementations.
+description: Job requests and activation of new command code.
 requirements:
-  - id: sys-15
-    text: >-
-      Accept explicit owner requests for an open same-repository PR or integrated DEV. Resolve its current source SHA when handling the command and reject a stale explicitly supplied SHA.
+  - id: sys04-01
+    text: "The CI tool shall accept job requests from the repository owner for open PRs from this repository or for DEV."
     parent: uc03-01
-  - id: sys-18
-    text: Develop, test and explicitly activate remote command implementations independently of MAIN product promotion, retaining the exact active implementation revision in command evidence.
+  - id: sys04-02
+    text: "A job command shall determine the current commit SHA of the requested PR, DEV or MAIN."
+    parent: [uc03-01, uc03-06]
+  - id: sys04-03
+    text: "A job command shall reject a supplied commit SHA if it is no longer the current commit of the requested PR or branch."
+    parent: [uc03-01, uc03-06]
+  - id: sys04-04
+    text: "The owner shall be able to develop, test and activate a new version of the command code without merging DEV into MAIN."
+    parent: uc03-03
+  - id: sys04-05
+    text: "Each command result shall identify the exact commit of the command code that ran."
     parent: uc03-03

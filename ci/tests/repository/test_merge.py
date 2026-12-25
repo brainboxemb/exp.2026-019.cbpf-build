@@ -128,7 +128,7 @@ def test_expected_head_prevents_stale_merge(tmp_path):
 
 
 def test_dev_merge_without_automatic_check(tmp_path):
-    """sys-16: Explicit DEV merge does not require the old automatic build check."""
+    """sys03-02: Explicit DEV merge does not require the old automatic build check."""
     with patch(
         "ci.ci_tools.repository.merge.operation.gh_json",
         side_effect=[

@@ -2,21 +2,21 @@ component: hosted-publication
 requirements:
   - id: hosted-publication-01
     text: Store the latest actual output at the root of build/main, build/dev or build/pr-N. Replace all previous files with one parentless commit using an exact ref lease. Read only the destination ref. Preserve original file paths, exact native identity and available validated output; never combine runs.
-    parent: sys-02
+    parent: [sys06-01, sys06-02, sys06-03, sys06-04, sys06-12]
   - id: hosted-publication-02
     text: Resolve the target from native run identity and validated PR information. Refuse closed, changed or ambiguous PRs and changed integrated revisions; recheck before writing. Never replace a newer run number and attempt. Recover only the requested attempt without running CI or publishing other outputs.
-    parent: sys-21
+    parent: [sys06-05, sys06-06, sys06-07, sys06-08, sys06-09]
   - id: hosted-publication-03
     text: The trusted default-branch publication workflow must execute the explicitly activated commands revision, record that revision and consume local output in the combined CI job, or retained artifacts on an exact owner request. Store build output and successful context directly; Pages publication is an independent explicit request. Do not schedule run-history scans or create run-history branches.
-    parent: sys-21
+    parent: [sys06-05, sys06-11, sys07-04]
   - id: hosted-publication-04
     text: Preserve the native outcome even if job evidence is missing or invalid. Validate safe paths and file hashes against the original manifest; record missing or invalid evidence without claiming complete output. Do not publish products from invalid evidence.
-    parent: sys-02
+    parent: [sys05-04, sys06-03]
 
   - id: hosted-publication-05
     text: Resolve the selected source SHA, branch and PR from the trusted structured build request, independently of the display title and orchestration checkout. Record the actual execution step outcome before storage, including failure. Exact recovery reads that step from a completed single-job attempt or the completed build job in an older attempt. Reject missing or ambiguous identity. Retain the controller revision and job ID separately from the source revision.
-    parent: sys-02
+    parent: [sys06-03, sys05-13]
 
   - id: hosted-publication-06
     text: Store successful verified context for an explicitly requested open same-repository PR at doc/pr-N, independently of HTML and Pages. Use the same current source and PR identity check and snapshot lease as build/pr-N. A job without context does not modify the documentation ref; a failed, stale or closed PR cannot replace it.
-    parent: sys-08
+    parent: [sys07-04, sys07-05, sys07-06]

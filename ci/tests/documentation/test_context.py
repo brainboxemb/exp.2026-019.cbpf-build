@@ -234,13 +234,13 @@ def test_job_documentation_links():
     requirements = section(root, "requirements", "ci-tools")
     record = section(root, "module_requirements", "ci-tools")["job-01"]
     assert record["source"] == "ci/docs/design/job.yml"
-    assert record["parent"] == "sys-14"
+    assert record["parent"] == "sys01-05"
     assert "ci/ci_tools/execution/job.py::load_job" in record["implemented_by"]
     assert record["verified_by"]
-    assert "job-01" in requirements["sys-14"]["derived_requirements"]
-    assert all(identity.startswith("sys-") for identity in requirements)
+    assert "job-01" in requirements["sys01-05"]["derived_requirements"]
+    assert all(identity.startswith("sys") for identity in requirements)
     assert all(
-        not identity.startswith("sys-")
+        not identity.startswith("sys")
         for identity in section(root, "module_requirements", "ci-tools")
     )
 
@@ -442,10 +442,37 @@ def test_current_use_case_navigation(checkout):
         "uc01-01",
         "uc01-02",
     ]
-    assert group["use_cases"][1]["system_requirements"] == ["sys-05", "sys-06", "sys-12"]
+    assert group["use_cases"][1]["system_requirements"] == [
+        "sys02-01",
+        "sys02-02",
+        "sys02-04",
+        "sys02-05",
+        "sys02-06",
+        "sys02-07",
+    ]
     github = cases["uc02-github-context"]["use_cases"]
     assert [case["id"] for case in github] == ["uc02-01", "uc02-02", "uc02-03"]
-    assert github[-1]["system_requirements"] == ["sys-02", "sys-08", "sys-09", "sys-21"]
+    assert github[-1]["system_requirements"] == [
+        "sys05-01",
+        "sys05-02",
+        "sys05-03",
+        "sys05-04",
+        "sys05-05",
+        "sys05-06",
+        "sys05-07",
+        "sys05-08",
+        "sys06-01",
+        "sys06-02",
+        "sys06-03",
+        "sys06-04",
+        "sys06-05",
+        "sys06-06",
+        "sys06-07",
+        "sys06-08",
+        "sys06-09",
+        "sys06-10",
+        "sys06-12",
+    ]
     manual = cases["uc03-manual-flows"]["use_cases"]
     assert [case["id"] for case in manual] == [
         "uc03-01",
@@ -453,10 +480,49 @@ def test_current_use_case_navigation(checkout):
         "uc03-03",
         "uc03-04",
         "uc03-05",
+        "uc03-06",
+        "uc03-07",
+        "uc03-08",
     ]
-    assert manual[1]["system_requirements"] == ["sys-16", "sys-17"]
-    assert manual[3]["system_requirements"] == ["sys-19", "sys-20"]
-    assert manual[4]["system_requirements"] == ["sys-01", "sys-16"]
+    assert manual[1]["system_requirements"] == [
+        "sys01-10",
+        "sys03-01",
+        "sys03-02",
+        "sys03-04",
+        "sys03-05",
+    ]
+    assert manual[3]["system_requirements"] == [
+        "sys03-06",
+        "sys03-07",
+        "sys03-08",
+        "sys03-09",
+        "sys03-10",
+        "sys03-11",
+    ]
+    assert manual[4]["system_requirements"] == [
+        "sys01-09",
+        "sys01-11",
+        "sys01-12",
+        "sys03-01",
+        "sys03-03",
+        "sys03-04",
+        "sys03-05",
+    ]
+    assert manual[5]["system_requirements"] == [
+        "sys01-01",
+        "sys01-06",
+        "sys01-09",
+        "sys04-02",
+        "sys04-03",
+    ]
+    assert manual[6]["system_requirements"] == [
+        "sys07-02",
+        "sys07-03",
+        "sys07-04",
+        "sys07-05",
+        "sys07-06",
+    ]
+    assert manual[7]["system_requirements"] == ["sys06-11"]
 
 
 def test_functional_component_index(checkout):
@@ -663,11 +729,11 @@ def test_system_requirement_groups_keep_id_links(checkout):
     write_use_cases(checkout)
     first = (
         "group: Execution\ndescription: Run work.\nrequirements:\n"
-        "  - id: sys-14\n    text: Execute a job\n    parent: uc01-01\n"
+        "  - id: sys01-01\n    text: Execute a job\n    parent: uc01-01\n"
     )
     second = (
         "group: Reporting\ndescription: Report work.\nrequirements:\n"
-        "  - id: sys-02\n    text: Report the result\n    parent: uc01-01\n"
+        "  - id: sys02-01\n    text: Report the result\n    parent: uc01-01\n"
     )
     write(checkout, "docs/requirements/sys01-execution.yml", first)
     write(checkout, "docs/requirements/sys02-reporting.yml", second)
@@ -675,28 +741,29 @@ def test_system_requirement_groups_keep_id_links(checkout):
         checkout,
         "docs/design/example.yml",
         "component: example\nrequirements:\n  - id: example-01\n"
-        "    text: Execute\n    parent: sys-14\n",
+        "    text: Execute\n    parent: [sys01-01, sys02-01]\n",
     )
     generate(checkout)
     requirements = section(checkout, "requirements")
-    assert set(requirements) == {"sys-14", "sys-02", "REQ_SHAPE"}
+    assert set(requirements) == {"sys01-01", "sys02-01", "REQ_SHAPE"}
     module_requirements = section(checkout, "module_requirements")
     assert set(module_requirements) == {"example-01", "DES_SHAPE"}
-    assert requirements["sys-14"]["source"] == "docs/requirements/sys01-execution.yml"
-    assert requirements["sys-14"]["derived_requirements"] == ["example-01"]
-    assert module_requirements["example-01"]["parent"] == "sys-14"
+    assert requirements["sys01-01"]["source"] == "docs/requirements/sys01-execution.yml"
+    assert requirements["sys01-01"]["derived_requirements"] == ["example-01"]
+    assert requirements["sys02-01"]["derived_requirements"] == ["example-01"]
+    assert module_requirements["example-01"]["parent"] == ["sys01-01", "sys02-01"]
     cases = section(checkout, "use-cases")["uc01-example"]["use_cases"]
-    assert cases[0]["system_requirements"] == ["sys-02", "sys-14"]
+    assert cases[0]["system_requirements"] == ["sys01-01", "sys02-01"]
     before = (checkout / "build/context/_manifest.yml").read_bytes()
     write(checkout, "docs/requirements/sys03-other.yml", first)
-    with pytest.raises(ValueError, match="duplicate requirement"):
+    with pytest.raises(ValueError, match="Invalid or duplicate requirement ID"):
         generate(checkout)
     assert (checkout / "build/context/_manifest.yml").read_bytes() == before
 
 
 def test_duplicate_system_group_number(checkout):
     """context-02: A numbered system requirement group identifies one source file."""
-    for name, identity in (("execution", "sys-01"), ("other", "sys-02")):
+    for name, identity in (("execution", "sys01-01"), ("other", "sys01-02")):
         write(
             checkout,
             f"docs/requirements/sys01-{name}.yml",
@@ -724,3 +791,24 @@ def test_product_names_and_nested_roots(checkout):
         "plugins/extra/src/tool.py"
     )
     assert "tool" not in section(checkout, "modules", "demo")
+
+
+@pytest.mark.parametrize(
+    "parent", ["[]", "[sys01-01, sys01-01]", "[sys01-01, sys99-01]", "[uc01-01]"]
+)
+def test_invalid_module_requirement_parents(checkout, parent):
+    """context-02: Reject empty, duplicate, unknown and non-system parent links."""
+    write(
+        checkout,
+        "docs/requirements/sys01-execution.yml",
+        "group: Execution\ndescription: Run work.\nrequirements:\n"
+        "  - id: sys01-01\n    text: Execute a job\n",
+    )
+    write(
+        checkout,
+        "docs/design/example.yml",
+        "component: example\nrequirements:\n  - id: example-01\n"
+        f"    text: Execute\n    parent: {parent}\n",
+    )
+    with pytest.raises(ValueError):
+        generate(checkout)

@@ -48,9 +48,37 @@ use_cases:
     actor: Repository owner
     steps:
       - The owner requests promotion of DEV to MAIN.
-      - The system checks the promotion candidate.
-      - The system merges DEV into MAIN and runs the full MAIN verification.
+      - The system checks that the standard MAIN job passed on the proposed merge result.
+      - The system merges DEV into MAIN and starts the standard MAIN job.
       - The owner receives the integrated result.
     alternatives:
       - "Candidate check fails or the head changes: do not merge."
       - "MAIN verification fails: report the integrated failure."
+
+  - id: uc03-06
+    title: Run the standard MAIN job
+    actor: Repository owner
+    steps:
+      - The owner requests the standard MAIN job.
+      - The system runs it on the current MAIN commit.
+      - The owner receives the result and output.
+
+  - id: uc03-07
+    title: Generate and read a navigation index
+    actor: Repository owner
+    steps:
+      - The owner selects the navigation index workflow for a PR or DEV.
+      - The system generates the index without building software or HTML.
+      - The owner reads the successfully stored index in Git.
+    alternatives:
+      - "Failed run: the previous index is kept."
+
+  - id: uc03-08
+    title: Publish the website
+    actor: Repository owner
+    steps:
+      - The owner selects a successful retained run and requests website publication.
+      - The system checks the output and publishes the website.
+      - The owner receives the publication result.
+    alternatives:
+      - "Missing or invalid output: do not replace the published website."
