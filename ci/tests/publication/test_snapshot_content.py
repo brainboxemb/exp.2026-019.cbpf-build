@@ -446,3 +446,94 @@ def test_build_log_rotation_and_original_identity(remote, tmp_path):
     assert logs() == before
     assert git(remote, "rev-list", "--count", "build/dev") == "1"
     assert git(remote, "rev-parse", "build/main") == main
+
+
+def test_workflow_output_is_independent(remote, tmp_path):
+    """sys06-13: Preserve unexecuted workflow output and exact attempt evidence."""
+    from ci.ci_tools.storage.manifest import write_manifest
+
+    def store(number, names, results, files, *, revision="a", attempt=1, parameters=None):
+        source = tmp_path / f"workflow-{number}-{attempt}"
+        source.mkdir(exist_ok=True)
+        for name, value in files.items():
+            output = source / name
+            output.parent.mkdir(parents=True, exist_ok=True)
+            output.write_text(value)
+        build = {
+            "engine": "woodpecker",
+            "schema_version": 1,
+            "workflows": names,
+            "workflow_results": results,
+            "parameters": parameters or {},
+            "passed": all(item["exit_code"] == 0 for item in results.values()),
+        }
+        (source / "job.json").write_text(json.dumps(build))
+        write_manifest(source)
+        record = {
+            "repository": "owner/repo",
+            "target": "build/dev",
+            "run_number": number,
+            "attempt": attempt,
+            "run_id": 100 + number,
+            "head_sha": revision * 40,
+            "conclusion": "success" if build["passed"] else "failure",
+            "output_evidence": "verified",
+            "build_evidence": "verified",
+            "build": build,
+        }
+        return update_snapshot(
+            str(remote), "build/dev", lambda root: apply_build_output(root, source, record)
+        )
+
+    def read(name):
+        return git(remote, "show", "build/dev:" + name)
+
+    def workflow(name):
+        return json.loads(read(f"output/{name}/record.json"))
+
+    pytest_result = {"exit_code": 0, "paths": ["tests/ci-unit.xml"]}
+    docs_result = {"exit_code": 0, "paths": ["documentation"]}
+    context_result = {"exit_code": 0, "paths": ["context"]}
+    store(
+        1,
+        ["ci-pytest", "docs"],
+        {"ci-pytest": pytest_result, "docs": docs_result},
+        {"tests/ci-unit.xml": "all tests", "documentation/index.html": "site"},
+    )
+    docs = workflow("docs")
+    assert read("output/docs/documentation/index.html") == "site"
+    assert "documentation/index.html" not in git(
+        remote, "ls-tree", "--name-only", "build/dev"
+    ).splitlines()
+    store(
+        3,
+        ["ci-pytest", "docs"],
+        {"ci-pytest": {**pytest_result, "exit_code": 1}},
+        {"tests/ci-unit.xml": "one failed test"},
+        revision="b",
+        parameters={"PYTEST_SELECTION": "ci/tests/test_one.py::test_case"},
+    )
+    assert workflow("docs") == docs
+    assert read("output/docs/documentation/index.html") == "site"
+    result = workflow("ci-pytest")
+    assert result["result"] == "failure"
+    assert result["head_sha"] == "b" * 40
+    assert result["parameters"] == {"PYTEST_SELECTION": "ci/tests/test_one.py::test_case"}
+    assert read("output/ci-pytest/tests/ci-unit.xml") == "one failed test"
+    latest = read("record.json")
+    assert json.loads(latest)["run_id"] == 103
+    # Recovery of an older, different workflow leaves latest job evidence unchanged.
+    store(2, ["context"], {"context": context_result}, {"context/index.yml": "index"})
+    assert workflow("context")["run_id"] == 102
+    assert read("record.json") == latest
+    before = git(remote, "rev-parse", "build/dev")
+    with pytest.raises(ValueError, match="newer workflow output"):
+        store(2, ["ci-pytest"], {"ci-pytest": pytest_result}, {"tests/ci-unit.xml": "old"})
+    assert git(remote, "rev-parse", "build/dev") == before
+    # A failed workflow without a report replaces only its own earlier output.
+    store(4, ["ci-pytest"], {"ci-pytest": {"exit_code": 7, "paths": ["tests/ci-unit.xml"]}}, {})
+    assert workflow("ci-pytest")["files"] == {}
+    assert workflow("ci-pytest")["exit_code"] == 7
+    assert workflow("docs") == docs
+    assert workflow("context")["run_id"] == 102
+    assert git(remote, "rev-list", "--count", "build/dev") == "1"
