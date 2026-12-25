@@ -539,6 +539,20 @@ def test_workflow_output_is_independent(remote, tmp_path):
             revision="b",
         )
     assert git(remote, "rev-parse", "build/dev") == before
+    # Even if the first workflow can be recovered, a conflict in the second
+    # workflow must prevent the entire snapshot from being written.
+    with pytest.raises(ValueError, match="newer workflow output"):
+        store(
+            2,
+            ["ci-behave", "ci-pytest"],
+            {
+                "ci-behave": {"exit_code": 0, "paths": ["tests/behave"]},
+                "ci-pytest": pytest_result,
+            },
+            {"tests/behave/example.xml": "new", "tests/ci-unit.xml": "old"},
+            revision="b",
+        )
+    assert git(remote, "rev-parse", "build/dev") == before
     # A failed workflow without a report replaces only its own earlier output.
     store(4, ["ci-pytest"], {"ci-pytest": {"exit_code": 7, "paths": ["tests/ci-unit.xml"]}}, {})
     assert workflow("ci-pytest")["files"] == {}
