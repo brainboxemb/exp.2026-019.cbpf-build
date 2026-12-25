@@ -272,7 +272,7 @@ def test_explicit_cli(tmp_path):
 
 @pytest.mark.parametrize("code", [0, 7])
 def test_native_workflow_marker_uses_actual_shell_exit(tmp_path, code, monkeypatch):
-    """job-02: Record actual workflow exit status independently of the aggregate job."""
+    """job-05: Record actual workflow exit status independently of the aggregate job."""
     import subprocess
 
     from ci.ci_tools.storage.workflow_evidence import read_workflow_results
@@ -297,7 +297,7 @@ def test_native_workflow_marker_uses_actual_shell_exit(tmp_path, code, monkeypat
 
 
 def test_native_workflow_marker_records_command_failure(tmp_path, monkeypatch):
-    """job-02: A failing command stops the workflow and records failure."""
+    """job-05: A failing command stops the workflow and records failure."""
     import subprocess
 
     from ci.ci_tools.storage.workflow_evidence import read_workflow_results
@@ -321,7 +321,7 @@ def test_native_workflow_marker_records_command_failure(tmp_path, monkeypatch):
 
 
 def test_workflow_evidence_distinguishes_unfinished_and_unexecuted(tmp_path):
-    """job-02: Do not invent a result for a workflow that did not finish."""
+    """job-05: Do not invent a result for a workflow that did not finish."""
     from ci.ci_tools.storage.workflow_evidence import read_workflow_results
 
     reports = tmp_path / "reports/workflows"
@@ -336,7 +336,7 @@ def test_workflow_evidence_distinguishes_unfinished_and_unexecuted(tmp_path):
 
 
 def test_job_retains_native_workflow_results(checkout, tmp_path, monkeypatch):
-    """job-02: Keep separate observed outcomes and the actual request parameters."""
+    """job-05: Keep separate observed outcomes and the actual request parameters."""
     monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
     (checkout / ".ci/pr.yml").write_text(
         "workflows: [selected, other]\nparameters: {SELECTION: one}\n"

@@ -8,68 +8,43 @@ purpose: "Direct build output, independent publication and recovery."
 
 ## Purpose
 
-Make the output of the latest completed build directly readable in Git. A run executes a job; the build target determines where its output goes. Published successful output is independent of the latest build result.
+Make the latest output of each workflow and recent build logs directly readable in Git. A run executes a job; the build target determines where its output goes. Published successful output is independent of the latest build result.
 
 ## Storage
 
 | Branch or location | Contents |
 | --- | --- |
 | main, dev | Source and original documentation |
-| build/main | Latest completed integrated MAIN output |
-| build/dev | Latest completed integrated DEV output |
-| build/pr-N | Latest completed output for open PR N |
+| build/main | Latest workflow output and bounded build logs for MAIN |
+| build/dev | Latest workflow output and bounded build logs for DEV |
+| build/pr-N | Latest workflow output and bounded build logs for open PR N |
 | doc/main, doc/dev | Latest verified navigation index per environment |
 | doc/pr-N | Latest successful verified navigation index of open PR N |
 | gh-pages | Published website |
 | Actions artifacts | Original output for each attempt, retained 30 days |
 | GitHub Releases | Explicit versioned library releases |
 
-[deviates: CR-072] A build branch keeps the latest output of each executed workflow separately, including failed attempts. It also keeps the ten most recent available combined build logs. Currently the entire branch is replaced by each job.
+Each build branch keeps the latest output of each executed workflow separately, including failures, and the ten most recent available combined build logs.
 
 | File or directory | Purpose |
 | --- | --- |
-| record.json | Entry point: exact source, run, outcome, workflow selection, test totals and evidence status. |
-| job.json (or run.json) | Original execution result and measured duration. |
-| manifest.json | Inventory and hashes of the original output for verification and recovery. |
-| reports/ | Short summary and validated source request identity. |
-| tests/ | Native JUnit test reports, if tests ran. |
-| logs/ | Execution log and events, when produced. |
-| timing/ | Additional timing reports, when produced. |
-| products/ | Packages, only when requested. |
-| documentation/ | HTML site, only when the docs workflow is selected. |
-| context/ | Eight YAML navigation files, only when the context workflow is selected. |
+| record.json | Latest job's exact source, run, attempt, outcome and evidence; never a combined result from retained workflows. |
+| job.json (or run.json), manifest.json | Original latest job report and artifact inventory. The inventory describes the original artifact layout, not the combined Git snapshot. |
+| reports/, logs/events.jsonl, timing/ | Latest job's available common reports and diagnostics. |
+| output/<workflow>/record.json | Original source commit, run, attempt, actual result, parameters and file hashes of that workflow. |
+| output/<workflow>/<original path> | Latest available verified workflow files. |
+| logs/build/<run-number>-<attempt>-<run-id>.log | Combined build log with original run identity and source commit; at most ten files. |
 
-Read record.json first. The original execution record and inventory support evidence validation; do not treat them as separate build results. The latest successful context is also published to the matching doc branch. A failed build does not replace successful context or website publication. The table above describes the current single-attempt layout until CR-072 is implemented.
+For example, a job that runs only ci-pytest replaces output/ci-pytest/ and leaves output/docs/ and output/packages/ unchanged. A selected workflow that did not execute leaves its stored output unchanged. An observed start without an exit code has an unavailable result. Missing or invalid attempt evidence cannot replace verified independent workflow output.
 
-## Workflow output and log retention [not-built]
+Exact recovery checks the ordering of every affected workflow. An older run may supply a different workflow when that workflow has no newer output; it never replaces the latest job record. Recovery does not update the published navigation index or website. Original Actions artifacts remain available for 30 days and supply exact release and publication inputs.
 
-Each build branch has a separate directory for each workflow. For example, a job that runs only ci-pytest replaces output/ci-pytest/ and leaves output/docs/ and output/packages/ unchanged.
-
-```text
-build/dev/
-  record.json
-  output/
-    ci-lint/
-    ci-pytest/
-    ci-behave/
-    library-pytest/
-    context/
-    docs/
-    packages/
-  logs/
-    <run>-<attempt>.log
-```
-
-Each workflow record identifies the original source commit, run, attempt, result and parameters, including the test selection. A selected workflow that did not execute must not erase its earlier output. The combined job record describes only that job; retained outputs from different attempts do not constitute a successful combined build.
-
-The log directory holds at most ten available combined logs per PR, DEV or MAIN. Order by original run number and attempt; repeated recovery does not add another copy. Keep the original Actions artifacts for 30 days. Exact recovery checks the ordering of each affected workflow, leaves other workflow output untouched and does not publish navigation or HTML.
-
-Implementation must establish workflow ownership and actual execution results from native evidence before enabling this layout. A job-wide exit code is not an individual workflow result. Existing merge, release and publication checks continue to require exact attempt evidence.
+Legacy attempts without workflow markers remain readable. The first independent update migrates available files from known historical output paths with their original producer and an unavailable individual result; already overwritten results cannot be recovered from Git. An uninstrumented older attempt cannot replace newer independent output.
 
 ## Write rules
 
 - Resolve integrated MAIN or DEV from the native source; resolve PR N from native or validated explicit PR identity and the current same-repository PR head. Reject closed, changed or ambiguous targets. Check source again before pushing.
-- Read only the destination ref, at depth one without tags. [deviates: CR-072] Compare run number and attempt for each affected workflow; preserve other output and rotate logs. Current storage replaces the entire branch.
+- Read only the destination ref, at depth one without tags. Compare run number and attempt for each affected workflow; preserve other output and rotate logs.
 - Stage a commit without parents and push using the exact observed ref lease. The branch has one reachable commit. Never merge build branches. Preserve only the separate workflow outputs and bounded logs described above.
 - Keep original Actions artifacts for historical attempts and exact release inputs. No run-history branches, index or scheduled historical reconciliation.
 - Generated storage is not a development or merge target. Explicit cleanup removes verified closed PR build and documentation refs; permanent targets remain.

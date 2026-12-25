@@ -540,3 +540,51 @@ def test_workflow_output_is_independent(remote, tmp_path):
     assert workflow("docs") == docs
     assert workflow("context")["run_id"] == 102
     assert git(remote, "rev-list", "--count", "build/dev") == "1"
+
+
+def test_migrate_available_legacy_workflow_output(remote, tmp_path):
+    """Preserve available old files without inventing their individual outcome."""
+    from ci.ci_tools.storage.manifest import write_manifest
+
+    source = tmp_path / "legacy"
+    (source / "documentation").mkdir(parents=True)
+    (source / "documentation/index.html").write_text("legacy site")
+    build = {"workflows": ["docs"], "parameters": {}, "passed": True}
+    (source / "job.json").write_text(json.dumps(build))
+    write_manifest(source)
+    record = {
+        "repository": "owner/repo",
+        "target": "build/dev",
+        "run_number": 1,
+        "attempt": 1,
+        "run_id": 41,
+        "head_sha": "a" * 40,
+        "conclusion": "success",
+        "output_evidence": "verified",
+        "build": {"workflows": ["docs"]},
+    }
+    update_snapshot(str(remote), "build/dev", lambda root: apply_build_output(root, source, record))
+    newer = tmp_path / "new"
+    newer.mkdir()
+    new_build = {
+        "workflows": ["ci-lint"],
+        "workflow_results": {"ci-lint": {"exit_code": 0, "paths": []}},
+        "parameters": {},
+        "passed": True,
+    }
+    (newer / "job.json").write_text(json.dumps(new_build))
+    write_manifest(newer)
+    current = {**record, "run_number": 2, "run_id": 42, "build": new_build}
+    update_snapshot(str(remote), "build/dev", lambda root: apply_build_output(root, newer, current))
+    old = json.loads(git(remote, "show", "build/dev:output/docs/record.json"))
+    assert old["result"] == "unavailable"
+    assert old["run_id"] == 41
+    assert old["parameters"] == {}
+    assert git(remote, "show", "build/dev:output/docs/documentation/index.html") == "legacy site"
+    # Missing output from a later attempt does not erase the verified independent files.
+    incomplete = {**current, "run_number": 3, "run_id": 43, "output_evidence": "partial"}
+    update_snapshot(
+        str(remote), "build/dev", lambda root: apply_build_output(root, newer, incomplete)
+    )
+    assert json.loads(git(remote, "show", "build/dev:output/ci-lint/record.json"))["run_id"] == 42
+    assert git(remote, "show", "build/dev:output/docs/documentation/index.html") == "legacy site"

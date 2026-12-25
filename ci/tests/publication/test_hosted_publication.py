@@ -645,6 +645,9 @@ def test_workflow_storage_and_exact_recovery(monkeypatch, tmp_path, remote):
     assert git(remote, "show", "build/dev:output/docs/documentation/index.html") == "site"
     assert git(remote, "show", "build/dev:record.json") == latest
     before = git(remote, "rev-parse", "build/dev")
+    result = adapter.process_run(REPO, 43, 1, tmp_path / "recover-docs-again", operation="store")
+    assert result["status"] == "success", result
+    assert git(remote, "rev-parse", "build/dev") == before
     result = adapter.process_run(REPO, 41, 1, tmp_path / "recover-old", operation="store")
     assert result["status"] == "failed", result
     assert git(remote, "rev-parse", "build/dev") == before

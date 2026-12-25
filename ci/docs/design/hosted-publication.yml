@@ -3,15 +3,9 @@ requirements:
   - id: hosted-publication-01
     text: Keep the latest output of each executed workflow under output/<workflow>/ on build/main, build/dev or build/pr-N. Replace only the directories of executed workflows. Preserve relative file paths and the source, run, attempt, result and parameters for each workflow.
     parent: [sys06-01, sys06-02, sys06-03, sys06-04, sys06-12, sys06-13, sys06-14]
-    status: deviates
-    cr: CR-072
-    note: Current storage replaces the entire build branch.
   - id: hosted-publication-02
     text: Resolve the target from native run identity and validated PR information. Refuse closed, changed or ambiguous PRs and changed integrated revisions; recheck before writing. Compare the original run number and attempt for each affected workflow. Refuse recovery if any affected workflow would be replaced by older output. Recover only the requested attempt without running CI or publishing other outputs.
     parent: [sys06-05, sys06-06, sys06-07, sys06-08, sys06-09, sys06-19]
-    status: partial
-    cr: CR-072
-    note: Current ordering and replacement apply to the whole branch.
   - id: hosted-publication-03
     text: The trusted default-branch publication workflow must execute the explicitly activated commands revision, record that revision and consume local output in the combined CI job, or retained artifacts on an exact owner request. Store build output and successful context directly; Pages publication is an independent explicit request. Do not schedule run-history scans or create run-history branches.
     parent: [sys06-05, sys06-11, sys07-04]
@@ -28,14 +22,9 @@ requirements:
     parent: [sys07-04, sys07-05, sys07-06]
 
   - id: hosted-publication-07
-    text: Store one combined build log per original run and attempt in logs/. Retain the ten newest available logs by original run number and attempt, not by storage time. Repeated recovery must not duplicate a log.
+    text: Store one combined build log per original run and attempt in logs/build/. Retain the ten newest available logs by original run number and attempt, not by storage time. Repeated recovery must not duplicate a log.
     parent: [sys06-15, sys06-16, sys06-17, sys06-20]
-    status: not-built
-    cr: CR-072
 
   - id: hosted-publication-08
     text: Update the build branch in one parentless commit with an exact ref lease. Keep the latest job record separate from the per-workflow records. Do not combine results from different attempts to establish merge, release or publication eligibility.
     parent: [sys06-04, sys06-13, sys06-18]
-    status: partial
-    cr: CR-072
-    note: Parentless leased updates exist; separate workflow records do not.

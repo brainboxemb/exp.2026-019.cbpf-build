@@ -58,7 +58,9 @@ These tests do not require live GitHub, MkDocs or actual package builds. The hos
 ## Progress
 
 - Requirements and proposed layout recorded and verified in PR #95.
-- First implementation: retain combined build logs across snapshot replacements, migrate the previous available log, preserve original run identity and deduplicate recovery. Workflow output remains single-attempt until the next implementation step.
+- Implemented combined log retention, native workflow start/exit markers and declared output paths, independent workflow storage and per-workflow recovery ordering. Legacy output is migrated where the original ownership is known, without inferring an individual result.
+- [51760544618](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51760544618): 151 publication tests passed; lint/format required corrections.
+- [51761222085](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51761222085): 467 pytest tests and four Behave scenarios passed. The native lint workflow failed on formatting while the three other workflows recorded success separately. The actual build/pr-96 snapshot contained independent output and two logs; exact evidence verified. Formatting corrected and additional adapter recovery coverage added.
 
 ## Report
 

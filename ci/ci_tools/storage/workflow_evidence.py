@@ -42,7 +42,10 @@ def validate_workflow_results(names: list[str], results: dict) -> dict:
 
 
 def read_workflow_results(output: Path, names: list[str]) -> dict:
-    """Read only observed starts and exit codes; an absent marker is not a result."""
+    """Read only observed starts and exit codes; an absent marker is not a result.
+
+    Implements job-05.
+    """
     directory = output / "reports/workflows"
     if directory.is_symlink():
         raise ValueError("Invalid workflow evidence directory")
