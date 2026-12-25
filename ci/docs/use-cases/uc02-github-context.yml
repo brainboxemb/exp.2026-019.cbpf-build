@@ -1,18 +1,30 @@
 group: CI tool in GitHub context
-description: Run and test the CI tool on GitHub and see what happened.
 use_cases:
   - id: uc02-01
     title: Run the CI tool on GitHub
     actor: CI tool developer
-    goal: Try a change by running the tool from a committed revision in GitHub Actions.
+    steps:
+      - The developer requests a run of a committed revision.
+      - GitHub runs the tool from that revision's source.
+      - The developer receives the result.
 
   - id: uc02-02
     title: Test the CI tool on GitHub
     actor: CI tool developer
-    goal: Verify a committed revision in real GitHub Actions, running anything from one test to the full suite.
+    steps:
+      - The developer selects a revision and tests.
+      - GitHub runs only those tests.
+      - The developer receives the results for that revision.
+    alternatives:
+      - "Test or workflow failure: diagnostics identify it."
     status: partial
 
-  - id: uc02-04
+  - id: uc02-03
     title: See the result of a CI run
     actor: Repository owner or CI tool developer
-    goal: Read the output, outcome and timing of a PR, DEV or MAIN run directly, without downloading artifacts.
+    steps:
+      - The user selects a run.
+      - The system shows its revision, outcome, output and timing.
+    alternatives:
+      - "Missing data: shown as unavailable."
+      - "Output not stored: the owner requests storage, without rebuilding."

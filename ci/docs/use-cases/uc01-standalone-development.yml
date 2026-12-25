@@ -1,12 +1,21 @@
 group: Standalone CI tool development
-description: Develop and test the CI tool locally from Python source.
 use_cases:
   - id: uc01-01
     title: Run the CI tool from source
     actor: CI tool developer
-    goal: Try a change by running a function or command directly from the checkout.
+    steps:
+      - The developer changes the source.
+      - The developer runs a function or command from the checkout.
+      - The developer sees the result of the changed code.
+    alternatives:
+      - "Missing dependency: the error names it."
 
   - id: uc01-02
     title: Test the CI tool locally
     actor: CI tool developer
-    goal: Verify changes with anything from one test case to all pytest tests and Behave scenarios.
+    steps:
+      - The developer selects tests, from one case to all suites.
+      - The system runs only those tests, without live GitHub.
+      - The developer receives the results.
+    alternatives:
+      - "Test failure: the failed tests are identified."

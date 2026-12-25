@@ -324,18 +324,22 @@ def _use_case_yaml(record, text, groups):
         raise ValueError("Duplicate use-case group: " + source)
     groups.add(group_key)
     data = yaml.load(text, Loader=UniqueLoader)
-    if not isinstance(data, dict) or set(data) != {"group", "description", "use_cases"}:
+    if not isinstance(data, dict) or not {"group", "use_cases"} <= data.keys() <= {
+        "group",
+        "description",
+        "use_cases",
+    }:
         raise ValueError("Invalid use-case group fields: " + source)
 
     def nonempty(value):
         return isinstance(value, str) and bool(value.strip())
 
-    if not all(nonempty(data[key]) for key in ("group", "description")):
-        raise ValueError("Use-case group needs a title and description: " + source)
+    if not nonempty(data["group"]) or ("description" in data and not nonempty(data["description"])):
+        raise ValueError("Invalid use-case group title or description: " + source)
     if not isinstance(data["use_cases"], list):
         raise ValueError("Use cases must be a list: " + source)
     record["summary"] = data["group"]
-    record["description"] = data["description"]
+    record["description"] = data.get("description", "")
     seen = set()
     for row in data["use_cases"]:
         if not isinstance(row, dict):
@@ -344,7 +348,7 @@ def _use_case_yaml(record, text, groups):
         if "goal" in row:
             allowed = required | {"status"}
         else:
-            # Read older consumer documents with step-based cases.
+            # Read the actor flow and optional alternatives.
             required = {"id", "title", "actor", "steps"}
             allowed = required | {"alternatives", "status"}
         if not required <= row.keys() <= allowed:

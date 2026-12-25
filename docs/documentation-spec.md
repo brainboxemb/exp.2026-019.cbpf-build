@@ -19,7 +19,7 @@ This file defines how the project is documented. Skills point to its numbered se
 
 ## 2. Levels
 
-Use cases in `docs/use-cases/uc<nn>-<name>.yml` describe the results a user or another system wants from the software. They precede system requirements; they are not a list of development tasks. Each file has one functional group with a title and description. Each case identifies its actor and goal; combine variants of the same goal. Put behavior and rules in linked system requirements, not a second rules list. Aim for no more than about ten cases per group. Link group files from the product's documentation index. The `write-use-cases` skill defines the YAML format. The API in `docs/api.yml` lists command or Python interfaces, signatures, inputs and results as applicable. Keep behavior in requirements and source contracts; put usage examples in operations.
+Use cases in `docs/use-cases/uc<nn>-<name>.yml` describe the results a user or another system wants from the software. They precede system requirements; they are not a list of development tasks. Each file has one functional group with a title and optional description. Each case has an actor, a goal expressed by its title, short steps describing the actor-system interaction and optional alternatives. Combine variants of the same goal. Put behavior and rules in linked system requirements, not a second rules list. Aim for no more than about ten cases per group. Link group files from the product's documentation index. The `write-use-cases` skill defines the YAML format. The API in `docs/api.yml` lists command or Python interfaces, signatures, inputs and results as applicable. Keep behavior in requirements and source contracts; put usage examples in operations.
 
 | Level | Answers | File | Derived from |
 | --- | --- | --- | --- |
@@ -57,7 +57,7 @@ purpose: Which modules do the work and how they fit together.
 Write requirements so a developer can tell what must happen and when. Use short sentences, name actual inputs and results, and state limits with numbers and units. List separate conditions when they are easier to read than a long sentence. Use technical terms only when they identify a real interface or rule. For example, say that a branch may be deleted only if its commit SHA has not changed since inspection, rather than describing an exact SHA lease.
 
 ## 4. IDs
-- Use cases: `uc<group>-<nn>`, e.g. `uc02-03`. The group prefix matches the filename; locate the group with `ls docs/use-cases/uc02-*`. IDs are unique within the owning product.
+- Use cases: `uc<group>-<nn>`, e.g. `uc02-03`. The group prefix matches the filename; locate the group with `ls docs/use-cases/uc02-*`. IDs are unique within the owning product. Explicit renumbering requires updating every current reference.
 - System requirements: `sys-<nn>`, unique across all system requirement groups in the owning product. Moving a requirement between groups does not change its ID. Module requirements: `<module>-<nn>`.
 - Number system requirements across their owning product and module requirements per file; use the next unused number. For a new group use the next unused group number in the product; for a case use the next unused number within its group. Never reuse either number. No repository-wide counter.
 - Never reuse an ID. A removed requirement leaves a gap.
