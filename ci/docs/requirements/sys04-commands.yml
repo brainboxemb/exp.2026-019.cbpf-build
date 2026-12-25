@@ -16,3 +16,8 @@ requirements:
   - id: sys04-05
     text: "Each command result shall identify the exact commit of the command code that ran."
     parent: uc03-03
+  - id: sys04-06
+    text: "The owner shall be able to supply a reason when explicitly requesting a PR, DEV or MAIN build."
+    parent: [uc03-01, uc03-06]
+    status: not-built
+    cr: CR-078
