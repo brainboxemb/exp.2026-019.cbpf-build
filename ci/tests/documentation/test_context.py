@@ -472,6 +472,14 @@ def test_current_use_case_navigation(checkout):
         "sys06-09",
         "sys06-10",
         "sys06-12",
+        "sys06-13",
+        "sys06-14",
+        "sys06-15",
+        "sys06-16",
+        "sys06-17",
+        "sys06-18",
+        "sys06-19",
+        "sys06-20",
     ]
     manual = cases["uc03-manual-flows"]["use_cases"]
     assert [case["id"] for case in manual] == [
