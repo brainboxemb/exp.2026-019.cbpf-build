@@ -530,7 +530,11 @@ def test_workflow_output_is_independent(remote, tmp_path):
     before = git(remote, "rev-parse", "build/dev")
     with pytest.raises(ValueError, match="newer workflow output"):
         store(
-            2, ["ci-pytest"], {"ci-pytest": pytest_result}, {"tests/ci-unit.xml": "old"}, revision="b"
+            2,
+            ["ci-pytest"],
+            {"ci-pytest": pytest_result},
+            {"tests/ci-unit.xml": "old"},
+            revision="b",
         )
     assert git(remote, "rev-parse", "build/dev") == before
     # A failed workflow without a report replaces only its own earlier output.
