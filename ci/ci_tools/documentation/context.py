@@ -473,9 +473,13 @@ def _requirement_yaml(record, text, groups):
                 parents = []
             else:
                 parents = parent if isinstance(parent, list) else [parent]
-                if not parents or not all(
-                    isinstance(value, str) and re.fullmatch(_SYS_ID, value) for value in parents
-                ) or len(set(parents)) != len(parents):
+                if (
+                    not parents
+                    or not all(
+                        isinstance(value, str) and re.fullmatch(_SYS_ID, value) for value in parents
+                    )
+                    or len(set(parents)) != len(parents)
+                ):
                     raise ValueError("Invalid module requirement parent")
         _contract(
             record,
