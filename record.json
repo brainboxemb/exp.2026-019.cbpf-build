@@ -1,0 +1,44 @@
+{
+  "controller_sha": "104c4a16a2a70ef14051a52d941c6e47130bc82b",
+  "build_job_id": 160011194286,
+  "requested_pr": 95,
+  "schema_version": 1,
+  "repository": "brainboxemb/exp.2026-019.cbpf-build",
+  "run_id": 51759523516,
+  "attempt": 1,
+  "run_number": 262,
+  "event": "workflow_dispatch",
+  "head_sha": "9852e24e748ecbbc603cd47294fcb7cd40511c08",
+  "head_branch": "change/workflow-output-requirements",
+  "created_at": "2026-12-25T09:01:14Z",
+  "url": "https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51759523516/attempts/1",
+  "conclusion": "success",
+  "run_started_at": "2026-12-25T09:01:14Z",
+  "updated_at": "2026-12-25T09:01:34Z",
+  "build_evidence": "verified",
+  "build": {
+    "revision": "9852e24e748ecbbc603cd47294fcb7cd40511c08",
+    "engine": "woodpecker",
+    "workflows": [
+      "ci-pytest",
+      "context"
+    ],
+    "exit_code": 0,
+    "timing_s": {
+      "execution": 6.8763781750000135,
+      "total": 6.884995033999985
+    },
+    "tests": {
+      "passed": 65,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "pr": 95,
+    "request_mode": "selection"
+  },
+  "target": "build/pr-95",
+  "missing_files": [],
+  "output_errors": [],
+  "output_evidence": "verified"
+}

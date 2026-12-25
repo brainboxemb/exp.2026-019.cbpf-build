@@ -1,0 +1,9 @@
+{
+  "repository": "brainboxemb/exp.2026-019.cbpf-build",
+  "run_id": 51759523516,
+  "attempt": 1,
+  "controller_sha": "104c4a16a2a70ef14051a52d941c6e47130bc82b",
+  "head_sha": "9852e24e748ecbbc603cd47294fcb7cd40511c08",
+  "head_branch": "change/workflow-output-requirements",
+  "requested_pr": 95
+}
