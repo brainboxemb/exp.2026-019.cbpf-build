@@ -4,7 +4,7 @@ requirements:
   - id: sys-01
     text: >-
       Run full MAIN verification on explicit request or after MAIN promotion, independently of PR and DEV jobs.
-    parent: uc03-06
+    parent: uc03-05
   - id: sys-04
     text: >-
       Run the CI tool locally from a source checkout with its required dependencies, without building or installing its wheel.

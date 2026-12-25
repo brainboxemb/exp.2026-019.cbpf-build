@@ -3,7 +3,7 @@ description: Recognizable run titles and observed execution timings.
 requirements:
   - id: sys-09
     text: Report the requested workflows, exact source revision, run, attempt and observed invocation, job and step durations. Report unavailable timing as unavailable.
-    parent: uc02-04
+    parent: uc02-03
   - id: sys-22
     text: >-
       Name build runs in GitHub Actions CI — PR #N, CI — DEV or CI — MAIN. Append — custom for a custom job or — followed by the explicit workflow selection. Name command runs after the submitted /ci command. Omit automatically resolved commit SHAs and topic branch names from titles; retain exact source identity in structured evidence.

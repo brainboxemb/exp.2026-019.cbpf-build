@@ -12,7 +12,7 @@ EXP-019 is the repository-local Python CI tool. This repository owns its documen
 ## Task skills
 - [Operate CI](.claude/skills/operate-ci/SKILL.md) — select, run and inspect existing CI jobs and merge verified changes.
 - [Software change](.claude/skills/software-change/SKILL.md) — behavior changes, defects and refactoring.
-- [Write use cases](.claude/skills/write-use-cases/SKILL.md) — numbered functional groups, actor and goal.
+- [Write use cases](.claude/skills/write-use-cases/SKILL.md) — numbered functional groups, actor, short steps and alternative outcomes.
 - [Write requirements](.claude/skills/write-requirements/SKILL.md) — system and module requirements in YAML.
 - [Write test](.claude/skills/write-test/SKILL.md) — behavioral tests.
 - [Write architecture](.claude/skills/write-architecture/SKILL.md) — architecture and inline exception labels.

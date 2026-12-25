@@ -1,27 +1,56 @@
 group: Explicit repository operations
-description: The repository owner decides what runs and when changes are merged or promoted.
 use_cases:
   - id: uc03-01
     title: Run a job on a PR or DEV
     actor: Repository owner
-    goal: Run the standard job, an explicitly selected custom job or selected workflows and get the result.
+    steps:
+      - The owner requests the standard job, a custom job or selected workflows.
+      - The system runs the requested work on the current revision.
+      - The owner receives the result and output.
+    alternatives:
+      - "Changed or closed PR: the request is rejected."
 
   - id: uc03-02
     title: Merge a PR to DEV
     actor: Repository owner
-    goal: Check whether a PR can be merged, and squash merge it when requested.
+    steps:
+      - The owner requests a merge by PR number.
+      - The system checks the build evidence and merge restrictions.
+      - The system squash merges and returns the merge SHA.
+    alternatives:
+      - "Check only: report eligibility without merging."
+      - "Check fails: do not merge."
 
-  - id: uc03-04
+  - id: uc03-03
     title: Activate a new command version
     actor: Repository owner
-    goal: Put a verified command change into use without promoting MAIN.
+    steps:
+      - The owner selects a verified revision.
+      - The system makes it the active command version.
+      - Later commands use that version.
+    alternatives:
+      - "Unverified or changed revision: refuse activation."
 
-  - id: uc03-05
+  - id: uc03-04
     title: Clean up obsolete branches
     actor: Repository owner
-    goal: Preview which branches can be removed, then request deletion of obsolete branches.
+    steps:
+      - The owner requests a preview.
+      - The system lists which branches would be removed or kept.
+      - The owner applies the cleanup.
+      - The system reports what was deleted.
+    alternatives:
+      - "Kept obsolete topic branch: the owner can explicitly request removal using its current SHA."
+      - "Protected or permanent branch, current generated storage or open PR: refuse targeted removal."
 
-  - id: uc03-06
+  - id: uc03-05
     title: Promote DEV to MAIN
     actor: Repository owner
-    goal: Promote verified DEV changes to MAIN and confirm the integrated result.
+    steps:
+      - The owner requests promotion of DEV to MAIN.
+      - The system checks the promotion candidate.
+      - The system merges DEV into MAIN and runs the full MAIN verification.
+      - The owner receives the integrated result.
+    alternatives:
+      - "Candidate check fails or the head changes: do not merge."
+      - "MAIN verification fails: report the integrated failure."

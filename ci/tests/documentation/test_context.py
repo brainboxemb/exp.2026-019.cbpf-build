@@ -336,11 +336,11 @@ def write_use_cases(root, prefix=""):
     write(
         root,
         prefix + "docs/use-cases/uc01-example.yml",
-        "group: Example\ndescription: Test behavior.\nuse_cases:\n"
+        "group: Example\nuse_cases:\n"
         "  - id: uc01-01\n    title: Run example\n    actor: Developer\n"
-        "    goal: Receive the operation result.\n"
+        "    steps: [Receive the operation result.]\n"
         "  - id: uc01-02\n    title: Run another example\n    actor: Developer\n"
-        "    goal: Receive another operation result.\n",
+        "    steps: [Receive another operation result.]\n",
     )
 
 
@@ -406,9 +406,9 @@ def test_invalid_use_case_parent_preserves_context(checkout, parent):
     [
         ("uc01-02", "uc01-01"),
         ("uc01-02", "uc02-02"),
-        ("goal: Receive the operation result.", "goal: ''"),
-        ("goal: Receive the operation result.", "steps: []"),
-        ("goal: Receive the operation result.", "goal: Example\n    steps: [Run]"),
+        ("steps: [Receive the operation result.]", "steps: ['']"),
+        ("steps: [Receive the operation result.]", "steps: []"),
+        ("steps: [Receive the operation result.]", "goal: Example\n    steps: [Run]"),
         ("actor: Developer", "unknown: Developer"),
         ("actor: Developer", "actor: Developer\n    status: unsupported"),
         ("group: Example", "group: Example\ngroup: Duplicate"),
@@ -444,15 +444,15 @@ def test_current_use_case_navigation(checkout):
     ]
     assert group["use_cases"][1]["system_requirements"] == ["sys-05", "sys-06", "sys-12"]
     github = cases["uc02-github-context"]["use_cases"]
-    assert [case["id"] for case in github] == ["uc02-01", "uc02-02", "uc02-04"]
+    assert [case["id"] for case in github] == ["uc02-01", "uc02-02", "uc02-03"]
     assert github[-1]["system_requirements"] == ["sys-02", "sys-08", "sys-09", "sys-21"]
     manual = cases["uc03-manual-flows"]["use_cases"]
     assert [case["id"] for case in manual] == [
         "uc03-01",
         "uc03-02",
+        "uc03-03",
         "uc03-04",
         "uc03-05",
-        "uc03-06",
     ]
     assert manual[1]["system_requirements"] == ["sys-16", "sys-17"]
     assert manual[3]["system_requirements"] == ["sys-19", "sys-20"]
