@@ -39,6 +39,7 @@ def put(root, path, text):
 @pytest.mark.parametrize("branch", ["build/dev", "build/pr-42", "gh-pages"])
 def test_snapshot_replaces_history_and_preserves_other_paths(remote, branch):
     """Update a generated ref with one parentless commit while preserving independent paths."""
+
     def initial(root):
         put(root, "main/index.html", "main")
         put(root, "dev/old.txt", "old")

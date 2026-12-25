@@ -195,6 +195,7 @@ def test_permanent_publication_must_match_branch():
 
 def test_failed_final_verification_never_pushes(remote, tmp_path):
     """Do not push a snapshot if the final source check fails."""
+
     def mutate(root):
         (root / "index.html").write_text("new")
 
