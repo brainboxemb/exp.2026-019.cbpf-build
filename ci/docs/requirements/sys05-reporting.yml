@@ -1,10 +1,42 @@
 group: Reporting
-description: Recognizable run titles and observed execution timings.
+description: Run results, run names and measured execution times.
 requirements:
-  - id: sys-09
-    text: Record the requested workflows, exact source revision and observed invocation duration. Hosted job and step timings are read from GitHub.
+  - id: sys05-01
+    text: "Each CI run in GitHub Actions shall report its result."
+    parent: [uc02-02, uc02-03]
+  - id: sys05-02
+    text: "Each CI run in GitHub Actions shall report the source commit it ran."
+    parent: [uc02-02, uc02-03]
+  - id: sys05-03
+    text: "A failed CI run shall report any available information explaining the failure."
+    parent: [uc02-02, uc02-03]
+  - id: sys05-04
+    text: "Missing or invalid output shall be reported as unavailable."
     parent: uc02-03
-  - id: sys-22
-    text: >-
-      Name build runs in GitHub Actions CI — PR #N, CI — DEV or CI — MAIN. Append — custom for a custom job or — followed by the explicit workflow selection. Name command runs after the submitted /ci command. Omit automatically resolved commit SHAs and topic branch names from titles; retain exact source identity in structured evidence.
+  - id: sys05-05
+    text: "The run report shall list the requested workflows."
+    parent: uc02-03
+  - id: sys05-06
+    text: "The run report shall identify the GitHub Actions run and attempt number."
+    parent: uc02-03
+  - id: sys05-07
+    text: "The run report shall give the measured durations of the workflow invocation, jobs and steps when available."
+    parent: uc02-03
+  - id: sys05-08
+    text: "Missing timing information shall be reported as unavailable."
+    parent: uc02-03
+  - id: sys05-09
+    text: "Build run titles shall identify the PR, DEV or MAIN as CI — PR #N, CI — DEV or CI — MAIN."
+    parent: uc02-01
+  - id: sys05-10
+    text: "Build run titles shall append custom or the directly selected workflows when requested."
+    parent: uc02-01
+  - id: sys05-11
+    text: "Command run titles shall show the submitted /ci command."
+    parent: uc02-01
+  - id: sys05-12
+    text: "Run titles shall omit automatically resolved commit SHAs and topic branch names."
+    parent: uc02-01
+  - id: sys05-13
+    text: "The exact source commit shall be recorded in the run data, not inferred from the run title."
     parent: uc02-01

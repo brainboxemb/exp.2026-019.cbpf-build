@@ -12,6 +12,10 @@ steps:
   - name: pytest
     image: bash
     commands:
+      - |
+        workflow_name=library-pytest
+        workflow_paths='tests/library-test.xml'
+        . ci/ci_tools/execution/workflow_result.sh
       - python -m pip install pytest==8.4.2
       - mkdir -p "$${JOB_OUTPUT}/tests"
       - python -m pytest -q "$${LIBRARY_SELECTION}" --junitxml="$${JOB_OUTPUT}/tests/library-test.xml"

@@ -10,7 +10,7 @@ tests:
   - ci/ci_tools/documentation/context.py
 context:
   architecture: ci/docs/architecture/publication.md
-  requirements: ci/docs/requirements/context.yml
+  requirements: ci/docs/design/context.yml
 ---
 """
 
@@ -36,6 +36,15 @@ def write(root, path, content):
 
 def read(root, path):
     return yaml.safe_load((root / "build/context" / path).read_text(encoding="utf-8"))
+
+
+def section(root, name, product="root"):
+    return read(root, name + ".yml")["products"][product]
+
+
+def define_products(root):
+    write(root, "pyproject.toml", '[project]\nname = "demo"\n')
+    write(root, "ci/pyproject.toml", '[project]\nname = "tools"\n')
 
 
 @pytest.fixture
@@ -104,46 +113,46 @@ def test_explicit_and_candidate_links(checkout):
     """Preserve authored references and label convention-only candidates."""
     result = generate(checkout)
     assert result["source_files"] == 4
-    architecture = read(checkout, "consumer/architecture/_catalog.yml")["entries"]
+    assert result["generated_files"] == 8
+    architecture = section(checkout, "architecture")
     document = next(item for item in architecture if item["source"] == "docs/requirements.md")
-    assert "document" not in document
-    assert not (checkout / "build/context/tree").exists()
-    assert not (checkout / "build/context/contracts").exists()
-    assert not list((checkout / "build/context").rglob("*.md"))
-    assert read(checkout, "_catalog.yml")["products"] == [
-        {"name": "consumer", "record": "consumer/_catalog.yml"}
-    ]
-    assert not list((checkout / "build/context").rglob("*.json"))
+    assert set(document) == {"source", "purpose"}
+    assert read(checkout, "_catalog.yml")["products"] == [{"name": "root", "root": "."}]
+    assert read(checkout, "_catalog.yml")["sections"]["modules"] == "modules.yml"
     assert read(checkout, "_manifest.yml")["source_state"] == "clean"
-    source = read(checkout, "consumer/modules/geometry.yml")["files"][0]
+    source = section(checkout, "modules")["geometry"][0]
     assert source["purpose"] == "Own shape construction."
-    assert source["interfaces"] == ["make_shape()"]
+    assert source["symbols"] == ["make_shape"]
     assert source["implements"] == ["REQ_SHAPE"]
     assert "docs/design.md" in source["documents"]
     assert "docs/requirements.md" in source["documents"]
-    requirement = read(checkout, "consumer/requirements/REQ_SHAPE.yml")["references"]
-    assert {item["role"] for item in requirement} == {
-        "definition",
-        "satisfies",
-        "source_reference",
-        "declared_test",
-    }
-    assert any(item.get("case") == "CASE_SHAPE" for item in requirement)
-    assert any(link["source"] == "src/pkg/shape.py" for link in document["referenced_by"])
+    requirement = section(checkout, "requirements")["REQ_SHAPE"]
+    assert requirement["source"] == "docs/requirements.md"
+    assert requirement["satisfied_by"] == ["docs/design.md#DES_SHAPE"]
+    assert requirement["implemented_by"] == ["src/pkg/shape.py::make_shape"]
+    assert any(item.get("case") == "CASE_SHAPE" for item in requirement["verified_by"])
     assert source["requirement_tests"] == ["tests/unit/test_shape.py"]
     assert "candidate_tests" not in source
     assert set(source) == {
         "source",
         "purpose",
-        "interfaces",
+        "symbols",
         "implements",
         "documents",
         "requirement_tests",
     }
-    assert (
-        read(checkout, "consumer/_catalog.yml")["sections"]["modules"]["record"]
-        == "consumer/modules/_catalog.yml"
-    )
+    assert set(section(checkout, "tests")["shape"][0]) == {"source", "purpose", "verifies"}
+    assert set(requirement) == {"source", "implemented_by", "verified_by", "satisfied_by"}
+    assert sorted(p.name for p in (checkout / "build/context").iterdir()) == [
+        "_catalog.yml",
+        "_manifest.yml",
+        "architecture.yml",
+        "module_requirements.yml",
+        "modules.yml",
+        "requirements.yml",
+        "tests.yml",
+        "use-cases.yml",
+    ]
 
 
 def test_dirty_regeneration_and_deletion(checkout):
@@ -155,15 +164,13 @@ def test_dirty_regeneration_and_deletion(checkout):
     (checkout / "docs/design.md").unlink()
     generate(checkout)
     assert read(checkout, "_manifest.yml")["source_state"] == "dirty"
-    assert read(checkout, "consumer/modules/shape.yml")["files"][0]["interfaces"] == ["revised()"]
-    assert read(checkout, "consumer/modules/new.yml")["files"][0]["purpose"] == "New."
-    assert not (checkout / "build/context/consumer/modules/geometry.yml").exists()
-    assert not (checkout / "build/context/consumer/modules/ignored.yml").exists()
-    architecture = read(checkout, "consumer/architecture/_catalog.yml")["entries"]
+    modules = section(checkout, "modules")
+    assert modules["shape"][0]["symbols"] == ["revised"]
+    assert modules["new"][0]["purpose"] == "New."
+    assert "geometry" not in modules and "ignored" not in modules
+    architecture = section(checkout, "architecture")
     assert all(item["source"] != "docs/design.md" for item in architecture)
-    assert {
-        r["role"] for r in read(checkout, "consumer/requirements/REQ_SHAPE.yml")["references"]
-    } == {"definition", "declared_test"}
+    assert set(section(checkout, "requirements")["REQ_SHAPE"]) == {"source", "verified_by"}
     output = checkout / "build/context"
     before = {p.relative_to(output): p.read_bytes() for p in output.rglob("*") if p.is_file()}
     generate(checkout)
@@ -182,15 +189,13 @@ def test_invalid_source_preserves_previous_tree(checkout):
     assert (checkout / "build/context/_manifest.yml").read_bytes() == before
 
 
-def test_wide_directory_is_paged(checkout):
-    """Keep wide functional catalogs scoped to at most 100 entries."""
+def test_wide_directory_keeps_one_module_index(checkout):
+    """A wide source tree does not create per-module files or catalog pages."""
     for index in range(205):
         write(checkout, f"wide/module_{index:03}.py", '"""A module."""\n')
-    generate(checkout)
-    catalog = read(checkout, "consumer/modules/_catalog.yml")
-    assert len(catalog["pages"]) == 3
-    sizes = [len(read(checkout, page["path"])["entries"]) for page in catalog["pages"]]
-    assert sizes == [100, 100, 6]
+    result = generate(checkout)
+    assert len(section(checkout, "modules")) == 206
+    assert result["generated_files"] == 8
 
 
 def test_unrelated_output_is_not_removed(checkout):
@@ -216,8 +221,8 @@ def test_current_repository_context(tmp_path):
     manifest = read(root, "_manifest.yml")
     assert manifest["source_revision"]
     assert any(
-        item["source"] == "ci/ci_tools/documentation/context.py" and item["interfaces"]
-        for item in read(root, "ci/modules/context.yml")["files"]
+        item["source"] == "ci/ci_tools/documentation/context.py" and item["symbols"]
+        for item in section(root, "modules", "ci-tools")["context"]
     )
     print("CONTEXT_MEASUREMENT " + json.dumps(measured))
 
@@ -226,17 +231,23 @@ def test_job_documentation_links():
     """The job request contract links its requirement, implementation and tests."""
     root = Path(__file__).resolve().parents[3]
     generate(root)
-    references = read(root, "ci/requirements/job-01.yml")["references"]
-    assert any(r["role"] == "definition" and r["parent"] == "sys-14" for r in references)
-    assert any(r["role"] == "source_reference" and r["symbol"] == "load_job" for r in references)
-    assert any(r["role"] == "declared_test" for r in references)
-    assert any(
-        r.get("child") == "job-01" for r in read(root, "ci/requirements/sys-14.yml")["references"]
+    requirements = section(root, "requirements", "ci-tools")
+    record = section(root, "module_requirements", "ci-tools")["job-01"]
+    assert record["source"] == "ci/docs/design/job.yml"
+    assert record["parent"] == "sys01-05"
+    assert "ci/ci_tools/execution/job.py::load_job" in record["implemented_by"]
+    assert record["verified_by"]
+    assert "job-01" in requirements["sys01-05"]["derived_requirements"]
+    assert all(identity.startswith("sys") for identity in requirements)
+    assert all(
+        not identity.startswith("sys")
+        for identity in section(root, "module_requirements", "ci-tools")
     )
 
 
 def test_product_requirements_remain_separate(checkout):
     """context-01: independent products can use identical requirement IDs."""
+    define_products(checkout)
     for prefix in ("", "ci/"):
         write(
             checkout,
@@ -261,15 +272,13 @@ def test_product_requirements_remain_separate(checkout):
         )
     generate(checkout)
     for prefix in ("", "ci/"):
-        product = "ci" if prefix else "consumer"
-        record = read(checkout, f"{product}/requirements/example-01.yml")
-        assert {r["source"] for r in record["references"]} == {
-            prefix + "docs/requirements/example.yml",
-            prefix + "src/example.py",
-            prefix + "tests/test_example.py",
-        }
-        system = read(checkout, f"{product}/requirements/sys-01.yml")
-        assert any(r.get("child") == "example-01" for r in system["references"])
+        product = "tools" if prefix else "demo"
+        requirements = section(checkout, "requirements", product)
+        record = section(checkout, "module_requirements", product)["example-01"]
+        assert record["source"] == prefix + "docs/requirements/example.yml"
+        assert record["implemented_by"] == [prefix + "src/example.py::run"]
+        assert record["verified_by"] == [{"source": prefix + "tests/test_example.py", "line": 2}]
+        assert requirements["sys-01"]["derived_requirements"] == ["example-01"]
     write(
         checkout,
         "ci/docs/requirements/example.yml",
@@ -278,7 +287,7 @@ def test_product_requirements_remain_separate(checkout):
     )
     with pytest.raises(ValueError, match="Unknown or duplicate requirement"):
         generate(checkout)
-    assert read(checkout, "ci/requirements/example-01.yml")["references"]
+    assert section(checkout, "module_requirements", "tools")["example-01"]["source"]
 
 
 def test_navigation_preserves_authored_context(checkout):
@@ -295,19 +304,16 @@ def test_navigation_preserves_authored_context(checkout):
         "# Guide\n\nExplains geometry boundaries.\n\n## Details\n\nFull text.\n",
     )
     generate(checkout)
-    pkg = read(checkout, "consumer/modules/init.yml")["files"][0]
+    pkg = section(checkout, "modules")["init"][0]
     assert pkg["purpose"] == "Geometry package."
-    api = read(checkout, "consumer/modules/api.yml")["files"][0]
+    api = section(checkout, "modules")["api"][0]
     assert api == {
         "source": "src/pkg/api.py",
         "purpose": "Shape interface.",
-        "interfaces": ["build(size: int=1) -> int"],
+        "symbols": ["build"],
     }
-    docs = read(checkout, "consumer/architecture/_catalog.yml")["entries"]
-    assert any(
-        item["source"] == "docs/guide.md" and item["summary"] == "Explains geometry boundaries."
-        for item in docs
-    )
+    docs = section(checkout, "architecture")
+    assert any(item["source"] == "docs/guide.md" and item["purpose"] == "Guide" for item in docs)
 
 
 def test_context_command_without_build_tools(checkout):
@@ -330,16 +336,17 @@ def write_use_cases(root, prefix=""):
     write(
         root,
         prefix + "docs/use-cases/uc01-example.yml",
-        "group: Example\ndescription: Test behavior.\nuse_cases:\n"
+        "group: Example\nuse_cases:\n"
         "  - id: uc01-01\n    title: Run example\n    actor: Developer\n"
-        "    steps: [Request operation, Receive result]\n"
+        "    steps: [Receive the operation result.]\n"
         "  - id: uc01-02\n    title: Run another example\n    actor: Developer\n"
-        "    steps: [Request other operation, Receive result]\n",
+        "    steps: [Receive another operation result.]\n",
     )
 
 
 def test_use_case_parent_and_test_links(checkout):
     """context-02: Derive links from single and multiple parents and test docstrings."""
+    define_products(checkout)
     for prefix in ("", "ci/"):
         write_use_cases(checkout, prefix)
         write(
@@ -356,8 +363,8 @@ def test_use_case_parent_and_test_links(checkout):
         )
     generate(checkout)
     for prefix in ("", "ci/"):
-        product = "ci" if prefix else "consumer"
-        group = read(checkout, f"{product}/use-cases/uc01-example.yml")
+        product = "tools" if prefix else "demo"
+        group = section(checkout, "use-cases", product)["uc01-example"]
         first, second = group["use_cases"]
         assert first["system_requirements"] == ["sys-01", "sys-02"]
         assert first["declared_tests"] == [
@@ -365,19 +372,17 @@ def test_use_case_parent_and_test_links(checkout):
         ]
         assert second["system_requirements"] == ["sys-02"]
         assert second["declared_tests"] == []
-        refs = first["references"]
-        assert all(r["source"].startswith("ci/") == bool(prefix) for r in refs)
-        assert any(r["role"] == "definition" and r["kind"] == "use_case" for r in refs)
-        assert any(r["role"] == "parent" and r["child"] == "sys-02" for r in refs)
+        assert group["source"] == prefix + "docs/use-cases/uc01-example.yml"
+        assert set(first) == {"id", "title", "system_requirements", "declared_tests"}
+        assert set(second) == set(first)
     write(
         checkout,
         "ci/docs/requirements/system.yml",
         "requirements:\n  - id: sys-01\n    text: Unlinked\n",
     )
     generate(checkout)
-    assert (
-        read(checkout, "ci/use-cases/uc01-example.yml")["use_cases"][1]["system_requirements"] == []
-    )
+    cases = section(checkout, "use-cases", "tools")["uc01-example"]["use_cases"]
+    assert cases[1]["system_requirements"] == []
 
 
 @pytest.mark.parametrize("parent", ["uc99-01", "sys-02", "[]", "[uc01-01, uc01-01]", "null"])
@@ -401,7 +406,9 @@ def test_invalid_use_case_parent_preserves_context(checkout, parent):
     [
         ("uc01-02", "uc01-01"),
         ("uc01-02", "uc02-02"),
-        ("steps: [Request operation, Receive result]", "steps: []"),
+        ("steps: [Receive the operation result.]", "steps: ['']"),
+        ("steps: [Receive the operation result.]", "steps: []"),
+        ("steps: [Receive the operation result.]", "goal: Example\n    steps: [Run]"),
         ("actor: Developer", "unknown: Developer"),
         ("actor: Developer", "actor: Developer\n    status: unsupported"),
         ("group: Example", "group: Example\ngroup: Duplicate"),
@@ -412,7 +419,7 @@ def test_invalid_use_case_group(checkout, old, new):
     write_use_cases(checkout)
     path = checkout / "docs/use-cases/uc01-example.yml"
     path.write_text(path.read_text().replace(old, new, 1))
-    with pytest.raises(ValueError, match=""):
+    with pytest.raises(ValueError):
         generate(checkout)
 
 
@@ -429,27 +436,101 @@ def test_current_use_case_navigation(checkout):
     """context-02: The repository's own cases link to system requirements."""
     root = Path(__file__).resolve().parents[3]
     generate(root)
-    group = read(root, "ci/use-cases/uc01-standalone-development.yml")
+    cases = section(root, "use-cases", "ci-tools")
+    group = cases["uc01-standalone-development"]
     assert [case["id"] for case in group["use_cases"]] == [
         "uc01-01",
         "uc01-02",
-        "uc01-03",
-        "uc01-04",
     ]
-    assert group["use_cases"][1]["system_requirements"] == ["sys-05"]
-    github = read(root, "ci/use-cases/uc02-github-context.yml")["use_cases"]
-    assert github[-1]["id"] == "uc02-04"
-    assert github[-1]["system_requirements"] == ["sys-02", "sys-21"]
-    manual = read(root, "ci/use-cases/uc03-manual-flows.yml")["use_cases"]
+    assert group["use_cases"][1]["system_requirements"] == [
+        "sys02-01",
+        "sys02-02",
+        "sys02-04",
+        "sys02-05",
+        "sys02-06",
+        "sys02-07",
+    ]
+    github = cases["uc02-github-context"]["use_cases"]
+    assert [case["id"] for case in github] == ["uc02-01", "uc02-02", "uc02-03"]
+    assert github[-1]["system_requirements"] == [
+        "sys05-01",
+        "sys05-02",
+        "sys05-03",
+        "sys05-04",
+        "sys05-05",
+        "sys05-06",
+        "sys05-07",
+        "sys05-08",
+        "sys06-01",
+        "sys06-02",
+        "sys06-03",
+        "sys06-04",
+        "sys06-05",
+        "sys06-06",
+        "sys06-07",
+        "sys06-08",
+        "sys06-09",
+        "sys06-10",
+        "sys06-12",
+        "sys06-13",
+        "sys06-14",
+        "sys06-15",
+        "sys06-16",
+        "sys06-17",
+        "sys06-18",
+        "sys06-19",
+        "sys06-20",
+    ]
+    manual = cases["uc03-manual-flows"]["use_cases"]
     assert [case["id"] for case in manual] == [
         "uc03-01",
         "uc03-02",
         "uc03-03",
         "uc03-04",
         "uc03-05",
+        "uc03-06",
+        "uc03-07",
+        "uc03-08",
     ]
-    assert manual[1]["system_requirements"] == ["sys-16", "sys-17"]
-    assert manual[4]["system_requirements"] == ["sys-19", "sys-20"]
+    assert manual[1]["system_requirements"] == [
+        "sys01-10",
+        "sys03-01",
+        "sys03-02",
+        "sys03-04",
+        "sys03-05",
+    ]
+    assert manual[3]["system_requirements"] == [
+        "sys03-06",
+        "sys03-07",
+        "sys03-08",
+        "sys03-09",
+        "sys03-10",
+        "sys03-11",
+    ]
+    assert manual[4]["system_requirements"] == [
+        "sys01-09",
+        "sys01-11",
+        "sys01-12",
+        "sys03-01",
+        "sys03-03",
+        "sys03-04",
+        "sys03-05",
+    ]
+    assert manual[5]["system_requirements"] == [
+        "sys01-01",
+        "sys01-06",
+        "sys01-09",
+        "sys04-02",
+        "sys04-03",
+    ]
+    assert manual[6]["system_requirements"] == [
+        "sys07-02",
+        "sys07-03",
+        "sys07-04",
+        "sys07-05",
+        "sys07-06",
+    ]
+    assert manual[7]["system_requirements"] == ["sys06-11"]
 
 
 def test_functional_component_index(checkout):
@@ -470,9 +551,9 @@ purpose: Own another operation.
     write(checkout, "docs/changes/CR-001-old.md", "# Old change\nHistorical details.\n")
     generate(checkout)
     index = checkout / "build/context"
-    record = read(checkout, "consumer/modules/geometry.yml")
-    assert {item["source"] for item in record["files"]} == {"src/pkg/shape.py", "src/pkg/other.py"}
-    assert read(checkout, "_manifest.yml")["schema_version"] == 3
+    record = section(checkout, "modules")["geometry"]
+    assert {item["source"] for item in record} == {"src/pkg/shape.py", "src/pkg/other.py"}
+    assert read(checkout, "_manifest.yml")["schema_version"] == 5
     assert not any("CR-001-old" in p.read_text(encoding="utf-8") for p in index.rglob("*.yml"))
     assert not (index / "tree").exists()
     assert not (index / "contracts").exists()
@@ -487,7 +568,7 @@ def test_compact_module_candidate_and_legacy_replacement(checkout):
     index = checkout / "build/context"
     assert not (index / "manifest.yml").exists()
     assert not list(index.rglob("catalog.yml"))
-    source = read(checkout, "consumer/modules/shape.yml")["files"][0]
+    source = section(checkout, "modules")["shape"][0]
     assert source["candidate_tests"] == ["tests/unit/test_shape.py"]
     assert "tested_by" not in source and "requirement_tests" not in source
     assert read(checkout, "_manifest.yml")["entry"] == "_catalog.yml"
@@ -518,13 +599,12 @@ def test_shape():
     )
     generate(checkout)
     for name in ("shape", "other"):
-        record = read(checkout, f"consumer/modules/{name}.yml")["files"][0]
+        record = section(checkout, "modules")[name][0]
         assert record["tested_by"] == ["tests/unit/test_shape.py"]
         assert "implements" not in record and "candidate_tests" not in record
-    test = read(checkout, "consumer/tests/shape.yml")["files"][0]
-    assert [
-        (link["target"], link["anchor"]) for link in test["links"] if link["role"] == "tests"
-    ] == [("src/pkg/shape.py", "make_shape"), ("src/pkg/other.py", "")]
+    test = section(checkout, "tests")["shape"][0]
+    assert test["tests"] == ["src/pkg/other.py", "src/pkg/shape.py::make_shape"]
+    assert set(test) == {"source", "purpose", "tests"}
 
 
 def test_invalid_software_test_preserves_index(checkout):
@@ -555,7 +635,7 @@ def test_run_record_direct_traceability():
     root = Path(__file__).resolve().parents[3]
     generate(root)
     for component in ("run-record", "run-history"):
-        record = read(root, f"ci/modules/{component}.yml")["files"][0]
+        record = section(root, "modules", "ci-tools")[component][0]
         assert "ci/tests/publication/test_run_record.py" in record["tested_by"]
 
 
@@ -598,18 +678,21 @@ tests: [src/pkg/shape.py]
 ''',
     )
     generate(checkout)
-    shape = read(checkout, "consumer/modules/shape.yml")["files"][0]
-    other = read(checkout, "consumer/modules/other.yml")["files"][0]
+    shape = section(checkout, "modules")["shape"][0]
+    other = section(checkout, "modules")["other"][0]
     assert shape["implements"] == ["sys-01"]
     assert shape["depends_on"] == ["src/pkg/other.py"]
     assert other["used_by"] == ["src/pkg/shape.py"]
     assert shape["tested_by"] == ["tests/unit/test_shape.py"]
-    refs = read(checkout, "consumer/requirements/sys-01.yml")["references"]
-    assert {r["role"] for r in refs} == {"definition", "source_reference", "declared_test"}
+    requirement = section(checkout, "requirements")["sys-01"]
+    assert requirement["source"] == "docs/requirements/system.yml"
+    assert requirement["implemented_by"] == ["src/pkg/shape.py"]
+    assert requirement["verified_by"] == [{"source": "tests/unit/test_shape.py"}]
 
 
 def test_source_sections_use_exact_product_paths(checkout):
     """context-03: Index supported source paths and exclude unrelated YAML."""
+    define_products(checkout)
     write(
         checkout,
         "ci/docs/requirements/system.yml",
@@ -621,17 +704,15 @@ def test_source_sections_use_exact_product_paths(checkout):
     write(checkout, "other/docs/requirements/system.yml", "not a requirement file")
     write(checkout, "ci/features/steps/shape.py", '"""Feature steps."""\n')
     generate(checkout)
-    assert read(checkout, "ci/requirements/sys-01.yml")["id"] == "sys-01"
-    assert (
-        read(checkout, "ci/tests/shape.yml")["files"][0]["source"] == "ci/features/steps/shape.py"
+    assert section(checkout, "requirements", "tools")["sys-01"]["source"] == (
+        "ci/docs/requirements/system.yml"
+    )
+    assert section(checkout, "tests", "tools")["shape"][0]["source"] == "ci/features/steps/shape.py"
+    assert any(
+        item["source"] == "ci/docs/api.yml" for item in section(checkout, "architecture", "tools")
     )
     assert any(
-        item["source"] == "ci/docs/api.yml"
-        for item in read(checkout, "ci/architecture/_catalog.yml")["entries"]
-    )
-    assert any(
-        item["source"] == "docs/api.yml"
-        for item in read(checkout, "consumer/architecture/_catalog.yml")["entries"]
+        item["source"] == "docs/api.yml" for item in section(checkout, "architecture", "demo")
     )
     assert read(checkout, "_manifest.yml")["source_files"] == 8
 
@@ -656,46 +737,41 @@ def test_system_requirement_groups_keep_id_links(checkout):
     write_use_cases(checkout)
     first = (
         "group: Execution\ndescription: Run work.\nrequirements:\n"
-        "  - id: sys-14\n    text: Execute a job\n    parent: uc01-01\n"
+        "  - id: sys01-01\n    text: Execute a job\n    parent: uc01-01\n"
     )
     second = (
         "group: Reporting\ndescription: Report work.\nrequirements:\n"
-        "  - id: sys-02\n    text: Report the result\n    parent: uc01-01\n"
+        "  - id: sys02-01\n    text: Report the result\n    parent: uc01-01\n"
     )
     write(checkout, "docs/requirements/sys01-execution.yml", first)
     write(checkout, "docs/requirements/sys02-reporting.yml", second)
     write(
         checkout,
-        "docs/requirements/example.yml",
+        "docs/design/example.yml",
         "component: example\nrequirements:\n  - id: example-01\n"
-        "    text: Execute\n    parent: sys-14\n",
+        "    text: Execute\n    parent: [sys01-01, sys02-01]\n",
     )
     generate(checkout)
-    group = read(checkout, "consumer/requirements/sys01-execution.yml")
-    assert group["summary"] == "Execution"
-    assert group["requirements"] == [{"id": "sys-14", "record": "consumer/requirements/sys-14.yml"}]
-    catalog = read(checkout, "consumer/requirements/_catalog.yml")["entries"]
-    assert {row["name"] for row in catalog} == {
-        "sys01-execution",
-        "sys02-reporting",
-        "example-01",
-        "DES_SHAPE",
-        "REQ_SHAPE",
-    }
-    refs = read(checkout, "consumer/requirements/sys-14.yml")["references"]
-    assert any(r.get("child") == "example-01" for r in refs)
-    cases = read(checkout, "consumer/use-cases/uc01-example.yml")["use_cases"]
-    assert cases[0]["system_requirements"] == ["sys-02", "sys-14"]
+    requirements = section(checkout, "requirements")
+    assert set(requirements) == {"sys01-01", "sys02-01", "REQ_SHAPE"}
+    module_requirements = section(checkout, "module_requirements")
+    assert set(module_requirements) == {"example-01", "DES_SHAPE"}
+    assert requirements["sys01-01"]["source"] == "docs/requirements/sys01-execution.yml"
+    assert requirements["sys01-01"]["derived_requirements"] == ["example-01"]
+    assert requirements["sys02-01"]["derived_requirements"] == ["example-01"]
+    assert module_requirements["example-01"]["parent"] == ["sys01-01", "sys02-01"]
+    cases = section(checkout, "use-cases")["uc01-example"]["use_cases"]
+    assert cases[0]["system_requirements"] == ["sys01-01", "sys02-01"]
     before = (checkout / "build/context/_manifest.yml").read_bytes()
     write(checkout, "docs/requirements/sys03-other.yml", first)
-    with pytest.raises(ValueError, match="duplicate requirement"):
+    with pytest.raises(ValueError, match="Invalid or duplicate requirement ID"):
         generate(checkout)
     assert (checkout / "build/context/_manifest.yml").read_bytes() == before
 
 
 def test_duplicate_system_group_number(checkout):
     """context-02: A numbered system requirement group identifies one source file."""
-    for name, identity in (("execution", "sys-01"), ("other", "sys-02")):
+    for name, identity in (("execution", "sys01-01"), ("other", "sys01-02")):
         write(
             checkout,
             f"docs/requirements/sys01-{name}.yml",
@@ -703,4 +779,44 @@ def test_duplicate_system_group_number(checkout):
             f"  - id: {identity}\n    text: Behavior\n",
         )
     with pytest.raises(ValueError, match="Duplicate system requirement group"):
+        generate(checkout)
+
+
+def test_product_names_and_nested_roots(checkout):
+    """Discover named projects rather than treating a special directory as a product."""
+    define_products(checkout)
+    write(checkout, "ci/src/tool.py", '"""Tool."""\n')
+    write(checkout, "plugins/extra/pyproject.toml", '[project]\nname = "extra-tools"\n')
+    write(checkout, "plugins/extra/src/tool.py", '"""Extra tool."""\n')
+    generate(checkout)
+    assert read(checkout, "_catalog.yml")["products"] == [
+        {"name": "demo", "root": "."},
+        {"name": "tools", "root": "ci"},
+        {"name": "extra-tools", "root": "plugins/extra"},
+    ]
+    assert section(checkout, "modules", "tools")["tool"][0]["source"] == "ci/src/tool.py"
+    assert section(checkout, "modules", "extra-tools")["tool"][0]["source"] == (
+        "plugins/extra/src/tool.py"
+    )
+    assert "tool" not in section(checkout, "modules", "demo")
+
+
+@pytest.mark.parametrize(
+    "parent", ["[]", "[sys01-01, sys01-01]", "[sys01-01, sys99-01]", "[uc01-01]"]
+)
+def test_invalid_module_requirement_parents(checkout, parent):
+    """context-02: Reject empty, duplicate, unknown and non-system parent links."""
+    write(
+        checkout,
+        "docs/requirements/sys01-execution.yml",
+        "group: Execution\ndescription: Run work.\nrequirements:\n"
+        "  - id: sys01-01\n    text: Execute a job\n",
+    )
+    write(
+        checkout,
+        "docs/design/example.yml",
+        "component: example\nrequirements:\n  - id: example-01\n"
+        f"    text: Execute\n    parent: {parent}\n",
+    )
+    with pytest.raises(ValueError):
         generate(checkout)

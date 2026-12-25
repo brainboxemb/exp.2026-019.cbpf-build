@@ -89,7 +89,7 @@ def test_independent_pages_and_preview_cleanup(remote, tmp_path):
 
 
 def test_build_output_replaces_everything_without_history(remote, tmp_path):
-    """hosted-publication-01: New output entirely replaces one target, including failed builds."""
+    """Legacy attempts without workflow evidence retain their original flat storage behavior."""
     src = tmp_path / "source"
     src.mkdir()
     (src / "old.txt").write_text("old")
@@ -300,3 +300,295 @@ def test_functional_context_replaces_previous_layout(tmp_path, schema):
     with pytest.raises(ValueError, match="Unexpected context file"):
         apply_context(root, source, **args)
     assert (root / "ci/modules/job.yml").read_text() == "component: job"
+
+
+@pytest.mark.parametrize("schema", [4, 5])
+def test_flat_context_snapshot_requires_exact_inventory(tmp_path, schema):
+    """context-03: Publish only the flat navigation files of the declared schema."""
+    import yaml
+
+    from ci.ci_tools.storage.manifest import write_manifest
+    from ci.ci_tools.storage.snapshot.context import apply_context
+
+    source = tmp_path / "source"
+    context = source / "context"
+    context.mkdir(parents=True)
+    metadata = {
+        "repository": "owner/repo",
+        "revision": "abc",
+        "source_state": "clean",
+        "run_id": "2",
+        "run_attempt": "1",
+        "ref": "refs/heads/dev",
+        "event": "push",
+    }
+    (source / "run.json").write_text(json.dumps({"metadata": metadata, "passed": True}))
+    (context / "_manifest.yml").write_text(
+        yaml.safe_dump(
+            {
+                "generator": "ci-context",
+                "schema_version": schema,
+                "source_revision": "abc",
+                "source_state": "clean",
+                "entry": "_catalog.yml",
+            }
+        )
+    )
+    for name in ("_catalog", "use-cases", "requirements", "architecture", "modules", "tests"):
+        (context / (name + ".yml")).write_text("products: {}")
+    if schema == 5:
+        (context / "module_requirements.yml").write_text("products: {}")
+    root = tmp_path / "published"
+    root.mkdir()
+    args = dict(
+        repository="owner/repo", branch="dev", revision="abc", run=2, attempt=1, run_number=2
+    )
+    write_manifest(source)
+    apply_context(root, source, **args)
+    expected = {
+        "_catalog.yml",
+        "_manifest.yml",
+        "architecture.yml",
+        "modules.yml",
+        "requirements.yml",
+        "tests.yml",
+        "use-cases.yml",
+    }
+    if schema == 5:
+        expected.add("module_requirements.yml")
+    assert {p.name for p in root.iterdir()} == expected
+    assert yaml.safe_load((root / "_manifest.yml").read_text())["schema_version"] == schema
+    (context / "extra.yml").write_text("unwanted: true")
+    write_manifest(source)
+    with pytest.raises(ValueError, match="context inventory"):
+        apply_context(root, source, **args)
+    assert not (root / "extra.yml").exists()
+    (context / "extra.yml").unlink()
+    (context / "tests.yml").unlink()
+    write_manifest(source)
+    with pytest.raises(ValueError, match="context inventory"):
+        apply_context(root, source, **args)
+    assert (root / "tests.yml").exists()
+
+
+def test_build_log_rotation_and_original_identity(remote, tmp_path):
+    """sys06-16: Store at most ten combined logs per branch, including failed attempts."""
+    source = tmp_path / "source"
+    (source / "logs").mkdir(parents=True)
+    record = {
+        "repository": "owner/repo",
+        "target": "build/dev",
+        "run_number": 1,
+        "attempt": 1,
+        "run_id": 41,
+        "head_sha": "a" * 40,
+        "conclusion": "success",
+        "output_evidence": "verified",
+    }
+
+    # Start with a snapshot produced by the previous storage implementation.
+    def legacy(root):
+        (root / "logs").mkdir()
+        (root / "logs/woodpecker.log").write_text("legacy")
+        (root / "record.json").write_text(json.dumps(record))
+
+    update_snapshot(str(remote), "build/dev", legacy)
+    other = {**record, "target": "build/main"}
+    (source / "logs/woodpecker.log").write_text("MAIN")
+    main = update_snapshot(
+        str(remote), "build/main", lambda root: apply_build_output(root, source, other)
+    )
+
+    def store(number, attempt=1, *, has_log=True):
+        current = {
+            **record,
+            "run_number": number,
+            "run_id": 40 + number,
+            "attempt": attempt,
+            "head_sha": "b" * 40,
+            "conclusion": "failure" if number % 2 else "success",
+        }
+        log = source / "logs/woodpecker.log"
+        if has_log:
+            log.write_text(f"log {number}/{attempt}")
+        else:
+            log.unlink(missing_ok=True)
+        return update_snapshot(
+            str(remote), "build/dev", lambda root: apply_build_output(root, source, current)
+        )
+
+    def logs():
+        return [
+            name
+            for name in git(remote, "ls-tree", "-r", "--name-only", "build/dev").splitlines()
+            if name.endswith(".log")
+        ]
+
+    store(2)
+    assert "legacy" in git(remote, "show", "build/dev:logs/build/1-1-41.log")
+    for number in range(3, 13):
+        store(number)
+        assert len(logs()) == min(number, 10)
+    assert "logs/build/2-1-42.log" not in logs()
+    assert "logs/build/3-1-43.log" in logs()
+    newest = store(12, 2)
+    assert len(logs()) == 10
+    assert "logs/build/3-1-43.log" not in logs()
+    assert "logs/build/12-2-52.log" in logs()
+    assert store(12, 2) == newest
+    log = git(remote, "show", "build/dev:logs/build/12-2-52.log")
+    assert "Run: 52" in log and "Attempt: 2" in log and "Source: " + "b" * 40 in log
+    assert log.endswith("log 12/2")
+    current = json.loads(git(remote, "show", "build/dev:record.json"))
+    assert current["build_log"] == "logs/build/12-2-52.log"
+    before = logs()
+    store(13, has_log=False)
+    assert logs() == before
+    assert git(remote, "rev-list", "--count", "build/dev") == "1"
+    assert git(remote, "rev-parse", "build/main") == main
+
+
+def test_workflow_output_is_independent(remote, tmp_path):
+    """sys06-13: Preserve unexecuted workflow output and exact attempt evidence."""
+    from ci.ci_tools.storage.manifest import write_manifest
+
+    def store(number, names, results, files, *, revision="a", attempt=1, parameters=None):
+        source = tmp_path / f"workflow-{number}-{attempt}-{names[0]}"
+        source.mkdir(exist_ok=True)
+        for name, value in files.items():
+            output = source / name
+            output.parent.mkdir(parents=True, exist_ok=True)
+            output.write_text(value)
+        build = {
+            "engine": "woodpecker",
+            "schema_version": 1,
+            "workflows": names,
+            "workflow_results": results,
+            "parameters": parameters or {},
+            "passed": all(item["exit_code"] == 0 for item in results.values()),
+        }
+        (source / "job.json").write_text(json.dumps(build))
+        write_manifest(source)
+        record = {
+            "repository": "owner/repo",
+            "target": "build/dev",
+            "run_number": number,
+            "attempt": attempt,
+            "run_id": 100 + number,
+            "head_sha": revision * 40,
+            "conclusion": "success" if build["passed"] else "failure",
+            "output_evidence": "verified",
+            "build_evidence": "verified",
+            "build": build,
+        }
+        return update_snapshot(
+            str(remote), "build/dev", lambda root: apply_build_output(root, source, record)
+        )
+
+    def read(name):
+        return git(remote, "show", "build/dev:" + name)
+
+    def workflow(name):
+        return json.loads(read(f"output/{name}/record.json"))
+
+    pytest_result = {"exit_code": 0, "paths": ["tests/ci-unit.xml"]}
+    docs_result = {"exit_code": 0, "paths": ["documentation"]}
+    context_result = {"exit_code": 0, "paths": ["context"]}
+    store(
+        1,
+        ["ci-pytest", "docs"],
+        {"ci-pytest": pytest_result, "docs": docs_result},
+        {"tests/ci-unit.xml": "all tests", "documentation/index.html": "site"},
+    )
+    docs = workflow("docs")
+    assert read("output/docs/documentation/index.html") == "site"
+    assert (
+        "documentation/index.html"
+        not in git(remote, "ls-tree", "-r", "--name-only", "build/dev").splitlines()
+    )
+    store(
+        3,
+        ["ci-pytest", "docs"],
+        {"ci-pytest": {**pytest_result, "exit_code": 1}},
+        {"tests/ci-unit.xml": "one failed test"},
+        revision="b",
+        parameters={"PYTEST_SELECTION": "ci/tests/test_one.py::test_case"},
+    )
+    assert workflow("docs") == docs
+    assert read("output/docs/documentation/index.html") == "site"
+    result = workflow("ci-pytest")
+    assert result["result"] == "failure"
+    assert result["head_sha"] == "b" * 40
+    assert result["parameters"] == {"PYTEST_SELECTION": "ci/tests/test_one.py::test_case"}
+    assert read("output/ci-pytest/tests/ci-unit.xml") == "one failed test"
+    latest = read("record.json")
+    assert json.loads(latest)["run_id"] == 103
+    # Recovery of an older, different workflow leaves latest job evidence unchanged.
+    store(2, ["context"], {"context": context_result}, {"context/index.yml": "index"}, revision="b")
+    assert workflow("context")["run_id"] == 102
+    assert read("record.json") == latest
+    before = git(remote, "rev-parse", "build/dev")
+    with pytest.raises(ValueError, match="newer workflow output"):
+        store(
+            2,
+            ["ci-pytest"],
+            {"ci-pytest": pytest_result},
+            {"tests/ci-unit.xml": "old"},
+            revision="b",
+        )
+    assert git(remote, "rev-parse", "build/dev") == before
+    # A failed workflow without a report replaces only its own earlier output.
+    store(4, ["ci-pytest"], {"ci-pytest": {"exit_code": 7, "paths": ["tests/ci-unit.xml"]}}, {})
+    assert workflow("ci-pytest")["files"] == {}
+    assert workflow("ci-pytest")["exit_code"] == 7
+    assert workflow("docs") == docs
+    assert workflow("context")["run_id"] == 102
+    assert git(remote, "rev-list", "--count", "build/dev") == "1"
+
+
+def test_migrate_available_legacy_workflow_output(remote, tmp_path):
+    """Preserve available old files without inventing their individual outcome."""
+    from ci.ci_tools.storage.manifest import write_manifest
+
+    source = tmp_path / "legacy"
+    (source / "documentation").mkdir(parents=True)
+    (source / "documentation/index.html").write_text("legacy site")
+    build = {"workflows": ["docs"], "parameters": {}, "passed": True}
+    (source / "job.json").write_text(json.dumps(build))
+    write_manifest(source)
+    record = {
+        "repository": "owner/repo",
+        "target": "build/dev",
+        "run_number": 1,
+        "attempt": 1,
+        "run_id": 41,
+        "head_sha": "a" * 40,
+        "conclusion": "success",
+        "output_evidence": "verified",
+        "build": {"workflows": ["docs"]},
+    }
+    update_snapshot(str(remote), "build/dev", lambda root: apply_build_output(root, source, record))
+    newer = tmp_path / "new"
+    newer.mkdir()
+    new_build = {
+        "workflows": ["ci-lint"],
+        "workflow_results": {"ci-lint": {"exit_code": 0, "paths": []}},
+        "parameters": {},
+        "passed": True,
+    }
+    (newer / "job.json").write_text(json.dumps(new_build))
+    write_manifest(newer)
+    current = {**record, "run_number": 2, "run_id": 42, "build": new_build}
+    update_snapshot(str(remote), "build/dev", lambda root: apply_build_output(root, newer, current))
+    old = json.loads(git(remote, "show", "build/dev:output/docs/record.json"))
+    assert old["result"] == "unavailable"
+    assert old["run_id"] == 41
+    assert old["parameters"] == {}
+    assert git(remote, "show", "build/dev:output/docs/documentation/index.html") == "legacy site"
+    # Missing output from a later attempt does not erase the verified independent files.
+    incomplete = {**current, "run_number": 3, "run_id": 43, "output_evidence": "partial"}
+    update_snapshot(
+        str(remote), "build/dev", lambda root: apply_build_output(root, newer, incomplete)
+    )
+    assert json.loads(git(remote, "show", "build/dev:output/ci-lint/record.json"))["run_id"] == 42
+    assert git(remote, "show", "build/dev:output/docs/documentation/index.html") == "legacy site"

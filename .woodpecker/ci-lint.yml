@@ -9,6 +9,10 @@ steps:
   - name: lint
     image: bash
     commands:
+      - |
+        workflow_name=ci-lint
+        workflow_paths=''
+        . ci/ci_tools/execution/workflow_result.sh
       - python -m pip install ruff==0.17.8
       - |
         status=0

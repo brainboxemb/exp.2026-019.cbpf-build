@@ -8,7 +8,7 @@ purpose: >-
   leases.
 context:
   architecture: ci/docs/architecture/execution.md
-  requirements: ci/docs/requirements/cleanup.yml
+  requirements: ci/docs/design/cleanup.yml
 ---
 """
 
@@ -30,7 +30,7 @@ from .policy import BranchDecision, cleanup_plan
 
 
 def pages(endpoint: str) -> list[dict]:
-    """Fetch every page; a truncated inventory must not authorize deletion."""
+    """Return the complete paginated list, or raise without returning partial results."""
     results = []
     separator = "&" if "?" in endpoint else "?"
     page = 1
@@ -47,9 +47,12 @@ def pages(endpoint: str) -> list[dict]:
 def inspect(
     repository: str, *, target: tuple[str, str] | None = None
 ) -> tuple[BranchDecision, ...]:
-    """Read branch and PR snapshots from the explicitly requested repository.
+    """Inspect branch and PR evidence without deleting refs.
 
     Implements cleanup-01.
+
+    Unverifiable generated snapshots remain ineligible. Apply must still use
+    the inspected SHA as a deletion lease.
     """
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository):
         raise ValueError("Expected OWNER/REPO")
@@ -128,9 +131,13 @@ def _verify_generated(repository: str, decision: BranchDecision) -> BranchDecisi
 
 
 def delete_branch(remote: str, decision: BranchDecision) -> None:
-    """Delete only the inspected ref; Git rejects a concurrently changed head.
+    """Delete an eligible ref using its inspected SHA as a Git lease.
 
     Implements cleanup-04.
+
+    Raises:
+        ValueError: Ineligible decision.
+        subprocess.CalledProcessError: Invalid ref, stale lease or failed push.
     """
     if not decision.eligible:
         raise ValueError("Branch is not eligible")

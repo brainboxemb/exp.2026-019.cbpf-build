@@ -1,41 +1,30 @@
 group: CI tool in GitHub context
-description: Run and verify the CI tool in real GitHub Actions, independently of manual end-to-end flows and consumer product publication.
 use_cases:
   - id: uc02-01
-    title: Run the CI tool in GitHub Actions
+    title: Run the CI tool on GitHub
     actor: CI tool developer
     steps:
-      - The developer requests execution of a committed source revision in GitHub Actions.
-      - GitHub checks out the requested revision and runs the tool from source.
-      - The developer recognizes the requested operation in the Actions run list and receives its exact revision and result without installing a CI wheel.
-  - id: uc02-02
-    title: Run selected or complete CI tool tests on GitHub Actions
-    actor: CI tool developer
-    steps:
-      - The developer specifies a source revision and the requested test selection, from one test or scenario to the complete CI tool suites.
-      - GitHub executes only the requested tests.
-      - The developer receives results for that revision without creating wheels, HTML or running consumer tests.
-    alternatives:
-      - "Test or workflow failure: return available diagnostics identifying the failure."
-      - "Revision changed: reject a run of a different revision as verification."
-    status: partial
-  - id: uc02-03
-    title: Inspect execution timing in GitHub context
-    actor: CI tool developer
-    steps:
-      - The developer identifies a GitHub Actions run and attempt.
-      - The system returns observed invocation, job and step durations and the source revision.
-    alternatives:
-      - "Incomplete run or missing timestamp: report unavailable timing rather than an invented duration."
+      - The developer requests a run of a committed revision.
+      - GitHub runs the tool from that revision's source.
+      - The developer receives the result.
 
-  - id: uc02-04
-    title: Read the latest build output directly from Git
-    actor: Repository owner
+  - id: uc02-02
+    title: Test the CI tool on GitHub
+    actor: CI tool developer
     steps:
-      - CI completes a requested PR, DEV or MAIN job, successfully or unsuccessfully.
-      - The same CI runner replaces the matching build branch with local output and exact build identity. It updates verified context if generated; Pages is a separate explicit request.
-      - The owner reads the original output files directly, without downloading an artifact or checking out history.
-      - If storage was missed, the owner requests that exact run and attempt without rebuilding.
+      - The developer selects a revision and tests.
+      - GitHub runs only those tests.
+      - The developer receives the results for that revision.
     alternatives:
-      - "Missing or invalid evidence: record the native outcome and identify unavailable output."
-      - "Closed or changed PR, changed source, or older attempt: refuse replacement."
+      - "Test or workflow failure: diagnostics identify it."
+    status: partial
+
+  - id: uc02-03
+    title: See the result of a CI run
+    actor: Repository owner or CI tool developer
+    steps:
+      - The user selects a run.
+      - The system shows its revision, outcome, output and timing.
+    alternatives:
+      - "Missing data: shown as unavailable."
+      - "Output not stored: the owner requests storage, without rebuilding."

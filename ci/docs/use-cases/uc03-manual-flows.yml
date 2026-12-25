@@ -1,50 +1,84 @@
 group: Explicit repository operations
-description: The repository owner decides which job to execute and when to merge or verify an integrated branch. Jobs do not start automatically on a PR or DEV merge.
 use_cases:
   - id: uc03-01
-    title: Execute a job on a pull request
+    title: Run a job on a PR or DEV
     actor: Repository owner
     steps:
-      - The owner uses the standard PR job or commits an optional job.pr.yml for specific work.
-      - The owner requests execution for that PR, explicitly adding custom for the optional job.
-      - The handler resolves the current head; GitHub runs only that job against the pinned checkout and retains the actual result and revision.
+      - The owner requests the standard job, a custom job or selected workflows.
+      - The system runs the requested work on the current revision.
+      - The owner receives the result and output.
     alternatives:
-      - "Changed or closed PR: reject the request; do not silently run another revision."
-      - "Failed job: retain the available evidence; do not merge or publish."
-  - id: uc03-02
-    title: Merge a pull request to DEV
-    actor: Repository owner
-    steps:
-      - The owner independently requests a merge by PR number.
-      - The handler resolves the current head and checks successful retained build evidence; GitHub checks the expected head and applicable merge restrictions and performs a squash merge.
-      - The owner receives the actual merge SHA; no build is started by the merge.
-    alternatives:
-      - "Changed head, conflict or branch protection refusal: do not merge."
-      - "Merge check: verify eligibility without changing branches."
-  - id: uc03-03
-    title: Execute a job on integrated DEV
-    actor: Repository owner
-    steps:
-      - The owner requests the standard DEV job, or explicitly selects custom to use job.dev.yml committed on DEV.
-      - GitHub executes only the requested workflows and parameters.
-      - The owner receives the result and retained outputs without starting another build.
-  - id: uc03-04
-    title: Activate a reviewed command implementation
-    actor: Repository owner
-    steps:
-      - The owner develops and verifies a command change independently.
-      - The owner advances the active commands ref to the reviewed revision.
-      - The next authorized command uses that implementation and records its SHA without promoting MAIN.
-    alternatives:
-      - "Changed active ref or unverified revision: refuse activation."
+      - "Changed or closed PR: the request is rejected."
 
-  - id: uc03-05
+  - id: uc03-02
+    title: Merge a PR to DEV
+    actor: Repository owner
+    steps:
+      - The owner requests a merge by PR number.
+      - The system checks the build evidence and merge restrictions.
+      - The system squash merges and returns the merge SHA.
+    alternatives:
+      - "Check only: report eligibility without merging."
+      - "Check fails: do not merge."
+
+  - id: uc03-03
+    title: Activate a new command version
+    actor: Repository owner
+    steps:
+      - The owner selects a verified revision.
+      - The system makes it the active command version.
+      - Later commands use that version.
+    alternatives:
+      - "Unverified or changed revision: refuse activation."
+
+  - id: uc03-04
     title: Clean up obsolete branches
     actor: Repository owner
     steps:
-      - The owner previews the automatic cleanup of merged topic branches, retired run snapshots and closed PR build snapshots.
-      - For a reviewed branch that automatic cleanup keeps, the owner names that branch and its exact current commit SHA and previews its removal.
-      - The owner explicitly applies the chosen cleanup and receives the branch decisions and deletion results.
+      - The owner requests a preview.
+      - The system lists which branches would be removed or kept.
+      - The owner applies the cleanup.
+      - The system reports what was deleted.
     alternatives:
-      - "Changed head, permanent or generated ref, protection or open pull request: refuse targeted deletion."
-      - "A branch may contain unmerged work: only an explicit named-branch request may discard it."
+      - "Kept obsolete topic branch: the owner can explicitly request removal using its current SHA."
+      - "Protected or permanent branch, current generated storage or open PR: refuse targeted removal."
+
+  - id: uc03-05
+    title: Promote DEV to MAIN
+    actor: Repository owner
+    steps:
+      - The owner requests promotion of DEV to MAIN.
+      - The system checks that the standard MAIN job passed on the proposed merge result.
+      - The system merges DEV into MAIN and starts the standard MAIN job.
+      - The owner receives the integrated result.
+    alternatives:
+      - "Candidate check fails or the head changes: do not merge."
+      - "MAIN verification fails: report the integrated failure."
+
+  - id: uc03-06
+    title: Run the standard MAIN job
+    actor: Repository owner
+    steps:
+      - The owner requests the standard MAIN job.
+      - The system runs it on the current MAIN commit.
+      - The owner receives the result and output.
+
+  - id: uc03-07
+    title: Generate and read a navigation index
+    actor: Repository owner
+    steps:
+      - The owner selects the navigation index workflow for a PR or DEV.
+      - The system generates the index without building software or HTML.
+      - The owner reads the successfully stored index in Git.
+    alternatives:
+      - "Failed run: the previous index is kept."
+
+  - id: uc03-08
+    title: Publish the website
+    actor: Repository owner
+    steps:
+      - The owner selects a successful retained run and requests website publication.
+      - The system checks the output and publishes the website.
+      - The owner receives the publication result.
+    alternatives:
+      - "Missing or invalid output: do not replace the published website."

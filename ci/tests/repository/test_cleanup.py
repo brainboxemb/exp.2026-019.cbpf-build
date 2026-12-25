@@ -8,7 +8,7 @@ tests:
   - ci/ci_tools/repository/cleanup/policy.py
 context:
   architecture: ci/docs/architecture/execution.md
-  requirements: ci/docs/requirements/cleanup.yml
+  requirements: ci/docs/design/cleanup.yml
 ---
 """
 
@@ -223,7 +223,7 @@ def test_targeted_cleanup_refuses_missing_branch():
 
 @pytest.mark.parametrize("apply", [False, True])
 def test_local_targeted_cleanup(tmp_path, monkeypatch, apply):
-    """sys-19: The local CLI previews or applies only the explicitly selected ref."""
+    """sys03-07: The local CLI previews or applies only the explicitly selected ref."""
     monkeypatch.chdir(tmp_path)
     decision = BranchDecision("obsolete", REV, True, "explicit discard")
     with (

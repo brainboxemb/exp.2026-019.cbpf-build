@@ -9,7 +9,7 @@
 # Outputs: job evidence, diagnostics and requested products/docs/context.
 # Trust: owner-authorized same-repository build and storage on one runner.
 name: CI
-# Implements sys-22. Only display target, mode and explicit selection.
+# Implements sys05-09, sys05-10 and sys05-12. Only display target, mode and explicit selection.
 run-name: >-
   ${{ github.event_name == 'pull_request' && format('CI — PR #{0}', github.event.pull_request.number) || format('CI — {0}{1}', inputs.pr != '' && format('PR #{0}', inputs.pr) || (inputs.source_branch == 'dev' && 'DEV' || 'MAIN'), inputs.target == 'custom' && ' — custom' || (inputs.target == 'selection' && format(' — {0}', inputs.selection) || '')) }}
 on:

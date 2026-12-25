@@ -2,4 +2,4 @@ component: recorder
 requirements:
   - id: recorder-01
     text: Create a fresh run directory and append timestamped events without overwriting existing evidence.
-    parent: sys-09
+    parent: sys05-07

@@ -19,6 +19,7 @@ from tempfile import TemporaryDirectory
 
 from .artifact_download import download_group
 from .evidence import read_json
+from .workflow_evidence import validate_workflow_results
 
 # Names in retained schema-1 build records; not an execution model.
 LEGACY_TASKS = ("ci-build", "ci-unit", "ci-bdd", "library-build", "library-test", "docs-build")
@@ -85,7 +86,7 @@ def compact_build(evidence: dict, counts: dict | None) -> dict:
 
 
 def compact_job(evidence: dict) -> dict:
-    """Summarize actual native invocation evidence, without raw parameters or fake step status."""
+    """Summarize observed native invocation and declared workflow evidence."""
     names = evidence["workflows"]
     code = evidence["exit_code"]
     if (
@@ -107,6 +108,20 @@ def compact_job(evidence: dict) -> dict:
         or any(type(n) is not int or n < 0 for n in counts.values())
     ):
         raise ValueError("Invalid job test counts")
+    workflow_data = {}
+    if "workflow_evidence_error" in evidence:
+        raise ValueError("Invalid workflow evidence")
+    if "workflow_results" in evidence:
+        parameters = evidence.get("parameters")
+        if not isinstance(parameters, dict) or any(
+            not isinstance(key, str) or not isinstance(value, str)
+            for key, value in parameters.items()
+        ):
+            raise ValueError("Invalid workflow parameters")
+        results = validate_workflow_results(names, evidence["workflow_results"])
+        if code == 0 and any(result["exit_code"] != 0 for result in results.values()):
+            raise ValueError("Workflow result contradicts successful job")
+        workflow_data = {"workflow_results": results, "parameters": parameters}
     return {
         "engine": "woodpecker",
         "workflows": names,
@@ -115,6 +130,7 @@ def compact_job(evidence: dict) -> dict:
             {"execution": evidence.get("duration_s"), "total": evidence.get("total_s")}
         ),
         "tests": counts,
+        **workflow_data,
     }
 
 

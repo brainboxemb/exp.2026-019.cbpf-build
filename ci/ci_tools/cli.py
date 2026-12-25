@@ -5,7 +5,7 @@ component: cli
 purpose: "Select the requested CI or repository operation and delegate to its owning CLI. Import operation modules only when selected; reject unknown commands through argparse."
 context:
   architecture: ci/docs/architecture/execution.md
-  requirements: ci/docs/requirements/cli.yml
+  requirements: ci/docs/design/cli.yml
 ---
 """
 

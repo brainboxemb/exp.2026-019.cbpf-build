@@ -7,7 +7,7 @@ purpose: >-
   source and publication branches; keep deletion and remote API calls outside the policy.
 context:
   architecture: ci/docs/architecture/execution.md
-  requirements: ci/docs/requirements/cleanup.yml
+  requirements: ci/docs/design/cleanup.yml
 ---
 """
 
@@ -19,7 +19,7 @@ from ...storage.refs import is_generated_branch
 
 @dataclass(frozen=True)
 class BranchDecision:
-    """A branch snapshot and the reason it is kept or eligible."""
+    """An immutable eligibility decision for an observed SHA, not proof of deletion."""
 
     name: str
     sha: str
@@ -41,8 +41,9 @@ def cleanup_plan(
     Implements cleanup-02.
     Implements cleanup-03.
 
-    Automatic cleanup requires exact merged DEV PR evidence. Explicit targeted
-    cleanup may discard unmerged work, but only at the requested current SHA.
+    Automatic topic cleanup requires exact merged DEV PR evidence. Closed PR
+    snapshots need separate verification. Targeted cleanup may discard unmerged
+    topic work only at the requested current SHA.
     """
     if target is not None and not re.fullmatch(r"[0-9a-f]{40}", target[1]):
         raise ValueError("Expected a 40-character branch SHA")

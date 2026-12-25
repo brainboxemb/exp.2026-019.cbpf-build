@@ -243,7 +243,7 @@ def test_release_prepare_never_creates_draft(tmp_path):
 
 
 def test_pr_job_dispatches_only_requested_revision(tmp_path):
-    """sys-15: Resolve a same-repository PR and dispatch the exact requested head."""
+    """sys04-02: Resolve a same-repository PR and dispatch the exact requested head."""
     pr = {
         "number": 1,
         "state": "open",
@@ -277,7 +277,7 @@ def test_pr_job_dispatches_only_requested_revision(tmp_path):
 
 
 def test_stale_dev_job_never_dispatches(tmp_path):
-    """sys-15: Refuse a changed integrated revision."""
+    """sys04-03: Refuse a changed integrated revision."""
     with (
         patch(
             "ci.ci_tools.commands.dispatcher.gh_json", return_value={"object": {"sha": "b" * 40}}
@@ -290,7 +290,7 @@ def test_stale_dev_job_never_dispatches(tmp_path):
 
 
 def test_dev_job_dispatches_exact_revision(tmp_path):
-    """sys-15: Request integrated DEV without an automatic full build."""
+    """sys04-02: Request integrated DEV without an automatic full build."""
     with (
         patch("ci.ci_tools.commands.dispatcher.gh_json", return_value={"object": {"sha": REV}}),
         patch("ci.ci_tools.commands.dispatcher.dispatch_job") as dispatch,
@@ -329,7 +329,7 @@ def test_targeted_cleanup_dispatch(tmp_path, mode):
 
 
 def test_targeted_cleanup_refusal_is_failure(tmp_path):
-    """sys-20: A stale or unsafe target cannot trigger any deletion."""
+    """sys03-10: A stale or unsafe target cannot trigger any deletion."""
     with (
         patch("ci.ci_tools.commands.dispatcher.inspect", side_effect=ValueError("refused")),
         patch("ci.ci_tools.commands.dispatcher.delete_branch") as delete,

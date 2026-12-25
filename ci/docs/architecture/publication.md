@@ -8,44 +8,44 @@ purpose: "Direct build output, independent publication and recovery."
 
 ## Purpose
 
-Make the output of the latest completed build directly readable in Git. A run executes a job; the build target determines where its output goes. Published successful output is independent of the latest build result.
+Make the latest output of each workflow and recent build logs directly readable in Git. A run executes a job; the build target determines where its output goes. Published successful output is independent of the latest build result.
 
 ## Storage
 
 | Branch or location | Contents |
 | --- | --- |
 | main, dev | Source and original documentation |
-| build/main | Latest completed integrated MAIN output |
-| build/dev | Latest completed integrated DEV output |
-| build/pr-N | Latest completed output for open PR N |
+| build/main | Latest workflow output and bounded build logs for MAIN |
+| build/dev | Latest workflow output and bounded build logs for DEV |
+| build/pr-N | Latest workflow output and bounded build logs for open PR N |
 | doc/main, doc/dev | Latest verified navigation index per environment |
 | doc/pr-N | Latest successful verified navigation index of open PR N |
 | gh-pages | Published website |
 | Actions artifacts | Original output for each attempt, retained 30 days |
 | GitHub Releases | Explicit versioned library releases |
 
-Each build branch has this root layout (only files actually produced are present):
+Each build branch keeps the latest output of each executed workflow separately, including failures, and the ten most recent available combined build logs.
 
-```text
-record.json
-job.json (or run.json)
-manifest.json
-products/
-documentation/
-context/
-reports/
-tests/
-logs/
-timing/
-```
+| File or directory | Purpose |
+| --- | --- |
+| record.json | Latest job's exact source, run, attempt, outcome and evidence; never a combined result from retained workflows. |
+| job.json (or run.json), manifest.json | Original latest job report and artifact inventory. The inventory describes the original artifact layout, not the combined Git snapshot. |
+| reports/, logs/events.jsonl, timing/ | Latest job's available common reports and diagnostics. |
+| output/<workflow>/record.json | Original source commit, run, attempt, actual result, parameters and file hashes of that workflow. |
+| output/<workflow>/<original path> | Latest available verified workflow files. |
+| logs/build/<run-number>-<attempt>-<run-id>.log | Combined build log with original run identity and source commit; at most ten files. |
 
-record.json identifies the native run, attempt, run number, source, target, conclusion and available verified job results. It lists missing or invalid output when applicable. The original manifest and paths are retained for direct reading. A failed build replaces the previous output too; the website and navigation snapshots still retain the latest eligible successful publication.
+For example, a job that runs only ci-pytest replaces output/ci-pytest/ and leaves output/docs/ and output/packages/ unchanged. A selected workflow that did not execute leaves its stored output unchanged. An observed start without an exit code has an unavailable result. Missing or invalid attempt evidence cannot replace verified independent workflow output.
+
+Exact recovery checks the ordering of every affected workflow. An older run may supply a different workflow when that workflow has no newer output; it never replaces the latest job record. Recovery does not update the published navigation index or website. Original Actions artifacts remain available for 30 days and supply exact release and publication inputs.
+
+Legacy attempts without workflow markers remain readable. The first independent update migrates available files from known historical output paths with their original producer and an unavailable individual result; already overwritten results cannot be recovered from Git. An uninstrumented older attempt cannot replace newer independent output.
 
 ## Write rules
 
 - Resolve integrated MAIN or DEV from the native source; resolve PR N from native or validated explicit PR identity and the current same-repository PR head. Reject closed, changed or ambiguous targets. Check source again before pushing.
-- Read only the destination ref, at depth one without tags. Compare run number and attempt; refuse an older snapshot. Delete all previous output before copying the new output.
-- Stage a commit without parents and push using the exact observed ref lease. The branch has one reachable commit. Never merge build branches or carry forward files.
+- Read only the destination ref, at depth one without tags. Compare run number and attempt for each affected workflow; preserve other output and rotate logs.
+- Stage a commit without parents and push using the exact observed ref lease. The branch has one reachable commit. Never merge build branches. Preserve only the separate workflow outputs and bounded logs described above.
 - Keep original Actions artifacts for historical attempts and exact release inputs. No run-history branches, index or scheduled historical reconciliation.
 - Generated storage is not a development or merge target. Explicit cleanup removes verified closed PR build and documentation refs; permanent targets remain.
 
@@ -60,7 +60,7 @@ flowchart TD
     A[Trusted CI controller] --> B[Execute native workflows]
     B --> D[Validate local output on same runner]
     R[Exact owner recovery] --> D
-    D --> E[Replace matching build branch]
+    D --> E[Update matching build branch]
     E --> F[Update verified doc context if present]
     P[Explicit Pages request] --> G[Validate retained output and deploy Pages]
 ```
@@ -69,14 +69,15 @@ For explicit PR and DEV jobs the controller is the reviewed commands ref; the re
 
 ## Functional navigation index
 
-The context generator derives an index from the exact source checkout, without importing code or rendering HTML. Source paths are classified by product and functional section. The same classification determines input selection, permitted typed relationships and output location. The generator reads source records and contract declarations, validates contract and typed software references, resolves reverse links, then writes the functional index. Validation completes before index output replaces the previous snapshot. The root catalog links to the product catalogs (ci and consumer). Each product catalog has five functional entry points: use cases, requirements, architecture, modules and tests.
+The context generator derives an index from the exact source checkout, without importing code or rendering HTML. Source paths are classified by product and functional section. The same classification determines input selection, permitted typed relationships and output location. The generator reads source records and contract declarations, validates contract and typed software references, resolves reverse links, then writes the functional index. Validation completes before index output replaces the previous snapshot. The root catalog lists projects by the names and roots declared in pyproject.toml and links to six flat section indexes: use-cases.yml, requirements.yml, module_requirements.yml, architecture.yml, modules.yml and tests.yml. An unnamed repository uses a root product. Together with _manifest.yml and _catalog.yml, the generated index has eight files. It contains navigation and traceability, not copies of authored documentation.
 
-- Use cases: one record per numbered source group; derived system requirements and explicitly declared tests.
-- Requirements: one record per ID, with authored definition, parent/child relations and source/test references.
-- Architecture: one compact catalog of current authored architecture, design, API and operations documents; read those originals for details.
-- Modules: one record per component with original source paths, one short purpose, public signatures, requirement IDs, relevant document paths and unique test paths. Test modules declare tests paths; software records derive tested_by. Keep requirement_tests and candidate_tests separate. Implements/verifies reference contract IDs; depends_on references software files and derives used_by. Existing parent fields express derives_from. Detailed contracts, test locations and full docstrings are read from requirement/test records or source.
-- Tests: detailed test records per component.
-- No source-tree replica, CR index or copied Markdown. Product-local IDs stay separate. Generated navigation uses _catalog.yml (including numbered pages with the same prefix); source revision and schema are in _manifest.yml.
+- Use cases: source group, case IDs and titles, derived requirements and declared tests.
+- Requirements: system requirement IDs, source paths and declared traceability; no copied requirement text.
+- Module requirements: module requirement IDs and source paths, parent system requirements and declared traceability.
+- Architecture: source paths and short purposes.
+- Modules: source paths, short purposes, public symbol names and relevant contract, document and test links.
+- Tests: source paths, short purposes and declared requirement or software targets.
+- No mirrored source tree, CR index, copied definitions or catalog pages. Project-local IDs stay separate.
 
 Storage verifies the context manifest and file hashes before replacing the target doc branch. The versioned layout is validated; an earlier retained context can still be recovered without being treated as the new schema.
 

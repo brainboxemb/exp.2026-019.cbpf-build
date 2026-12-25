@@ -3,4 +3,4 @@ requirements:
   - id: cli-01
     text: |-
       The context command must generate the navigation index without building wheels, running software tests or generating HTML.
-    parent: sys-03
+    parent: sys07-02

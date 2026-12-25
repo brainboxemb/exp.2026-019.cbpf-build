@@ -80,13 +80,28 @@ def apply_context(
     if (
         not isinstance(context, dict)
         or context.get("generator") != "ci-context"
-        or context.get("schema_version") not in (1, 2, 3)
+        or context.get("schema_version") not in (1, 2, 3, 4, 5)
         or context.get("source_revision") != revision
         or context.get("source_state") != "clean"
         or context.get("entry") != catalog_name
-        or (context["schema_version"] == 3) != manifest_name.startswith("_")
+        or (context["schema_version"] >= 3) != manifest_name.startswith("_")
     ):
         raise ValueError("Context source identity mismatch")
+    flat_files = {
+        "_manifest.yml",
+        "_catalog.yml",
+        "use-cases.yml",
+        "requirements.yml",
+        "architecture.yml",
+        "modules.yml",
+        "tests.yml",
+    }
+    if context["schema_version"] == 5:
+        flat_files.add("module_requirements.yml")
+    if context["schema_version"] >= 4 and set(inventory) != {
+        "context/" + name for name in flat_files
+    }:
+        raise ValueError("Unexpected or incomplete context inventory")
     actual = {}
     for path in (source / "context").rglob("*"):
         if path.is_symlink():
@@ -100,6 +115,8 @@ def apply_context(
                     or (relative.parts[0] in ("tree", "contracts") and path.suffix == ".yml")
                     or (relative.parts[0] == "docs" and path.suffix == ".md")
                 )
+            elif context["schema_version"] >= 4:
+                allowed = relative.as_posix() in flat_files
             else:
                 parts = relative.parts
                 allowed = relative.as_posix() in (manifest_name, catalog_name) or (
