@@ -10,9 +10,11 @@ context:
 """
 
 import re
+import shlex
 from dataclasses import dataclass
 
 from ..execution.job_selection import parse_selection
+from ..reporting.build_trigger import validate_reason
 
 
 @dataclass(frozen=True)
@@ -22,6 +24,7 @@ class Request:
     Attributes:
         action: Operation name from the supported command vocabulary.
         args: Positional tokens in that operation's validated argument order.
+        reason: Optional literal explanation for a job request.
 
     Construct through parse() for untrusted text. A Request alone does not prove
     that the sender was authorized or that a referenced revision still exists.
@@ -29,6 +32,7 @@ class Request:
 
     action: str
     args: tuple[str, ...]
+    reason: str | None = None
 
 
 def parse(text: str) -> Request:
@@ -37,6 +41,7 @@ def parse(text: str) -> Request:
     Implements commands-03.
     Implements commands-05.
     Implements commands-07.
+    Implements commands-08.
 
     Args:
         text: Owner command, at most 512 characters, with no embedded line
@@ -54,6 +59,17 @@ def parse(text: str) -> Request:
     """
     if len(text) > 512 or "\n" in text.strip() or "\r" in text.strip():
         raise ValueError("Expected one short command line")
+    reason = None
+    if re.match(r"^\s*/ci\s+job(?:\s|$)", text):
+        option = re.search(r"(?<!\S)--reason(?=\s|$)", text)
+        if option:
+            values = shlex.split(text[option.end() :])
+            if len(values) != 1:
+                raise ValueError("Supply one final --reason argument")
+            reason = validate_reason(values[0])
+            if reason is None:
+                raise ValueError("Reason must not be empty")
+            text = text[: option.start()]
     parts = text.split()
     if len(parts) < 2 or parts[0] != "/ci":
         raise ValueError("Expected /ci COMMAND")
@@ -117,7 +133,7 @@ def parse(text: str) -> Request:
         pass
     else:
         raise ValueError("Unknown command or invalid arguments; see remote command reference")
-    return Request(action, tuple(args))
+    return Request(action, tuple(args), reason)
 
 
 def job_options(args: tuple[str, ...]) -> tuple[str | None, tuple[str, ...]]:

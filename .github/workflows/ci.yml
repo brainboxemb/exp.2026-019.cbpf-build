@@ -40,6 +40,14 @@ on:
         description: PR number for an explicit PR job
         type: string
         default: ''
+      build_origin:
+        description: Original request metadata from the trusted command handler
+        type: string
+        default: ''
+      reason:
+        description: Optional reason for a direct manual workflow request
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -72,6 +80,17 @@ jobs:
       JOB_SELECTION: ${{ inputs.selection }}
       REQUESTED_TARGET: ${{ inputs.target }}
     steps:
+      - name: Prepare build trigger
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CI_BUILD_ORIGIN: ${{ inputs.build_origin }}
+          CI_BUILD_REASON: ${{ inputs.reason }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/contents/ci/ci_tools/reporting/build_trigger.py?ref=$GITHUB_SHA" --jq .content |
+            base64 -d > "$RUNNER_TEMP/ci-build-trigger.py"
+          python "$RUNNER_TEMP/ci-build-trigger.py" "$RUNNER_TEMP"
+          echo "CI_BUILD_TRIGGER_FILE=$RUNNER_TEMP/ci-build-trigger.json" >> "$GITHUB_ENV"
       - name: Validate explicit job identity
         id: identity
         env:
@@ -136,6 +155,11 @@ jobs:
           BUILD_OUTCOME: ${{ steps.execute.outcome }}
         run: |
           report="$RUN_OUTPUT/reports/summary.md"
+          if [[ -n "${RUNNER_TEMP:-}" && -s "$RUNNER_TEMP/ci-build-trigger.md" ]]; then
+            if [[ ! -s "$report" ]] || [[ "$(head -n 1 "$report")" != "## Build trigger" ]]; then
+              cat "$RUNNER_TEMP/ci-build-trigger.md" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          fi
           if [[ -s "$report" ]]; then
             cat "$report" >> "$GITHUB_STEP_SUMMARY"
             printf 'Published retained build summary (%s bytes).\n' "$(wc -c < "$report")"
@@ -144,6 +168,24 @@ jobs:
               "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "${BUILD_OUTCOME:-unavailable}" >> "$GITHUB_STEP_SUMMARY"
             echo "Published build summary unavailable notice."
           fi
+
+      - name: Retain standalone trigger when build evidence is absent
+        if: always()
+        run: |
+          if [[ -s "$RUNNER_TEMP/ci-build-trigger.json" ]]; then
+            if [[ ! -s "$RUN_OUTPUT/job.json" ]] || ! jq -e '.build_trigger | type == "object"' "$RUN_OUTPUT/job.json" > /dev/null; then
+              mkdir -p "$RUN_OUTPUT/reports"
+              cp "$RUNNER_TEMP/ci-build-trigger.json" "$RUN_OUTPUT/reports/build-trigger.json"
+              cp "$RUNNER_TEMP/ci-build-trigger.md" "$RUN_OUTPUT/reports/build-trigger.md"
+            fi
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.checkout.outcome != 'success'
+        with:
+          name: build-report-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.RUN_OUTPUT }}/
+          if-no-files-found: ignore
+          retention-days: 30
 
       - name: Record validated source request
         if: always() && steps.identity.outcome == 'success' && steps.checkout.outcome == 'success'

@@ -17,6 +17,7 @@ from datetime import datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from ..reporting.build_trigger import normalize_trigger
 from .artifact_download import download_group
 from .evidence import read_json
 from .workflow_evidence import validate_workflow_results
@@ -122,9 +123,11 @@ def compact_job(evidence: dict) -> dict:
         if code == 0 and any(result["exit_code"] != 0 for result in results.values()):
             raise ValueError("Workflow result contradicts successful job")
         workflow_data = {"workflow_results": results, "parameters": parameters}
+    trigger = normalize_trigger(evidence.get("build_trigger"))
     return {
         "engine": "woodpecker",
         "workflows": names,
+        **({"build_trigger": trigger} if trigger is not None else {}),
         "exit_code": code,
         "timing_s": durations(
             {"execution": evidence.get("duration_s"), "total": evidence.get("total_s")}
