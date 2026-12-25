@@ -878,17 +878,17 @@ def test_feature_scenarios_are_indexed(checkout):
     write(
         checkout,
         "features/example.feature",
-        'Feature: Example behavior\n'
-        '  Scenario: Execute one job\n'
-        '    Given an example\n'
+        "Feature: Example behavior\n"
+        "  Scenario: Execute one job\n"
+        "    Given an example\n"
         '      """\n'
-        '      Scenario: Not a scenario\n'
+        "      Scenario: Not a scenario\n"
         '      """\n'
-        '  Scenario Outline: Reject <input>\n'
-        '    Given <input>\n'
-        '    Examples:\n'
-        '      | input |\n'
-        '      | bad   |\n',
+        "  Scenario Outline: Reject <input>\n"
+        "    Given <input>\n"
+        "    Examples:\n"
+        "      | input |\n"
+        "      | bad   |\n",
     )
     generate(checkout)
     record = section(checkout, "tests")["example"][0]
@@ -903,3 +903,15 @@ def test_feature_scenarios_are_indexed(checkout):
             "verifies": [],
         },
     ]
+
+
+def test_authored_tests_have_intent():
+    """context-07: Every authored repository test has an indexed purpose."""
+    root = Path(__file__).resolve().parents[3]
+    generate(root)
+    index = read(root, "tests.yml")["products"]
+    for components in index.values():
+        for files in components.values():
+            for record in files:
+                for case in record.get("cases", []):
+                    assert case["purpose"], (record["source"], case["name"])
