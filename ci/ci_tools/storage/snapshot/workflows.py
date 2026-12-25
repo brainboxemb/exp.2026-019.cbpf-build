@@ -43,8 +43,7 @@ def _owned(inventory: dict, paths: list[str]) -> dict:
         name: info
         for name, info in inventory.items()
         if any(
-            relative_path(name) == path or path in PurePosixPath(name).parents
-            for path in declared
+            relative_path(name) == path or path in PurePosixPath(name).parents for path in declared
         )
     }
 
@@ -114,7 +113,17 @@ def _migrate_flat(root: Path, destination: Path, old: dict | None) -> None:
     ):
         return
     inventory = _inventory(root)
-    names = (old.get("build") or {}).get("workflows", [])
+    build = old.get("build") or {}
+    names = build.get("workflows", [])
+    if "job.json" in inventory:
+        original = safe_file(root, "job.json")
+        if fingerprint(original) != inventory["job.json"]:
+            raise ValueError("Legacy job evidence checksum mismatch")
+        parameters = read_json(root, "job.json").get("parameters")
+        if isinstance(parameters, dict) and all(
+            isinstance(key, str) and isinstance(value, str) for key, value in parameters.items()
+        ):
+            old = {**old, "build": {**build, "parameters": parameters}}
     for name in names:
         if name not in _LEGACY_PATHS:
             continue
@@ -159,10 +168,12 @@ def stage_workflow_output(
             if producer_order(existing) > producer_order(record):
                 raise ValueError("Cannot replace newer workflow output: " + name)
             if producer_order(existing) == producer_order(record):
-                if any(existing.get(key) != value for key, value in _identity(record, name).items()):
+                if any(
+                    existing.get(key) != value for key, value in _identity(record, name).items()
+                ):
                     raise ValueError("Workflow attempt identity mismatch")
-                if existing.get("exit_code") is not None and (
-                    existing["exit_code"] != result["exit_code"]
+                if (
+                    existing.get("exit_code") != result["exit_code"]
                     or existing.get("files") != files
                     or existing.get("parameters") != build.get("parameters")
                 ):

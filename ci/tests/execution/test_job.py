@@ -355,7 +355,18 @@ def test_job_retains_native_workflow_results(checkout, tmp_path, monkeypatch):
     ):
         assert execute_job(checkout, output) == 7
     record = json.loads((output / "job.json").read_text())
-    assert record["workflow_results"] == {
-        "selected": {"exit_code": 7, "paths": ["tests/unit.xml"]}
-    }
+    assert record["workflow_results"] == {"selected": {"exit_code": 7, "paths": ["tests/unit.xml"]}}
     assert record["parameters"] == {"SELECTION": "one"}
+
+
+def test_repository_workflows_declare_output_and_result():
+    """Each native repository workflow records its own execution and output paths."""
+    import yaml
+
+    root = Path(__file__).resolve().parents[3]
+    for path in (root / ".woodpecker").glob("*.yml"):
+        definition = yaml.safe_load(path.read_text())
+        commands = definition["steps"][0]["commands"]
+        assert f"workflow_name={path.stem}\n" in commands[0]
+        assert "workflow_paths=" in commands[0]
+        assert ". ci/ci_tools/execution/workflow_result.sh" in commands[0]

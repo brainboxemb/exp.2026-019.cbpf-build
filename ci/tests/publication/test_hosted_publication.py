@@ -560,3 +560,91 @@ def test_pr_context_snapshot(monkeypatch, tmp_path, remote, state, passed, with_
         assert "doc/pr-7" not in git(
             remote, "for-each-ref", "--format=%(refname:short)", "refs/heads"
         )
+
+
+def test_workflow_storage_and_exact_recovery(monkeypatch, tmp_path, remote):
+    """sys06-06: Recover only the affected workflows using original attempt evidence."""
+
+    def evidence(run, number, name, paths, files):
+        source = tmp_path / f"run-{run}"
+        source.mkdir()
+        job = {
+            "schema_version": 1,
+            "engine": "woodpecker",
+            "repository": REPO,
+            "run_id": str(run),
+            "run_attempt": "1",
+            "event": "workflow_dispatch",
+            "ref": "refs/heads/dev",
+            "revision": REV,
+            "source_state": "clean",
+            "workflows": [name],
+            "workflow_results": {name: {"exit_code": 0, "paths": paths}},
+            "parameters": {},
+            "request_file": None,
+            "passed": True,
+            "exit_code": 0,
+            "duration_s": 0.1,
+        }
+        (source / "job.json").write_text(json.dumps(job))
+        for filename, value in files.items():
+            output = source / filename
+            output.parent.mkdir(parents=True, exist_ok=True)
+            output.write_text(value)
+        write_manifest(source)
+        return source, native(id=run, run_number=number, event="workflow_dispatch")
+
+    attempts = {
+        42: evidence(42, 12, "packages", ["products"], {"products/ci/ci.whl": "package"}),
+        43: evidence(43, 13, "docs", ["documentation"], {"documentation/index.html": "site"}),
+        44: evidence(44, 14, "ci-pytest", ["tests/ci-unit.xml"], {"tests/ci-unit.xml": "report"}),
+        41: evidence(41, 11, "packages", ["products"], {"products/ci/ci.whl": "old"}),
+    }
+    monkeypatch.setattr(
+        adapter, "read_run", lambda repository, run, attempt, **kw: attempts[run][1]
+    )
+    monkeypatch.setattr(build_output, "gh_json", lambda *args: {"object": {"sha": REV}})
+    monkeypatch.setattr(
+        adapter,
+        "update_snapshot",
+        lambda _, branch, mutation, **kw: update_snapshot(str(remote), branch, mutation, **kw),
+    )
+
+    def download(repository, run, attempt, group, destination, **kwargs):
+        source = attempts[run][0]
+        if group == "report":
+            for name in ("job.json", "manifest.json"):
+                shutil.copyfile(source / name, destination / name)
+        elif group == "diagnostics":
+            shutil.copytree(source / "tests", destination / "tests")
+        else:
+            shutil.copytree(source / group, destination / group)
+        return {"name": group, "downloaded_bytes": 10}
+
+    monkeypatch.setattr(build_output, "download_group", download)
+    monkeypatch.setattr(run_history, "download_group", download)
+
+    for run in (42, 44):
+        result = adapter.process_run(
+            REPO,
+            run,
+            1,
+            tmp_path / f"store-{run}",
+            within_run=True,
+            local_source=attempts[run][0],
+            build_outcome="success",
+        )
+        assert result["status"] == "success", result
+
+    latest = git(remote, "show", "build/dev:record.json")
+    assert json.loads(latest)["run_id"] == 44
+    assert git(remote, "show", "build/dev:output/packages/products/ci/ci.whl") == "package"
+    result = adapter.process_run(REPO, 43, 1, tmp_path / "recover-docs", operation="store")
+    assert result["status"] == "success", result
+    assert set(result["snapshots"]) == {"build/dev"}
+    assert git(remote, "show", "build/dev:output/docs/documentation/index.html") == "site"
+    assert git(remote, "show", "build/dev:record.json") == latest
+    before = git(remote, "rev-parse", "build/dev")
+    result = adapter.process_run(REPO, 41, 1, tmp_path / "recover-old", operation="store")
+    assert result["status"] == "failed", result
+    assert git(remote, "rev-parse", "build/dev") == before

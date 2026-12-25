@@ -44,9 +44,11 @@ def validate_workflow_results(names: list[str], results: dict) -> dict:
 def read_workflow_results(output: Path, names: list[str]) -> dict:
     """Read only observed starts and exit codes; an absent marker is not a result."""
     directory = output / "reports/workflows"
+    if directory.is_symlink():
+        raise ValueError("Invalid workflow evidence directory")
     if not directory.exists():
         return {}
-    if directory.is_symlink() or not directory.is_dir():
+    if not directory.is_dir():
         raise ValueError("Invalid workflow evidence directory")
     results = {}
     for marker in sorted(directory.iterdir()):
@@ -57,9 +59,11 @@ def read_workflow_results(output: Path, names: list[str]) -> dict:
             or not re.fullmatch(r"[a-z][a-z0-9-]*", name)
         ):
             raise ValueError("Unexpected workflow marker")
-        lines = safe_file(output, f"reports/workflows/{marker.name}").read_text(
-            encoding="utf-8"
-        ).splitlines()
+        lines = (
+            safe_file(output, f"reports/workflows/{marker.name}")
+            .read_text(encoding="utf-8")
+            .splitlines()
+        )
         if not lines or lines[0] != "started":
             raise ValueError("Invalid workflow start marker")
         code = None

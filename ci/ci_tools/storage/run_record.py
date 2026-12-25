@@ -86,7 +86,7 @@ def compact_build(evidence: dict, counts: dict | None) -> dict:
 
 
 def compact_job(evidence: dict) -> dict:
-    """Summarize actual native invocation evidence, without raw parameters or fake step status."""
+    """Summarize observed native invocation and declared workflow evidence."""
     names = evidence["workflows"]
     code = evidence["exit_code"]
     if (

@@ -89,7 +89,7 @@ def test_independent_pages_and_preview_cleanup(remote, tmp_path):
 
 
 def test_build_output_replaces_everything_without_history(remote, tmp_path):
-    """hosted-publication-01: New output entirely replaces one target, including failed builds."""
+    """Legacy attempts without workflow evidence retain their original flat storage behavior."""
     src = tmp_path / "source"
     src.mkdir()
     (src / "old.txt").write_text("old")
@@ -453,7 +453,7 @@ def test_workflow_output_is_independent(remote, tmp_path):
     from ci.ci_tools.storage.manifest import write_manifest
 
     def store(number, names, results, files, *, revision="a", attempt=1, parameters=None):
-        source = tmp_path / f"workflow-{number}-{attempt}"
+        source = tmp_path / f"workflow-{number}-{attempt}-{names[0]}"
         source.mkdir(exist_ok=True)
         for name, value in files.items():
             output = source / name
@@ -502,9 +502,10 @@ def test_workflow_output_is_independent(remote, tmp_path):
     )
     docs = workflow("docs")
     assert read("output/docs/documentation/index.html") == "site"
-    assert "documentation/index.html" not in git(
-        remote, "ls-tree", "--name-only", "build/dev"
-    ).splitlines()
+    assert (
+        "documentation/index.html"
+        not in git(remote, "ls-tree", "-r", "--name-only", "build/dev").splitlines()
+    )
     store(
         3,
         ["ci-pytest", "docs"],
@@ -523,12 +524,14 @@ def test_workflow_output_is_independent(remote, tmp_path):
     latest = read("record.json")
     assert json.loads(latest)["run_id"] == 103
     # Recovery of an older, different workflow leaves latest job evidence unchanged.
-    store(2, ["context"], {"context": context_result}, {"context/index.yml": "index"})
+    store(2, ["context"], {"context": context_result}, {"context/index.yml": "index"}, revision="b")
     assert workflow("context")["run_id"] == 102
     assert read("record.json") == latest
     before = git(remote, "rev-parse", "build/dev")
     with pytest.raises(ValueError, match="newer workflow output"):
-        store(2, ["ci-pytest"], {"ci-pytest": pytest_result}, {"tests/ci-unit.xml": "old"})
+        store(
+            2, ["ci-pytest"], {"ci-pytest": pytest_result}, {"tests/ci-unit.xml": "old"}, revision="b"
+        )
     assert git(remote, "rev-parse", "build/dev") == before
     # A failed workflow without a report replaces only its own earlier output.
     store(4, ["ci-pytest"], {"ci-pytest": {"exit_code": 7, "paths": ["tests/ci-unit.xml"]}}, {})
