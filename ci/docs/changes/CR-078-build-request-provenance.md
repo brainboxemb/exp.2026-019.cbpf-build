@@ -30,6 +30,8 @@ requirements: [sys04-06, sys05-15, sys05-16, sys05-17, sys05-18, sys05-19, sys05
 
 - 2026-12-25: The owner reinstated the optional reason. Restored the draft sys04-06 obligation and added sys05-20 for its display; trigger identity remains independent of the reason. No executable changes yet.
 
+- 2026-12-25: Design: a standalone trigger collector at the trusted controller SHA produces attempt metadata before source validation; source job retains it under its manifest. The dispatcher forwards a single JSON input. MAIN keeps its own workflow and supports a compatibility dispatch until that workflow is promoted. Detailed module contracts and operating example added.
+
 ## Report
 
 - Requirements only; no executable code changed and no behavioral tests run.

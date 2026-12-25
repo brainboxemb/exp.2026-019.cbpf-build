@@ -20,6 +20,14 @@ GitHub requires the issue_comment listener on its default branch. It does not re
 
 The workflow definitions generate the user-facing titles specified by sys05-09 through sys05-13. The stable MAIN listener displays the owner command directly, without interpreting it for presentation. The build controller displays the target and selected mode; source identity is separate (see [Publication](publication.md#execution)).
 
+## Build trigger
+
+The authorized native event is the source of the original requester, application, command and link. A job command may end with `--reason "text"`; the existing job-selection arguments are parsed independently. The entire command remains limited to 512 characters and one line. The reason is one nonempty quoted or unquoted argument, never shell code or a selector.
+
+The dispatcher sends the origin as one JSON workflow input, `build_origin`, alongside the existing source and selection inputs. A verification dispatched after a MAIN merge records the promotion as the trigger while retaining the original merge request. The controller accepts forwarded origin only for the bot dispatch path, not for direct owner workflow dispatch. The origin does not authorize or select any work.
+
+MAIN verification still dispatches the workflow on MAIN. Before that workflow supports `build_origin`, the dispatcher records that forwarding is unavailable and continues using its original inputs. The command evidence still retains the original origin. Full MAIN reporting requires the new controller on MAIN.
+
 ## Development and activation
 
 Develop command changes on a topic branch, run the relevant source tests and an explicit job. Activate a reviewed, tested commit on commands separately by a fast-forward with an expected-head guard. MAIN product promotion is not required. Do not automatically advance commands after a DEV merge. Record the active handler SHA; retain commands during branch cleanup. The same activated revision supplies trusted publication and exact build-output recovery. Branch write access to commands is trusted privileged code access. Restrict changes to reviewed owner operations.
