@@ -33,7 +33,9 @@ requirements:
     text: >-
       Index individual pytest test functions and English Gherkin scenarios in tests.yml.
       Preserve the source name, line, short authored purpose and explicit requirement links.
-      Derive reverse requirement links to named tests. Identify static parameterization
+      Accept one or more comma-separated requirement IDs on a test docstring's first line,
+      and explicit @verifies.<id> tags on Gherkin scenarios. Derive reverse links to named tests.
+      Identify static parameterization
       without expanding or executing it. Missing intent or links remain visible as missing;
       do not infer coverage from names or module membership. Actual parameterized cases and
       outcomes remain in the native execution reports, not the source index.

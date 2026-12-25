@@ -77,7 +77,7 @@ Declare a relationship once, at its source. Its inverse is generated.
 | depends_on | Software | Software file | used_by |
 
 - Requirements declare derives_from using the existing `parent` field. System parents may be a use-case ID or list; module parents may name one system requirement ID or a list of the relevant system requirement IDs, or `architecture` with a section note.
-- Software may declare `implements` as a YAML ID list or use `Implements <id>.` in a docstring. Tests may declare `verifies` as a YAML ID list or use the requirement ID on the first test docstring line.
+- Software may declare `implements` as a YAML ID list or use `Implements <id>.` in a docstring. Tests may declare `verifies` as a YAML ID list or prefix an individual test's first docstring line with one or more comma-separated IDs (for example `sys06-16, hosted-publication-07: ...`). An English Gherkin scenario may declare `@verifies.<id>` tags immediately before its heading. These are explicit links, not a claim that one test covers every condition of the requirement.
 - A unit test can declare `tests: [ci/ci_tools/storage/run_record.py]` in its module metadata without a requirement. File links may include `::symbol`. A software module can declare `depends_on` using the same path format. Do not invent requirements or dependencies.
 - Keep existing general `subject` metadata for navigation only; it is not proof of verification. Candidate tests inferred from filenames are not declared tests.
 - The index validates typed targets within their owning product and derives reverse links. Detailed test outcomes come from the actual test results, not the relationships.

@@ -43,7 +43,7 @@ _UC_GROUP = r"(uc[0-9]{2,})-[a-z0-9]+(?:-[a-z0-9]+)*"
 _SYS_ID = r"sys(?:[0-9]{2,})?-[0-9]{2,}"
 _SYS_GROUP = r"(sys[0-9]{2,})-[a-z0-9]+(?:-[a-z0-9]+)*"
 _IMPLEMENTS = re.compile(r"^Implements (" + _REQ_ID + r")\.$", re.M)
-_TEST_ID = re.compile(r"^(" + _REQ_ID + r"): ")
+_TEST_ID = re.compile(r"^(" + _REQ_ID + r"(?:, " + _REQ_ID + r")*): ")
 _LINK = re.compile(r"\[[^\]]+\]\(([^)\s]+)\)")
 _FENCE = re.compile(r"^\s*(" + chr(96) + r"{3,}|~{3,})(.*)$")
 _GENERATOR = "ci-context"
@@ -216,6 +216,7 @@ def _feature(record, text):
     """Index the authored English Gherkin feature and scenario headings."""
     record["description"] = record["summary"] = PurePosixPath(record["source"]).stem
     in_docstring = None
+    pending = []
     for line, raw in enumerate(text.splitlines(), 1):
         content = raw.strip()
         if content.startswith(('"""', "```")):
@@ -227,6 +228,16 @@ def _feature(record, text):
             continue
         if in_docstring is not None:
             continue
+        if not content or content.startswith("#"):
+            continue
+        if content.startswith("@"):
+            for tag in content.split():
+                if tag.startswith("@verifies."):
+                    identity = tag.removeprefix("@verifies.")
+                    if not re.fullmatch(_REQ_ID, identity):
+                        raise ValueError("Invalid scenario requirement ID: " + identity)
+                    pending.append(identity)
+            continue
         if content.startswith("Feature:"):
             record["description"] = record["summary"] = content.partition(":")[2].strip()
         match = re.fullmatch(
@@ -237,6 +248,13 @@ def _feature(record, text):
             if match[1] in ("Scenario Outline", "Scenario Template"):
                 case["parametrized"] = True
             record["test_cases"].append(case)
+            for identity in sorted(set(pending)):
+                _contract(record, identity, "declared_test", line, symbol=case["name"])
+        elif pending:
+            raise ValueError("Requirement tags must precede a scenario: " + record["source"])
+        pending = []
+    if pending:
+        raise ValueError("Requirement tags without a scenario: " + record["source"])
 
 
 def _python(record, text):
@@ -272,8 +290,8 @@ def _python(record, text):
                     symbol=getattr(node, "name", ""),
                 )
             match = _TEST_ID.match(doc)
-            if match and getattr(node, "name", "").startswith("test_"):
-                extra = {"symbol": names[node]} if node in names else {}
+            if match and node in names:
+                extra = {"symbol": names[node]}
                 for call in ast.walk(node):
                     if (
                         isinstance(call, ast.Call)
@@ -285,7 +303,8 @@ def _python(record, text):
                     ):
                         extra["case"] = call.args[0].value
                         break
-                _contract(record, match.group(1), "declared_test", node.lineno, **extra)
+                for identity in sorted(set(match.group(1).split(", "))):
+                    _contract(record, identity, "declared_test", node.lineno, **extra)
         if (
             isinstance(node, ast.Call)
             and isinstance(node.func, ast.Name)
