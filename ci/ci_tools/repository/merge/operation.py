@@ -4,7 +4,8 @@ kind: implementation
 component: merge
 purpose: >-
   Execute or preview an explicitly requested PR merge. Check the expected head, repository route
-  and required candidate evidence before allowing a mutation; record the actual merge result.
+  and MAIN candidate checks before allowing a mutation; retain the actual merge result.
+  DEV candidate evidence is checked by the remote command caller.
 context:
   architecture: ci/docs/architecture/execution.md
 ---
@@ -31,7 +32,14 @@ def merge_pr(
     dry_run: bool,
     expected_head: str | None = None,
 ) -> dict:
-    """Inspect one PR and bind the merge to its head; retain MAIN verification."""
+    """Preview or apply a merge guarded by the inspected head SHA.
+
+    DEV candidate verification belongs to the caller. MAIN requires the
+    successful CI / Build and test check here. This function does not dispatch CI.
+
+    Returns:
+        Decision including the merge SHA on successful apply.
+    """
     pr = gh_json(
         "pr",
         "view",

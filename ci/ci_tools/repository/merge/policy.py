@@ -3,8 +3,8 @@
 kind: implementation
 component: merge
 purpose: >-
-  Define permitted same-repository merge routes and their merge methods: topic to DEV uses
-  squash, DEV to MAIN uses a merge commit.
+  Select the merge method for a branch route. Authentication and candidate checks
+  belong to callers.
 context:
   architecture: ci/docs/architecture/execution.md
 ---
@@ -12,7 +12,11 @@ context:
 
 
 def merge_method(source: str, target: str, *, same_repository: bool = True) -> str:
-    """Return the required PR merge method or reject an unsupported route."""
+    """Return squash for topic to DEV, merge for same-repository DEV to MAIN.
+
+    Raises:
+        ValueError: Unsupported branch route.
+    """
     if target == "dev" and source not in ("main", "dev"):
         return "squash"
     if source == "dev" and target == "main" and same_repository:
