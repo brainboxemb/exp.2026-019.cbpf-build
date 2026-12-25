@@ -114,7 +114,7 @@ def test_changed_checkout(checkout, tmp_path, monkeypatch):
 
 
 def test_main_request_uses_separate_native_selection(checkout, tmp_path, monkeypatch):
-    """job-01: MAIN verification uses the fixed independent request."""
+    """job-01, sys01-09: MAIN verification uses the fixed independent request."""
     monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
     (checkout / ".ci/main.yml").write_text("workflows: [other]\nparameters: {}\n")
     with (
@@ -211,7 +211,7 @@ def test_cli_accepts_fixed_request_paths(tmp_path, request_file):
     ],
 )
 def test_explicit_selection(checkout, tmp_path, monkeypatch, selection, expected):
-    """job-04: Run only explicit workflows and retain their effective request."""
+    """job-04, sys01-08, sys01-13: Run explicit workflows with the selected test parameters."""
     monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
     for name in ("ci-pytest", "library-pytest", "context"):
         (checkout / f".woodpecker/{name}.yml").write_text("skip_clone: true\nsteps: []\n")
