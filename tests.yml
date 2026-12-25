@@ -1,0 +1,1363 @@
+products:
+  ci-tools:
+    jobs:
+    - source: ci/features/jobs.feature
+      purpose: Explicit CI jobs
+      verifies:
+      - job-01
+      cases:
+      - name: Run one requested workflow
+        line: 3
+        purpose: Run one requested workflow
+        verifies:
+        - job-01
+      - name: Reject an unknown workflow
+        line: 9
+        purpose: Reject an unknown workflow
+        verifies:
+        - job-01
+      - name: Separate merge from job execution
+        line: 14
+        purpose: Separate merge from job execution
+        verifies: []
+      - name: Verify integrated DEV on request
+        line: 19
+        purpose: Verify integrated DEV on request
+        verifies: []
+    job:
+    - source: ci/features/steps/job_steps.py
+      purpose: Connect Behave scenarios to native job selection and explicit repository
+        command parsing without running remote operations.
+    - source: ci/tests/execution/test_job.py
+      purpose: Verify the job adapter's workflow selection, rejected inputs and retained
+        invocation evidence, not the native Woodpecker executor.
+      verifies:
+      - job-01
+      - job-02
+      - job-03
+      - job-04
+      - job-05
+      - sys01-03
+      - sys01-05
+      - sys01-06
+      - sys01-07
+      - sys01-08
+      - sys01-09
+      - sys01-13
+      - sys05-02
+      - sys05-05
+      cases:
+      - name: test_invalid_request
+        line: 50
+        purpose: Reject invalid requests before native execution.
+        parametrized: true
+        verifies:
+        - job-01
+      - name: test_one_native_invocation
+        line: 58
+        purpose: Retain the actual exit code, revision and selected workflow.
+        parametrized: true
+        verifies:
+        - job-02
+        - sys01-05
+        - sys05-02
+        - sys05-05
+      - name: test_multiple_native_files
+        line: 85
+        purpose: Pass only selected native definitions, unchanged, in one invocation.
+        verifies:
+        - job-01
+      - name: test_changed_checkout
+        line: 105
+        purpose: Do not run any native workflow when the checkout differs.
+        verifies:
+        - sys01-03
+      - name: test_main_request_uses_separate_native_selection
+        line: 116
+        purpose: MAIN verification uses the fixed independent request.
+        verifies:
+        - job-01
+        - sys01-09
+      - name: test_target_request_is_independent
+        line: 138
+        purpose: Execute exactly the selected independent request, not another target.
+        parametrized: true
+        verifies:
+        - job-03
+        - sys01-06
+        - sys01-07
+      - name: test_missing_custom_does_not_fall_back
+        line: 163
+        purpose: A missing explicit custom request fails without executing the standard
+          job.
+        verifies:
+        - job-03
+      - name: test_cli_accepts_fixed_request_paths
+        line: 177
+        purpose: CLI exposes the same five request files as the hosted workflow.
+        parametrized: true
+        verifies:
+        - job-03
+      - name: test_explicit_selection
+        line: 213
+        purpose: Run explicit workflows with the selected test parameters.
+        parametrized: true
+        verifies:
+        - job-04
+        - sys01-08
+        - sys01-13
+      - name: test_invalid_explicit_selection
+        line: 249
+        purpose: Invalid selections never invoke Woodpecker.
+        parametrized: true
+        verifies:
+        - job-04
+      - name: test_explicit_cli
+        line: 261
+        purpose: The local CLI selects the same workflows without a job file.
+        verifies:
+        - job-04
+      - name: test_native_workflow_marker_uses_actual_shell_exit
+        line: 274
+        purpose: Record actual workflow exit status independently of the aggregate
+          job.
+        parametrized: true
+        verifies:
+        - job-05
+      - name: test_native_workflow_marker_records_command_failure
+        line: 299
+        purpose: A failing command stops the workflow and records failure.
+        verifies:
+        - job-05
+      - name: test_workflow_evidence_distinguishes_unfinished_and_unexecuted
+        line: 323
+        purpose: Do not invent a result for a workflow that did not finish.
+        verifies:
+        - job-05
+      - name: test_job_retains_native_workflow_results
+        line: 338
+        purpose: Keep separate observed outcomes and the actual request parameters.
+        verifies:
+        - job-05
+      - name: test_repository_workflows_declare_output_and_result
+        line: 362
+        purpose: Each native repository workflow records its own execution and output
+          paths.
+        verifies:
+        - job-05
+    verification:
+    - source: ci/tests/conftest.py
+      purpose: Attach authored test intent and requirement identity to native JUnit
+        evidence.
+    context:
+    - source: ci/tests/documentation/test_context.py
+      purpose: Verify navigation generation from Git working trees without importing
+        documented source. Cover product grouping, traceability, compact records and
+        rejection of invalid input before replacing prior output.
+      verifies:
+      - cli-01
+      - context-01
+      - context-02
+      - context-03
+      - context-04
+      - context-05
+      - context-06
+      - context-07
+      - sys07-07
+      tests:
+      - ci/ci_tools/documentation/context.py
+      cases:
+      - name: test_explicit_and_candidate_links
+        line: 112
+        purpose: Preserve authored references and label convention-only candidates.
+        verifies:
+        - context-04
+      - name: test_dirty_regeneration_and_deletion
+        line: 158
+        purpose: Regenerate from actual modified, new and deleted files; ignore ignored
+          files.
+        verifies:
+        - context-01
+      - name: test_invalid_source_preserves_previous_tree
+        line: 182
+        purpose: Reject invalid source before replacing the previous valid output.
+        verifies:
+        - context-02
+      - name: test_wide_directory_keeps_one_module_index
+        line: 192
+        purpose: A wide source tree does not create per-module files or catalog pages.
+        verifies:
+        - context-03
+      - name: test_unrelated_output_is_not_removed
+        line: 201
+        purpose: Do not overwrite a directory that is not identified as generated
+          context.
+        verifies: []
+      - name: test_current_repository_context
+        line: 209
+        purpose: Use the public CLI against the actual repository and report measured
+          size.
+        verifies: []
+      - name: test_job_documentation_links
+        line: 230
+        purpose: The job request contract links its requirement, implementation and
+          tests.
+        verifies: []
+      - name: test_product_requirements_remain_separate
+        line: 248
+        purpose: independent products can use identical requirement IDs.
+        verifies:
+        - context-01
+      - name: test_navigation_preserves_authored_context
+        line: 295
+        purpose: Choose relevant source from parent catalogs and read authored API
+          context.
+        verifies: []
+      - name: test_context_command_without_build_tools
+        line: 321
+        purpose: Generate navigation without building or testing software.
+        verifies:
+        - cli-01
+      - name: test_use_case_parent_and_test_links
+        line: 349
+        purpose: Derive links from single and multiple parents and test docstrings.
+        verifies:
+        - context-02
+      - name: test_invalid_use_case_parent_preserves_context
+        line: 391
+        purpose: Invalid system parents fail before replacing existing output.
+        parametrized: true
+        verifies:
+        - context-02
+      - name: test_invalid_use_case_group
+        line: 419
+        purpose: Reject malformed case definitions and mismatched or duplicate IDs.
+        parametrized: true
+        verifies:
+        - context-02
+      - name: test_duplicate_group_number
+        line: 428
+        purpose: A group number identifies only one source file per product.
+        verifies:
+        - context-02
+      - name: test_current_use_case_navigation
+        line: 437
+        purpose: The repository's own cases link to system requirements.
+        verifies:
+        - context-02
+      - name: test_functional_component_index
+        line: 539
+        purpose: Group related source and test modules and omit change history.
+        verifies:
+        - context-03
+      - name: test_compact_module_candidate_and_legacy_replacement
+        line: 565
+        purpose: Keep filename-only candidates distinct and replace old generated
+          names.
+        verifies:
+        - context-04
+      - name: test_direct_software_test_without_requirements
+        line: 580
+        purpose: Trace unit tests directly to multiple software files without requirements.
+        verifies:
+        - context-05
+      - name: test_invalid_software_test_preserves_index
+        line: 613
+        purpose: A nonexistent software subject cannot publish misleading traceability.
+        verifies:
+        - context-05
+      - name: test_run_record_direct_traceability
+        line: 636
+        purpose: Actual run-record and run-history tests have explicit software subjects.
+        verifies:
+        - context-05
+      - name: test_typed_contracts_and_dependencies
+        line: 645
+        purpose: Typed contracts and dependencies resolve to their declared targets.
+        verifies:
+        - context-05
+      - name: test_source_sections_use_exact_product_paths
+        line: 696
+        purpose: Index supported source paths and exclude unrelated YAML.
+        verifies:
+        - context-03
+      - name: test_invalid_header_preserves_previous_index
+        line: 723
+        purpose: Reject unknown metadata before replacing a valid index.
+        verifies:
+        - context-06
+      - name: test_system_requirement_groups_keep_id_links
+        line: 738
+        purpose: Group navigation without changing individual contract identities.
+        verifies:
+        - context-02
+      - name: test_duplicate_system_group_number
+        line: 775
+        purpose: A numbered system requirement group identifies one source file.
+        verifies:
+        - context-02
+      - name: test_product_names_and_nested_roots
+        line: 788
+        purpose: Discover named projects rather than treating a special directory
+          as a product.
+        verifies: []
+      - name: test_invalid_module_requirement_parents
+        line: 810
+        purpose: Reject empty, duplicate, unknown and non-system parent links.
+        parametrized: true
+        verifies:
+        - context-02
+      - name: test_individual_test_navigation
+        line: 828
+        purpose: Index individual test intent and named requirement links without
+          imports.
+        verifies:
+        - context-07
+        - sys07-07
+      - name: test_feature_scenarios_are_indexed
+        line: 878
+        purpose: Index Gherkin scenarios, not step helpers or docstring contents.
+        verifies:
+        - context-07
+        - sys07-07
+      - name: test_authored_tests_have_intent
+        line: 924
+        purpose: Every authored repository test has an indexed purpose.
+        verifies:
+        - context-07
+    documentation:
+    - source: ci/tests/documentation/test_documentation.py
+      purpose: Check that documentation lives with the code and follows the agreed
+        layout.
+      verifies:
+      - context-06
+      - sys07-01
+      cases:
+      - name: test_public_interfaces_have_source_docstrings
+        line: 35
+        purpose: Every public declaration in the two packages has its own description.
+        verifies: []
+      - name: test_documentation_has_no_duplicate_inventories
+        line: 49
+        purpose: The source and tests own their API and case descriptions.
+        verifies: []
+      - name: test_markdown_has_header_and_title
+        line: 65
+        purpose: Each authored document has a short YAML header for navigation.
+        verifies: []
+      - name: test_claude_is_canonical
+        line: 85
+        purpose: Both agent entry points resolve to one skill procedure.
+        verifies: []
+      - name: test_ci_owns_its_documentation
+        line: 109
+        purpose: CI requirements and design belong to the independently packaged tool.
+        verifies:
+        - sys07-01
+      - name: test_python_module_headers
+        line: 123
+        purpose: Each authored Python module has a valid navigation header and existing
+          context links.
+        verifies:
+        - context-06
+      - name: test_header_purpose_is_canonical
+        line: 157
+        purpose: The YAML purpose is also the CLI description.
+        verifies:
+        - context-06
+      - name: test_invalid_header_is_rejected
+        line: 177
+        purpose: Reject malformed or nonconforming authored metadata.
+        parametrized: true
+        verifies:
+        - context-06
+      - name: test_change_request_template_matches_header_api
+        line: 184
+        purpose: The authoring template conforms to the formal header profile.
+        verifies:
+        - context-06
+      - name: test_cli_help_uses_header_purpose
+        line: 212
+        purpose: CLI help uses the YAML purpose, not the metadata block.
+        parametrized: true
+        verifies:
+        - context-06
+    hosted-configuration:
+    - source: ci/tests/execution/test_hosted_configuration.py
+      purpose: Verify checked-in GitHub trigger, command trust and artifact retention
+        settings.
+      verifies:
+      - commands-01
+      - sys01-04
+      - sys01-10
+      - sys01-11
+      - sys01-12
+      - sys02-02
+      - sys02-03
+      - sys02-08
+      - sys02-09
+      - sys02-10
+      - sys06-10
+      cases:
+      - name: test_command_listener_uses_fixed_active_ref
+        line: 23
+        purpose: Receive owner commands on MAIN and check out only the active commands
+          ref.
+        verifies:
+        - commands-01
+      - name: test_automatic_main_trigger_configuration
+        line: 42
+        purpose: Configure automatic verification only for MAIN and DEV-to-MAIN.
+        verifies:
+        - sys01-10
+        - sys01-11
+        - sys01-12
+      - name: test_retention_configuration
+        line: 57
+        purpose: Configure 30-day retention for every independent build artifact group.
+        verifies:
+        - sys06-10
+      - name: test_hosted_controller_executes_checkout_source
+        line: 69
+        purpose: Hosted execution checks out the requested revision and invokes the
+          source CLI.
+        verifies:
+        - sys01-04
+      - name: test_source_verification_workflows_are_independent
+        line: 82
+        purpose: Configure independent CI test workflows.
+        verifies:
+        - sys02-02
+        - sys02-03
+        - sys02-08
+        - sys02-09
+        - sys02-10
+    source-verification:
+    - source: ci/tests/execution/test_source_verification.py
+      purpose: Verify that the source checkout supports the documented local test
+        entry points.
+      verifies:
+      - sys01-02
+      - sys02-01
+      - sys02-04
+      - sys02-05
+      - sys02-06
+      - sys02-07
+      cases:
+      - name: test_source_entry_point_without_installed_package
+        line: 23
+        purpose: Execute a real CI command from source with site packages disabled.
+        verifies:
+        - sys01-02
+      - name: test_source_pytest_selection
+        line: 47
+        purpose: Execute only the chosen source test cases without a package build.
+        parametrized: true
+        verifies:
+        - sys02-01
+        - sys02-05
+      - name: test_source_integration_selection_uses_local_git
+        line: 65
+        purpose: Run one real Git integration case using only local file transport.
+        verifies:
+        - sys02-04
+        - sys02-06
+      - name: test_ci_pytest_collection_excludes_consumer
+        line: 88
+        purpose: The full CI source test command collects CI tests, not consumer tests.
+        verifies:
+        - sys02-07
+    merge:
+    - source: ci/tests/planning/test_merge_routes.py
+      purpose: Verify allowed merge routes.
+      tests:
+      - ci/ci_tools/repository/merge/policy.py
+      cases:
+      - name: test_merge_routes
+        line: 18
+        purpose: Verify the supported merge routes independently of build execution.
+        verifies: []
+    - source: ci/tests/repository/test_merge.py
+      purpose: Verify the real merge entry point without writing to GitHub.
+      verifies:
+      - sys03-01
+      - sys03-02
+      - sys03-03
+      - sys03-04
+      - sys03-05
+      tests:
+      - ci/ci_tools/repository/merge/operation.py
+      cases:
+      - name: test_merge_method
+        line: 50
+        purpose: Apply the allowed merge method and return the resulting commit.
+        parametrized: true
+        verifies:
+        - sys03-03
+        - sys03-05
+      - name: test_refused_merge_never_writes
+        line: 98
+        purpose: Reject an ineligible pull request without issuing a merge request.
+        parametrized: true
+        verifies:
+        - sys03-03
+        - sys03-04
+      - name: test_dry_run_never_writes
+        line: 110
+        purpose: Check merge eligibility without changing branches.
+        verifies:
+        - sys03-01
+      - name: test_expected_head_prevents_stale_merge
+        line: 118
+        purpose: Refuse a merge when the expected source commit differs.
+        verifies:
+        - sys03-04
+      - name: test_dev_merge_without_automatic_check
+        line: 134
+        purpose: Explicit DEV merge does not require the old automatic build check.
+        verifies:
+        - sys03-02
+    artifact-download:
+    - source: ci/tests/publication/test_artifact_download.py
+      purpose: Check selective download and archive extraction without remote writes.
+      verifies:
+      - hosted-publication-01
+      cases:
+      - name: test_exact_name_download
+        line: 19
+        purpose: Download only the named artifact for the exact run and attempt.
+        verifies: []
+      - name: test_unsafe_archive_paths
+        line: 58
+        purpose: Reject unsafe archive paths before extracting any files.
+        parametrized: true
+        verifies: []
+      - name: test_archive_rejects_symlink
+        line: 68
+        purpose: Reject symbolic links in downloaded artifacts.
+        verifies: []
+      - name: test_missing_expired_or_ambiguous
+        line: 88
+        purpose: Refuse missing, expired or ambiguous artifact matches.
+        parametrized: true
+        verifies: []
+      - name: test_native_job_report_is_allowed
+        line: 102
+        purpose: The report group includes the actual native job record.
+        verifies: []
+      - name: test_diagnostics_keep_original_paths
+        line: 117
+        purpose: Native diagnostic paths remain directly readable.
+        verifies:
+        - hosted-publication-01
+    hosted-publication:
+    - source: ci/tests/publication/test_hosted_publication.py
+      purpose: Exercise trusted publication orchestration with real generated Git
+        refs.
+      verifies:
+      - hosted-publication-01
+      - hosted-publication-02
+      - hosted-publication-03
+      - hosted-publication-04
+      - hosted-publication-06
+      - sys05-09
+      - sys05-10
+      - sys05-11
+      - sys05-12
+      - sys06-05
+      - sys06-06
+      - sys06-09
+      - sys06-11
+      - sys06-12
+      - sys07-02
+      - sys07-04
+      - sys07-05
+      tests:
+      - ci/ci_tools/publication/hosted_publication.py
+      cases:
+      - name: test_permanent_storage_uses_one_report_download
+        line: 101
+        purpose: Store build output once and publish Pages separately without rewriting
+          the build ref.
+        parametrized: true
+        verifies:
+        - sys06-12
+      - name: test_failed_native_run_is_recorded_without_build_products
+        line: 154
+        purpose: retain failed attempt in its own ref without products.
+        verifies:
+        - hosted-publication-01
+      - name: test_pr_publication_requires_explicit_request
+        line: 173
+        purpose: Publish successful PR output only on an explicit request.
+        verifies:
+        - sys06-11
+      - name: test_permanent_publication_must_match_branch
+        line: 186
+        purpose: Reject publication when the requested environment differs from the
+          producer branch.
+        verifies: []
+      - name: test_failed_final_verification_never_pushes
+        line: 196
+        purpose: Do not push a snapshot if the final source check fails.
+        verifies: []
+      - name: test_documentation_only_updates_independent_ref
+        line: 212
+        purpose: Retain documentation without downloading wheels or rendered HTML.
+        verifies:
+        - sys07-04
+        - sys07-05
+      - name: test_native_job_context_without_products
+        line: 290
+        purpose: Publish an explicit context job without downloading or replacing
+          build products.
+        verifies:
+        - sys07-02
+        - sys07-04
+      - name: test_invalid_report_still_records_native_failure
+        line: 362
+        purpose: Corrupt evidence must not hide a completed attempt.
+        verifies:
+        - hosted-publication-04
+      - name: test_publication_listener_has_no_history_schedule
+        line: 387
+        purpose: No historical run scan; use the trusted commands ref.
+        verifies:
+        - hosted-publication-03
+        - sys05-09
+        - sys05-10
+        - sys05-11
+        - sys05-12
+      - name: test_resolve_explicit_pr
+        line: 441
+        purpose: Only the current open PR receives output.
+        parametrized: true
+        verifies:
+        - hosted-publication-02
+      - name: test_pr_context_snapshot
+        line: 464
+        purpose: Store only successful current explicit PR context.
+        parametrized: true
+        verifies:
+        - hosted-publication-06
+      - name: test_workflow_storage_and_exact_recovery
+        line: 570
+        purpose: Recover only the affected workflows using original attempt evidence.
+        verifies:
+        - hosted-publication-02
+        - sys06-05
+        - sys06-06
+        - sys06-09
+    publication:
+    - source: ci/tests/publication/test_publication.py
+      purpose: Test selective staging using actual files; no build tools or network.
+      tests:
+      - ci/ci_tools/publication/pages/policy.py
+      - ci/ci_tools/publication/pages/stage.py
+      cases:
+      - name: test_selective_artifact_names
+        line: 92
+        purpose: Select only the artifact groups for the requested publication profile
+          and attempt.
+        parametrized: true
+        verifies: []
+      - name: test_only_selected_files_required
+        line: 109
+        purpose: Stage the requested public files without including private diagnostic
+          output.
+        parametrized: true
+        verifies: []
+      - name: test_invalid_evidence_never_staged
+        line: 131
+        purpose: Refuse invalid publication evidence before creating a destination.
+        parametrized: true
+        verifies: []
+      - name: test_invalid_destination
+        line: 167
+        purpose: Reject unsupported publication environment, profile or PR combinations.
+        parametrized: true
+        verifies: []
+      - name: test_native_main_publication
+        line: 175
+        purpose: Stage successful native MAIN output without fabricating task evidence.
+        parametrized: true
+        verifies: []
+    publication-source:
+    - source: ci/tests/publication/test_publication_source.py
+      purpose: Verify native identity and freshness before and after selective preparation.
+      tests:
+      - ci/ci_tools/publication/pages/source.py
+      cases:
+      - name: test_permanent_source
+        line: 56
+        purpose: Accept current integrated source evidence for the requested environment.
+        verifies: []
+      - name: test_invalid_producer
+        line: 73
+        purpose: Refuse invalid or mismatched native publication producers.
+        parametrized: true
+        verifies: []
+      - name: test_stale_permanent_source
+        line: 80
+        purpose: Reject publication from an integrated commit that is no longer current.
+        verifies: []
+      - name: test_test_candidate_identity
+        line: 87
+        purpose: Resolve the exact source identity of the requested PR publication.
+        verifies: []
+      - name: test_stale_or_invalid_pr
+        line: 105
+        purpose: Reject stale or invalid PR publication candidates.
+        parametrized: true
+        verifies: []
+      - name: test_preparation_downloads_only_selected
+        line: 125
+        purpose: Download only requested publication groups and refuse a source that
+          changes during preparation.
+        parametrized: true
+        verifies: []
+    run-record:
+    - source: ci/tests/publication/test_run_record.py
+      purpose: Verify compact run metadata and preservation of failed native attempts.
+      verifies:
+      - hosted-publication-04
+      - hosted-publication-05
+      - sys05-04
+      - sys05-13
+      - sys06-03
+      tests:
+      - ci/ci_tools/storage/evidence.py
+      - ci/ci_tools/storage/run_history.py
+      - ci/ci_tools/storage/run_record.py
+      cases:
+      - name: test_missing_report_does_not_invent_test_results
+        line: 45
+        purpose: Retain the native failure and mark missing build evidence unavailable.
+        verifies:
+        - sys05-04
+      - name: test_use_validated_build_without_another_download
+        line: 55
+        purpose: Reuse already validated build evidence only for the matching native
+          attempt.
+        verifies: []
+      - name: test_invalid_native_record
+        line: 93
+        purpose: Reject invalid native run identity and metadata.
+        parametrized: true
+        verifies: []
+      - name: test_compact_build_omits_raw_metadata
+        line: 99
+        purpose: Keep only recognized build evidence fields in the compact record.
+        verifies: []
+      - name: test_invalid_test_counts_rejected
+        line: 121
+        purpose: Reject invalid native test counts.
+        verifies: []
+      - name: test_native_job_record_verifies_provenance_and_hash
+        line: 137
+        purpose: Retain aggregate job evidence, not invented individual task outcomes.
+        verifies: []
+      - name: test_run_record_native_identity_and_verified_job
+        line: 169
+        purpose: Retain native identity and distinguish verified results from unknown
+          evidence.
+        verifies:
+        - sys06-03
+      - name: test_trusted_controller_records_completed_build_not_workflow
+        line: 186
+        purpose: Read native build conclusion while storage is still running.
+        parametrized: true
+        verifies:
+        - hosted-publication-05
+      - name: test_incomplete_build_cannot_publish
+        line: 235
+        purpose: A missing or unfinished build job is not completed evidence.
+        parametrized: true
+        verifies:
+        - hosted-publication-05
+      - name: test_shared_manifest_validation
+        line: 251
+        purpose: Reject inconsistent manifest or report evidence for either schema.
+        parametrized: true
+        verifies:
+        - hosted-publication-04
+      - name: test_failed_evidence_is_valid_for_storage_not_publication
+        line: 278
+        purpose: Preserve verified failure without authorizing publication.
+        verifies:
+        - hosted-publication-04
+      - name: test_combined_job_preserves_execution_outcome
+        line: 294
+        purpose: Storage cannot replace the actual build phase result.
+        parametrized: true
+        verifies:
+        - hosted-publication-05
+      - name: test_source_request_is_independent_of_title
+        line: 367
+        purpose: The visible title is not a source identity field.
+        parametrized: true
+        verifies:
+        - sys05-13
+      - name: test_invalid_structured_request_is_refused
+        line: 395
+        purpose: Reject structured source requests with invalid trusted identity.
+        parametrized: true
+        verifies: []
+      - name: test_recovery_reuses_one_report_download
+        line: 408
+        purpose: Reuse the exact report download when resolving source identity and
+          build evidence.
+        verifies: []
+      - name: test_main_build_outcome_is_independent_of_title
+        line: 436
+        purpose: Resolve the MAIN build outcome from native evidence rather than the
+          run title.
+        verifies: []
+    snapshot:
+    - source: ci/tests/publication/test_snapshot.py
+      purpose: Verify snapshot updates and leases against a real local bare Git remote.
+      tests:
+      - ci/ci_tools/storage/snapshot/git.py
+      cases:
+      - name: test_snapshot_replaces_history_and_preserves_other_paths
+        line: 40
+        purpose: Update a generated ref with one parentless commit while preserving
+          independent paths.
+        parametrized: true
+        verifies: []
+      - name: test_stale_writer_cannot_overwrite_new_snapshot
+        line: 65
+        purpose: Prevent an older writer from overwriting a concurrent ref update.
+        parametrized: true
+        verifies: []
+      - name: test_failed_mutation_does_not_change_ref
+        line: 79
+        purpose: Keep the existing ref unchanged when snapshot mutation fails.
+        verifies: []
+      - name: test_source_branches_cannot_be_updated
+        line: 95
+        purpose: Reject snapshot writes to source branches and unsupported refs.
+        parametrized: true
+        verifies: []
+    snapshot-content:
+    - source: ci/tests/publication/test_snapshot_content.py
+      purpose: Exercise partial updates and bounded run history with actual Git snapshots.
+      verifies:
+      - context-03
+      - hosted-publication-01
+      - hosted-publication-04
+      - hosted-publication-07
+      - hosted-publication-08
+      - sys06-02
+      - sys06-03
+      - sys06-04
+      - sys06-13
+      - sys06-14
+      - sys06-15
+      - sys06-16
+      - sys06-17
+      - sys06-18
+      - sys06-20
+      tests:
+      - ci/ci_tools/publication/pages/snapshot.py
+      - ci/ci_tools/storage/snapshot/build.py
+      - ci/ci_tools/storage/snapshot/context.py
+      cases:
+      - name: test_independent_pages_and_preview_cleanup
+        line: 66
+        purpose: Remove a selected PR preview without deleting other published environments.
+        verifies: []
+      - name: test_build_output_replaces_everything_without_history
+        line: 92
+        purpose: Legacy attempts without workflow evidence retain their original flat
+          storage behavior.
+        verifies: []
+      - name: test_incomplete_recovery_does_not_erase_verified_snapshot
+        line: 138
+        purpose: Missing artifacts cannot erase the same verified attempt.
+        verifies:
+        - hosted-publication-04
+      - name: test_older_page_attempt_cannot_replace_newer_attempt
+        line: 167
+        purpose: Reject older Pages output without modifying the current published
+          ref.
+        verifies: []
+      - name: test_context_readme_publication
+        line: 178
+        purpose: The publisher accepts the generator's root README, but not arbitrary
+          files.
+        verifies: []
+      - name: test_functional_context_replaces_previous_layout
+        line: 242
+        purpose: Publish a functional schema, replace old output, and refuse legacy
+          paths.
+        parametrized: true
+        verifies:
+        - context-03
+      - name: test_flat_context_snapshot_requires_exact_inventory
+        line: 308
+        purpose: Publish only the flat navigation files of the declared schema.
+        parametrized: true
+        verifies:
+        - context-03
+      - name: test_build_log_rotation_and_original_identity
+        line: 376
+        purpose: Store at most ten combined logs per branch, including failed attempts.
+        verifies:
+        - hosted-publication-07
+        - sys06-15
+        - sys06-16
+        - sys06-17
+        - sys06-20
+      - name: test_workflow_output_is_independent
+        line: 453
+        purpose: Preserve unexecuted workflow output and exact attempt evidence.
+        verifies:
+        - hosted-publication-01
+        - hosted-publication-08
+        - sys06-02
+        - sys06-03
+        - sys06-04
+        - sys06-13
+        - sys06-14
+        - sys06-18
+      - name: test_migrate_available_legacy_workflow_output
+        line: 551
+        purpose: Preserve available old files without inventing their individual outcome.
+        verifies: []
+    hosted:
+    - source: ci/tests/reporting/test_hosted_timing.py
+      purpose: Test the timing collector against mocked native GitHub API responses.
+      verifies:
+      - hosted-01
+      - sys05-07
+      - sys05-08
+      cases:
+      - name: test_collect_exact_attempt_and_job_step_intervals
+        line: 19
+        purpose: Measure the requested attempt, job and step intervals from native
+          timestamps.
+        verifies:
+        - hosted-01
+        - sys05-07
+        - sys05-08
+      - name: test_incomplete_attempt_is_not_reported
+        line: 61
+        purpose: Refuse an incomplete attempt rather than reporting final timing.
+        verifies: []
+      - name: test_elapsed_rejects_reversed_timestamps
+        line: 73
+        purpose: Reject reversed timestamps rather than reporting a negative duration.
+        verifies: []
+    manifest:
+    - source: ci/tests/reporting/test_manifest.py
+      purpose: Verify the publication inventory against actual files and canonical
+        paths.
+      cases:
+      - name: test_manifest_inventory_and_report
+        line: 38
+        purpose: Record original producer identity and hashes of the available retained
+          files.
+        verifies: []
+      - name: test_manifest_rejects_symlink
+        line: 54
+        purpose: Reject symbolic links when creating the retained file inventory.
+        verifies: []
+      - name: test_legacy_evidence_root
+        line: 66
+        purpose: Resolve the evidence directory of a legacy build.
+        verifies: []
+    partition:
+    - source: ci/tests/reporting/test_partition.py
+      purpose: Partition every file exactly once, including failed invocation evidence.
+      cases:
+      - name: test_partition_disjoint_and_canonical
+        line: 16
+        purpose: Partition retained files into disjoint artifact groups without changing
+          paths or bytes.
+        verifies: []
+      - name: test_partition_early_failure
+        line: 50
+        purpose: Retain early failure diagnostics without inventing product output.
+        verifies: []
+      - name: test_partition_rejects_symlink
+        line: 61
+        purpose: Reject symbolic links when partitioning retained output.
+        verifies: []
+    recorder:
+    - source: ci/tests/reporting/test_recorder.py
+      purpose: Verify fresh invocation directories and persistent timestamped events.
+      verifies:
+      - recorder-01
+      tests:
+      - ci/ci_tools/reporting/recorder.py
+      cases:
+      - name: test_recorder_preserves_original_event_stream
+        line: 21
+        purpose: Append timestamped events and refuse an existing invocation directory.
+        verifies:
+        - recorder-01
+    summary:
+    - source: ci/tests/reporting/test_summary.py
+      purpose: Render actual evidence fixtures without invoking GitHub or build tools.
+      verifies:
+      - summary-01
+      - summary-02
+      - sys05-01
+      - sys05-02
+      - sys05-03
+      - sys05-04
+      - sys05-06
+      cases:
+      - name: test_junit_leaf_counts_and_errors
+        line: 27
+        purpose: Count leaf JUnit results and mark absent or malformed reports unavailable.
+        verifies:
+        - summary-01
+      - name: test_job_summary_preserves_status_and_counts
+        line: 41
+        purpose: Report the actual failure, native test counts and escaped diagnostic
+          text.
+        verifies:
+        - summary-01
+        - sys05-01
+        - sys05-02
+        - sys05-03
+      - name: test_missing_job_evidence
+        line: 63
+        purpose: Report missing job evidence as unavailable.
+        verifies:
+        - summary-01
+        - sys05-04
+      - name: test_command_reports
+        line: 86
+        purpose: Render the actual command and operation result in the command report.
+        parametrized: true
+        verifies:
+        - summary-02
+      - name: test_failed_command_is_not_success
+        line: 97
+        purpose: Report rejected command evidence as failure and escape external diagnostic
+          text.
+        verifies:
+        - summary-02
+      - name: test_full_command_is_visible_at_top
+        line: 108
+        purpose: Retain the full validated command, including arguments.
+        verifies:
+        - summary-02
+      - name: test_command_listener_without_site_packages
+        line: 126
+        purpose: The stable MAIN listener runs the handler and report with Python
+          alone.
+        verifies: []
+      - name: test_run_report_identifies_native_attempt
+        line: 158
+        purpose: Report the actual GitHub Actions run ID and attempt number.
+        verifies:
+        - sys05-06
+    cleanup:
+    - source: ci/tests/repository/test_cleanup.py
+      purpose: Test branch cleanup policy and actual Git deletion against a local
+        remote.
+      verifies:
+      - cleanup-01
+      - cleanup-02
+      - cleanup-03
+      - cleanup-04
+      - sys03-07
+      tests:
+      - ci/ci_tools/repository/cleanup/operation.py
+      - ci/ci_tools/repository/cleanup/policy.py
+      cases:
+      - name: test_policy
+        line: 65
+        purpose: Keep unsafe automatic candidates even if a PR exists.
+        parametrized: true
+        verifies:
+        - cleanup-02
+      - name: test_pagination
+        line: 71
+        purpose: Read the complete paginated pull request inventory.
+        verifies:
+        - cleanup-01
+      - name: test_preview_never_deletes
+        line: 80
+        purpose: Preview never invokes deletion.
+        verifies:
+        - cleanup-04
+      - name: test_git_lease_protects_advanced_branch
+        line: 99
+        purpose: A real Git lease prevents deletion of a changed head.
+        verifies:
+        - cleanup-04
+      - name: test_explicit_run_retention
+        line: 132
+        purpose: remove verified retired run snapshots using the observed ref SHA.
+        parametrized: true
+        verifies:
+        - cleanup-01
+      - name: test_targeted_cleanup_selects_only_reviewed_branch
+        line: 176
+        purpose: Select only the requested branch, including unmerged work.
+        parametrized: true
+        verifies:
+        - cleanup-03
+      - name: test_targeted_cleanup_refuses_unsafe_requests
+        line: 211
+        purpose: Refuse permanent, generated, protected, active and stale refs.
+        parametrized: true
+        verifies:
+        - cleanup-03
+      - name: test_targeted_cleanup_refuses_missing_branch
+        line: 217
+        purpose: Missing target cannot select a different eligible branch.
+        verifies:
+        - cleanup-03
+      - name: test_local_targeted_cleanup
+        line: 226
+        purpose: The local CLI previews or applies only the explicitly selected ref.
+        parametrized: true
+        verifies:
+        - sys03-07
+      - name: test_closed_pr_build_cleanup
+        line: 243
+        purpose: Build output for closed PRs is removable only after snapshot verification.
+        parametrized: true
+        verifies:
+        - cleanup-01
+      - name: test_explicit_legacy_retirement
+        line: 272
+        purpose: Retire only the exact reviewed obsolete ref.
+        parametrized: true
+        verifies:
+        - cleanup-01
+      - name: test_closed_pr_doc_cleanup
+        line: 291
+        purpose: Keep open and protected PR docs; delete only generated closed PR
+          docs.
+        parametrized: true
+        verifies:
+        - cleanup-01
+    release:
+    - source: ci/tests/repository/test_release.py
+      purpose: Exercise release preparation with mocked GitHub reads and actual wheel
+        staging.
+      tests:
+      - ci/ci_tools/publication/release/operation.py
+      cases:
+      - name: test_wrong_run_is_refused
+        line: 107
+        purpose: Refuse release evidence that does not identify a valid permanent
+          MAIN run.
+        parametrized: true
+        verifies: []
+      - name: test_prepare_downloads_and_stages_without_writing_github
+        line: 133
+        purpose: Prepare the exact retained wheels and release report without creating
+          a GitHub release.
+        verifies: []
+      - name: test_draft_requires_exact_tag_and_notes
+        line: 151
+        purpose: Create a draft only with the verified tag, version and release notes.
+        verifies: []
+      - name: test_wrong_version_never_drafts
+        line: 177
+        purpose: Refuse a mismatched release version before creating a draft.
+        verifies: []
+      - name: test_wrong_tag_target_is_refused
+        line: 194
+        purpose: Refuse a release tag that does not identify the expected source commit.
+        verifies: []
+      - name: test_full_main_dispatch_is_eligible_for_release
+        line: 206
+        purpose: Accept a verified full MAIN workflow dispatch as release input.
+        verifies: []
+      - name: test_split_artifact_preparation_only_fetches_report_and_products
+        line: 215
+        purpose: Download only the exact report and product groups needed for release
+          preparation.
+        verifies: []
+      - name: test_native_main_release
+        line: 241
+        purpose: Read the exact native job record and verify retained wheel hashes.
+        parametrized: true
+        verifies: []
+    remote:
+    - source: ci/tests/repository/test_remote.py
+      purpose: Exercise the actual remote request boundary without GitHub writes.
+      verifies:
+      - commands-02
+      - commands-03
+      - commands-04
+      - commands-05
+      - commands-06
+      - commands-07
+      - sys01-01
+      - sys01-10
+      - sys03-02
+      - sys03-05
+      - sys03-06
+      - sys03-10
+      - sys04-01
+      - sys04-02
+      - sys04-03
+      - sys04-05
+      cases:
+      - name: test_valid_commands
+        line: 63
+        purpose: Accept supported owner command syntax and resolve the requested action.
+        parametrized: true
+        verifies: []
+      - name: test_invalid_commands
+        line: 105
+        purpose: Reject unsupported or malformed owner command syntax.
+        parametrized: true
+        verifies: []
+      - name: test_rejected_requests_do_not_execute
+        line: 121
+        purpose: Reject unauthorized or invalid command events without executing their
+          action.
+        parametrized: true
+        verifies: []
+      - name: test_manual_request
+        line: 131
+        purpose: Execute an authorized manual cleanup preview request.
+        verifies: []
+      - name: test_main_job_dispatches_exact_revision
+        line: 143
+        purpose: Dispatch MAIN verification at the specified source revision.
+        verifies:
+        - sys01-01
+      - name: test_merge_preview_does_not_dispatch
+        line: 167
+        purpose: Check merge eligibility without dispatching a verification job.
+        verifies: []
+      - name: test_dev_merge_does_not_dispatch
+        line: 183
+        purpose: Do not start a DEV verification job automatically after a merge.
+        verifies:
+        - sys01-10
+      - name: test_merge_dispatch_failure_retains_merge_sha
+        line: 204
+        purpose: Report the actual merge SHA even when subsequent verification dispatch
+          fails.
+        verifies:
+        - sys03-05
+      - name: test_cleanup_preview_has_no_mutation
+        line: 225
+        purpose: Report eligible cleanup branches without deleting them.
+        verifies:
+        - sys03-06
+      - name: test_release_prepare_never_creates_draft
+        line: 243
+        purpose: Prepare a release without requesting draft creation.
+        verifies: []
+      - name: test_pr_job_dispatches_only_requested_revision
+        line: 255
+        purpose: Resolve a same-repository PR and dispatch the exact requested head.
+        verifies:
+        - commands-06
+        - sys04-01
+        - sys04-02
+      - name: test_stale_dev_job_never_dispatches
+        line: 289
+        purpose: Refuse a changed integrated revision.
+        verifies:
+        - sys04-03
+      - name: test_dev_job_dispatches_exact_revision
+        line: 302
+        purpose: Request integrated DEV without an automatic full build.
+        verifies:
+        - sys04-02
+      - name: test_handler_revision_in_evidence
+        line: 312
+        purpose: Retain the active command implementation SHA.
+        verifies:
+        - commands-02
+        - sys04-05
+      - name: test_targeted_cleanup_dispatch
+        line: 323
+        purpose: Dispatch a validated named ref; preview never mutates.
+        parametrized: true
+        verifies:
+        - commands-03
+      - name: test_targeted_cleanup_refusal_is_failure
+        line: 341
+        purpose: A stale or unsafe target cannot trigger any deletion.
+        verifies:
+        - sys03-10
+      - name: test_build_recovery_dispatches_only_storage
+        line: 357
+        purpose: Exact recovery does not start a build or website publication.
+        verifies:
+        - commands-04
+      - name: test_custom_dispatch_is_explicit
+        line: 380
+        purpose: Custom dispatch is explicit and bound to the exact target.
+        parametrized: true
+        verifies:
+        - commands-05
+      - name: test_pages_dispatch_is_independent
+        line: 418
+        purpose: Dispatch exact Pages evidence without requesting a build.
+        verifies:
+        - commands-06
+      - name: test_explicit_workflow_dispatch
+        line: 445
+        purpose: Forward only the explicit workflow names and test selector.
+        parametrized: true
+        verifies:
+        - commands-07
+      - name: test_short_branch_job_resolves_revision
+        line: 489
+        purpose: Resolve the current branch commit for a short job command.
+        parametrized: true
+        verifies:
+        - sys04-02
+      - name: test_short_merge_requires_current_verified_head
+        line: 501
+        purpose: Require successful verified evidence for the current DEV PR head.
+        parametrized: true
+        verifies:
+        - sys03-02
+    stage:
+    - source: ci/tests/repository/test_stage.py
+      purpose: Verify artifact reuse with actual filesystem operations and no build
+        processes.
+      tests:
+      - ci/ci_tools/publication/release/stage.py
+      cases:
+      - name: test_reuse_verified_files_without_processes
+        line: 50
+        purpose: Reuse verified wheel bytes and original evidence without rebuilding.
+        verifies: []
+      - name: test_invalid_result_never_stages
+        line: 67
+        purpose: Reject invalid retained results without creating release staging
+          output.
+        parametrized: true
+        verifies: []
+      - name: test_existing_destination_is_not_overwritten
+        line: 93
+        purpose: Refuse to replace an existing release staging destination.
+        verifies: []
+      - name: test_stage_native_job_and_reject_tampered_wheel
+        line: 102
+        purpose: Reuse a native MAIN job's inventory without the old task model.
+        parametrized: true
+        verifies: []
+  cbpf-build-demo-library:
+    demo-library:
+    - source: tests/test_library.py
+      purpose: Verify the example library's public behavior.
+      cases:
+      - name: test_volume
+        line: 15
+        purpose: Calculate the volume from three positive dimensions.
+        verifies: []
+      - name: test_invalid_dimension
+        line: 24
+        purpose: Reject invalid dimensions instead of returning a volume.
+        parametrized: true
+        verifies: []
