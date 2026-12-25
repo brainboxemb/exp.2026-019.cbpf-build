@@ -2,14 +2,14 @@ component: cleanup
 requirements:
   - id: cleanup-01
     text: On explicit cleanup, delete a verified generated build/pr-N or doc/pr-N snapshot only when PR N is closed and the ref is neither protected, default nor used by an open PR. Use the inspected SHA. Keep build/main, build/dev, doc/main and doc/dev. Retired runs/N-A refs may be removed after the target-storage cutover when the exact parentless commit and native record identity are verified. The owner may explicitly retire the legacy run and build123 refs by name and exact SHA; never select them implicitly.
-    parent: sys-02
+    parent: sys06-04
 
   - id: cleanup-02
     text: In cleanup with automatic selection, a topic branch is eligible only when its current head matches a merged same-repository DEV pull request and it is not permanent, generated, protected or the source or target of an open pull request.
-    parent: sys-19
+    parent: sys03-07
   - id: cleanup-03
     text: In targeted cleanup, select only the named branch with the exact requested 40-character commit SHA, regardless of merge history. Refuse missing, changed, permanent, generated, protected or open-pull-request branches, except explicitly named retired legacy storage as allowed by cleanup-01.
-    parent: sys-20
+    parent: [sys03-09, sys03-10, sys03-11]
   - id: cleanup-04
     text: Preview makes no changes. Apply deletes only eligible branches and refuses deletion if their head changed after inspection; retain actual success or failure for each deletion.
-    parent: sys-19
+    parent: [sys03-06, sys03-07, sys03-08]

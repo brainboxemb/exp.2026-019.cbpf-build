@@ -40,6 +40,7 @@ _NEED = re.compile(r":need:" + chr(96) + "(" + _ID + ")" + chr(96))
 _REQ_ID = r"[a-z][a-z0-9-]*-[0-9]{2,}"
 _UC_ID = r"uc[0-9]{2,}-[0-9]{2,}"
 _UC_GROUP = r"(uc[0-9]{2,})-[a-z0-9]+(?:-[a-z0-9]+)*"
+_SYS_ID = r"sys(?:[0-9]{2,})?-[0-9]{2,}"
 _SYS_GROUP = r"(sys[0-9]{2,})-[a-z0-9]+(?:-[a-z0-9]+)*"
 _IMPLEMENTS = re.compile(r"^Implements (" + _REQ_ID + r")\.$", re.M)
 _TEST_ID = re.compile(r"^(" + _REQ_ID + r"): ")
@@ -438,7 +439,7 @@ def _requirement_yaml(record, text, groups):
         }:
             raise ValueError("Invalid requirement fields")
         identity = row["id"]
-        prefix = "sys" if system else stem
+        prefix = group[1] if group else "sys" if system else stem
         if (
             not isinstance(identity, str)
             or not re.fullmatch(re.escape(prefix) + r"-[0-9]{2,}", identity)
@@ -466,13 +467,16 @@ def _requirement_yaml(record, text, groups):
             ):
                 raise ValueError("Invalid system requirement parent")
         else:
-            if not isinstance(parent, str) or not (
-                parent == "architecture" or re.fullmatch(r"sys-[0-9]{2,}", parent)
-            ):
-                raise ValueError("Invalid module requirement parent")
-            if parent == "architecture" and not row.get("note"):
-                raise ValueError("Architecture parent needs a note")
-            parents = [] if parent == "architecture" else [parent]
+            if parent == "architecture":
+                if not row.get("note"):
+                    raise ValueError("Architecture parent needs a note")
+                parents = []
+            else:
+                parents = parent if isinstance(parent, list) else [parent]
+                if not parents or not all(
+                    isinstance(value, str) and re.fullmatch(_SYS_ID, value) for value in parents
+                ) or len(set(parents)) != len(parents):
+                    raise ValueError("Invalid module requirement parent")
         _contract(
             record,
             identity,
@@ -687,10 +691,11 @@ def _validate_contracts(contracts: dict) -> None:
                 if definitions[0]["kind"] != "use_case":
                     raise ValueError("Use-case parent must refer to a use case: " + "/".join(key))
                 if any(
-                    r["role"] == "parent" and not r["child"].startswith("sys-") for r in references
+                    r["role"] == "parent" and not re.fullmatch(_SYS_ID, r["child"])
+                    for r in references
                 ):
                     raise ValueError("Use-case children must be system requirements")
-            elif any(r["role"] == "parent" for r in references) and not identity.startswith("sys-"):
+            elif any(r["role"] == "parent" for r in references) and not re.fullmatch(_SYS_ID, identity):
                 raise ValueError("Module requirement parent must be a system requirement")
 
 
@@ -831,7 +836,9 @@ def _write_index(destination, records, contracts, products):
     for (product, identity), refs in sorted(contracts.items()):
         if not re.fullmatch(_UC_ID, identity):
             section = (
-                "requirements" if identity.startswith(("sys-", "REQ_")) else "module_requirements"
+                "requirements"
+                if re.fullmatch(_SYS_ID, identity) or identity.startswith("REQ_")
+                else "module_requirements"
             )
             mapping(section, product)[identity] = _compact_requirement(refs)
 

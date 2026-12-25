@@ -2,15 +2,15 @@ component: job
 requirements:
   - id: job-01
     text: Validate workflow names and string parameters in the selected job file or explicit selection; reject duplicates, missing definitions and reserved output parameters. Pass only the selected native workflows and parameters to a single Woodpecker invocation.
-    parent: sys-14
+    parent: sys01-05
   - id: job-02
     text: Record the actual source revision, request, Woodpecker exit code, elapsed invocation time, log and produced test reports in a fresh run directory. Do not invent individual step results from the aggregate exit code.
-    parent: sys-08
+    parent: [sys05-01, sys05-02, sys05-03, sys05-05, sys05-07]
 
   - id: job-03
     text: Select exactly one fixed request path for the target and mode. Standard jobs ignore custom files. PR custom and DEV custom select only their respective root file. Reject a missing custom file rather than falling back; reject MAIN custom. Record the selected request path and its hash.
-    parent: sys-14
+    parent: [sys01-06, sys01-07, sys01-09]
 
   - id: job-04
     text: Accept an explicit nonempty list of native workflow names and optional test selectors for selected test workflows. Resolve names in the requested checkout, supply the whole test directory when its selector is omitted, and reject unknown, duplicate or unsafe selections. Record the effective selection and parameters without modifying a committed job file. Never use an explicit selection for MAIN verification.
-    parent: sys-14
+    parent: [sys01-05, sys01-08]
