@@ -1,0 +1,559 @@
+products:
+  ci-tools:
+    cleanup-01:
+      source: ci/docs/design/cleanup.yml
+      parent: sys06-04
+      implemented_by:
+      - ci/ci_tools/repository/cleanup/operation.py::inspect
+      verified_by:
+      - source: ci/tests/repository/test_cleanup.py
+        line: 71
+        test: test_pagination
+      - source: ci/tests/repository/test_cleanup.py
+        line: 132
+        test: test_explicit_run_retention
+      - source: ci/tests/repository/test_cleanup.py
+        line: 243
+        test: test_closed_pr_build_cleanup
+      - source: ci/tests/repository/test_cleanup.py
+        line: 272
+        test: test_explicit_legacy_retirement
+      - source: ci/tests/repository/test_cleanup.py
+        line: 291
+        test: test_closed_pr_doc_cleanup
+    cleanup-02:
+      source: ci/docs/design/cleanup.yml
+      parent: sys03-07
+      implemented_by:
+      - ci/ci_tools/repository/cleanup/policy.py::cleanup_plan
+      verified_by:
+      - source: ci/tests/repository/test_cleanup.py
+        line: 65
+        test: test_policy
+    cleanup-03:
+      source: ci/docs/design/cleanup.yml
+      parent:
+      - sys03-09
+      - sys03-10
+      - sys03-11
+      implemented_by:
+      - ci/ci_tools/repository/cleanup/policy.py::cleanup_plan
+      verified_by:
+      - source: ci/tests/repository/test_cleanup.py
+        line: 176
+        test: test_targeted_cleanup_selects_only_reviewed_branch
+      - source: ci/tests/repository/test_cleanup.py
+        line: 211
+        test: test_targeted_cleanup_refuses_unsafe_requests
+      - source: ci/tests/repository/test_cleanup.py
+        line: 217
+        test: test_targeted_cleanup_refuses_missing_branch
+    cleanup-04:
+      source: ci/docs/design/cleanup.yml
+      parent:
+      - sys03-06
+      - sys03-07
+      - sys03-08
+      implemented_by:
+      - ci/ci_tools/repository/cleanup/operation.py::delete_branch
+      verified_by:
+      - source: ci/tests/repository/test_cleanup.py
+        line: 80
+        test: test_preview_never_deletes
+      - source: ci/tests/repository/test_cleanup.py
+        line: 99
+        test: test_git_lease_protects_advanced_branch
+    cli-01:
+      source: ci/docs/design/cli.yml
+      parent: sys07-02
+      verified_by:
+      - source: ci/tests/documentation/test_context.py
+        line: 321
+        test: test_context_command_without_build_tools
+    commands-01:
+      source: ci/docs/design/commands.yml
+      parent: sys04-04
+      verified_by:
+      - source: ci/tests/execution/test_hosted_configuration.py
+        line: 23
+        test: test_command_listener_uses_fixed_active_ref
+    commands-02:
+      source: ci/docs/design/commands.yml
+      parent: sys04-05
+      verified_by:
+      - source: ci/tests/repository/test_remote.py
+        line: 312
+        test: test_handler_revision_in_evidence
+    commands-03:
+      source: ci/docs/design/commands.yml
+      parent:
+      - sys03-09
+      - sys03-10
+      implemented_by:
+      - ci/ci_tools/commands/request.py::parse
+      verified_by:
+      - source: ci/tests/repository/test_remote.py
+        line: 323
+        test: test_targeted_cleanup_dispatch
+    commands-04:
+      source: ci/docs/design/commands.yml
+      parent:
+      - sys06-05
+      - sys06-06
+      implemented_by:
+      - ci/ci_tools/commands/dispatcher.py::execute_request
+      verified_by:
+      - source: ci/tests/repository/test_remote.py
+        line: 357
+        test: test_build_recovery_dispatches_only_storage
+    commands-05:
+      source: ci/docs/design/commands.yml
+      parent:
+      - sys01-07
+      - sys01-08
+      - sys01-09
+      implemented_by:
+      - ci/ci_tools/commands/request.py::parse
+      verified_by:
+      - source: ci/tests/repository/test_remote.py
+        line: 380
+        test: test_custom_dispatch_is_explicit
+    commands-06:
+      source: ci/docs/design/commands.yml
+      parent:
+      - sys04-01
+      - sys04-04
+      - sys06-11
+      implemented_by:
+      - ci/ci_tools/commands/dispatcher.py::dispatch_job
+      verified_by:
+      - source: ci/tests/repository/test_remote.py
+        line: 255
+        test: test_pr_job_dispatches_only_requested_revision
+      - source: ci/tests/repository/test_remote.py
+        line: 418
+        test: test_pages_dispatch_is_independent
+    commands-07:
+      source: ci/docs/design/commands.yml
+      parent:
+      - sys01-08
+      - sys01-13
+      implemented_by:
+      - ci/ci_tools/commands/request.py::parse
+      verified_by:
+      - source: ci/tests/repository/test_remote.py
+        line: 445
+        test: test_explicit_workflow_dispatch
+    context-01:
+      source: ci/docs/design/context.yml
+      parent: sys07-01
+      implemented_by:
+      - ci/ci_tools/documentation/context.py::generate
+      verified_by:
+      - source: ci/tests/documentation/test_context.py
+        line: 158
+        test: test_dirty_regeneration_and_deletion
+      - source: ci/tests/documentation/test_context.py
+        line: 248
+        test: test_product_requirements_remain_separate
+    context-02:
+      source: ci/docs/design/context.yml
+      parent:
+      - sys07-02
+      - sys07-03
+      implemented_by:
+      - ci/ci_tools/documentation/context.py::generate
+      verified_by:
+      - source: ci/tests/documentation/test_context.py
+        line: 182
+        test: test_invalid_source_preserves_previous_tree
+      - source: ci/tests/documentation/test_context.py
+        line: 349
+        test: test_use_case_parent_and_test_links
+      - source: ci/tests/documentation/test_context.py
+        line: 391
+        test: test_invalid_use_case_parent_preserves_context
+      - source: ci/tests/documentation/test_context.py
+        line: 419
+        test: test_invalid_use_case_group
+      - source: ci/tests/documentation/test_context.py
+        line: 428
+        test: test_duplicate_group_number
+      - source: ci/tests/documentation/test_context.py
+        line: 437
+        test: test_current_use_case_navigation
+      - source: ci/tests/documentation/test_context.py
+        line: 738
+        test: test_system_requirement_groups_keep_id_links
+      - source: ci/tests/documentation/test_context.py
+        line: 775
+        test: test_duplicate_system_group_number
+      - source: ci/tests/documentation/test_context.py
+        line: 810
+        test: test_invalid_module_requirement_parents
+    context-03:
+      source: ci/docs/design/context.yml
+      parent:
+      - sys07-02
+      - sys07-03
+      implemented_by:
+      - ci/ci_tools/documentation/context.py::generate
+      verified_by:
+      - source: ci/tests/documentation/test_context.py
+        line: 192
+        test: test_wide_directory_keeps_one_module_index
+      - source: ci/tests/documentation/test_context.py
+        line: 539
+        test: test_functional_component_index
+      - source: ci/tests/documentation/test_context.py
+        line: 696
+        test: test_source_sections_use_exact_product_paths
+      - source: ci/tests/publication/test_snapshot_content.py
+        line: 242
+        test: test_functional_context_replaces_previous_layout
+      - source: ci/tests/publication/test_snapshot_content.py
+        line: 308
+        test: test_flat_context_snapshot_requires_exact_inventory
+    context-04:
+      source: ci/docs/design/context.yml
+      parent:
+      - sys07-02
+      - sys07-03
+      implemented_by:
+      - ci/ci_tools/documentation/context.py::_compact_module
+      verified_by:
+      - source: ci/tests/documentation/test_context.py
+        line: 112
+        test: test_explicit_and_candidate_links
+      - source: ci/tests/documentation/test_context.py
+        line: 565
+        test: test_compact_module_candidate_and_legacy_replacement
+    context-05:
+      source: ci/docs/design/context.yml
+      parent:
+      - sys07-02
+      - sys07-03
+      implemented_by:
+      - ci/ci_tools/documentation/context.py::_compact_module
+      verified_by:
+      - source: ci/tests/documentation/test_context.py
+        line: 580
+        test: test_direct_software_test_without_requirements
+      - source: ci/tests/documentation/test_context.py
+        line: 613
+        test: test_invalid_software_test_preserves_index
+      - source: ci/tests/documentation/test_context.py
+        line: 636
+        test: test_run_record_direct_traceability
+      - source: ci/tests/documentation/test_context.py
+        line: 645
+        test: test_typed_contracts_and_dependencies
+    context-06:
+      source: ci/docs/design/context.yml
+      parent: sys07-01
+      implemented_by:
+      - ci/ci_tools/documentation/header.py::parse_header
+      verified_by:
+      - source: ci/tests/documentation/test_context.py
+        line: 723
+        test: test_invalid_header_preserves_previous_index
+      - source: ci/tests/documentation/test_documentation.py
+        line: 123
+        test: test_python_module_headers
+      - source: ci/tests/documentation/test_documentation.py
+        line: 157
+        test: test_header_purpose_is_canonical
+      - source: ci/tests/documentation/test_documentation.py
+        line: 177
+        test: test_invalid_header_is_rejected
+      - source: ci/tests/documentation/test_documentation.py
+        line: 184
+        test: test_change_request_template_matches_header_api
+      - source: ci/tests/documentation/test_documentation.py
+        line: 212
+        test: test_cli_help_uses_header_purpose
+    context-07:
+      source: ci/docs/design/context.yml
+      parent: sys07-07
+      implemented_by:
+      - ci/ci_tools/documentation/context.py::_compact_test
+      verified_by:
+      - source: ci/tests/documentation/test_context.py
+        line: 828
+        test: test_individual_test_navigation
+      - source: ci/tests/documentation/test_context.py
+        line: 878
+        test: test_feature_scenarios_are_indexed
+      - source: ci/tests/documentation/test_context.py
+        line: 924
+        test: test_authored_tests_have_intent
+    hosted-01:
+      source: ci/docs/design/hosted.yml
+      parent:
+      - sys05-07
+      - sys05-08
+      verified_by:
+      - source: ci/tests/reporting/test_hosted_timing.py
+        line: 19
+        test: test_collect_exact_attempt_and_job_step_intervals
+    hosted-publication-01:
+      source: ci/docs/design/hosted-publication.yml
+      parent:
+      - sys06-01
+      - sys06-02
+      - sys06-03
+      - sys06-04
+      - sys06-12
+      - sys06-13
+      - sys06-14
+      implemented_by:
+      - ci/ci_tools/publication/hosted_publication.py::process_run
+      - ci/ci_tools/storage/snapshot/build.py::apply_build_output
+      - ci/ci_tools/storage/snapshot/workflows.py::stage_workflow_output
+      verified_by:
+      - source: ci/tests/publication/test_artifact_download.py
+        line: 117
+        test: test_diagnostics_keep_original_paths
+      - source: ci/tests/publication/test_hosted_publication.py
+        line: 154
+        test: test_failed_native_run_is_recorded_without_build_products
+      - source: ci/tests/publication/test_snapshot_content.py
+        line: 453
+        test: test_workflow_output_is_independent
+    hosted-publication-02:
+      source: ci/docs/design/hosted-publication.yml
+      parent:
+      - sys06-05
+      - sys06-06
+      - sys06-07
+      - sys06-08
+      - sys06-09
+      - sys06-19
+      implemented_by:
+      - ci/ci_tools/storage/build_output.py::target_branch
+      verified_by:
+      - source: ci/tests/publication/test_hosted_publication.py
+        line: 441
+        test: test_resolve_explicit_pr
+      - source: ci/tests/publication/test_hosted_publication.py
+        line: 570
+        test: test_workflow_storage_and_exact_recovery
+    hosted-publication-03:
+      source: ci/docs/design/hosted-publication.yml
+      parent:
+      - sys06-05
+      - sys06-11
+      - sys07-04
+      implemented_by:
+      - ci/ci_tools/publication/hosted_publication.py::hosted_cli
+      verified_by:
+      - source: ci/tests/publication/test_hosted_publication.py
+        line: 387
+        test: test_publication_listener_has_no_history_schedule
+    hosted-publication-04:
+      source: ci/docs/design/hosted-publication.yml
+      parent:
+      - sys05-04
+      - sys06-03
+      implemented_by:
+      - ci/ci_tools/storage/build_output.py::collect_output
+      - ci/ci_tools/storage/evidence.py::verify_manifest
+      - ci/ci_tools/storage/run_history.py::read_attempt_evidence
+      verified_by:
+      - source: ci/tests/publication/test_hosted_publication.py
+        line: 362
+        test: test_invalid_report_still_records_native_failure
+      - source: ci/tests/publication/test_run_record.py
+        line: 251
+        test: test_shared_manifest_validation
+      - source: ci/tests/publication/test_run_record.py
+        line: 278
+        test: test_failed_evidence_is_valid_for_storage_not_publication
+      - source: ci/tests/publication/test_snapshot_content.py
+        line: 138
+        test: test_incomplete_recovery_does_not_erase_verified_snapshot
+    hosted-publication-05:
+      source: ci/docs/design/hosted-publication.yml
+      parent:
+      - sys06-03
+      - sys05-13
+      implemented_by:
+      - ci/ci_tools/publication/hosted_publication.py::process_run
+      - ci/ci_tools/storage/run_history.py::completed_build
+      verified_by:
+      - source: ci/tests/publication/test_run_record.py
+        line: 186
+        test: test_trusted_controller_records_completed_build_not_workflow
+      - source: ci/tests/publication/test_run_record.py
+        line: 235
+        test: test_incomplete_build_cannot_publish
+      - source: ci/tests/publication/test_run_record.py
+        line: 294
+        test: test_combined_job_preserves_execution_outcome
+    hosted-publication-06:
+      source: ci/docs/design/hosted-publication.yml
+      parent:
+      - sys07-04
+      - sys07-05
+      - sys07-06
+      implemented_by:
+      - ci/ci_tools/publication/hosted_publication.py::process_run
+      verified_by:
+      - source: ci/tests/publication/test_hosted_publication.py
+        line: 464
+        test: test_pr_context_snapshot
+    hosted-publication-07:
+      source: ci/docs/design/hosted-publication.yml
+      parent:
+      - sys06-15
+      - sys06-16
+      - sys06-17
+      - sys06-20
+      implemented_by:
+      - ci/ci_tools/storage/snapshot/logs.py::retain_build_logs
+      verified_by:
+      - source: ci/tests/publication/test_snapshot_content.py
+        line: 376
+        test: test_build_log_rotation_and_original_identity
+    hosted-publication-08:
+      source: ci/docs/design/hosted-publication.yml
+      parent:
+      - sys06-04
+      - sys06-13
+      - sys06-18
+      verified_by:
+      - source: ci/tests/publication/test_snapshot_content.py
+        line: 453
+        test: test_workflow_output_is_independent
+    job-01:
+      source: ci/docs/design/job.yml
+      parent: sys01-05
+      implemented_by:
+      - ci/ci_tools/execution/job.py::execute_job
+      - ci/ci_tools/execution/job.py::load_job
+      verified_by:
+      - source: ci/features/jobs.feature
+        line: 3
+        test: Run one requested workflow
+      - source: ci/features/jobs.feature
+        line: 9
+        test: Reject an unknown workflow
+      - source: ci/tests/execution/test_job.py
+        line: 50
+        test: test_invalid_request
+      - source: ci/tests/execution/test_job.py
+        line: 85
+        test: test_multiple_native_files
+      - source: ci/tests/execution/test_job.py
+        line: 116
+        test: test_main_request_uses_separate_native_selection
+    job-02:
+      source: ci/docs/design/job.yml
+      parent:
+      - sys05-01
+      - sys05-02
+      - sys05-03
+      - sys05-05
+      - sys05-07
+      implemented_by:
+      - ci/ci_tools/execution/job.py::execute_job
+      verified_by:
+      - source: ci/tests/execution/test_job.py
+        line: 58
+        test: test_one_native_invocation
+    job-03:
+      source: ci/docs/design/job.yml
+      parent:
+      - sys01-06
+      - sys01-07
+      - sys01-09
+      verified_by:
+      - source: ci/tests/execution/test_job.py
+        line: 138
+        test: test_target_request_is_independent
+      - source: ci/tests/execution/test_job.py
+        line: 163
+        test: test_missing_custom_does_not_fall_back
+      - source: ci/tests/execution/test_job.py
+        line: 177
+        test: test_cli_accepts_fixed_request_paths
+    job-04:
+      source: ci/docs/design/job.yml
+      parent:
+      - sys01-05
+      - sys01-08
+      - sys01-13
+      implemented_by:
+      - ci/ci_tools/execution/job_selection.py::parse_selection
+      verified_by:
+      - source: ci/tests/execution/test_job.py
+        line: 213
+        test: test_explicit_selection
+      - source: ci/tests/execution/test_job.py
+        line: 249
+        test: test_invalid_explicit_selection
+      - source: ci/tests/execution/test_job.py
+        line: 261
+        test: test_explicit_cli
+    job-05:
+      source: ci/docs/design/job.yml
+      parent:
+      - sys06-03
+      - sys06-13
+      - sys06-14
+      implemented_by:
+      - ci/ci_tools/storage/workflow_evidence.py::read_workflow_results
+      verified_by:
+      - source: ci/tests/execution/test_job.py
+        line: 274
+        test: test_native_workflow_marker_uses_actual_shell_exit
+      - source: ci/tests/execution/test_job.py
+        line: 299
+        test: test_native_workflow_marker_records_command_failure
+      - source: ci/tests/execution/test_job.py
+        line: 323
+        test: test_workflow_evidence_distinguishes_unfinished_and_unexecuted
+      - source: ci/tests/execution/test_job.py
+        line: 338
+        test: test_job_retains_native_workflow_results
+      - source: ci/tests/execution/test_job.py
+        line: 362
+        test: test_repository_workflows_declare_output_and_result
+    recorder-01:
+      source: ci/docs/design/recorder.yml
+      parent: sys05-07
+      verified_by:
+      - source: ci/tests/reporting/test_recorder.py
+        line: 21
+        test: test_recorder_preserves_original_event_stream
+    summary-01:
+      source: ci/docs/design/summary.yml
+      parent:
+      - sys05-01
+      - sys05-02
+      - sys05-04
+      verified_by:
+      - source: ci/tests/reporting/test_summary.py
+        line: 27
+        test: test_junit_leaf_counts_and_errors
+      - source: ci/tests/reporting/test_summary.py
+        line: 41
+        test: test_job_summary_preserves_status_and_counts
+      - source: ci/tests/reporting/test_summary.py
+        line: 63
+        test: test_missing_job_evidence
+    summary-02:
+      source: ci/docs/design/summary.yml
+      parent:
+      - sys05-01
+      - sys05-11
+      verified_by:
+      - source: ci/tests/reporting/test_summary.py
+        line: 86
+        test: test_command_reports
+      - source: ci/tests/reporting/test_summary.py
+        line: 97
+        test: test_failed_command_is_not_success
+      - source: ci/tests/reporting/test_summary.py
+        line: 108
+        test: test_full_command_is_visible_at_top

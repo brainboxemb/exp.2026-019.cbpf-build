@@ -1,0 +1,260 @@
+Run: 51811271497
+Attempt: 1
+Run number: 277
+Source: bba0753ed1c3c4c409eb29373622f47836b26276
+
+Command: ['woodpecker-cli', 'exec', '--backend-engine', 'local', '--repo-path', '/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build', '--pipeline-event', 'manual', '--env', 'PYTEST_SELECTION=ci/tests', '--env', 'BEHAVE_SELECTION=ci/features', '--env', 'JOB_OUTPUT=/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/build/runs/51811271497-1', '/tmp/tmpk59fk6j3']
+Working directory: /home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build
+
+⚠️  pipeline has 4 warnings:
+   ⚠️  Consider adding a `when` block with an `event` filter to this step or the entire workflow
+   ⚠️  Consider adding a `when` block with an `event` filter to this step or the entire workflow
+   ⚠️  Consider adding a `when` block with an `event` filter to this step or the entire workflow
+   ⚠️  Consider adding a `when` block with an `event` filter to this step or the entire workflow
+# ci-behave
+[behave:L0:0s] ▶  workflow_name=ci-behave
+[behave:L1:0s] workflow_paths='tests/behave'
+[behave:L2:0s] . ci/ci_tools/execution/workflow_result.sh
+[behave:L3:0s] 
+[behave:L4:0s] ▶  python -m pip install -r ci/requirements-config.txt behave==1.3.3
+[behave:L5:0s] Collecting behave==1.3.3
+[behave:L6:0s]   Downloading behave-1.3.3-py2.py3-none-any.whl.metadata (10 kB)
+[behave:L7:0s] Requirement already satisfied: PyYAML==6.0.3 in /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages (from -r ci/requirements-config.txt (line 1)) (6.0.3)
+[behave:L8:0s] Collecting cucumber-tag-expressions>=4.1.0 (from behave==1.3.3)
+[behave:L9:0s]   Downloading cucumber_tag_expressions-11.2.0-py3-none-any.whl.metadata (4.7 kB)
+[behave:L10:0s] Collecting cucumber-expressions>=17.1.0 (from behave==1.3.3)
+[behave:L11:0s]   Downloading cucumber_expressions-20.2.0-py3-none-any.whl.metadata (1.7 kB)
+[behave:L12:0s] Collecting parse>=1.18.0 (from behave==1.3.3)
+[behave:L13:0s]   Downloading parse-1.22.4-py2.py3-none-any.whl.metadata (22 kB)
+[behave:L14:0s] Collecting parse-type>=0.6.0 (from behave==1.3.3)
+[behave:L15:0s]   Downloading parse_type-0.6.6-py2.py3-none-any.whl.metadata (12 kB)
+[behave:L16:0s] Collecting six>=1.15.0 (from behave==1.3.3)
+[behave:L17:0s]   Downloading six-1.17.0-py2.py3-none-any.whl.metadata (1.7 kB)
+[behave:L18:0s] Collecting colorama>=0.3.7 (from behave==1.3.3)
+[behave:L19:0s]   Downloading colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+[behave:L20:0s] Downloading behave-1.3.3-py2.py3-none-any.whl (223 kB)
+[behave:L21:0s] Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+[behave:L22:0s] Downloading cucumber_expressions-20.2.0-py3-none-any.whl (20 kB)
+[behave:L23:0s] Downloading cucumber_tag_expressions-11.2.0-py3-none-any.whl (9.8 kB)
+[behave:L24:0s] Downloading parse-1.22.4-py2.py3-none-any.whl (21 kB)
+[behave:L25:0s] Downloading parse_type-0.6.6-py2.py3-none-any.whl (27 kB)
+[behave:L26:0s] Downloading six-1.17.0-py2.py3-none-any.whl (11 kB)
+[behave:L27:0s] Installing collected packages: parse, six, cucumber-tag-expressions, cucumber-expressions, colorama, parse-type, behave
+[behave:L28:0s] 
+[behave:L29:0s] Successfully installed behave-1.3.3 colorama-0.4.6 cucumber-expressions-20.2.0 cucumber-tag-expressions-11.2.0 parse-1.22.4 parse-type-0.6.6 six-1.17.0
+[behave:L30:0s] ▶  mkdir -p "${JOB_OUTPUT}/tests/behave"
+[behave:L31:0s] ▶  python -m behave "${BEHAVE_SELECTION}" --junit --junit-directory "${JOB_OUTPUT}/tests/behave"
+[behave:L32:1s] USING RUNNER: behave.runner:Runner
+[behave:L33:1s] Feature: Explicit CI jobs # ci/features/jobs.feature:1
+[behave:L34:1s] 
+[behave:L35:1s]   @verifies.job-01
+[behave:L36:1s]   Scenario: Run one requested workflow       # ci/features/jobs.feature:3
+[behave:L37:1s]     Given a job selecting the workflow tests # ci/features/steps/job_steps.py:23
+[behave:L38:1s]     When the request is resolved             # ci/features/steps/job_steps.py:35
+[behave:L39:1s]     Then only the workflow tests is selected # ci/features/steps/job_steps.py:44
+[behave:L40:1s] 
+[behave:L41:1s]   @verifies.job-01
+[behave:L42:1s]   Scenario: Reject an unknown workflow         # ci/features/jobs.feature:9
+[behave:L43:1s]     Given a job selecting the workflow missing # ci/features/steps/job_steps.py:23
+[behave:L44:1s]     When the request is resolved               # ci/features/steps/job_steps.py:35
+[behave:L45:1s]     Then the request is rejected               # ci/features/steps/job_steps.py:50
+[behave:L46:1s] 
+[behave:L47:1s]   Scenario: Separate merge from job execution  # ci/features/jobs.feature:14
+[behave:L48:1s]     Given the owner requests /ci merge 42      # ci/features/steps/job_steps.py:56
+[behave:L49:1s]     When the command is parsed                 # ci/features/steps/job_steps.py:62
+[behave:L50:1s]     Then the command action is merge           # ci/features/steps/job_steps.py:68
+[behave:L51:1s] 
+[behave:L52:1s]   Scenario: Verify integrated DEV on request  # ci/features/jobs.feature:19
+[behave:L53:1s]     Given the owner requests /ci job dev      # ci/features/steps/job_steps.py:56
+[behave:L54:1s]     When the command is parsed                # ci/features/steps/job_steps.py:62
+[behave:L55:1s]     Then the command action is job            # ci/features/steps/job_steps.py:68
+[behave:L56:1s] 
+[behave:L57:1s] 1 feature passed, 0 failed, 0 skipped
+[behave:L58:1s] 4 scenarios passed, 0 failed, 0 skipped
+[behave:L59:1s] 12 steps passed, 0 failed, 0 skipped
+[behave:L60:1s] Took 0min 0.003s
+
+# ci-lint
+[lint:L0:0s] ▶  workflow_name=ci-lint
+[lint:L1:0s] workflow_paths=''
+[lint:L2:0s] . ci/ci_tools/execution/workflow_result.sh
+[lint:L3:0s] 
+[lint:L4:0s] ▶  python -m pip install ruff==0.17.8
+[lint:L5:0s] Collecting ruff==0.17.8
+[lint:L6:0s]   Downloading ruff-0.17.8-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (20 kB)
+[lint:L7:0s] Downloading ruff-0.17.8-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (10.7 MB)
+[lint:L8:1s]    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 10.7/10.7 MB 70.9 MB/s  0:00:00
+[lint:L9:1s] Installing collected packages: ruff
+[lint:L10:1s] Successfully installed ruff-0.17.8
+[lint:L11:1s] ▶  status=0
+[lint:L12:1s] python -m ruff check --config ci/pyproject.toml ci --statistics || status=1
+[lint:L13:1s] python -m ruff check --config ci/pyproject.toml ci --output-format concise || status=1
+[lint:L14:1s] python -m ruff format --check --config ci/pyproject.toml ci || status=1
+[lint:L15:1s] exit "$status"
+[lint:L16:1s] 
+[lint:L17:1s] All checks passed!
+[lint:L18:1s] unformatted: File would be reformatted
+[lint:L19:1s]   --> ci/tests/execution/test_hosted_configuration.py:73:21
+[lint:L20:1s]    |
+[lint:L21:1s] 72 |     steps = workflow["jobs"]["job"]["steps"]
+[lint:L22:1s]    -     checkout = next(
+[lint:L23:1s]    -         step for step in steps if step.get("uses", "").startswith("actions/checkout@")
+[lint:L24:1s]    -     )
+[lint:L25:1s] 73 +     checkout = next(step for step in steps if step.get("uses", "").startswith("actions/checkout@"))
+[lint:L26:1s] 74 |     assert checkout["with"]["ref"] == "${{ env.EXPECTED_REVISION }}"
+[lint:L27:1s]    |
+[lint:L28:1s] 
+[lint:L29:1s] 1 file would be reformatted, 125 files already formatted
+uuid=01MAPZ03SXP6G0CKS8DXYMA65W: exit code 1
+
+# ci-pytest
+[pytest:L0:0s] ▶  workflow_name=ci-pytest
+[pytest:L1:0s] workflow_paths='tests/ci-unit.xml'
+[pytest:L2:0s] . ci/ci_tools/execution/workflow_result.sh
+[pytest:L3:0s] 
+[pytest:L4:0s] ▶  python -m pip install -r ci/requirements-config.txt pytest==8.4.2
+[pytest:L5:0s] Collecting pytest==8.4.2
+[pytest:L6:0s]   Downloading pytest-8.4.2-py3-none-any.whl.metadata (7.7 kB)
+[pytest:L7:0s] Requirement already satisfied: PyYAML==6.0.3 in /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages (from -r ci/requirements-config.txt (line 1)) (6.0.3)
+[pytest:L8:0s] Collecting iniconfig>=1 (from pytest==8.4.2)
+[pytest:L9:0s]   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+[pytest:L10:0s] Collecting packaging>=20 (from pytest==8.4.2)
+[pytest:L11:0s]   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+[pytest:L12:0s] Collecting pluggy<2,>=1.5 (from pytest==8.4.2)
+[pytest:L13:0s]   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+[pytest:L14:0s] Collecting pygments>=2.7.2 (from pytest==8.4.2)
+[pytest:L15:0s]   Downloading pygments-2.21.1-py3-none-any.whl.metadata (2.5 kB)
+[pytest:L16:0s] Downloading pytest-8.4.2-py3-none-any.whl (365 kB)
+[pytest:L17:0s] Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+[pytest:L18:0s] Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+[pytest:L19:0s] Downloading packaging-26.4-py3-none-any.whl (140 kB)
+[pytest:L20:0s] Downloading pygments-2.21.1-py3-none-any.whl (1.3 MB)
+[pytest:L21:0s]    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 79.1 MB/s  0:00:00
+[pytest:L22:0s] Installing collected packages: pygments, pluggy, packaging, iniconfig, pytest
+[pytest:L23:1s] 
+[pytest:L24:1s] Successfully installed iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pygments-2.21.1 pytest-8.4.2
+[pytest:L25:1s] ▶  mkdir -p "${JOB_OUTPUT}/tests"
+[pytest:L26:1s] ▶  python -m pytest -q -c ci/pyproject.toml "${PYTEST_SELECTION}" --junitxml="${JOB_OUTPUT}/tests/ci-unit.xml"
+[pytest:L27:6s] ........................................................................ [ 14%]
+[pytest:L28:8s] ...................................................F.................... [ 29%]
+[pytest:L29:9s] ........................................................................ [ 44%]
+[pytest:L30:12s] ........................................................................ [ 59%]
+[pytest:L31:12s] ........................................................................ [ 73%]
+[pytest:L32:12s] ........................................................................ [ 88%]
+[pytest:L33:12s] .......................................................                  [100%]
+[pytest:L34:12s] =================================== FAILURES ===================================
+[pytest:L35:12s] _______________ test_default_pytest_collection_excludes_consumer _______________
+[pytest:L36:12s] 
+[pytest:L37:12s]     def test_default_pytest_collection_excludes_consumer():
+[pytest:L38:12s]         """sys02-07: Default CI pytest discovery collects CI tests, not consumer tests."""
+[pytest:L39:12s] >       result = subprocess.run(
+[pytest:L40:12s]             [*PYTEST, "--collect-only", "-q"],
+[pytest:L41:12s]             cwd=ROOT,
+[pytest:L42:12s]             check=True,
+[pytest:L43:12s]             capture_output=True,
+[pytest:L44:12s]             text=True,
+[pytest:L45:12s]         )
+[pytest:L46:12s] 
+[pytest:L47:12s] ci/tests/execution/test_source_verification.py:90: 
+[pytest:L48:12s] _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+[pytest:L49:12s] 
+[pytest:L50:12s] input = None, capture_output = True, timeout = None, check = True
+[pytest:L51:12s] popenargs = (['/opt/hostedtoolcache/Python/3.12.16/x64/bin/python', '-m', 'pytest', '-c', 'ci/pyproject.toml', '--collect-only', ...],)
+[pytest:L52:12s] kwargs = {'cwd': PosixPath('/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build'), 'stderr': -1, 'stdout': -1, 'text': True}
+[pytest:L53:12s] process = <Popen: returncode: 2 args: ['/opt/hostedtoolcache/Python/3.12.16/x64/bin/py...>
+[pytest:L54:12s] stdout = 'tests/documentation/test_context.py::test_explicit_and_candidate_links\ntests/documentation/test_context.py::test_dir...!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n487 tests collected, 1 error in 0.20s\n'
+[pytest:L55:12s] stderr = '', retcode = 2
+[pytest:L56:12s] 
+[pytest:L57:12s]     def run(*popenargs,
+[pytest:L58:12s]             input=None, capture_output=False, timeout=None, check=False, **kwargs):
+[pytest:L59:12s]         """Run command with arguments and return a CompletedProcess instance.
+[pytest:L60:12s]     
+[pytest:L61:12s]         The returned instance will have attributes args, returncode, stdout and
+[pytest:L62:12s]         stderr. By default, stdout and stderr are not captured, and those attributes
+[pytest:L63:12s]         will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+[pytest:L64:12s]         or pass capture_output=True to capture both.
+[pytest:L65:12s]     
+[pytest:L66:12s]         If check is True and the exit code was non-zero, it raises a
+[pytest:L67:12s]         CalledProcessError. The CalledProcessError object will have the return code
+[pytest:L68:12s]         in the returncode attribute, and output & stderr attributes if those streams
+[pytest:L69:12s]         were captured.
+[pytest:L70:12s]     
+[pytest:L71:12s]         If timeout (seconds) is given and the process takes too long,
+[pytest:L72:12s]          a TimeoutExpired exception will be raised.
+[pytest:L73:12s]     
+[pytest:L74:12s]         There is an optional argument "input", allowing you to
+[pytest:L75:12s]         pass bytes or a string to the subprocess's stdin.  If you use this argument
+[pytest:L76:12s]         you may not also use the Popen constructor's "stdin" argument, as
+[pytest:L77:12s]         it will be used internally.
+[pytest:L78:12s]     
+[pytest:L79:12s]         By default, all communication is in bytes, and therefore any "input" should
+[pytest:L80:12s]         be bytes, and the stdout and stderr will be bytes. If in text mode, any
+[pytest:L81:12s]         "input" should be a string, and stdout and stderr will be strings decoded
+[pytest:L82:12s]         according to locale encoding, or by "encoding" if set. Text mode is
+[pytest:L83:12s]         triggered by setting any of text, encoding, errors or universal_newlines.
+[pytest:L84:12s]     
+[pytest:L85:12s]         The other arguments are the same as for the Popen constructor.
+[pytest:L86:12s]         """
+[pytest:L87:12s]         if input is not None:
+[pytest:L88:12s]             if kwargs.get('stdin') is not None:
+[pytest:L89:12s]                 raise ValueError('stdin and input arguments may not both be used.')
+[pytest:L90:12s]             kwargs['stdin'] = PIPE
+[pytest:L91:12s]     
+[pytest:L92:12s]         if capture_output:
+[pytest:L93:12s]             if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+[pytest:L94:12s]                 raise ValueError('stdout and stderr arguments may not be used '
+[pytest:L95:12s]                                  'with capture_output.')
+[pytest:L96:12s]             kwargs['stdout'] = PIPE
+[pytest:L97:12s]             kwargs['stderr'] = PIPE
+[pytest:L98:12s]     
+[pytest:L99:12s]         with Popen(*popenargs, **kwargs) as process:
+[pytest:L100:12s]             try:
+[pytest:L101:12s]                 stdout, stderr = process.communicate(input, timeout=timeout)
+[pytest:L102:12s]             except TimeoutExpired as exc:
+[pytest:L103:12s]                 process.kill()
+[pytest:L104:12s]                 if _mswindows:
+[pytest:L105:12s]                     # Windows accumulates the output in a single blocking
+[pytest:L106:12s]                     # read() call run on child threads, with the timeout
+[pytest:L107:12s]                     # being done in a join() on those threads.  communicate()
+[pytest:L108:12s]                     # _after_ kill() is required to collect that and add it
+[pytest:L109:12s]                     # to the exception.
+[pytest:L110:12s]                     exc.stdout, exc.stderr = process.communicate()
+[pytest:L111:12s]                 else:
+[pytest:L112:12s]                     # POSIX _communicate already populated the output so
+[pytest:L113:12s]                     # far into the TimeoutExpired exception.
+[pytest:L114:12s]                     process.wait()
+[pytest:L115:12s]                 raise
+[pytest:L116:12s]             except:  # Including KeyboardInterrupt, communicate handled that.
+[pytest:L117:12s]                 process.kill()
+[pytest:L118:12s]                 # We don't call process.wait() as .__exit__ does that for us.
+[pytest:L119:12s]                 raise
+[pytest:L120:12s]             retcode = process.poll()
+[pytest:L121:12s]             if check and retcode:
+[pytest:L122:12s] >               raise CalledProcessError(retcode, process.args,
+[pytest:L123:12s]                                          output=stdout, stderr=stderr)
+[pytest:L124:12s] E               subprocess.CalledProcessError: Command '['/opt/hostedtoolcache/Python/3.12.16/x64/bin/python', '-m', 'pytest', '-c', 'ci/pyproject.toml', '--collect-only', '-q']' returned non-zero exit status 2.
+[pytest:L125:12s] 
+[pytest:L126:12s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/subprocess.py:571: CalledProcessError
+[pytest:L127:12s] - generated xml file: /home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/build/runs/51811271497-1/tests/ci-unit.xml -
+[pytest:L128:12s] =========================== short test summary info ============================
+[pytest:L129:12s] FAILED ci/tests/execution/test_source_verification.py::test_default_pytest_collection_excludes_consumer - subprocess.CalledProcessError: Command '['/opt/hostedtoolcache/Python/3.12.16/x64/bin/python', '-m', 'pytest', '-c', 'ci/pyproject.toml', '--collect-only', '-q']' returned non-zero exit status 2.
+[pytest:L130:12s] 1 failed, 486 passed in 10.86s
+uuid=01MAPZ03SYCPWYWH2FG59J9XPA: exit code 1
+
+# context
+[context:L0:0s] ▶  workflow_name=context
+[context:L1:0s] workflow_paths='context'
+[context:L2:0s] . ci/ci_tools/execution/workflow_result.sh
+[context:L3:0s] 
+[context:L4:0s] ▶  python -m ci context
+[context:L5:0s] {
+[context:L6:0s]   "output": "/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/build/context",
+[context:L7:0s]   "source_files": 119,
+[context:L8:0s]   "generated_files": 8,
+[context:L9:0s]   "bytes": 117430,
+[context:L10:0s]   "duration_s": 0.345474
+[context:L11:0s] }
+[context:L12:0s] ▶  mv build/context "${JOB_OUTPUT}/context"
+
+uuid=01MAPZ03SXP6G0CKS8DXYMA65W: exit code 1
+uuid=01MAPZ03SYCPWYWH2FG59J9XPA: exit code 1

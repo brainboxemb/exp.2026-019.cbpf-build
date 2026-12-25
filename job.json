@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "engine": "woodpecker",
+  "repository": "brainboxemb/exp.2026-019.cbpf-build",
+  "event": "workflow_dispatch",
+  "ref": "refs/heads/change/system-verification",
+  "run_id": "51811739677",
+  "run_attempt": "1",
+  "pr": 99,
+  "request_file": null,
+  "revision": "8e0e44d6ccfd009a6be109de910aaf1450baca58",
+  "workflows": [
+    "ci-pytest",
+    "context"
+  ],
+  "parameters": {
+    "PYTEST_SELECTION": "ci/tests/documentation"
+  },
+  "exit_code": 0,
+  "duration_s": 8.189120219000003,
+  "passed": true,
+  "source_state": "clean",
+  "selection": "ci-pytest context PYTEST_SELECTION=ci/tests/documentation",
+  "job_sha256": "f76d95cf1c796c757c379fd384205063c2a7f749871e5c5c71e7fd8062ab8efe",
+  "total_s": 8.199736555999998,
+  "workflow_results": {
+    "ci-pytest": {
+      "exit_code": 0,
+      "paths": [
+        "tests/ci-unit.xml"
+      ]
+    },
+    "context": {
+      "exit_code": 0,
+      "paths": [
+        "context"
+      ]
+    }
+  },
+  "test_counts": {
+    "passed": 68,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}

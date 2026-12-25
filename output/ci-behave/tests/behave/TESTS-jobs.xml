@@ -1,0 +1,49 @@
+<testsuite name="jobs.Explicit CI jobs" tests="4" errors="0" failures="0" skipped="0" time="0.003874" timestamp="2026-12-25T16:04:00.978688" hostname="runnervmee2he"><testcase classname="jobs.Explicit CI jobs" name="Run one requested workflow" status="passed" time="0.001767"><system-out>
+<![CDATA[
+@scenario.begin
+
+  @verifies.job-01
+  Scenario: Run one requested workflow
+    Given a job selecting the workflow tests ... passed in 0.001s
+    When the request is resolved ... passed in 0.001s
+    Then only the workflow tests is selected ... passed in 0.000s
+
+@scenario.end
+--------------------------------------------------------------------------------
+]]>
+</system-out></testcase><testcase classname="jobs.Explicit CI jobs" name="Reject an unknown workflow" status="passed" time="0.00128"><system-out>
+<![CDATA[
+@scenario.begin
+
+  @verifies.job-01
+  Scenario: Reject an unknown workflow
+    Given a job selecting the workflow missing ... passed in 0.001s
+    When the request is resolved ... passed in 0.001s
+    Then the request is rejected ... passed in 0.000s
+
+@scenario.end
+--------------------------------------------------------------------------------
+]]>
+</system-out></testcase><testcase classname="jobs.Explicit CI jobs" name="Separate merge from job execution" status="passed" time="0.000449"><system-out>
+<![CDATA[
+@scenario.begin
+  Scenario: Separate merge from job execution
+    Given the owner requests /ci merge 42 ... passed in 0.000s
+    When the command is parsed ... passed in 0.000s
+    Then the command action is merge ... passed in 0.000s
+
+@scenario.end
+--------------------------------------------------------------------------------
+]]>
+</system-out></testcase><testcase classname="jobs.Explicit CI jobs" name="Verify integrated DEV on request" status="passed" time="0.000378"><system-out>
+<![CDATA[
+@scenario.begin
+  Scenario: Verify integrated DEV on request
+    Given the owner requests /ci job dev ... passed in 0.000s
+    When the command is parsed ... passed in 0.000s
+    Then the command action is job ... passed in 0.000s
+
+@scenario.end
+--------------------------------------------------------------------------------
+]]>
+</system-out></testcase></testsuite>
