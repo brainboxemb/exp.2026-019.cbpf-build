@@ -64,3 +64,40 @@ def test_retention_configuration():
     ]
     assert len(uploads) == 5
     assert all(step["with"]["retention-days"] == "30" for step in uploads)
+
+
+def test_hosted_controller_executes_checkout_source():
+    """sys01-04: Hosted execution checks out the requested revision and invokes the source CLI."""
+    workflow = read_yaml(".github/workflows/ci.yml")
+    steps = workflow["jobs"]["job"]["steps"]
+    checkout = next(
+        step for step in steps if step.get("uses", "").startswith("actions/checkout@")
+    )
+    assert checkout["with"]["ref"] == "${{ env.EXPECTED_REVISION }}"
+    install = next(step for step in steps if step.get("name") == "Install job configuration loader")
+    assert install["run"] == "python -m pip install -r ci/requirements-config.txt"
+    execute = next(step for step in steps if step.get("name") == "Execute selected job")
+    assert 'python -m ci job "${args[@]}"' in execute["run"]
+    assert steps.index(checkout) < steps.index(install) < steps.index(execute)
+
+
+def test_source_verification_workflows_are_independent():
+    """sys02-02, sys02-03, sys02-08, sys02-09, sys02-10: Configure independent CI test workflows."""
+    for name in ("pr", "dev"):
+        job = read_yaml(f".ci/{name}.yml")
+        assert set(job["workflows"]) == {"ci-lint", "ci-pytest", "ci-behave"}
+        assert job["parameters"]["PYTEST_SELECTION"] == "ci/tests"
+        assert job["parameters"]["BEHAVE_SELECTION"] == "ci/features"
+    pytest_job = read_yaml(".woodpecker/ci-pytest.yml")
+    behave_job = read_yaml(".woodpecker/ci-behave.yml")
+    pytest_commands = pytest_job["steps"][0]["commands"]
+    behave_commands = behave_job["steps"][0]["commands"]
+    assert any("python -m pytest -q -c ci/pyproject.toml" in cmd for cmd in pytest_commands)
+    assert any("PYTEST_SELECTION" in cmd for cmd in pytest_commands)
+    assert any("python -m behave" in cmd and "BEHAVE_SELECTION" in cmd for cmd in behave_commands)
+    for commands in (pytest_commands, behave_commands):
+        assert not any(
+            forbidden in command
+            for command in commands
+            for forbidden in ("pip install .", "python -m build", "mkdocs", "LIBRARY_SELECTION")
+        )

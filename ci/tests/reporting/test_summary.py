@@ -153,3 +153,11 @@ def test_command_listener_without_site_packages(tmp_path):
         text=True,
     )
     assert "| Command | /ci job dev |" in result.stdout
+
+
+def test_run_report_identifies_native_attempt(tmp_path, monkeypatch):
+    """sys05-06: Report the actual GitHub Actions run ID and attempt number."""
+    monkeypatch.setenv("GITHUB_RUN_ID", "42")
+    monkeypatch.setenv("GITHUB_RUN_ATTEMPT", "3")
+    result = report(tmp_path, "job", job_status="failure")
+    assert "| Run / attempt | 42 / 3 |" in result
