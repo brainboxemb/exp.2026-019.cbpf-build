@@ -22,4 +22,5 @@ requirements: [sys06-06, sys06-07, sys06-08, sys06-09, sys06-19, sys07-04, sys07
 
 ## Report
 
-- Verification pending.
+- [51812769393](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51812769393): 154 publication tests passed; four new cases failed during test setup because the seeded PR documentation snapshot lacked repository ownership metadata. Corrected the fixture without changing production code.
+- [51812963428](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51812963428): all 158 publication tests passed, including the new refusal cases. Applied the exact Ruff formatting correction from this run. Full source verification remains required.
