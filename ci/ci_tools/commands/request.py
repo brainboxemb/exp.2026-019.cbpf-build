@@ -64,7 +64,7 @@ def parse(text: str) -> Request:
         option = re.search(r"(?<!\S)--reason(?=\s|$)", text)
         if option:
             values = shlex.split(text[option.end() :])
-            if len(values) != 1:
+            if len(values) != 1 or values[0] == "--reason":
                 raise ValueError("Supply one final --reason argument")
             reason = validate_reason(values[0])
             if reason is None:

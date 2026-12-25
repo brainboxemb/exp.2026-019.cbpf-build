@@ -81,6 +81,7 @@ jobs:
       REQUESTED_TARGET: ${{ inputs.target }}
     steps:
       - name: Prepare build trigger
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
           CI_BUILD_ORIGIN: ${{ inputs.build_origin }}

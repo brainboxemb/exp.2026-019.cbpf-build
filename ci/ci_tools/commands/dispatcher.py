@@ -93,7 +93,7 @@ def dispatch_job(
             "api", f"repos/{repository}/contents/.github/workflows/ci.yml?ref={revision}"
         )
         source = base64.b64decode(workflow["content"]).decode("utf-8")
-        forward = "\\n      build_origin:" in source
+        forward = "\n      build_origin:" in source
     subprocess.run(
         [
             "gh",

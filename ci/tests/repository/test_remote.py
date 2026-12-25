@@ -530,3 +530,105 @@ def test_short_merge_requires_current_verified_head(tmp_path, check, verified):
             with pytest.raises(ValueError, match="no successful verified build"):
                 execute_request(REPO, parse(command), recorder)
             merge.assert_not_called()
+
+
+@pytest.mark.parametrize("target", ["pr 1", "dev", "main"])
+def test_optional_reason_does_not_change_selection(target):
+    """sys04-06, commands-08: Parse the reason independently of the requested job."""
+    original = parse(f"/ci job {target}")
+    request = parse(f'/ci job {target} --reason "Verify | $(not shell)"')
+    assert request.args == original.args
+    assert request.reason == "Verify | $(not shell)"
+    assert original.reason is None
+
+
+@pytest.mark.parametrize(
+    "suffix",
+    [
+        "--reason",
+        '--reason ""',
+        "--reason --reason",
+        '--reason "one" --reason "two"',
+        "--reason more than one word",
+        '--reason "unterminated',
+        '--reason "line\nbreak"',
+    ],
+)
+def test_invalid_reason(suffix):
+    """commands-08: Refuse malformed reasons without changing other command syntax."""
+    with pytest.raises(ValueError):
+        parse(f"/ci job dev {suffix}")
+    with pytest.raises(ValueError):
+        parse('/ci cleanup preview --reason "not a job"')
+
+
+def test_authenticated_comment_forwards_original_origin(tmp_path):
+    """sys05-16, sys05-18, commands-09: Pass the verified owner, app, comment and reason as data."""
+    command = '/ci job dev ci-pytest context --reason "Verify | $(not shell)"'
+    payload = event(command)
+    payload["comment"].update(
+        html_url=f"https://github.com/{REPO}/issues/1#issuecomment-42",
+        performed_via_github_app={"name": "ChatGPT Codex Connector"},
+    )
+    with (
+        patch("ci.ci_tools.commands.dispatcher.gh_json", return_value={"object": {"sha": REV}}),
+        patch("ci.ci_tools.commands.dispatcher.subprocess.run") as run,
+    ):
+        result = handle(payload, "issue_comment", "1", RunRecorder(tmp_path / "run"))
+    assert result["status"] == "success"
+    assert result["result"]["origin_forwarded"] is True
+    args = run.call_args.args[0]
+    assert args[args.index("selection=ci-pytest context") + 1] == "-f"
+    origin = json.loads(args[-1].removeprefix("build_origin="))
+    assert origin == result["build_origin"]
+    assert origin == {
+        "trigger": "issue_comment",
+        "requested_by": "owner",
+        "application": "ChatGPT Codex Connector",
+        "command": command,
+        "reason": "Verify | $(not shell)",
+        "source": f"https://github.com/{REPO}/issues/1#issuecomment-42",
+    }
+
+
+@pytest.mark.parametrize("supported", [True, False])
+def test_main_origin_respects_independent_controller(tmp_path, supported):
+    """commands-09: Forward origin only when the independently promoted MAIN supports it."""
+    content = "\n      build_origin:\n" if supported else "\n      target:\n"
+    command = '/ci job main --reason "Verify MAIN"'
+    with (
+        patch(
+            "ci.ci_tools.commands.dispatcher.gh_json",
+            side_effect=[
+                {"object": {"sha": REV}},
+                {"content": base64.b64encode(content.encode()).decode()},
+            ],
+        ),
+        patch("ci.ci_tools.commands.dispatcher.subprocess.run") as run,
+    ):
+        result = handle(event(command), "issue_comment", "1", RunRecorder(tmp_path / "run"))
+    assert result["status"] == "success"
+    assert result["result"]["origin_forwarded"] is supported
+    assert any(arg.startswith("build_origin=") for arg in run.call_args.args[0]) is supported
+    assert result["build_origin"]["reason"] == "Verify MAIN"
+
+
+def test_post_promotion_dispatch_preserves_source(tmp_path):
+    """sys05-17, commands-09: Identify a verification caused by a completed MAIN promotion."""
+    command = "/ci merge 1"
+    with (
+        patch("ci.ci_tools.commands.dispatcher.verified_merge_head", return_value=REV),
+        patch(
+            "ci.ci_tools.commands.dispatcher.merge_pr",
+            return_value={"target": "main", "merge_sha": REV},
+        ),
+        patch(
+            "ci.ci_tools.commands.dispatcher.dispatch_job", return_value={"state": "requested"}
+        ) as dispatch,
+    ):
+        result = handle(event(command), "issue_comment", "1", RunRecorder(tmp_path / "run"))
+    assert result["status"] == "success"
+    origin = dispatch.call_args.kwargs["origin"]
+    assert origin["trigger"] == "promotion_verification"
+    assert origin["requested_by"] == "owner"
+    assert origin["command"] == command

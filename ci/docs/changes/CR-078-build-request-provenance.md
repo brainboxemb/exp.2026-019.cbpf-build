@@ -32,6 +32,8 @@ requirements: [sys04-06, sys05-15, sys05-16, sys05-17, sys05-18, sys05-19, sys05
 
 - 2026-12-25: Design: a standalone trigger collector at the trusted controller SHA produces attempt metadata before source validation; source job retains it under its manifest. The dispatcher forwards a single JSON input. MAIN keeps its own workflow and supports a compatibility dispatch until that workflow is promoted. Detailed module contracts and operating example added.
 
+- 2026-12-25: Implemented the optional reason parser, authorized-origin forwarding, controller trigger preparation and source report/record retention. Added targeted tests for parser, dispatch, automatic events, retries, missing evidence, report escaping and retained metadata. Verification remains pending.
+
 ## Report
 
-- Requirements only; no executable code changed and no behavioral tests run.
+- Candidate implementation and tests committed; hosted verification and controller activation not yet completed.

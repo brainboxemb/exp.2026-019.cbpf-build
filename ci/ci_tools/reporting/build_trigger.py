@@ -33,13 +33,16 @@ ATTEMPT_FIELDS = ("target", "workflow_actor", "retry_actor", "run_id", "attempt"
 AUTOMATIC = {"main_update", "promotion_candidate", "promotion_verification"}
 
 
-def literal(value: object, limit: int = 1024) -> str | None:
+def literal(value: object, limit: int = 1024, *, allow_tab: bool = False) -> str | None:
     """Keep only bounded single-line text, without interpreting it."""
     if (
         isinstance(value, str)
         and value.strip()
         and len(value) <= limit
-        and not any(ord(char) < 32 or ord(char) == 127 for char in value)
+        and not any(
+            (ord(char) < 32 and not (allow_tab and char == "\t")) or ord(char) == 127
+            for char in value
+        )
     ):
         return value
     return None
@@ -124,7 +127,7 @@ def forwarded_origin(value: object, repository: str) -> dict | None:
         return None
     if value["trigger"] not in ("issue_comment", "manual_command", "promotion_verification"):
         return None
-    result = {key: literal(value[key]) for key in ORIGIN_FIELDS}
+    result = {key: literal(value[key], allow_tab=key == "command") for key in ORIGIN_FIELDS}
     if result["requested_by"] is None or result["command"] is None:
         return None
     result["source"] = source_link(repository, result["source"])
@@ -151,8 +154,14 @@ def collect_trigger(event: dict, event_name: str, env: Mapping[str, str]) -> dic
     inputs = object_value(event.get("inputs"))
     pr = object_value(event.get("pull_request"))
     sender = object_value(event.get("sender"))
-    target = "MAIN" if event_name in ("push", "pull_request") or inputs.get("target") == "main" else None
-    number = pr.get("number") or event.get("number") if event_name == "pull_request" else inputs.get("pr")
+    target = None
+    if event_name in ("push", "pull_request") or inputs.get("target") == "main":
+        target = "MAIN"
+    number = (
+        pr.get("number") or event.get("number")
+        if event_name == "pull_request"
+        else inputs.get("pr")
+    )
     if re.fullmatch(r"[1-9][0-9]*", str(number)):
         target = f"PR #{number}"
     elif target is None and inputs.get("source_branch") == "dev":
@@ -168,7 +177,9 @@ def collect_trigger(event: dict, event_name: str, env: Mapping[str, str]) -> dic
     if event_name == "workflow_dispatch":
         if actor == "github-actions[bot]":
             try:
-                payload = json.loads(env.get("CI_BUILD_ORIGIN") or inputs.get("build_origin") or "{}")
+                payload = json.loads(
+                    env.get("CI_BUILD_ORIGIN") or inputs.get("build_origin") or "{}"
+                )
                 trigger = forwarded_origin(payload, repository) or trigger
             except (TypeError, ValueError):
                 pass
@@ -204,7 +215,9 @@ def collect_trigger(event: dict, event_name: str, env: Mapping[str, str]) -> dic
         **trigger,
         "target": target,
         "workflow_actor": actor,
-        "retry_actor": literal(env.get("GITHUB_TRIGGERING_ACTOR")) if attempt not in (None, "1") else None,
+        "retry_actor": (
+            literal(env.get("GITHUB_TRIGGERING_ACTOR")) if attempt not in (None, "1") else None
+        ),
         "run_id": run_id,
         "attempt": attempt,
     }
@@ -212,9 +225,14 @@ def collect_trigger(event: dict, event_name: str, env: Mapping[str, str]) -> dic
 
 def normalize_trigger(value: object) -> dict | None:
     """Keep only defined trigger fields when reading retained evidence."""
-    if not isinstance(value, dict) or value.get("trigger") not in TRIGGERS:
+    if not isinstance(value, dict) or not isinstance(value.get("trigger"), str):
         return None
-    return {key: literal(value.get(key)) for key in (*ORIGIN_FIELDS, *ATTEMPT_FIELDS)}
+    if value["trigger"] not in TRIGGERS:
+        return None
+    return {
+        key: literal(value.get(key), allow_tab=key == "command")
+        for key in (*ORIGIN_FIELDS, *ATTEMPT_FIELDS)
+    }
 
 
 def load_trigger(env: Mapping[str, str]) -> dict | None:
@@ -242,10 +260,16 @@ def render_trigger(trigger: dict) -> str:
 
     Implements summary-04.
     """
+    trigger = normalize_trigger(trigger) or {"trigger": "unknown"}
     kind = trigger.get("trigger")
     reason = trigger.get("reason")
     if reason is None:
-        reason = "Not applicable" if kind in AUTOMATIC else "Unavailable" if kind == "unknown" else "Not supplied"
+        if kind in AUTOMATIC:
+            reason = "Not applicable"
+        elif kind == "unknown":
+            reason = "Unavailable"
+        else:
+            reason = "Not supplied"
     command = trigger.get("command")
     if command is None and kind in AUTOMATIC | {"manual_workflow"}:
         command = "Not applicable"
@@ -258,7 +282,10 @@ def render_trigger(trigger: dict) -> str:
         ("Reason", reason),
         ("Command", command),
         ("Source", trigger.get("source")),
-        ("Run / attempt", f"{trigger.get('run_id') or 'Unavailable'} / {trigger.get('attempt') or 'Unavailable'}"),
+        (
+            "Run / attempt",
+            f"{trigger.get('run_id') or 'Unavailable'} / {trigger.get('attempt') or 'Unavailable'}",
+        ),
     ]
     if trigger.get("attempt") not in (None, "1"):
         rows.append(("Retry requested by", trigger.get("retry_actor")))
@@ -268,7 +295,10 @@ def render_trigger(trigger: dict) -> str:
             "",
             "| Property | Value |",
             "| --- | --- |",
-            *(f"| {key} | {escape_cell(value if value is not None else 'Unavailable')} |" for key, value in rows),
+            *(
+                f"| {key} | {escape_cell(value if value is not None else 'Unavailable')} |"
+                for key, value in rows
+            ),
         ]
     )
 
@@ -277,8 +307,12 @@ def main() -> None:
     """Prepare trigger evidence in the runner temporary directory."""
     output = Path(sys.argv[1])
     trigger = collect_trigger(event_data(os.environ), os.getenv("GITHUB_EVENT_NAME", ""), os.environ)
-    (output / "ci-build-trigger.json").write_text(json.dumps(trigger, indent=2) + "\n", encoding="utf-8")
-    (output / "ci-build-trigger.md").write_text(render_trigger(trigger) + "\n\n", encoding="utf-8")
+    (output / "ci-build-trigger.json").write_text(
+        json.dumps(trigger, indent=2) + "\n", encoding="utf-8"
+    )
+    (output / "ci-build-trigger.md").write_text(
+        render_trigger(trigger) + "\n\n", encoding="utf-8"
+    )
 
 
 if __name__ == "__main__":
