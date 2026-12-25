@@ -40,3 +40,7 @@ requirements:
   - id: sys05-13
     text: "The exact source commit shall be recorded in the run data, not inferred from the run title."
     parent: uc02-01
+
+  - id: sys05-14
+    text: "The GitHub Actions Summary shall show the build report for successful and failed jobs. If no report was produced, it shall show that the report is unavailable."
+    parent: uc02-03

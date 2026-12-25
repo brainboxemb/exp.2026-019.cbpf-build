@@ -57,7 +57,9 @@ def test_invalid_request(checkout, raw_request):
 @pytest.mark.parametrize("exit_code", [0, 7])
 def test_one_native_invocation(checkout, tmp_path, exit_code, monkeypatch):
     """job-02, sys01-05, sys05-02, sys05-05: Retain the actual exit code, revision and selected workflow."""
-    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    github_summary = tmp_path / "github.md"
+    github_summary.write_text("Existing summary\n")
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(github_summary))
     output = tmp_path / "run"
     with (
         patch("ci.ci_tools.execution.job.subprocess.check_output", side_effect=[REV, ""]),
@@ -80,6 +82,10 @@ def test_one_native_invocation(checkout, tmp_path, exit_code, monkeypatch):
     assert manifest["schema_version"] == 2
     assert manifest["files"]["job.json"] == fingerprint(output / "job.json")
     assert manifest["producer"] == result
+    assert manifest["files"]["reports/summary.md"] == fingerprint(output / "reports/summary.md")
+    summary = (output / "reports/summary.md").read_text()
+    assert f"| Result | {'passed' if exit_code == 0 else 'failed'} |" in summary
+    assert github_summary.read_text() == "Existing summary\n"
 
 
 def test_multiple_native_files(checkout, tmp_path, monkeypatch):
