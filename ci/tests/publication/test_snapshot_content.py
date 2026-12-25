@@ -385,6 +385,7 @@ def test_build_log_rotation_and_original_identity(remote, tmp_path):
         "conclusion": "success",
         "output_evidence": "verified",
     }
+
     # Start with a snapshot produced by the previous storage implementation.
     def legacy(root):
         (root / "logs").mkdir()

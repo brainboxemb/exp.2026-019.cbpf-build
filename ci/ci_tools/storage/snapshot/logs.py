@@ -47,7 +47,7 @@ def _add_log(source: Path, history: Path, record: dict) -> str | None:
     header = (
         f"Run: {record['run_id']}\nAttempt: {record['attempt']}\n"
         f"Run number: {record['run_number']}\nSource: {record['head_sha']}\n\n"
-    ).encode("utf-8")
+    ).encode()
     if destination.exists():
         # A recovered attempt is not a new log and cannot silently rewrite its bytes.
         with destination.open("rb") as previous, log.open("rb") as incoming:
