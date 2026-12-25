@@ -1,0 +1,167 @@
+products:
+  ci-tools:
+    job:
+    - source: ci/features/steps/job_steps.py
+      purpose: Connect Behave scenarios to native job selection and explicit repository
+        command parsing without running remote operations.
+    - source: ci/tests/execution/test_job.py
+      purpose: Verify the job adapter's workflow selection, rejected inputs and retained
+        invocation evidence, not the native Woodpecker executor.
+      verifies:
+      - job-01
+      - job-02
+      - job-03
+      - job-04
+      - job-05
+      - sys01-03
+    verification:
+    - source: ci/tests/conftest.py
+      purpose: Attach authored test intent and requirement identity to native JUnit
+        evidence.
+    context:
+    - source: ci/tests/documentation/test_context.py
+      purpose: Verify navigation generation from Git working trees without importing
+        documented source. Cover product grouping, traceability, compact records and
+        rejection of invalid input before replacing prior output.
+      verifies:
+      - cli-01
+      - context-01
+      - context-02
+      - context-03
+      - context-04
+      - context-05
+      - context-06
+      tests:
+      - ci/ci_tools/documentation/context.py
+    documentation:
+    - source: ci/tests/documentation/test_documentation.py
+      purpose: Check that documentation lives with the code and follows the agreed
+        layout.
+      verifies:
+      - context-06
+    merge:
+    - source: ci/tests/planning/test_merge_routes.py
+      purpose: Verify allowed merge routes.
+      tests:
+      - ci/ci_tools/repository/merge/policy.py
+    - source: ci/tests/repository/test_merge.py
+      purpose: Verify the real merge entry point without writing to GitHub.
+      verifies:
+      - sys03-02
+      tests:
+      - ci/ci_tools/repository/merge/operation.py
+    artifact-download:
+    - source: ci/tests/publication/test_artifact_download.py
+      purpose: Check selective download and archive extraction without remote writes.
+      verifies:
+      - hosted-publication-01
+    hosted-publication:
+    - source: ci/tests/publication/test_hosted_publication.py
+      purpose: Exercise trusted publication orchestration with real generated Git
+        refs.
+      verifies:
+      - hosted-publication-01
+      - hosted-publication-02
+      - hosted-publication-03
+      - hosted-publication-04
+      - hosted-publication-06
+      - sys06-06
+      tests:
+      - ci/ci_tools/publication/hosted_publication.py
+    publication:
+    - source: ci/tests/publication/test_publication.py
+      purpose: Test selective staging using actual files; no build tools or network.
+      tests:
+      - ci/ci_tools/publication/pages/policy.py
+      - ci/ci_tools/publication/pages/stage.py
+    publication-source:
+    - source: ci/tests/publication/test_publication_source.py
+      purpose: Verify native identity and freshness before and after selective preparation.
+      tests:
+      - ci/ci_tools/publication/pages/source.py
+    run-record:
+    - source: ci/tests/publication/test_run_record.py
+      purpose: Verify compact run metadata and preservation of failed native attempts.
+      verifies:
+      - hosted-publication-04
+      - hosted-publication-05
+      - sys05-13
+      - sys06-03
+      tests:
+      - ci/ci_tools/storage/evidence.py
+      - ci/ci_tools/storage/run_history.py
+      - ci/ci_tools/storage/run_record.py
+    snapshot:
+    - source: ci/tests/publication/test_snapshot.py
+      purpose: Verify snapshot updates and leases against a real local bare Git remote.
+      tests:
+      - ci/ci_tools/storage/snapshot/git.py
+    snapshot-content:
+    - source: ci/tests/publication/test_snapshot_content.py
+      purpose: Exercise partial updates and bounded run history with actual Git snapshots.
+      verifies:
+      - context-03
+      - hosted-publication-04
+      - sys06-13
+      - sys06-16
+      tests:
+      - ci/ci_tools/publication/pages/snapshot.py
+      - ci/ci_tools/storage/snapshot/build.py
+      - ci/ci_tools/storage/snapshot/context.py
+    hosted:
+    - source: ci/tests/reporting/test_hosted_timing.py
+      purpose: Test the timing collector against mocked native GitHub API responses.
+    manifest:
+    - source: ci/tests/reporting/test_manifest.py
+      purpose: Verify the publication inventory against actual files and canonical
+        paths.
+    partition:
+    - source: ci/tests/reporting/test_partition.py
+      purpose: Partition every file exactly once, including failed invocation evidence.
+    summary:
+    - source: ci/tests/reporting/test_summary.py
+      purpose: Render actual evidence fixtures without invoking GitHub or build tools.
+      verifies:
+      - summary-02
+    cleanup:
+    - source: ci/tests/repository/test_cleanup.py
+      purpose: Test branch cleanup policy and actual Git deletion against a local
+        remote.
+      verifies:
+      - cleanup-01
+      - cleanup-02
+      - cleanup-03
+      - cleanup-04
+      - sys03-07
+      tests:
+      - ci/ci_tools/repository/cleanup/operation.py
+      - ci/ci_tools/repository/cleanup/policy.py
+    release:
+    - source: ci/tests/repository/test_release.py
+      purpose: Exercise release preparation with mocked GitHub reads and actual wheel
+        staging.
+      tests:
+      - ci/ci_tools/publication/release/operation.py
+    remote:
+    - source: ci/tests/repository/test_remote.py
+      purpose: Exercise the actual remote request boundary without GitHub writes.
+      verifies:
+      - commands-02
+      - commands-03
+      - commands-04
+      - commands-05
+      - commands-06
+      - commands-07
+      - sys03-10
+      - sys04-02
+      - sys04-03
+    stage:
+    - source: ci/tests/repository/test_stage.py
+      purpose: Verify artifact reuse with actual filesystem operations and no build
+        processes.
+      tests:
+      - ci/ci_tools/publication/release/stage.py
+  cbpf-build-demo-library:
+    demo-library:
+    - source: tests/test_library.py
+      purpose: Verify the example library's public behavior.
