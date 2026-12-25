@@ -29,7 +29,7 @@ requirements:
     text: "MAIN verification shall always use the standard MAIN job, not a custom job or direct workflow selection."
     parent: [uc03-05, uc03-06]
   - id: sys01-10
-    text: "PR and DEV jobs shall start only on explicit request, never because of a commit, new PR or merge."
+    text: "Jobs on a PR's source commit or on DEV shall start only on explicit request, never because of a commit, new PR or merge."
     parent: [uc03-01, uc03-02]
   - id: sys01-11
     text: "The standard MAIN job shall start automatically when MAIN is updated."

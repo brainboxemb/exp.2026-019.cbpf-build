@@ -10,7 +10,7 @@ requirements:
     text: "The navigation index shall link use cases, system requirements, module requirements, architecture documents, source code and tests."
     parent: uc03-07
   - id: sys07-04
-    text: "After a successful run that generates a valid navigation index for an open PR from this repository, DEV or MAIN, the CI tool shall store that index in Git for that same PR, DEV or MAIN, provided the source still matches the run."
+    text: "After a successful job on DEV, MAIN or an explicitly requested open PR from this repository, the CI tool shall store any valid navigation index produced by that job in Git, provided the source commit is still current."
     parent: uc03-07
   - id: sys07-05
     text: "A failed run or a run without index generation shall leave the stored navigation index unchanged."

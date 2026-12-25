@@ -1,8 +1,11 @@
 group: Storage and publication
 description: Storing, reading, publishing and recovering build output.
+# PR storage is for an explicitly requested job on an open PR from this repository.
+# The automatic DEV-to-MAIN merge check does not update stored build output.
+# Storage requires a successful checkout and the source commit to remain current.
 requirements:
   - id: sys06-01
-    text: "After each completed run for an open PR from this repository, DEV or MAIN, the CI tool shall store the available output in Git, even when execution fails, provided the source still matches the run."
+    text: "After a completed job on an open PR from this repository, DEV or MAIN, the CI tool shall store its available output in Git, even if execution fails after checkout."
     parent: uc02-03
   - id: sys06-02
     text: "Stored files shall keep their original paths."
@@ -11,7 +14,7 @@ requirements:
     text: "Stored output shall show its source commit, run, attempt and result."
     parent: uc02-03
   - id: sys06-04
-    text: "For each PR, DEV or MAIN, Git shall hold only the output of the latest stored attempt, without earlier output history."
+    text: "For each PR, DEV or MAIN, storing a new result shall replace all earlier stored output, without keeping files or history from previous attempts."
     parent: uc02-03
   - id: sys06-05
     text: "The owner shall be able to store the output of a chosen completed run and attempt again, without rerunning it."
