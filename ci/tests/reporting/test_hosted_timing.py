@@ -17,6 +17,7 @@ from ci.ci_tools.reporting.hosted import collect, elapsed
 
 
 def test_collect_exact_attempt_and_job_step_intervals():
+    """sys05-07, hosted-01, sys05-08: Measure the requested attempt, job and step intervals from native timestamps."""
     run = {
         "status": "completed",
         "head_sha": "rev",
@@ -58,6 +59,7 @@ def test_collect_exact_attempt_and_job_step_intervals():
 
 
 def test_incomplete_attempt_is_not_reported():
+    """Refuse an incomplete attempt rather than reporting final timing."""
     with (
         patch(
             "ci.ci_tools.reporting.hosted.gh_json", return_value={"status": "in_progress"}
@@ -69,5 +71,6 @@ def test_incomplete_attempt_is_not_reported():
 
 
 def test_elapsed_rejects_reversed_timestamps():
+    """Reject reversed timestamps rather than reporting a negative duration."""
     with pytest.raises(ValueError, match="order"):
         elapsed("2026-12-20T20:00:01Z", "2026-12-20T20:00:00Z")

@@ -48,6 +48,7 @@ def ready_pr(**overrides):
     ],
 )
 def test_merge_method(tmp_path, source, target, method):
+    """sys03-03, sys03-05: Apply the allowed merge method and return the resulting commit."""
     recorder = RunRecorder(tmp_path / "run")
     with patch(
         "ci.ci_tools.repository.merge.operation.gh_json",
@@ -95,6 +96,7 @@ def test_merge_method(tmp_path, source, target, method):
     ],
 )
 def test_refused_merge_never_writes(tmp_path, changes):
+    """sys03-03, sys03-04: Reject an ineligible pull request without issuing a merge request."""
     with (
         patch(
             "ci.ci_tools.repository.merge.operation.gh_json", return_value=ready_pr(**changes)
@@ -106,6 +108,7 @@ def test_refused_merge_never_writes(tmp_path, changes):
 
 
 def test_dry_run_never_writes(tmp_path):
+    """sys03-01: Check merge eligibility without changing branches."""
     with patch("ci.ci_tools.repository.merge.operation.gh_json", return_value=ready_pr()) as gh:
         result = merge_pr("owner/repo", 1, RunRecorder(tmp_path / "run"), dry_run=True)
         assert result["method"] == "squash"
@@ -113,6 +116,7 @@ def test_dry_run_never_writes(tmp_path):
 
 
 def test_expected_head_prevents_stale_merge(tmp_path):
+    """sys03-04: Refuse a merge when the expected source commit differs."""
     with (
         patch("ci.ci_tools.repository.merge.operation.gh_json", return_value=ready_pr()) as gh,
         pytest.raises(ValueError, match="head changed"),

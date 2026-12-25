@@ -99,6 +99,7 @@ def fixture(root):
 
 @pytest.mark.parametrize("enabled", [True, False])
 def test_permanent_storage_uses_one_report_download(monkeypatch, tmp_path, remote, enabled):
+    """sys06-12: Store build output once and publish Pages separately without rewriting the build ref."""
     source = tmp_path / "evidence"
     fixture(source)
     monkeypatch.setattr(adapter, "read_run", lambda *args, **kwargs: native())
@@ -170,6 +171,7 @@ def test_failed_native_run_is_recorded_without_build_products(monkeypatch, tmp_p
 
 
 def test_pr_publication_requires_explicit_request():
+    """sys06-11: Publish successful PR output only on an explicit request."""
     producer = native(event="pull_request", head_branch="feature/topic")
     metadata = {
         "publication_environment": "test",
@@ -182,6 +184,7 @@ def test_pr_publication_requires_explicit_request():
 
 
 def test_permanent_publication_must_match_branch():
+    """Reject publication when the requested environment differs from the producer branch."""
     with pytest.raises(ValueError, match="differs"):
         adapter.select_publication(
             native(),
@@ -191,6 +194,8 @@ def test_permanent_publication_must_match_branch():
 
 
 def test_failed_final_verification_never_pushes(remote, tmp_path):
+    """Do not push a snapshot if the final source check fails."""
+
     def mutate(root):
         (root / "index.html").write_text("new")
 
@@ -205,7 +210,7 @@ def test_failed_final_verification_never_pushes(remote, tmp_path):
 
 
 def test_documentation_only_updates_independent_ref(monkeypatch, tmp_path, remote):
-    """Retain documentation without downloading wheels or rendered HTML."""
+    """sys07-04, sys07-05: Retain documentation without downloading wheels or rendered HTML."""
     import yaml
 
     source = tmp_path / "evidence"
@@ -283,7 +288,7 @@ def test_documentation_only_updates_independent_ref(monkeypatch, tmp_path, remot
 
 
 def test_native_job_context_without_products(monkeypatch, tmp_path, remote):
-    """Publish an explicit context job without downloading or replacing build products."""
+    """sys07-02, sys07-04: Publish an explicit context job without downloading or replacing build products."""
     import yaml
 
     source = tmp_path / "evidence"
@@ -380,7 +385,7 @@ def test_invalid_report_still_records_native_failure(monkeypatch, tmp_path, remo
 
 
 def test_publication_listener_has_no_history_schedule():
-    """hosted-publication-03: No historical run scan; use the trusted commands ref."""
+    """hosted-publication-03, sys05-09, sys05-10, sys05-11, sys05-12: No historical run scan; use the trusted commands ref."""
     from pathlib import Path
 
     import yaml
@@ -457,7 +462,7 @@ def test_resolve_explicit_pr(monkeypatch, state, expected):
     [("open", True, True), ("open", False, True), ("open", True, False), ("closed", True, True)],
 )
 def test_pr_context_snapshot(monkeypatch, tmp_path, remote, state, passed, with_context, local):
-    """hosted-publication-06: Store only successful current explicit PR context."""
+    """hosted-publication-06, sys07-04, sys07-05, sys07-06: Store and read successful PR context."""
     import yaml
 
     source = tmp_path / "evidence"
@@ -562,8 +567,92 @@ def test_pr_context_snapshot(monkeypatch, tmp_path, remote, state, passed, with_
         )
 
 
+@pytest.mark.parametrize("reason", ["closed", "changed", "fork", "changed-before-write"])
+def test_pr_recovery_refusal_preserves_all_refs(monkeypatch, tmp_path, remote, reason):
+    """sys06-07, sys06-08, sys06-19: Refused PR recovery cannot alter existing snapshots."""
+    source = tmp_path / "source"
+    source.mkdir()
+    job = {
+        "schema_version": 1,
+        "engine": "woodpecker",
+        "repository": REPO,
+        "run_id": "42",
+        "run_attempt": "1",
+        "event": "workflow_dispatch",
+        "ref": "refs/heads/feature/topic",
+        "revision": REV,
+        "source_state": "clean",
+        "pr": 7,
+        "workflows": ["ci-pytest"],
+        "workflow_results": {"ci-pytest": {"exit_code": 0, "paths": []}},
+        "parameters": {},
+        "passed": True,
+        "exit_code": 0,
+        "duration_s": 0.1,
+        "total_s": 0.2,
+    }
+    (source / "job.json").write_text(json.dumps(job))
+    write_manifest(source)
+    producer = native(event="workflow_dispatch", head_branch="feature/topic", requested_pr=7)
+    pr = {
+        "number": 7,
+        "state": "open",
+        "base": {"ref": "dev", "repo": {"full_name": REPO}},
+        "head": {"ref": "feature/topic", "sha": REV, "repo": {"full_name": REPO}},
+    }
+    monkeypatch.setattr(adapter, "read_run", lambda *args, **kwargs: producer)
+    monkeypatch.setattr(
+        adapter,
+        "update_snapshot",
+        lambda _, branch, mutation, **kw: update_snapshot(str(remote), branch, mutation, **kw),
+    )
+
+    def download(repository, run, attempt, group, destination, **kwargs):
+        assert (repository, run, attempt) == (REPO, 42, 1)
+        if group == "report":
+            for name in ("job.json", "manifest.json"):
+                shutil.copyfile(source / name, destination / name)
+            return {"name": group, "downloaded_bytes": 10}
+        return None
+
+    monkeypatch.setattr(run_history, "download_group", download)
+    monkeypatch.setattr(build_output, "download_group", download)
+    monkeypatch.setattr(build_output, "gh_json", lambda *args: pr)
+    first = adapter.process_run(REPO, 42, 1, tmp_path / "initial", operation="store")
+    assert first["status"] == "success", first
+    for branch in ("doc/pr-7", "doc/dev", "gh-pages", "build/dev"):
+        update_snapshot(
+            str(remote),
+            branch,
+            lambda root: (root / "keep").write_text("existing"),
+            repository=REPO,
+        )
+    before = git(remote, "for-each-ref", "--format=%(refname) %(objectname)", "refs/heads")
+
+    def current_pr(*args):
+        if reason == "closed":
+            pr["state"] = "closed"
+        elif reason == "fork":
+            pr["head"]["repo"]["full_name"] = "other/repo"
+        else:
+            pr["head"]["sha"] = "b" * 40
+        return pr
+
+    if reason == "changed-before-write":
+        # The first lookup passes. The real snapshot writer must recheck the source.
+        responses = iter((pr, {**pr, "head": {**pr["head"], "sha": "b" * 40}}))
+        monkeypatch.setattr(build_output, "gh_json", lambda *args: next(responses))
+    else:
+        monkeypatch.setattr(build_output, "gh_json", current_pr)
+    result = adapter.process_run(REPO, 42, 1, tmp_path / "refused", operation="store")
+    assert result["status"] == "failed", result
+    assert "PR source changed or closed" in result["error"]
+    assert result["snapshots"] == {}
+    assert git(remote, "for-each-ref", "--format=%(refname) %(objectname)", "refs/heads") == before
+
+
 def test_workflow_storage_and_exact_recovery(monkeypatch, tmp_path, remote):
-    """sys06-06: Recover only the affected workflows using original attempt evidence."""
+    """sys06-06, hosted-publication-02, sys06-05, sys06-09, sys06-19: Recover only affected workflows without changing published output."""
 
     def evidence(run, number, name, paths, files):
         source = tmp_path / f"run-{run}"
@@ -624,6 +713,10 @@ def test_workflow_storage_and_exact_recovery(monkeypatch, tmp_path, remote):
     monkeypatch.setattr(build_output, "download_group", download)
     monkeypatch.setattr(run_history, "download_group", download)
 
+    for branch in ("doc/dev", "gh-pages"):
+        update_snapshot(str(remote), branch, lambda root: (root / "keep").write_text("existing"))
+    published = {branch: git(remote, "rev-parse", branch) for branch in ("doc/dev", "gh-pages")}
+
     for run in (42, 44):
         result = adapter.process_run(
             REPO,
@@ -651,3 +744,11 @@ def test_workflow_storage_and_exact_recovery(monkeypatch, tmp_path, remote):
     result = adapter.process_run(REPO, 41, 1, tmp_path / "recover-old", operation="store")
     assert result["status"] == "failed", result
     assert git(remote, "rev-parse", "build/dev") == before
+    assert {branch: git(remote, "rev-parse", branch) for branch in published} == published
+    monkeypatch.setattr(build_output, "gh_json", lambda *args: {"object": {"sha": "b" * 40}})
+    result = adapter.process_run(REPO, 44, 1, tmp_path / "recover-changed", operation="store")
+    assert result["status"] == "failed", result
+    assert "Integrated source changed" in result["error"]
+    assert result["snapshots"] == {}
+    assert git(remote, "rev-parse", "build/dev") == before
+    assert {branch: git(remote, "rev-parse", branch) for branch in published} == published

@@ -25,6 +25,7 @@ def write_json(path, data):
 
 
 def test_junit_leaf_counts_and_errors(tmp_path):
+    """summary-01: Count leaf JUnit results and mark absent or malformed reports unavailable."""
     xml = tmp_path / "test.xml"
     xml.write_text(
         '<testsuites tests="5"><testsuite tests="5">'
@@ -38,6 +39,7 @@ def test_junit_leaf_counts_and_errors(tmp_path):
 
 
 def test_job_summary_preserves_status_and_counts(tmp_path):
+    """summary-01, sys05-01, sys05-02, sys05-03: Report the actual failure, native test counts and escaped diagnostic text."""
     output = tmp_path / "output"
     write_json(
         output / "job.json",
@@ -52,12 +54,14 @@ def test_job_summary_preserves_status_and_counts(tmp_path):
         },
     )
     result = report(output, "job", job_status="failure")
+    assert "| Revision | abc |" in result
     assert "| Result | failed |" in result
     assert "| 3 | 1 | 0 | 0 |" in result
     assert "Native &#124; failure" in result
 
 
 def test_missing_job_evidence(tmp_path):
+    """sys05-04, summary-01: Report missing job evidence as unavailable."""
     assert "evidence unavailable" in report(tmp_path / "out", "job", job_status="failure")
 
 
@@ -80,6 +84,7 @@ def test_missing_job_evidence(tmp_path):
     ],
 )
 def test_command_reports(tmp_path, action, result, expected):
+    """summary-02: Render the actual command and operation result in the command report."""
     write_json(
         tmp_path / "command/command.json",
         {"status": "success", "request": {"action": action, "args": []}, "result": result},
@@ -90,6 +95,7 @@ def test_command_reports(tmp_path, action, result, expected):
 
 
 def test_failed_command_is_not_success(tmp_path):
+    """summary-02: Report rejected command evidence as failure and escape external diagnostic text."""
     write_json(
         tmp_path / "command/command.json", {"status": "failed", "error": "<invalid>|request"}
     )
@@ -147,3 +153,11 @@ def test_command_listener_without_site_packages(tmp_path):
         text=True,
     )
     assert "| Command | /ci job dev |" in result.stdout
+
+
+def test_run_report_identifies_native_attempt(tmp_path, monkeypatch):
+    """sys05-06: Report the actual GitHub Actions run ID and attempt number."""
+    monkeypatch.setenv("GITHUB_RUN_ID", "42")
+    monkeypatch.setenv("GITHUB_RUN_ATTEMPT", "3")
+    result = report(tmp_path, "job", job_status="failure")
+    assert "| Run / attempt | 42 / 3 |" in result

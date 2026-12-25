@@ -6,3 +6,7 @@ requirements:
   - id: summary-02
     text: Show the complete validated /ci command including its arguments in the first table of the native command report and retained Markdown. If no validated request is available, mark the command unavailable. Do not confuse command success with the result of a downstream build.
     parent: [sys05-01, sys05-11]
+
+  - id: summary-03
+    text: The CI controller shall publish the retained reports/summary.md in a separate step that runs regardless of the build outcome. If the file is absent, show the run, attempt and observed execution status without inventing results. The source job shall not write to the GitHub Summary directly.
+    parent: sys05-14

@@ -127,7 +127,23 @@ jobs:
           args=(--output "$RUN_OUTPUT" --expected-revision "$EXPECTED_REVISION")
           if [[ "$REQUESTED_TARGET" == selection ]]; then args+=(--selection "$JOB_SELECTION"); else args+=(--request "$JOB_REQUEST"); fi
           if [[ -n "$PR_NUMBER" ]]; then args+=(--pr "$PR_NUMBER"); fi
-          python -m ci job "${args[@]}"
+          env -u GITHUB_STEP_SUMMARY python -m ci job "${args[@]}"
+
+      - name: Publish build summary
+        if: always()
+        shell: bash
+        env:
+          BUILD_OUTCOME: ${{ steps.execute.outcome }}
+        run: |
+          report="$RUN_OUTPUT/reports/summary.md"
+          if [[ -s "$report" ]]; then
+            cat "$report" >> "$GITHUB_STEP_SUMMARY"
+            printf 'Published retained build summary (%s bytes).\n' "$(wc -c < "$report")"
+          else
+            printf '## Build report unavailable\n\nRun: %s / %s\n\nExecution status: %s\n\nSee the workflow steps for details.\n' \
+              "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "${BUILD_OUTCOME:-unavailable}" >> "$GITHUB_STEP_SUMMARY"
+            echo "Published build summary unavailable notice."
+          fi
 
       - name: Record validated source request
         if: always() && steps.identity.outcome == 'success' && steps.checkout.outcome == 'success'

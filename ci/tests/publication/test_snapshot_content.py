@@ -64,6 +64,7 @@ def staged(root, request, number=1, attempt=1):
 
 
 def test_independent_pages_and_preview_cleanup(remote, tmp_path):
+    """Remove a selected PR preview without deleting other published environments."""
     for i, request in enumerate(
         (
             Publication("main", "full"),
@@ -164,6 +165,7 @@ def test_incomplete_recovery_does_not_erase_verified_snapshot(remote, tmp_path):
 
 
 def test_older_page_attempt_cannot_replace_newer_attempt(remote, tmp_path):
+    """Reject older Pages output without modifying the current published ref."""
     request = Publication("test", "report", 1)
     newer = staged(tmp_path / "new", request, number=2, attempt=2)
     first = update_snapshot(str(remote), "gh-pages", lambda root: apply_pages(root, newer, request))
@@ -372,7 +374,7 @@ def test_flat_context_snapshot_requires_exact_inventory(tmp_path, schema):
 
 
 def test_build_log_rotation_and_original_identity(remote, tmp_path):
-    """sys06-16: Store at most ten combined logs per branch, including failed attempts."""
+    """sys06-16, hosted-publication-07, sys06-15, sys06-17, sys06-20: Store at most ten combined logs per branch, including failed attempts."""
     source = tmp_path / "source"
     (source / "logs").mkdir(parents=True)
     record = {
@@ -449,7 +451,7 @@ def test_build_log_rotation_and_original_identity(remote, tmp_path):
 
 
 def test_workflow_output_is_independent(remote, tmp_path):
-    """sys06-13: Preserve unexecuted workflow output and exact attempt evidence."""
+    """sys06-13, hosted-publication-01, hosted-publication-08, sys06-02, sys06-03, sys06-04, sys06-14, sys06-18: Preserve unexecuted workflow output and exact attempt evidence."""
     from ci.ci_tools.storage.manifest import write_manifest
 
     def store(number, names, results, files, *, revision="a", attempt=1, parameters=None):
@@ -534,6 +536,20 @@ def test_workflow_output_is_independent(remote, tmp_path):
             ["ci-pytest"],
             {"ci-pytest": pytest_result},
             {"tests/ci-unit.xml": "old"},
+            revision="b",
+        )
+    assert git(remote, "rev-parse", "build/dev") == before
+    # Even if the first workflow can be recovered, a conflict in the second
+    # workflow must prevent the entire snapshot from being written.
+    with pytest.raises(ValueError, match="newer workflow output"):
+        store(
+            2,
+            ["ci-behave", "ci-pytest"],
+            {
+                "ci-behave": {"exit_code": 0, "paths": ["tests/behave"]},
+                "ci-pytest": pytest_result,
+            },
+            {"tests/behave/example.xml": "new", "tests/ci-unit.xml": "old"},
             revision="b",
         )
     assert git(remote, "rev-parse", "build/dev") == before

@@ -90,6 +90,7 @@ def stage(root, output, request, revision=REV):
     ],
 )
 def test_selective_artifact_names(profile, groups):
+    """Select only the artifact groups for the requested publication profile and attempt."""
     request = Publication("test", profile, 2)
     assert request.directory == "test/pr-2"
     assert request.artifact_names(42, 1) == tuple(f"build-{g}-42-1" for g in groups)
@@ -106,6 +107,7 @@ def test_selective_artifact_names(profile, groups):
     ],
 )
 def test_only_selected_files_required(tmp_path, environment, profile, pr):
+    """Stage the requested public files without including private diagnostic output."""
     import shutil
 
     request = Publication(environment, profile, pr)
@@ -127,6 +129,7 @@ def test_only_selected_files_required(tmp_path, environment, profile, pr):
     "failure", ["checksum", "missing", "stale", "traversal", "symlink", "wrong-pr"]
 )
 def test_invalid_evidence_never_staged(tmp_path, failure):
+    """Refuse invalid publication evidence before creating a destination."""
     request = Publication("test", "full", 2)
     source, output = tmp_path / "source", tmp_path / "output"
     fixture(source, request)
@@ -162,6 +165,7 @@ def test_invalid_evidence_never_staged(tmp_path, failure):
     ],
 )
 def test_invalid_destination(environment, profile, pr):
+    """Reject unsupported publication environment, profile or PR combinations."""
     with pytest.raises(ValueError):
         Publication(environment, profile, pr)
 

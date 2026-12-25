@@ -1,9 +1,11 @@
 Feature: Explicit CI jobs
+  @verifies.job-01
   Scenario: Run one requested workflow
     Given a job selecting the workflow tests
     When the request is resolved
     Then only the workflow tests is selected
 
+  @verifies.job-01
   Scenario: Reject an unknown workflow
     Given a job selecting the workflow missing
     When the request is resolved

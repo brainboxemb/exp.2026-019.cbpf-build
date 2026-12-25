@@ -61,6 +61,7 @@ def event(body, *, user_id=42, user_type="User", action="created"):
     ],
 )
 def test_valid_commands(body):
+    """Accept supported owner command syntax and resolve the requested action."""
     assert parse(body).action == body.split()[1]
 
 
@@ -102,6 +103,7 @@ def test_valid_commands(body):
     ],
 )
 def test_invalid_commands(body):
+    """Reject unsupported or malformed owner command syntax."""
     with pytest.raises(ValueError):
         parse(body)
 
@@ -117,6 +119,7 @@ def test_invalid_commands(body):
     ],
 )
 def test_rejected_requests_do_not_execute(tmp_path, payload, attempt):
+    """Reject unauthorized or invalid command events without executing their action."""
     recorder = RunRecorder(tmp_path / "run")
     with patch("ci.ci_tools.commands.dispatcher.execute_request") as execute:
         result = handle(payload, "issue_comment", attempt, recorder)
@@ -126,6 +129,7 @@ def test_rejected_requests_do_not_execute(tmp_path, payload, attempt):
 
 
 def test_manual_request(tmp_path):
+    """Execute an authorized manual cleanup preview request."""
     payload = event("")
     payload["inputs"] = {"command": "/ci cleanup preview"}
     with patch(
@@ -137,6 +141,7 @@ def test_manual_request(tmp_path):
 
 
 def test_main_job_dispatches_exact_revision(tmp_path):
+    """sys01-01: Dispatch MAIN verification at the specified source revision."""
     with (
         patch("ci.ci_tools.commands.dispatcher.gh_json", return_value={"object": {"sha": REV}}),
         patch("ci.ci_tools.commands.dispatcher.subprocess.run") as run,
@@ -160,6 +165,7 @@ def test_main_job_dispatches_exact_revision(tmp_path):
 
 
 def test_merge_preview_does_not_dispatch(tmp_path):
+    """Check merge eligibility without dispatching a verification job."""
     recorder = RunRecorder(tmp_path / "run")
     with (
         patch("ci.ci_tools.commands.dispatcher.verified_merge_head", return_value=REV),
@@ -175,6 +181,7 @@ def test_merge_preview_does_not_dispatch(tmp_path):
 
 
 def test_dev_merge_does_not_dispatch(tmp_path):
+    """sys01-10: Do not start a DEV verification job automatically after a merge."""
     merged = "b" * 40
     with (
         patch("ci.ci_tools.commands.dispatcher.verified_merge_head", return_value=REV),
@@ -195,6 +202,7 @@ def test_dev_merge_does_not_dispatch(tmp_path):
 
 
 def test_merge_dispatch_failure_retains_merge_sha(tmp_path):
+    """sys03-05: Report the actual merge SHA even when subsequent verification dispatch fails."""
     from subprocess import CalledProcessError
 
     with (
@@ -215,6 +223,7 @@ def test_merge_dispatch_failure_retains_merge_sha(tmp_path):
 
 
 def test_cleanup_preview_has_no_mutation(tmp_path):
+    """sys03-06: Report eligible cleanup branches without deleting them."""
     from ci.ci_tools.repository.cleanup.policy import BranchDecision
 
     with (
@@ -232,6 +241,7 @@ def test_cleanup_preview_has_no_mutation(tmp_path):
 
 
 def test_release_prepare_never_creates_draft(tmp_path):
+    """Prepare a release without requesting draft creation."""
     with patch(
         "ci.ci_tools.commands.dispatcher.release", return_value={"status": "prepared"}
     ) as release:
@@ -243,7 +253,7 @@ def test_release_prepare_never_creates_draft(tmp_path):
 
 
 def test_pr_job_dispatches_only_requested_revision(tmp_path):
-    """sys04-02: Resolve a same-repository PR and dispatch the exact requested head."""
+    """sys04-02, commands-06, sys04-01: Resolve a same-repository PR and dispatch the exact requested head."""
     pr = {
         "number": 1,
         "state": "open",
@@ -300,7 +310,7 @@ def test_dev_job_dispatches_exact_revision(tmp_path):
 
 
 def test_handler_revision_in_evidence(tmp_path, monkeypatch):
-    """commands-02: Retain the active command implementation SHA."""
+    """commands-02, sys04-05: Retain the active command implementation SHA."""
     monkeypatch.setenv("COMMAND_REVISION", REV)
     recorder = RunRecorder(tmp_path / "run")
     with patch("ci.ci_tools.commands.dispatcher.execute_request", return_value={"branches": []}):
@@ -477,6 +487,7 @@ def test_explicit_workflow_dispatch(tmp_path, target, pr):
 
 @pytest.mark.parametrize("command", ["/ci job dev", "/ci job main"])
 def test_short_branch_job_resolves_revision(tmp_path, command):
+    """sys04-02: Resolve the current branch commit for a short job command."""
     with (
         patch("ci.ci_tools.commands.dispatcher.gh_json", return_value={"object": {"sha": REV}}),
         patch("ci.ci_tools.commands.dispatcher.dispatch_job") as dispatch,
@@ -488,6 +499,7 @@ def test_short_branch_job_resolves_revision(tmp_path, command):
 @pytest.mark.parametrize("check", [False, True])
 @pytest.mark.parametrize("verified", [False, True])
 def test_short_merge_requires_current_verified_head(tmp_path, check, verified):
+    """sys03-02: Require successful verified evidence for the current DEV PR head."""
     pr = {
         "number": 1,
         "state": "open",

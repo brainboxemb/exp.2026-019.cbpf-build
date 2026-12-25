@@ -55,6 +55,7 @@ flowchart TD
 
 - Retain the requested workflows, parameters, actual revision, exit code and elapsed time in job.json.
 - Keep native logs and JUnit reports in the per-run output directory.
+- The source job writes its Markdown report to reports/summary.md. The CI controller publishes that exact file in the separate Publish build summary step, including after a failed job. If no report exists, the step displays its unavailability and the observed execution status. Artifact retention and storage remain independent.
 - Count tests from native reports. Missing or invalid reports are unavailable, not zero tests.
 - Do not infer individual step results from an aggregate exit code.
 - Record failed runs as well as successful runs.

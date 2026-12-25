@@ -69,6 +69,7 @@ def test_policy(name, sha, protected, prs, eligible):
 
 
 def test_pagination():
+    """cleanup-01: Read the complete paginated pull request inventory."""
     with patch(
         "ci.ci_tools.repository.cleanup.operation.gh_json", side_effect=[[{}] * 100, [{}]]
     ) as api:

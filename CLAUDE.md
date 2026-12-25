@@ -48,6 +48,7 @@ python -m behave ci/features
 - Use `ci.ci_tools` for direct Python imports from this checkout.
 - The first pytest example selects a single unit test; the second runs a single integration test using a real Git repository. The first Behave command selects one scenario.
 - The commands above run from source. They do not require a CI wheel or a consumer wheel.
+- When invoking pytest from the repository root, always supply `ci/tests` or a narrower CI test path together with `-c ci/pyproject.toml`. The config argument alone does not select only CI tests.
 - Select the relevant tests first. Run the entire CI suite for cross-module changes.
 - Other jobs and repository commands: [API](ci/docs/api.yml) and [operations](ci/docs/operations.md). For hosted operation (including connector-only work), follow `operate-ci`. No local execution claim. No repo_map.py or configured static type checker. Find test intent and API details in source; search with git grep or the existing context generator.
 
