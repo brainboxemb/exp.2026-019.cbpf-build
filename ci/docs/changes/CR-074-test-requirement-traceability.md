@@ -4,7 +4,7 @@ component: verification
 purpose: Improve explicit traceability and test previously unverified module obligations.
 id: CR-074
 title: Test requirement traceability
-status: in-progress
+status: done
 requirements: [context-07, commands-01, hosted-01, hosted-publication-07, hosted-publication-08, recorder-01, summary-01]
 ---
 
@@ -20,4 +20,7 @@ requirements: [context-07, commands-01, hosted-01, hosted-publication-07, hosted
 
 ## Report
 
-- Verification pending.
+- [51805656168](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51805656168), source `7a271737`: 477 pytest cases and four Behave scenarios passed; context generation succeeded. Ruff requested formatting changes in one new test file, corrected in the next commit.
+- All 36 module requirements now have direct test links (previously 30). Direct system requirement links increased from 19 to 52 of 79. Of the 27 without direct links, 13 have derived module requirements and 14 do not. This is traceability, not a claim of complete acceptance coverage.
+- New tests check fresh recorder output, append-only timestamped events, the fixed command listener ref, MAIN trigger configuration and the configured artifact retention period. Hosted configuration assertions are not live-host verification.
+- Existing regression assertions were preserved. One assertion was added to check the revision already present in the job summary. The remaining system gaps require separate targeted review.

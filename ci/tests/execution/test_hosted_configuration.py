@@ -28,10 +28,14 @@ def test_command_listener_uses_fixed_active_ref():
     job = workflow["jobs"]["command"]
     assert "github.ref == 'refs/heads/main'" in job["if"]
     assert "github.event.repository.owner.id" in job["if"]
-    checkouts = [step for step in job["steps"] if step.get("uses", "").startswith("actions/checkout@")]
+    checkouts = [
+        step for step in job["steps"] if step.get("uses", "").startswith("actions/checkout@")
+    ]
     assert len(checkouts) == 1
     assert checkouts[0]["with"]["ref"] == "refs/heads/commands"
-    handler = next(step for step in job["steps"] if step.get("name") == "Execute authenticated command")
+    handler = next(
+        step for step in job["steps"] if step.get("name") == "Execute authenticated command"
+    )
     assert handler["run"] == "python -m ci remote"
 
 
@@ -43,7 +47,10 @@ def test_automatic_main_trigger_configuration():
     job = workflow["jobs"]["job"]
     assert "github.head_ref == 'dev'" in job["if"]
     assert "github.event.pull_request.head.repo.full_name == github.repository" in job["if"]
-    assert "github.event_name != 'workflow_dispatch' || inputs.target == 'main'" in job["env"]["JOB_REQUEST"]
+    assert (
+        "github.event_name != 'workflow_dispatch' || inputs.target == 'main'"
+        in job["env"]["JOB_REQUEST"]
+    )
     assert "'.ci/main.yml'" in job["env"]["JOB_REQUEST"]
 
 
