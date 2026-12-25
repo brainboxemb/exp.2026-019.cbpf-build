@@ -19,12 +19,12 @@ component: <module>          # module file only
 requirements:
   - id: <module>-<nn>
     text: <one testable sentence>
-    parent: <sys-nn>         # module requirements only; or "architecture" plus a note
+    parent: sys06-02         # one or more relevant system requirement IDs, or architecture with a note
     status: not-built        # only when not built (spec section 6)
     cr: CR-<nr>              # optional
     note: <optional>
 ```
-For a system group, replace `component` with `group` (title) and `description`, use `sys-<nn>` IDs and link the relevant use-case ID(s) via `parent`. Keep one definition per ID. Only the shown requirement fields are allowed. `id` and `text` are required; module requirements require `parent`.
+For a system group, replace `component` with `group` (title) and `description`, use `sys<group>-<nn>` IDs matching the filename (e.g. `sys06-02`) and link the relevant use-case ID(s) via `parent`. Keep one definition per ID. Only the shown requirement fields are allowed. `id` and `text` are required; module requirements require `parent`.
 
 ## 3. Write the text
 - One sentence, one obligation, testable: "<Subject> <does or returns> <result> when <condition>."
@@ -32,11 +32,11 @@ For a system group, replace `component` with `group` (title) and `description`, 
 - Put the text in quotes if it contains a colon followed by a space.
 
 ## 4. Add, change, remove
-- Add: use the next unused system number across all groups, or module number in its file (spec section 4). Moving a requirement between groups preserves its ID. A requirement that is not built yet gets `status: not-built`.
+- Add: use the next unused number within the system group or module file (spec section 4). When moving between system groups, update the ID and every current reference. A requirement that is not built yet gets `status: not-built`.
 - Change behavior: change the text, and in the same change the tests whose docstring names the id.
 - Remove: delete the entry. Never reuse the id. Remove `Implements <id>.` lines and tests that name it, or point them to another requirement.
 
 ## 5. Check
 1. The file loads: `python -c "import sys, yaml; yaml.safe_load(open(sys.argv[1]))" PATH_TO_REQUIREMENTS`.
 2. The id is unique: `grep -rn "<id>" src tests docs`. Code and tests name it, unless it is `not-built`.
-3. Every module requirement has a `parent` that exists in the system requirement groups, or is `architecture` with a note.
+3. Every module requirement has a `parent` naming one or more existing system requirements, or `architecture` with a note.

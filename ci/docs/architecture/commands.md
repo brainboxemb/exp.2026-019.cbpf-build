@@ -18,7 +18,7 @@ purpose: "Stable remote command listener, independently activated implementation
 
 GitHub requires the issue_comment listener on its default branch. It does not require the implementation to live there. The listener always checks out refs/heads/commands, once, at depth one, without persisted Git credentials. The resulting immutable SHA identifies the implementation used by that invocation. Do not select the handler branch from a comment, PR or user-supplied path. The stable listener executes the handler and command report with Python alone. Load the YAML documentation parser only when parsing headers or rendering CLI help; ordinary command execution and reporting do not require it.
 
-The workflow definitions generate the user-facing titles specified by sys-22. The stable MAIN listener displays the owner command directly, without interpreting it for presentation. The build controller displays the target and selected mode; source identity is separate (see [Publication](publication.md#execution)).
+The workflow definitions generate the user-facing titles specified by sys05-09 through sys05-13. The stable MAIN listener displays the owner command directly, without interpreting it for presentation. The build controller displays the target and selected mode; source identity is separate (see [Publication](publication.md#execution)).
 
 ## Development and activation
 

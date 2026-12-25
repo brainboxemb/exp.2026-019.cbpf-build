@@ -103,7 +103,7 @@ def test_multiple_native_files(checkout, tmp_path, monkeypatch):
 
 
 def test_changed_checkout(checkout, tmp_path, monkeypatch):
-    """sys-15: Do not run any native workflow when the checkout differs."""
+    """sys01-03: Do not run any native workflow when the checkout differs."""
     monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
     with (
         patch("ci.ci_tools.execution.job.subprocess.check_output", side_effect=[REV, ""]),

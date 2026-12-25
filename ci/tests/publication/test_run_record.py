@@ -162,7 +162,7 @@ def test_native_job_record_verifies_provenance_and_hash(tmp_path):
 
 
 def test_run_record_native_identity_and_verified_job():
-    """sys-02: Retain native identity and distinguish verified results from unknown evidence."""
+    """sys06-03: Retain native identity and distinguish verified results from unknown evidence."""
     record = native_record(
         producer(head_branch="dev", created_at="2026-12-21T08:59:59Z"),
         REPO,
@@ -360,7 +360,7 @@ def no_download(*args, **kwargs):
 
 @pytest.mark.parametrize("title", ["CI — PR #7", "CI — PR #999 — custom", "presentation changed"])
 def test_source_request_is_independent_of_title(tmp_path, monkeypatch, title):
-    """sys-22: The visible title is not a source identity field."""
+    """sys05-13: The visible title is not a source identity field."""
     write_request(tmp_path)
     monkeypatch.setattr(run_record, "download_group", no_download)
     native = producer(
