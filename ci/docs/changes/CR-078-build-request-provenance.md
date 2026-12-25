@@ -4,7 +4,7 @@ component: reporting
 purpose: Identify who or what triggered every hosted build and retain any optional requester-supplied reason.
 id: CR-078
 title: Build request provenance
-status: planned
+status: in-progress
 requirements: [sys04-06, sys05-15, sys05-16, sys05-17, sys05-18, sys05-19, sys05-20]
 ---
 
@@ -36,6 +36,10 @@ requirements: [sys04-06, sys05-15, sys05-16, sys05-17, sys05-18, sys05-19, sys05
 
 - 2026-12-25: [51832361925](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51832361925), source `c6241e10`: 523 pytest cases passed, one failed because the navigation fixture enumerates the exact system requirements; all four Behave scenarios passed. Ruff lint passed, but three files needed formatting. Updated only the changed traceability expectations, applied the reported formatting and made the controller's unavailable-trigger notice explicit.
 
+- 2026-12-25: [51832662206](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51832662206), source `81bd6ec5`: 528 native test cases passed (including four Behave scenarios); Ruff and context passed. Build and output evidence verified. The older active controller did not forward origin; the report correctly identifies the original requester as unavailable. Removed implementation-gap labels for the implemented source contracts.
+
 ## Report
 
-- Candidate implementation and tests committed; hosted verification and controller activation not yet completed.
+- Candidate verification: `81bd6ec5`, run 51832662206, all selected workflows successful, verified build and output evidence.
+- Changed tests: new reason, origin, retry, failure and retained evidence tests; adjusted navigation fixture for new requirement links.
+- Open: reverify the documentation closure, merge to DEV, activate the reviewed commands controller and demonstrate an actual request with a reason. MAIN remains independently deployed; its existing controller cannot forward origin until promoted.
