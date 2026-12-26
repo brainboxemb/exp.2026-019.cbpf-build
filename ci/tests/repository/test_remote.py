@@ -359,7 +359,7 @@ def test_build_recovery_dispatches_only_storage(tmp_path):
     """commands-04: Exact recovery does not start a build or website publication."""
     with (
         patch(
-            "ci.ci_tools.commands.dispatcher.process_run", return_value={"status": "success"}
+            "ci.ci_tools.commands.dispatcher.store_run", return_value={"status": "success"}
         ) as store,
         patch("ci.ci_tools.commands.dispatcher.dispatch_job") as dispatch,
         patch("ci.ci_tools.commands.dispatcher.subprocess.run") as run,

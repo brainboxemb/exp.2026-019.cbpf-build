@@ -4,7 +4,7 @@ component: job
 purpose: Make Behave scenarios verify observable behavior instead of parsing alone.
 id: CR-082
 title: Functional job and merge scenarios
-status: in-progress
+status: done
 requirements: [job-01, job-02, merge-01, commands-06, sys01-10]
 ---
 
@@ -19,4 +19,4 @@ requirements: [job-01, job-02, merge-01, commands-06, sys01-10]
 
 ## Report
 
-- Verification pending.
+- [Run 51942893422](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51942893422), source `28b10a62`: 551 native cases passed (including five Behave scenarios); Ruff, context and build/output evidence verified. [PR #108](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/108) merged to DEV `7ed6e095`. The scenarios simulated GitHub and Woodpecker, using actual Git checkouts and production command/job code.

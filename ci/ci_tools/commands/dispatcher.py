@@ -22,7 +22,6 @@ from pathlib import Path
 from time import perf_counter
 
 from ..execution.job_selection import parse_selection
-from ..publication.hosted_publication import process_run
 from ..publication.release.operation import release
 from ..reporting.build_trigger import command_origin
 from ..reporting.hosted import collect
@@ -31,6 +30,7 @@ from ..reporting.recorder import RunRecorder
 from ..repository.cleanup.operation import cleanup
 from ..repository.github import gh_json
 from ..repository.merge.operation import merge_pr
+from ..storage.hosted import store_run
 from .request import Request, authorize, job_options, parse
 
 
@@ -166,7 +166,7 @@ def execute_request(
     action, args = request.action, request.args
     if action == "build":
         subprocess.run(["gh", "auth", "setup-git"], check=True, capture_output=True)
-        return process_run(
+        return store_run(
             repository, int(args[1]), int(args[2]), recorder.output / "storage", operation="store"
         )
     if action == "publish":
