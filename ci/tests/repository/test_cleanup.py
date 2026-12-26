@@ -373,14 +373,12 @@ def test_cleanup_use_case(tmp_path, monkeypatch, capsys):
 
     preview = invoke()
     assert refs() == initial
-    assert {row["name"] for row in preview["branches"] if row["status"] == "eligible"} == {
-        "merged"
-    }
+    eligible = {row["name"] for row in preview["branches"] if row["status"] == "eligible"}
+    assert eligible == {"merged"}
     applied = invoke("--apply")
     assert refs() == initial - {"merged"}
-    assert {row["name"] for row in applied["branches"] if row["status"] == "deleted"} == {
-        "merged"
-    }
+    deleted = {row["name"] for row in applied["branches"] if row["status"] == "deleted"}
+    assert deleted == {"merged"}
     assert not applied["errors"]
 
     for name in ("main", "dev", "active", "protected"):
