@@ -191,6 +191,21 @@ def merged(context):
     assert context.dispatched == []
 
 
+@then("the inspected head is reported as eligible without merging or dispatching a job")
+def preview(context):
+    """Report the inspected merge candidate without making a change."""
+    assert context.command_result["status"] == "success"
+    result = context.command_result["result"]
+    assert result["head_sha"] == HEAD
+    assert result["number"] == 42
+    assert result["target"] == "dev"
+    assert result["method"] == "squash"
+    assert "merge_sha" not in result
+    assert len(context.api_calls) == 2
+    assert not any("PUT" in args for args in context.api_calls)
+    assert context.dispatched == []
+
+
 @then("the command fails without merging or dispatching a job")
 def refused(context):
     """Stale evidence cannot result in either an external merge or dispatch."""
