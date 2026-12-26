@@ -1,0 +1,37 @@
+products:
+  cbpf-build-demo-library:
+  - source: AGENTS.md
+    purpose: Agent entry point
+  - source: CLAUDE.md
+    purpose: Claude Code — EXP-019
+  - source: README.md
+    purpose: EXP-019 — Repository-local CI
+  - source: docs/api.yml
+    purpose: Public API
+  - source: docs/documentation-spec.md
+    purpose: Rules for writing and linking requirements, architecture, code, tests
+      and change requests.
+  - source: docs/index.md
+    purpose: Where to find the example project and its documentation.
+  ci-tools:
+  - source: ci/README.md
+    purpose: CI tool
+  - source: ci/docs/api.yml
+    purpose: Public API
+  - source: ci/docs/architecture.md
+    purpose: How CI work flows through its functional packages.
+  - source: ci/docs/architecture/commands.md
+    purpose: Stable remote command listener, independently activated implementation
+      and trust boundary.
+  - source: ci/docs/architecture/execution.md
+    purpose: Execute requested jobs and retain their results.
+  - source: ci/docs/architecture/job.md
+    purpose: Explicit job execution and separate merge operations using Woodpecker.
+  - source: ci/docs/architecture/publication.md
+    purpose: Direct build output, independent publication and recovery.
+  - source: ci/docs/coding-standard.md
+    purpose: Python style, design and automated quality checks.
+  - source: ci/docs/index.md
+    purpose: Where to find the CI tool requirements, architecture and commands.
+  - source: ci/docs/operations.md
+    purpose: Commands for building, testing, merging, cleanup, release and recovery.
