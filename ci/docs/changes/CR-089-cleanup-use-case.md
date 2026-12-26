@@ -4,7 +4,7 @@ component: cleanup
 purpose: Verify the cleanup use case through the local CLI and real Git refs.
 id: CR-089
 title: Cleanup use-case verification
-status: in-progress
+status: done
 requirements: [cleanup-04, sys03-06, sys03-07, sys03-08, sys03-09, sys03-10]
 ---
 
@@ -18,4 +18,4 @@ requirements: [cleanup-04, sys03-06, sys03-07, sys03-08, sys03-09, sys03-10]
 
 ## Report
 
-- Verification pending.
+- [Final run 51954298207](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51954298207), source `39141584`: 566 native cases, Ruff, context and build/output evidence passed. [PR #115](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/115) merged DEV `3789b546`. Earlier attempts found a fixture working-directory issue and formatting; both corrected. Real Git deletion was limited to a temporary repository.
