@@ -4,7 +4,7 @@ component: merge
 purpose: Place merge eligibility in one component shared by local and remote callers.
 id: CR-079
 title: Shared merge evidence checks
-status: in-progress
+status: done
 requirements: [sys03-01, sys03-02, sys03-03, sys03-04, merge-01]
 ---
 
@@ -23,4 +23,6 @@ requirements: [sys03-01, sys03-02, sys03-03, sys03-04, merge-01]
 
 ## Report
 
-- Pending exact candidate verification.
+- [51921910643](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51921910643), source `2e6a8d41`: all 549 native test cases passed (including the four Behave scenarios); Ruff and context passed; build and output evidence verified. New cases cover invalid retained evidence, missing evidence via local CLI and same-repository routes. Remote short commands exercise the actual shared operation; existing MAIN and dispatch regressions pass.
+- The baseline bypass was identified from source; new regressions were not run against the unmodified baseline. Live MAIN promotion and a new qualification policy were not part of this change.
+- The final source-tree change after this result records only this report. Final candidate and activation evidence are tracked in [PR #105](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/105) and [quality plan #104](https://github.com/brainboxemb/exp.2026-019.cbpf-build/issues/104).
