@@ -4,7 +4,7 @@ component: context
 purpose: Correct concrete gaps in requirement-to-implementation navigation without claiming unverified coverage.
 id: CR-085
 title: Traceability and activation contract corrections
-status: in-progress
+status: done
 requirements: [cli-01, commands-01, commands-02, commands-04, hosted-01, hosted-publication-02, hosted-publication-08, job-03, recorder-01, summary-01, summary-02, summary-03, sys04-04, sys05-04, sys05-13]
 ---
 
@@ -18,4 +18,4 @@ requirements: [cli-01, commands-01, commands-02, commands-04, hosted-01, hosted-
 
 ## Report
 
-- Verification pending.
+- [Candidate 51944572677](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51944572677): 546 pytest cases, Ruff and context passed. [PR #111](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/111) merged DEV `13fda671`. [Integrated run 51944873400](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51944873400) passed all 551 native cases, Ruff and context, with verified output. 41 of 43 module contracts have indexed implementation links; the other two are workflow-owned. No runtime changes.

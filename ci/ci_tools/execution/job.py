@@ -238,8 +238,14 @@ def execute_job(
     finally:
         evidence["total_s"] = perf_counter() - start
         try:
-            evidence["workflow_results"] = read_workflow_results(output, evidence["workflows"])
+            results = read_workflow_results(output, evidence["workflows"])
+            evidence["workflow_results"] = results
+            if evidence["exit_code"] == 0 and any(
+                result["exit_code"] != 0 for result in results.values()
+            ):
+                raise ValueError("Workflow result contradicts successful job")
         except (OSError, ValueError) as exc:
+            evidence["passed"] = False
             evidence["workflow_evidence_error"] = str(exc)
             evidence["error"] = str(exc)
         recorder.event("job_finished", **evidence)
