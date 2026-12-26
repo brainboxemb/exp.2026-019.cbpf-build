@@ -165,35 +165,37 @@ def store_run(
         local_source is not None and not within_run
     ):
         raise ValueError("Local storage requires a current execution outcome")
-    with attempt_report(repository, run, attempt, output) as report:
-        with TemporaryDirectory() as directory:
-            source = local_source if local_source is not None else Path(directory) / "source"
-            producer, record, error = prepare_attempt(
-                repository,
-                run,
-                attempt,
-                source,
-                report["artifacts"],
-                within_run=within_run,
-                local=local_source is not None,
-                build_outcome=build_outcome,
-            )
-            target = record["target"]
+    with (
+        attempt_report(repository, run, attempt, output) as report,
+        TemporaryDirectory() as directory,
+    ):
+        source = local_source if local_source is not None else Path(directory) / "source"
+        producer, record, error = prepare_attempt(
+            repository,
+            run,
+            attempt,
+            source,
+            report["artifacts"],
+            within_run=within_run,
+            local=local_source is not None,
+            build_outcome=build_outcome,
+        )
+        target = record["target"]
 
-            def verify_target():
-                if target_branch(repository, producer, record) != target:
-                    raise ValueError("Build target changed before update")
+        def verify_target():
+            if target_branch(repository, producer, record) != target:
+                raise ValueError("Build target changed before update")
 
-            # Retain native failure/invalid evidence before refusing further processing.
-            record_snapshot(
-                report,
-                target,
-                lambda root: apply_build_output(root, source, record),
-                verify=verify_target,
-            )
-            require_complete(record, error)
-            if operation == "basic":
-                _store_context(report, producer, record, source, verify_target)
+        # Retain native failure/invalid evidence before refusing further processing.
+        record_snapshot(
+            report,
+            target,
+            lambda root: apply_build_output(root, source, record),
+            verify=verify_target,
+        )
+        require_complete(record, error)
+        if operation == "basic":
+            _store_context(report, producer, record, source, verify_target)
     return report
 
 

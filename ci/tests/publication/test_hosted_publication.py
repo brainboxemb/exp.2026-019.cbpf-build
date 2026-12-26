@@ -690,9 +690,7 @@ def test_workflow_storage_and_exact_recovery(monkeypatch, tmp_path, remote):
         44: evidence(44, 14, "ci-pytest", ["tests/ci-unit.xml"], {"tests/ci-unit.xml": "report"}),
         41: evidence(41, 11, "packages", ["products"], {"products/ci/ci.whl": "old"}),
     }
-    monkeypatch.setattr(
-        hosted, "read_run", lambda repository, run, attempt, **kw: attempts[run][1]
-    )
+    monkeypatch.setattr(hosted, "read_run", lambda repository, run, attempt, **kw: attempts[run][1])
     monkeypatch.setattr(build_output, "gh_json", lambda *args: {"object": {"sha": REV}})
     monkeypatch.setattr(
         hosted,

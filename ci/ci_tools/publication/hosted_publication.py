@@ -67,44 +67,46 @@ def _pages_enabled(repository: str) -> bool:
 
 def publish_run(repository: str, run: int, attempt: int, output: Path) -> dict:
     """Publish verified Pages output from one retained run, never build or doc refs."""
-    with attempt_report(repository, run, attempt, output) as report:
-        with TemporaryDirectory() as directory:
-            source = Path(directory) / "source"
-            producer, record, error = prepare_attempt(
-                repository, run, attempt, source, report["artifacts"]
-            )
-            require_complete(record, error)
-            metadata = read_evidence(source)[2] if record["build"] is not None else {}
-            request = select_publication(producer, metadata, explicit=True)
-            if request is None:
-                raise ValueError("Run has no eligible recorded Pages publication target")
-            identity = verify_source(repository, run, attempt, request, source=source)
-            revision, number = identity
-            staged = Path(directory) / "publication"
-            report["publication"] = stage_publication(
-                source,
-                staged,
-                request,
-                repository=repository,
-                run=run,
-                attempt=attempt,
-                revision=revision,
-                run_number=number,
-            )
+    with (
+        attempt_report(repository, run, attempt, output) as report,
+        TemporaryDirectory() as directory,
+    ):
+        source = Path(directory) / "source"
+        producer, record, error = prepare_attempt(
+            repository, run, attempt, source, report["artifacts"]
+        )
+        require_complete(record, error)
+        metadata = read_evidence(source)[2] if record["build"] is not None else {}
+        request = select_publication(producer, metadata, explicit=True)
+        if request is None:
+            raise ValueError("Run has no eligible recorded Pages publication target")
+        identity = verify_source(repository, run, attempt, request, source=source)
+        revision, number = identity
+        staged = Path(directory) / "publication"
+        report["publication"] = stage_publication(
+            source,
+            staged,
+            request,
+            repository=repository,
+            run=run,
+            attempt=attempt,
+            revision=revision,
+            run_number=number,
+        )
 
-            def verify():
-                if verify_source(repository, run, attempt, request, source=source) != identity:
-                    raise ValueError("Source changed before snapshot update")
+        def verify():
+            if verify_source(repository, run, attempt, request, source=source) != identity:
+                raise ValueError("Source changed before snapshot update")
 
-            enabled = _pages_enabled(repository)
-            record_snapshot(
-                report,
-                "gh-pages",
-                lambda root: apply_pages(root, staged, request),
-                verify=verify,
-                export_to=output / "site" if enabled else None,
-            )
-            report["pages_state"] = "ready" if enabled else "disabled"
+        enabled = _pages_enabled(repository)
+        record_snapshot(
+            report,
+            "gh-pages",
+            lambda root: apply_pages(root, staged, request),
+            verify=verify,
+            export_to=output / "site" if enabled else None,
+        )
+        report["pages_state"] = "ready" if enabled else "disabled"
     return report
 
 
