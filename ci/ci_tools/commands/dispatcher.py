@@ -135,43 +135,6 @@ def dispatch_job(
     }
 
 
-def verified_merge_head(repository: str, number: int, expected: str | None) -> str:
-    """Resolve the current PR head and require successful evidence for a DEV merge.
-
-    The merge operation rechecks the head and uses GitHub's exact SHA guard.
-    MAIN promotion retains its existing native status-check requirement.
-    """
-    pr = gh_json("api", f"repos/{repository}/pulls/{number}")
-    head = pr["head"]["sha"]
-    if (
-        pr["number"] != number
-        or pr["state"] != "open"
-        or pr["base"]["repo"]["full_name"] != repository
-        or pr["head"]["repo"]["full_name"] != repository
-        or (expected is not None and head != expected)
-    ):
-        raise ValueError("Expected current same-repository PR head")
-    if pr["base"]["ref"] == "dev":
-        response = gh_json(
-            "api", f"repos/{repository}/contents/record.json?ref=build%2Fpr-{number}"
-        )
-        record = json.loads(base64.b64decode(response["content"]))
-        build = record.get("build") or {}
-        if (
-            record.get("repository") != repository
-            or record.get("target") != f"build/pr-{number}"
-            or record.get("requested_pr") != number
-            or record.get("head_sha") != head
-            or record.get("conclusion") != "success"
-            or record.get("build_evidence") != "verified"
-            or record.get("output_evidence") != "verified"
-            or build.get("revision") != head
-            or build.get("exit_code") != 0
-        ):
-            raise ValueError("Current PR head has no successful verified build; run its CI job")
-    return head
-
-
 def execute_request(
     repository: str, request: Request, recorder: RunRecorder, *, origin: dict | None = None
 ) -> dict:
@@ -285,8 +248,7 @@ def execute_request(
         number = int(args[0])
         expected = args[1] if len(args) == 3 else None
         check = args[-1] in ("check", "preview")
-        head = verified_merge_head(repository, number, expected)
-        decision = merge_pr(repository, number, recorder, dry_run=check, expected_head=head)
+        decision = merge_pr(repository, number, recorder, dry_run=check, expected_head=expected)
         if not check and decision["target"] == "main":
             # GITHUB_TOKEN merges do not reliably create push-triggered runs.
             # Explicitly dispatch the normal CI workflow for the resulting SHA.

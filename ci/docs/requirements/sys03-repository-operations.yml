@@ -5,7 +5,7 @@ requirements:
     text: "The owner shall be able to check whether a PR can be merged without merging it."
     parent: [uc03-02, uc03-05]
   - id: sys03-02
-    text: "The remote merge command shall squash merge a PR to DEV only on the owner's request, after CI passes on its current commit and GitHub allows the merge."
+    text: "The CI tool shall squash merge a same-repository PR to DEV only on explicit request, after verifying successful retained build evidence for its current commit and when GitHub allows the merge. Local and remote merge requests shall use the same eligibility checks."
     parent: uc03-02
   - id: sys03-03
     text: "On the owner's request, DEV shall be merged into MAIN using a merge commit, only after the standard MAIN job passes on the proposed merge result."
