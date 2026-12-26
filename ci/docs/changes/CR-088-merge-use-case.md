@@ -4,7 +4,7 @@ component: merge
 purpose: Verify the complete merge use case and make its test evidence directly navigable.
 id: CR-088
 title: Merge use-case verification
-status: in-progress
+status: done
 requirements: [sys03-01, sys03-02, sys03-05, merge-01, context-02]
 ---
 
@@ -19,4 +19,4 @@ requirements: [sys03-01, sys03-02, sys03-05, merge-01, context-02]
 
 ## Report
 
-- Verification pending.
+- [Final run 51953024557](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51953024557), source `d770062d`: 565 native cases, Ruff, context and build/output evidence passed. The generated index directly links uc03-02 to apply, check and refusal. [PR #114](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/114) merged DEV `2dcf9e5c`. The first run failed two navigation checks because the new fixture was in the wrong test; fixed before merge.

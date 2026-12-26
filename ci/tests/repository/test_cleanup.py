@@ -12,6 +12,7 @@ context:
 ---
 """
 
+import json
 import subprocess
 from datetime import UTC
 from unittest.mock import patch
@@ -133,7 +134,6 @@ def test_git_lease_protects_advanced_branch(tmp_path):
 def test_explicit_run_retention(old, protected, active, valid, eligible):
     """cleanup-01: remove verified retired run snapshots using the observed ref SHA."""
     import base64
-    import json
     from datetime import datetime, timedelta
 
     from ci.ci_tools.repository.cleanup.operation import inspect
@@ -244,7 +244,6 @@ def test_local_targeted_cleanup(tmp_path, monkeypatch, apply):
 def test_closed_pr_build_cleanup(state, eligible):
     """cleanup-01: Build output for closed PRs is removable only after snapshot verification."""
     import base64
-    import json
 
     from ci.ci_tools.repository.cleanup.operation import inspect
 
@@ -330,3 +329,66 @@ def test_cleanup_reports_actual_deletion_outcomes(tmp_path):
     assert [item["status"] for item in result["branches"]] == ["failed", "deleted", "kept"]
     assert result["errors"] == ["failed: stale lease"]
     assert [call.args[1] for call in delete.call_args_list] == list(decisions[:2])
+
+
+def test_cleanup_use_case(tmp_path, monkeypatch, capsys):
+    """uc03-04, cleanup-04: Preview and apply actual eligible Git ref changes."""
+    remote = tmp_path / "remote.git"
+    work = tmp_path / "work"
+    work.mkdir()
+    git(tmp_path, "init", "--bare", str(remote))
+    git(work, "init", "-b", "main")
+    git(work, "config", "user.name", "Test")
+    git(work, "config", "user.email", "test@example.invalid")
+    git(work, "commit", "--allow-empty", "-m", "source")
+    sha = git(work, "rev-parse", "HEAD")
+    initial = {"main", "dev", "merged", "unmerged", "active", "protected"}
+    git(work, "push", str(remote), *(f"HEAD:refs/heads/{name}" for name in sorted(initial)))
+    pulls = [pull("merged", sha), pull("active", sha, state="open", merged=False)]
+
+    def refs():
+        return set(git(remote, "for-each-ref", "--format=%(refname:short)", "refs/heads").splitlines())
+
+    def api(command, endpoint):
+        assert command == "api"
+        if endpoint == f"repos/{REPO}":
+            return {"full_name": REPO, "default_branch": "main"}
+        if endpoint == f"repos/{REPO}/branches?per_page=100&page=1":
+            return [branch(name, sha, protected=name == "protected") for name in sorted(refs())]
+        if endpoint == f"repos/{REPO}/pulls?state=all&per_page=100&page=1":
+            return pulls
+        pytest.fail(f"Unexpected API request: {endpoint}")
+
+    def delete(url, decision):
+        assert url == f"https://github.com/{REPO}.git"
+        delete_branch(str(remote), decision)
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr("ci.ci_tools.repository.cleanup.operation.gh_json", api)
+    monkeypatch.setattr("ci.ci_tools.repository.cleanup.operation.delete_branch", delete)
+
+    def invoke(*args, expected=0):
+        assert cleanup_cli(["--repo", REPO, *args]) == expected
+        return json.loads(capsys.readouterr().out)
+
+    preview = invoke()
+    assert refs() == initial
+    assert {row["name"] for row in preview["branches"] if row["status"] == "eligible"} == {
+        "merged"
+    }
+    applied = invoke("--apply")
+    assert refs() == initial - {"merged"}
+    assert {row["name"] for row in applied["branches"] if row["status"] == "deleted"} == {
+        "merged"
+    }
+    assert not applied["errors"]
+
+    for name in ("main", "dev", "active", "protected"):
+        refused = invoke("--apply", "--branch", name, sha, expected=1)
+        assert "Targeted cleanup refused" in refused["errors"][0]
+        assert refs() == initial - {"merged"}
+
+    targeted = invoke("--apply", "--branch", "unmerged", sha)
+    assert targeted["branches"][0]["status"] == "deleted"
+    assert targeted["branches"][0]["reason"] == "explicit discard; no exact merged DEV PR"
+    assert refs() == initial - {"merged", "unmerged"}
