@@ -1,0 +1,89 @@
+{
+  "controller_sha": "604c22375b3117a2418b6972283582bdd6ab5cba",
+  "build_job_id": 160628951052,
+  "requested_pr": 114,
+  "schema_version": 1,
+  "repository": "brainboxemb/exp.2026-019.cbpf-build",
+  "run_id": 51953024557,
+  "attempt": 1,
+  "run_number": 312,
+  "event": "workflow_dispatch",
+  "head_sha": "d770062d77f454d8caddd0557a45e7a3b74778ae",
+  "head_branch": "cr-088-merge-use-case",
+  "created_at": "2026-12-26T13:15:53Z",
+  "url": "https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51953024557/attempts/1",
+  "conclusion": "success",
+  "run_started_at": "2026-12-26T13:15:53Z",
+  "updated_at": "2026-12-26T13:16:26Z",
+  "build_evidence": "verified",
+  "build": {
+    "revision": "d770062d77f454d8caddd0557a45e7a3b74778ae",
+    "engine": "woodpecker",
+    "workflows": [
+      "ci-lint",
+      "ci-pytest",
+      "ci-behave",
+      "context"
+    ],
+    "build_trigger": {
+      "trigger": "issue_comment",
+      "requested_by": "brainboxemb",
+      "application": "ChatGPT Codex Connector",
+      "command": "/ci job pr 114 ci-lint ci-pytest ci-behave context --reason \"Verify corrected navigation fixture\"",
+      "reason": "Verify corrected navigation fixture",
+      "source": "https://github.com/brainboxemb/exp.2026-019.cbpf-build/issues/63#issuecomment-8093936548",
+      "target": "PR #114",
+      "workflow_actor": "github-actions[bot]",
+      "retry_actor": null,
+      "run_id": "51953024557",
+      "attempt": "1"
+    },
+    "exit_code": 0,
+    "timing_s": {
+      "execution": 20.165189971999997,
+      "total": 20.177080458
+    },
+    "tests": {
+      "passed": 565,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "workflow_results": {
+      "ci-behave": {
+        "exit_code": 0,
+        "paths": [
+          "tests/behave"
+        ]
+      },
+      "ci-lint": {
+        "exit_code": 0,
+        "paths": []
+      },
+      "ci-pytest": {
+        "exit_code": 0,
+        "paths": [
+          "tests/ci-unit.xml"
+        ]
+      },
+      "context": {
+        "exit_code": 0,
+        "paths": [
+          "context"
+        ]
+      }
+    },
+    "parameters": {
+      "PYTEST_SELECTION": "ci/tests",
+      "BEHAVE_SELECTION": "ci/features"
+    },
+    "pr": 114,
+    "request_mode": "selection"
+  },
+  "target": "build/pr-114",
+  "missing_files": [],
+  "output_errors": [],
+  "output_evidence": "verified",
+  "build_log": "logs/build/312-1-51953024557.log",
+  "storage_schema": 2
+}
