@@ -1,0 +1,16 @@
+schema_version: 5
+generator: ci-context
+source_revision: d770062d77f454d8caddd0557a45e7a3b74778ae
+source_state: clean
+entry: _catalog.yml
+source_files: 124
+contract_ids: 143
+publication:
+  repository: brainboxemb/exp.2026-019.cbpf-build
+  branch: pr-114
+  revision: d770062d77f454d8caddd0557a45e7a3b74778ae
+  run_id: 51953024557
+  attempt: 1
+  run_number: 312
+  pr: 114
+  source_branch: cr-088-merge-use-case
