@@ -459,10 +459,19 @@ def test_resolve_explicit_pr(monkeypatch, state, expected):
 
 @pytest.mark.parametrize("local", [False, True])
 @pytest.mark.parametrize(
-    "state,passed,with_context",
-    [("open", True, True), ("open", False, True), ("open", True, False), ("closed", True, True)],
+    "state,passed,with_context,outcome",
+    [
+        ("open", True, True, "success"),
+        ("open", False, True, "failure"),
+        ("open", True, False, "success"),
+        ("closed", True, True, "success"),
+        ("open", False, True, "success"),
+        ("open", True, True, "failure"),
+    ],
 )
-def test_pr_context_snapshot(monkeypatch, tmp_path, remote, state, passed, with_context, local):
+def test_pr_context_snapshot(
+    monkeypatch, tmp_path, remote, state, passed, with_context, outcome, local
+):
     """hosted-publication-06, sys07-04, sys07-05, sys07-06: Store and read successful PR context."""
     import yaml
 
@@ -507,7 +516,8 @@ def test_pr_context_snapshot(monkeypatch, tmp_path, remote, state, passed, with_
         event="workflow_dispatch",
         head_branch="feature/topic",
         requested_pr=7,
-        conclusion="success" if passed else "failure",
+        conclusion=outcome,
+        execution_outcome=outcome,
     )
     pr = {
         "number": 7,
@@ -548,6 +558,18 @@ def test_pr_context_snapshot(monkeypatch, tmp_path, remote, state, passed, with_
     if state == "closed":
         assert result["status"] == "failed"
         assert not result["snapshots"]
+        return
+    if passed != (outcome == "success"):
+        assert result["status"] == "failed"
+        assert result["error"] == "Build outcome mismatch"
+        assert set(result["snapshots"]) == {"build/pr-7"}
+        record = json.loads(git(remote, "show", "build/pr-7:record.json"))
+        assert record["conclusion"] == outcome
+        assert record["build_evidence"] == "invalid"
+        assert record["output_evidence"] == "invalid"
+        assert "doc/pr-7" not in git(
+            remote, "for-each-ref", "--format=%(refname:short)", "refs/heads"
+        )
         return
     assert result["status"] == "success", result
     expected = {"build/pr-7", "doc/pr-7"} if passed and with_context else {"build/pr-7"}

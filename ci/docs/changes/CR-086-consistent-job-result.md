@@ -4,7 +4,7 @@ component: job
 purpose: Keep job status consistent with retained workflow evidence and the actual process exit.
 id: CR-086
 title: Consistent job failure reporting
-status: in-progress
+status: done
 requirements: [job-02, sys05-01, sys05-04]
 ---
 
@@ -19,4 +19,4 @@ requirements: [job-02, sys05-01, sys05-04]
 
 ## Report
 
-- Verification pending.
+- [Run 51951729566](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51951729566), source `51b2b85f`: all 554 native cases, Ruff, context and build/output evidence passed. [PR #112](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/112) merged DEV `5ff403f5`. Three new cases reproduce invalid and contradictory observed workflow markers; native exit code and failed job result are retained separately.

@@ -330,7 +330,9 @@ def test_combined_job_preserves_execution_outcome(monkeypatch, tmp_path, outcome
         write_request(tmp_path)
         options["source"] = tmp_path
         monkeypatch.setattr(run_record, "download_group", no_download)
-    record = native_record(run_history.read_run(REPO, 42, 1, **options), REPO)
+    resolved = run_history.read_run(REPO, 42, 1, **options)
+    assert resolved["execution_outcome"] == outcome
+    record = native_record(resolved, REPO)
     assert record["head_sha"] == "a" * 40
     assert record["build_job_id"] == 99
     assert record["controller_sha"] == "b" * 40
@@ -457,3 +459,47 @@ def test_main_build_outcome_is_independent_of_title():
         REPO, native, api=lambda *args: {"jobs": [job], "total_count": 1}
     )
     assert resolved["conclusion"] == "success"
+    assert resolved["execution_outcome"] == "success"
+
+
+@pytest.mark.parametrize(
+    "conclusion,outcome,code,verified",
+    [
+        ("success", "success", 7, False),
+        ("failure", "failure", 0, False),
+        ("success", "success", 0, True),
+        ("failure", "failure", 7, True),
+        ("success", None, 7, False),
+        ("failure", None, 0, True),
+    ],
+)
+def test_retained_job_outcome_validation(tmp_path, conclusion, outcome, code, verified):
+    """hosted-publication-04, hosted-publication-05: Verify known execution outcomes."""
+    from ci.ci_tools.storage.manifest import write_manifest
+
+    evidence = {
+        "schema_version": 1,
+        "engine": "woodpecker",
+        "repository": REPO,
+        "run_id": "42",
+        "run_attempt": "1",
+        "event": "push",
+        "revision": "a" * 40,
+        "workflows": ["tests"],
+        "exit_code": code,
+        "passed": code == 0,
+    }
+    (tmp_path / "job.json").write_text(json.dumps(evidence))
+    write_manifest(tmp_path)
+    native = producer(conclusion=conclusion, execution_outcome=outcome)
+    _, record, error = run_history.read_attempt_evidence(
+        tmp_path, native, REPO, transfer={"name": "report"}
+    )
+    assert record["conclusion"] == conclusion
+    assert record["build_evidence"] == ("verified" if verified else "invalid")
+    if verified:
+        assert error is None
+        assert record["build"]["exit_code"] == code
+    else:
+        assert error == "Build outcome mismatch"
+        assert record["build"] is None
