@@ -1,0 +1,5 @@
+component: merge
+requirements:
+  - id: merge-01
+    text: Local and remote preview and apply use the same merge operation. Reject invalid or cross-repository routes, stale heads and missing, unsuccessful or mismatched retained DEV build evidence. MAIN requires its successful native candidate check. Apply the permitted merge method with the exact inspected head; preview must not mutate the repository.
+    parent: [sys03-01, sys03-02, sys03-03, sys03-04]

@@ -114,7 +114,7 @@ python -m ci merge PR_NUMBER --repo OWNER/REPO --dry-run
 python -m ci merge PR_NUMBER --repo OWNER/REPO
 ```
 
-The remote merge command resolves the current PR head and checks successful retained evidence for DEV; the merge operation checks route and exact head SHA. Dry-run makes no changes. The command cannot lock the target branch or replace GitHub branch protection. Never force-push MAIN or DEV.
+Both the local and remote merge commands use the same merge operation to check the current PR, allowed route, successful retained DEV build evidence or native MAIN candidate check, and exact head SHA. A successful selected job does not imply that the standard PR job or software tests ran; select verification appropriate to the change before requesting a merge. Dry-run makes no changes. The command cannot lock the target branch or replace GitHub branch protection. Never force-push MAIN or DEV.
 
 ## Remote commands
 
