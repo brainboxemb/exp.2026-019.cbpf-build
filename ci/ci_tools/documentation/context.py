@@ -320,7 +320,10 @@ def generate(root: Path) -> dict:
 
 
 def context_cli(argv: list[str]) -> int:
-    """Generate the local navigation tree and print only compact measurements."""
+    """Generate the local navigation tree and print only compact measurements.
+
+    Implements cli-01.
+    """
     parser = argparse.ArgumentParser(description=module_purpose(__doc__))
     parser.add_argument("--root", type=Path, default=Path.cwd())
     args = parser.parse_args(argv)

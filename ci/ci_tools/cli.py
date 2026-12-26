@@ -15,7 +15,10 @@ import sys
 
 
 def main() -> int:
-    """Dispatch the requested job or repository operation."""
+    """Dispatch the requested job or repository operation.
+
+    Implements cli-01.
+    """
     command = sys.argv[1:2]
     if command == ["job"]:
         from .execution.job import job_cli

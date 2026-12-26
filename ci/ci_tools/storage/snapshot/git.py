@@ -90,6 +90,8 @@ def update_snapshot(
 ) -> str:
     """Load current tree, apply trusted mutation and push a parentless commit.
 
+    Implements hosted-publication-08.
+
     A ref lease protects first publication and concurrent updates. On failure
     reload and revalidate the producer before retrying. Authentication and
     source validation belong to the trusted caller. The optional final check

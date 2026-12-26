@@ -2,7 +2,7 @@
 ---
 kind: implementation
 component: recorder
-purpose: "Persist structured events, individual process logs and a final summary."
+purpose: "Create a fresh run directory and retain timestamped structured events."
 context:
   architecture: ci/docs/architecture/execution.md
   requirements: ci/docs/design/recorder.yml
@@ -20,6 +20,8 @@ LOGGER = logging.getLogger("ci")
 
 class RunRecorder:
     """Own the filesystem location and event stream of one CI invocation.
+
+    Implements recorder-01.
 
     The output directory must be new, so an invocation cannot replace earlier
     evidence. Events are appended to logs/events.jsonl and emitted to the CI
