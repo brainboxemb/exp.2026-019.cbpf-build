@@ -271,12 +271,6 @@ def test_product_requirements_remain_separate(checkout):
             prefix + "tests/test_example.py",
             '"""Example tests."""\ndef test_run():\n    """example-01: Check behavior."""\n',
         )
-    write(
-        checkout,
-        "ci/features/example.feature",
-        "Feature: Example\n  @verifies.uc01-02\n  Scenario: Run another example\n"
-        "    Given a valid request\n",
-    )
     generate(checkout)
     for prefix in ("", "ci/"):
         product = "tools" if prefix else "demo"
@@ -370,6 +364,12 @@ def test_use_case_parent_and_test_links(checkout):
             prefix + "tests/integration/test_example.py",
             '"""Integration tests."""\ndef test_run():\n    """uc01-01: Check the actor result."""\n',
         )
+    write(
+        checkout,
+        "ci/features/example.feature",
+        "Feature: Example\n  @verifies.uc01-02\n  Scenario: Run another example\n"
+        "    Given a valid request\n",
+    )
     generate(checkout)
     for prefix in ("", "ci/"):
         product = "tools" if prefix else "demo"
