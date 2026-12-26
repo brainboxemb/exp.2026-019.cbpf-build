@@ -1,0 +1,89 @@
+{
+  "controller_sha": "31ca30ca20803626f5fa0c6fd42ec3b5e3e7d075",
+  "build_job_id": 160633025188,
+  "requested_pr": 115,
+  "schema_version": 1,
+  "repository": "brainboxemb/exp.2026-019.cbpf-build",
+  "run_id": 51954298207,
+  "attempt": 1,
+  "run_number": 315,
+  "event": "workflow_dispatch",
+  "head_sha": "39141584636486064ce46ed6df266e6f2e5394da",
+  "head_branch": "cr-089-cleanup-use-case",
+  "created_at": "2026-12-26T13:27:10Z",
+  "url": "https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51954298207/attempts/1",
+  "conclusion": "success",
+  "run_started_at": "2026-12-26T13:27:10Z",
+  "updated_at": "2026-12-26T13:27:44Z",
+  "build_evidence": "verified",
+  "build": {
+    "revision": "39141584636486064ce46ed6df266e6f2e5394da",
+    "engine": "woodpecker",
+    "workflows": [
+      "ci-lint",
+      "ci-pytest",
+      "ci-behave",
+      "context"
+    ],
+    "build_trigger": {
+      "trigger": "issue_comment",
+      "requested_by": "brainboxemb",
+      "application": "ChatGPT Codex Connector",
+      "command": "/ci job pr 115 ci-lint ci-pytest ci-behave context --reason \"Verify final cleanup use-case candidate\"",
+      "reason": "Verify final cleanup use-case candidate",
+      "source": "https://github.com/brainboxemb/exp.2026-019.cbpf-build/issues/63#issuecomment-8094153240",
+      "target": "PR #115",
+      "workflow_actor": "github-actions[bot]",
+      "retry_actor": null,
+      "run_id": "51954298207",
+      "attempt": "1"
+    },
+    "exit_code": 0,
+    "timing_s": {
+      "execution": 20.62490748700003,
+      "total": 20.636958178000043
+    },
+    "tests": {
+      "passed": 566,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "workflow_results": {
+      "ci-behave": {
+        "exit_code": 0,
+        "paths": [
+          "tests/behave"
+        ]
+      },
+      "ci-lint": {
+        "exit_code": 0,
+        "paths": []
+      },
+      "ci-pytest": {
+        "exit_code": 0,
+        "paths": [
+          "tests/ci-unit.xml"
+        ]
+      },
+      "context": {
+        "exit_code": 0,
+        "paths": [
+          "context"
+        ]
+      }
+    },
+    "parameters": {
+      "PYTEST_SELECTION": "ci/tests",
+      "BEHAVE_SELECTION": "ci/features"
+    },
+    "pr": 115,
+    "request_mode": "selection"
+  },
+  "target": "build/pr-115",
+  "missing_files": [],
+  "output_errors": [],
+  "output_evidence": "verified",
+  "build_log": "logs/build/315-1-51954298207.log",
+  "storage_schema": 2
+}

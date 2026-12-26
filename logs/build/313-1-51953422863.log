@@ -1,0 +1,325 @@
+Run: 51953422863
+Attempt: 1
+Run number: 313
+Source: 5923a9b91abcbd1f2690d080a3aa9f4c8e35671b
+
+Command: ['woodpecker-cli', 'exec', '--backend-engine', 'local', '--repo-path', '/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build', '--pipeline-event', 'manual', '--env', 'PYTEST_SELECTION=ci/tests', '--env', 'BEHAVE_SELECTION=ci/features', '--env', 'JOB_OUTPUT=/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/build/runs/51953422863-1', '/tmp/tmp4j6n_qt8']
+Working directory: /home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build
+
+⚠️  pipeline has 4 warnings:
+   ⚠️  Consider adding a `when` block with an `event` filter to this step or the entire workflow
+   ⚠️  Consider adding a `when` block with an `event` filter to this step or the entire workflow
+   ⚠️  Consider adding a `when` block with an `event` filter to this step or the entire workflow
+   ⚠️  Consider adding a `when` block with an `event` filter to this step or the entire workflow
+# ci-behave
+[behave:L0:0s] ▶  workflow_name=ci-behave
+[behave:L1:0s] workflow_paths='tests/behave'
+[behave:L2:0s] . ci/ci_tools/execution/workflow_result.sh
+[behave:L3:0s] 
+[behave:L4:0s] ▶  python -m pip install -r ci/requirements-config.txt behave==1.3.3
+[behave:L5:0s] Collecting behave==1.3.3
+[behave:L6:0s]   Downloading behave-1.3.3-py2.py3-none-any.whl.metadata (10 kB)
+[behave:L7:0s] Requirement already satisfied: PyYAML==6.0.3 in /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages (from -r ci/requirements-config.txt (line 1)) (6.0.3)
+[behave:L8:0s] Collecting cucumber-tag-expressions>=4.1.0 (from behave==1.3.3)
+[behave:L9:0s]   Downloading cucumber_tag_expressions-11.2.0-py3-none-any.whl.metadata (4.7 kB)
+[behave:L10:0s] Collecting cucumber-expressions>=17.1.0 (from behave==1.3.3)
+[behave:L11:0s]   Downloading cucumber_expressions-20.2.0-py3-none-any.whl.metadata (1.7 kB)
+[behave:L12:0s] Collecting parse>=1.18.0 (from behave==1.3.3)
+[behave:L13:0s]   Downloading parse-1.22.4-py2.py3-none-any.whl.metadata (22 kB)
+[behave:L14:0s] Collecting parse-type>=0.6.0 (from behave==1.3.3)
+[behave:L15:0s]   Downloading parse_type-0.6.6-py2.py3-none-any.whl.metadata (12 kB)
+[behave:L16:0s] Collecting six>=1.15.0 (from behave==1.3.3)
+[behave:L17:0s]   Downloading six-1.17.0-py2.py3-none-any.whl.metadata (1.7 kB)
+[behave:L18:0s] Collecting colorama>=0.3.7 (from behave==1.3.3)
+[behave:L19:0s]   Downloading colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+[behave:L20:0s] Downloading behave-1.3.3-py2.py3-none-any.whl (223 kB)
+[behave:L21:0s] Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+[behave:L22:0s] Downloading cucumber_expressions-20.2.0-py3-none-any.whl (20 kB)
+[behave:L23:0s] Downloading cucumber_tag_expressions-11.2.0-py3-none-any.whl (9.8 kB)
+[behave:L24:0s] Downloading parse-1.22.4-py2.py3-none-any.whl (21 kB)
+[behave:L25:0s] Downloading parse_type-0.6.6-py2.py3-none-any.whl (27 kB)
+[behave:L26:0s] Downloading six-1.17.0-py2.py3-none-any.whl (11 kB)
+[behave:L27:0s] Installing collected packages: parse, six, cucumber-tag-expressions, cucumber-expressions, colorama, parse-type, behave
+[behave:L28:0s] 
+[behave:L29:0s] Successfully installed behave-1.3.3 colorama-0.4.6 cucumber-expressions-20.2.0 cucumber-tag-expressions-11.2.0 parse-1.22.4 parse-type-0.6.6 six-1.17.0
+[behave:L30:0s] ▶  mkdir -p "${JOB_OUTPUT}/tests/behave"
+[behave:L31:0s] ▶  python -m behave "${BEHAVE_SELECTION}" --junit --junit-directory "${JOB_OUTPUT}/tests/behave"
+[behave:L32:1s] USING RUNNER: behave.runner:Runner
+[behave:L33:1s] Feature: Explicit CI jobs # ci/features/jobs.feature:1
+[behave:L34:1s] 
+[behave:L35:1s]   @verifies.job-01 @verifies.job-02
+[behave:L36:1s]   Scenario: Execute only the requested workflow and retain its result  # ci/features/jobs.feature:4
+[behave:L37:1s]     Given a checkout with a job selecting the workflow tests           # ci/features/steps/job_steps.py:44
+[behave:L38:1s]     When the job is executed through the native adapter                # ci/features/steps/job_steps.py:89
+[behave:L39:1s] LOG_INFO:ci: job_started {'revision': '7a1a851c7f986d0960c08325f5436aad1f27a736', 'workflows': ['tests']}
+[behave:L40:1s] LOG_INFO:ci: job_finished {'schema_version': 1, 'engine': 'woodpecker', 'repository': 'brainboxemb/exp.2026-019.cbpf-build', 'event': 'workflow_dispatch', 'ref': 'refs/heads/cr-089-cleanup-use-case', 'run_id': '51953422863', 'run_attempt': '1', 'pr': None, 'request_file': '.ci/pr.yml', 'revision': '7a1a851c7f986d0960c08325f5436aad1f27a736', 'workflows': ['tests'], 'parameters': {}, 'exit_code': 0, 'duration_s': 0.0003269410000008577, 'passed': True, 'build_trigger': {'trigger': 'issue_comment', 'requested_by': 'brainboxemb', 'application': 'ChatGPT Codex Connector', 'command': '/ci job pr 115 ci-lint ci-pytest ci-behave context --reason "Verify complete cleanup use case"', 'reason': 'Verify complete cleanup use case', 'source': 'https://github.com/brainboxemb/exp.2026-019.cbpf-build/issues/63#issuecomment-8094006190', 'target': 'PR #115', 'workflow_actor': 'github-actions[bot]', 'retry_actor': None, 'run_id': '51953422863', 'attempt': '1'}, 'source_state': 'clean', 'job_sha256': '7e6bf562d5246b62ba0fc748d989d56978035ff6bd349394c4f70747c3ded748', 'total_s': 0.0052446400000008, 'workflow_results': {'tests': {'exit_code': 0, 'paths': []}}}
+[behave:L41:1s]     Then only the workflow tests is invoked and reported               # ci/features/steps/job_steps.py:102
+[behave:L42:1s] 
+[behave:L43:1s]   @verifies.job-01
+[behave:L44:1s]   Scenario: Reject an unknown workflow before execution              # ci/features/jobs.feature:10
+[behave:L45:1s]     Given a checkout with a job selecting the workflow missing       # ci/features/steps/job_steps.py:44
+[behave:L46:1s]     When the job is executed through the native adapter              # ci/features/steps/job_steps.py:89
+[behave:L47:1s] LOG_INFO:ci: job_finished {'schema_version': 1, 'engine': 'woodpecker', 'repository': 'brainboxemb/exp.2026-019.cbpf-build', 'event': 'workflow_dispatch', 'ref': 'refs/heads/cr-089-cleanup-use-case', 'run_id': '51953422863', 'run_attempt': '1', 'pr': None, 'request_file': '.ci/pr.yml', 'revision': '8f6d049c1e784dac5590576b5c90b143347f0e33', 'workflows': [], 'parameters': {}, 'exit_code': None, 'duration_s': None, 'passed': False, 'build_trigger': {'trigger': 'issue_comment', 'requested_by': 'brainboxemb', 'application': 'ChatGPT Codex Connector', 'command': '/ci job pr 115 ci-lint ci-pytest ci-behave context --reason "Verify complete cleanup use case"', 'reason': 'Verify complete cleanup use case', 'source': 'https://github.com/brainboxemb/exp.2026-019.cbpf-build/issues/63#issuecomment-8094006190', 'target': 'PR #115', 'workflow_actor': 'github-actions[bot]', 'retry_actor': None, 'run_id': '51953422863', 'attempt': '1'}, 'source_state': 'clean', 'error': 'Unknown or linked Woodpecker workflow', 'total_s': 0.004081958000000441, 'workflow_results': {}}
+[behave:L48:1s]     Then no workflow is invoked and the retained job reports failure # ci/features/steps/job_steps.py:114
+[behave:L49:1s] 
+[behave:L50:1s]   @verifies.uc03-02 @verifies.sys01-10 @verifies.sys03-05 @verifies.merge-01
+[behave:L51:1s]   Scenario: Merge a verified PR to DEV without starting another job       # ci/features/jobs.feature:19
+[behave:L52:1s]     Given an open DEV pull request with current successful build evidence # ci/features/steps/job_steps.py:124
+[behave:L53:1s]     When the owner submits /ci merge 42                                   # ci/features/steps/job_steps.py:154
+[behave:L54:1s] LOG_INFO:ci: command_requested {'action': 'merge', 'args': ('42',), 'reason': None}
+[behave:L55:1s] LOG_INFO:ci: merge_planned {'number': 42, 'method': 'squash', 'head_sha': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'target': 'dev'}
+[behave:L56:1s] LOG_INFO:ci: command_finished {'status': 'success', 'duration_s': 0.0006939969999990581}
+[behave:L57:1s]     Then the inspected head is squash merged without dispatching a job    # ci/features/steps/job_steps.py:179
+[behave:L58:1s] 
+[behave:L59:1s]   @verifies.uc03-02 @verifies.sys03-01 @verifies.merge-01
+[behave:L60:1s]   Scenario: Check a verified PR without merging                                          # ci/features/jobs.feature:27
+[behave:L61:1s]     Given an open DEV pull request with current successful build evidence                # ci/features/steps/job_steps.py:124
+[behave:L62:1s]     When the owner submits /ci merge 42 check                                            # ci/features/steps/job_steps.py:154
+[behave:L63:1s] LOG_INFO:ci: command_requested {'action': 'merge', 'args': ('42', 'check'), 'reason': None}
+[behave:L64:1s] LOG_INFO:ci: merge_planned {'number': 42, 'method': 'squash', 'head_sha': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'target': 'dev'}
+[behave:L65:1s] LOG_INFO:ci: command_finished {'status': 'success', 'duration_s': 0.0004577949999990949}
+[behave:L66:1s]     Then the inspected head is reported as eligible without merging or dispatching a job # ci/features/steps/job_steps.py:194
+[behave:L67:1s] 
+[behave:L68:1s]   @verifies.uc03-02 @verifies.merge-01
+[behave:L69:1s]   Scenario: Refuse a merge with stale build evidence                    # ci/features/jobs.feature:34
+[behave:L70:1s]     Given an open DEV pull request with stale successful build evidence # ci/features/steps/job_steps.py:124
+[behave:L71:1s]     When the owner submits /ci merge 42                                 # ci/features/steps/job_steps.py:154
+[behave:L72:1s] LOG_INFO:ci: command_requested {'action': 'merge', 'args': ('42',), 'reason': None}
+[behave:L73:1s] LOG_INFO:ci: command_finished {'status': 'failed', 'duration_s': 0.00032035899999982576}
+[behave:L74:1s]     Then the command fails without merging or dispatching a job         # ci/features/steps/job_steps.py:209
+[behave:L75:1s] 
+[behave:L76:1s]   @verifies.commands-06 @verifies.sys01-10
+[behave:L77:1s]   Scenario: Request integrated DEV and execute its standard job        # ci/features/jobs.feature:41
+[behave:L78:1s]     Given a checkout with a job selecting the workflow tests           # ci/features/steps/job_steps.py:44
+[behave:L79:1s]     When the owner submits /ci job dev                                 # ci/features/steps/job_steps.py:154
+[behave:L80:1s] LOG_INFO:ci: command_requested {'action': 'job', 'args': ('dev',), 'reason': None}
+[behave:L81:1s] LOG_INFO:ci: command_finished {'status': 'success', 'duration_s': 0.0005019379999993134}
+[behave:L82:1s]     Then the current DEV revision is dispatched using the standard job # ci/features/steps/job_steps.py:218
+[behave:L83:1s]     When the requested DEV job is executed through the native adapter  # ci/features/steps/job_steps.py:95
+[behave:L84:1s] LOG_INFO:ci: job_started {'revision': '7a1a851c7f986d0960c08325f5436aad1f27a736', 'workflows': ['tests']}
+[behave:L85:1s] LOG_INFO:ci: job_finished {'schema_version': 1, 'engine': 'woodpecker', 'repository': 'brainboxemb/exp.2026-019.cbpf-build', 'event': 'workflow_dispatch', 'ref': 'refs/heads/cr-089-cleanup-use-case', 'run_id': '51953422863', 'run_attempt': '1', 'pr': None, 'request_file': '.ci/dev.yml', 'revision': '7a1a851c7f986d0960c08325f5436aad1f27a736', 'workflows': ['tests'], 'parameters': {}, 'exit_code': 0, 'duration_s': 0.0002586330000013959, 'passed': True, 'build_trigger': {'trigger': 'issue_comment', 'requested_by': 'brainboxemb', 'application': 'ChatGPT Codex Connector', 'command': '/ci job pr 115 ci-lint ci-pytest ci-behave context --reason "Verify complete cleanup use case"', 'reason': 'Verify complete cleanup use case', 'source': 'https://github.com/brainboxemb/exp.2026-019.cbpf-build/issues/63#issuecomment-8094006190', 'target': 'PR #115', 'workflow_actor': 'github-actions[bot]', 'retry_actor': None, 'run_id': '51953422863', 'attempt': '1'}, 'source_state': 'clean', 'job_sha256': '7e6bf562d5246b62ba0fc748d989d56978035ff6bd349394c4f70747c3ded748', 'total_s': 0.004778760000000659, 'workflow_results': {'tests': {'exit_code': 0, 'paths': []}}}
+[behave:L86:1s]     Then only the workflow tests is invoked and reported               # ci/features/steps/job_steps.py:102
+[behave:L87:1s] 
+[behave:L88:1s] 1 feature passed, 0 failed, 0 skipped
+[behave:L89:1s] 6 scenarios passed, 0 failed, 0 skipped
+[behave:L90:1s] 20 steps passed, 0 failed, 0 skipped
+[behave:L91:1s] Took 0min 0.081s
+
+# ci-lint
+[lint:L0:0s] ▶  workflow_name=ci-lint
+[lint:L1:0s] workflow_paths=''
+[lint:L2:0s] . ci/ci_tools/execution/workflow_result.sh
+[lint:L3:0s] 
+[lint:L4:0s] ▶  python -m pip install ruff==0.17.8
+[lint:L5:0s] Collecting ruff==0.17.8
+[lint:L6:0s]   Downloading ruff-0.17.8-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (20 kB)
+[lint:L7:0s] Downloading ruff-0.17.8-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (10.7 MB)
+[lint:L8:0s]    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 10.7/10.7 MB 332.7 MB/s  0:00:00
+[lint:L9:0s] Installing collected packages: ruff
+[lint:L10:0s] Successfully installed ruff-0.17.8
+[lint:L11:0s] ▶  status=0
+[lint:L12:0s] python -m ruff check --config ci/pyproject.toml ci --statistics || status=1
+[lint:L13:0s] python -m ruff check --config ci/pyproject.toml ci --output-format concise || status=1
+[lint:L14:0s] python -m ruff format --check --config ci/pyproject.toml ci || status=1
+[lint:L15:0s] exit "$status"
+[lint:L16:0s] 
+[lint:L17:1s] All checks passed!
+[lint:L18:1s] unformatted: File would be reformatted
+[lint:L19:1s]    --> ci/tests/repository/test_cleanup.py:350:20
+[lint:L20:1s]     |
+[lint:L21:1s] 349 |     def refs():
+[lint:L22:1s]     -         return set(git(remote, "for-each-ref", "--format=%(refname:short)", "refs/heads").splitlines())
+[lint:L23:1s] 350 +         return set(
+[lint:L24:1s] 351 +             git(remote, "for-each-ref", "--format=%(refname:short)", "refs/heads").splitlines()
+[lint:L25:1s] 352 +         )
+[lint:L26:1s] 353 |
+[lint:L27:1s]     |
+[lint:L28:1s] 
+[lint:L29:1s] 1 file would be reformatted, 143 files already formatted
+uuid=01MAS83JZ1Y1JWBV6DVC7YR1AW: exit code 1
+
+# ci-pytest
+[pytest:L0:0s] ▶  workflow_name=ci-pytest
+[pytest:L1:0s] workflow_paths='tests/ci-unit.xml'
+[pytest:L2:0s] . ci/ci_tools/execution/workflow_result.sh
+[pytest:L3:0s] 
+[pytest:L4:0s] ▶  python -m pip install -r ci/requirements-config.txt pytest==8.4.2
+[pytest:L5:0s] Collecting pytest==8.4.2
+[pytest:L6:0s]   Downloading pytest-8.4.2-py3-none-any.whl.metadata (7.7 kB)
+[pytest:L7:0s] Requirement already satisfied: PyYAML==6.0.3 in /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages (from -r ci/requirements-config.txt (line 1)) (6.0.3)
+[pytest:L8:0s] Collecting iniconfig>=1 (from pytest==8.4.2)
+[pytest:L9:0s]   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+[pytest:L10:0s] Collecting packaging>=20 (from pytest==8.4.2)
+[pytest:L11:0s]   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+[pytest:L12:0s] Collecting pluggy<2,>=1.5 (from pytest==8.4.2)
+[pytest:L13:0s]   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+[pytest:L14:0s] Collecting pygments>=2.7.2 (from pytest==8.4.2)
+[pytest:L15:0s]   Downloading pygments-2.21.1-py3-none-any.whl.metadata (2.5 kB)
+[pytest:L16:0s] Downloading pytest-8.4.2-py3-none-any.whl (365 kB)
+[pytest:L17:0s] Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+[pytest:L18:0s] Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+[pytest:L19:0s] Downloading packaging-26.4-py3-none-any.whl (140 kB)
+[pytest:L20:0s] Downloading pygments-2.21.1-py3-none-any.whl (1.3 MB)
+[pytest:L21:0s]    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 171.2 MB/s  0:00:00
+[pytest:L22:0s] Installing collected packages: pygments, pluggy, packaging, iniconfig, pytest
+[pytest:L23:1s] 
+[pytest:L24:1s] Successfully installed iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pygments-2.21.1 pytest-8.4.2
+[pytest:L25:1s] ▶  mkdir -p "${JOB_OUTPUT}/tests"
+[pytest:L26:1s] ▶  python -m pytest -q -c ci/pyproject.toml "${PYTEST_SELECTION}" --junitxml="${JOB_OUTPUT}/tests/ci-unit.xml"
+[pytest:L27:8s] ........................................................................ [ 12%]
+[pytest:L28:10s] ........................................................................ [ 25%]
+[pytest:L29:13s] ........................................................................ [ 38%]
+[pytest:L30:14s] ........................................................................ [ 51%]
+[pytest:L31:16s] ........................................................................ [ 64%]
+[pytest:L32:16s] .......................................F................................ [ 77%]
+[pytest:L33:17s] ........................................................................ [ 90%]
+[pytest:L34:17s] ........................................................                 [100%]
+[pytest:L35:17s] =================================== FAILURES ===================================
+[pytest:L36:17s] ____________________________ test_cleanup_use_case _____________________________
+[pytest:L37:17s] 
+[pytest:L38:17s] tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_cleanup_use_case0')
+[pytest:L39:17s] monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f8679d8c380>
+[pytest:L40:17s] capsys = <_pytest.capture.CaptureFixture object at 0x7f8679d8c2f0>
+[pytest:L41:17s] 
+[pytest:L42:17s]     def test_cleanup_use_case(tmp_path, monkeypatch, capsys):
+[pytest:L43:17s]         """uc03-04, cleanup-04: Preview and apply actual eligible Git ref changes."""
+[pytest:L44:17s]         remote = tmp_path / "remote.git"
+[pytest:L45:17s]         work = tmp_path / "work"
+[pytest:L46:17s]         work.mkdir()
+[pytest:L47:17s]         git(tmp_path, "init", "--bare", str(remote))
+[pytest:L48:17s]         git(work, "init", "-b", "main")
+[pytest:L49:17s]         git(work, "config", "user.name", "Test")
+[pytest:L50:17s]         git(work, "config", "user.email", "test@example.invalid")
+[pytest:L51:17s]         git(work, "commit", "--allow-empty", "-m", "source")
+[pytest:L52:17s]         sha = git(work, "rev-parse", "HEAD")
+[pytest:L53:17s]         initial = {"main", "dev", "merged", "unmerged", "active", "protected"}
+[pytest:L54:17s]         git(work, "push", str(remote), *(f"HEAD:refs/heads/{name}" for name in sorted(initial)))
+[pytest:L55:17s]         pulls = [pull("merged", sha), pull("active", sha, state="open", merged=False)]
+[pytest:L56:17s]     
+[pytest:L57:17s]         def refs():
+[pytest:L58:17s]             return set(git(remote, "for-each-ref", "--format=%(refname:short)", "refs/heads").splitlines())
+[pytest:L59:17s]     
+[pytest:L60:17s]         def api(command, endpoint):
+[pytest:L61:17s]             assert command == "api"
+[pytest:L62:17s]             if endpoint == f"repos/{REPO}":
+[pytest:L63:17s]                 return {"full_name": REPO, "default_branch": "main"}
+[pytest:L64:17s]             if endpoint == f"repos/{REPO}/branches?per_page=100&page=1":
+[pytest:L65:17s]                 return [branch(name, sha, protected=name == "protected") for name in sorted(refs())]
+[pytest:L66:17s]             if endpoint == f"repos/{REPO}/pulls?state=all&per_page=100&page=1":
+[pytest:L67:17s]                 return pulls
+[pytest:L68:17s]             pytest.fail(f"Unexpected API request: {endpoint}")
+[pytest:L69:17s]     
+[pytest:L70:17s]         def delete(url, decision):
+[pytest:L71:17s]             assert url == f"https://github.com/{REPO}.git"
+[pytest:L72:17s]             delete_branch(str(remote), decision)
+[pytest:L73:17s]     
+[pytest:L74:17s]         monkeypatch.chdir(tmp_path)
+[pytest:L75:17s]         monkeypatch.setattr("ci.ci_tools.repository.cleanup.operation.gh_json", api)
+[pytest:L76:17s]         monkeypatch.setattr("ci.ci_tools.repository.cleanup.operation.delete_branch", delete)
+[pytest:L77:17s]     
+[pytest:L78:17s]         def invoke(*args, expected=0):
+[pytest:L79:17s]             assert cleanup_cli(["--repo", REPO, *args]) == expected
+[pytest:L80:17s]             return json.loads(capsys.readouterr().out)
+[pytest:L81:17s]     
+[pytest:L82:17s]         preview = invoke()
+[pytest:L83:17s]         assert refs() == initial
+[pytest:L84:17s]         eligible = {row["name"] for row in preview["branches"] if row["status"] == "eligible"}
+[pytest:L85:17s]         assert eligible == {"merged"}
+[pytest:L86:17s] >       applied = invoke("--apply")
+[pytest:L87:17s]                   ^^^^^^^^^^^^^^^^^
+[pytest:L88:17s] 
+[pytest:L89:17s] /home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/ci/tests/repository/test_cleanup.py:378: 
+[pytest:L90:17s] _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+[pytest:L91:17s] 
+[pytest:L92:17s] expected = 0, args = ('--apply',)
+[pytest:L93:17s] @py_assert1 = ['--repo', 'owner/repo', '--apply'], @py_assert3 = 1
+[pytest:L94:17s] 
+[pytest:L95:17s]     def invoke(*args, expected=0):
+[pytest:L96:17s] >       assert cleanup_cli(["--repo", REPO, *args]) == expected
+[pytest:L97:17s] E       AssertionError: assert 1 == 0
+[pytest:L98:17s] E        +  where 1 = cleanup_cli(['--repo', 'owner/repo', '--apply'])
+[pytest:L99:17s] 
+[pytest:L100:17s] /home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/ci/tests/repository/test_cleanup.py:371: AssertionError
+[pytest:L101:17s] ----------------------------- Captured stdout call -----------------------------
+[pytest:L102:17s] {
+[pytest:L103:17s]   "repository": "owner/repo",
+[pytest:L104:17s]   "apply": true,
+[pytest:L105:17s]   "branches": [
+[pytest:L106:17s]     {
+[pytest:L107:17s]       "name": "active",
+[pytest:L108:17s]       "sha": "ddd21c5fdc9fe389cc2fd93992bb0bc6dea1c2f6",
+[pytest:L109:17s]       "eligible": false,
+[pytest:L110:17s]       "reason": "permanent, protected or open pull request",
+[pytest:L111:17s]       "merged_pr": null,
+[pytest:L112:17s]       "status": "kept"
+[pytest:L113:17s]     },
+[pytest:L114:17s]     {
+[pytest:L115:17s]       "name": "dev",
+[pytest:L116:17s]       "sha": "ddd21c5fdc9fe389cc2fd93992bb0bc6dea1c2f6",
+[pytest:L117:17s]       "eligible": false,
+[pytest:L118:17s]       "reason": "permanent, protected or open pull request",
+[pytest:L119:17s]       "merged_pr": null,
+[pytest:L120:17s]       "status": "kept"
+[pytest:L121:17s]     },
+[pytest:L122:17s]     {
+[pytest:L123:17s]       "name": "main",
+[pytest:L124:17s]       "sha": "ddd21c5fdc9fe389cc2fd93992bb0bc6dea1c2f6",
+[pytest:L125:17s]       "eligible": false,
+[pytest:L126:17s]       "reason": "permanent, protected or open pull request",
+[pytest:L127:17s]       "merged_pr": null,
+[pytest:L128:17s]       "status": "kept"
+[pytest:L129:17s]     },
+[pytest:L130:17s]     {
+[pytest:L131:17s]       "name": "merged",
+[pytest:L132:17s]       "sha": "ddd21c5fdc9fe389cc2fd93992bb0bc6dea1c2f6",
+[pytest:L133:17s]       "eligible": true,
+[pytest:L134:17s]       "reason": "exact merged DEV PR",
+[pytest:L135:17s]       "merged_pr": 1,
+[pytest:L136:17s]       "status": "failed"
+[pytest:L137:17s]     },
+[pytest:L138:17s]     {
+[pytest:L139:17s]       "name": "protected",
+[pytest:L140:17s]       "sha": "ddd21c5fdc9fe389cc2fd93992bb0bc6dea1c2f6",
+[pytest:L141:17s]       "eligible": false,
+[pytest:L142:17s]       "reason": "permanent, protected or open pull request",
+[pytest:L143:17s]       "merged_pr": null,
+[pytest:L144:17s]       "status": "kept"
+[pytest:L145:17s]     },
+[pytest:L146:17s]     {
+[pytest:L147:17s]       "name": "unmerged",
+[pytest:L148:17s]       "sha": "ddd21c5fdc9fe389cc2fd93992bb0bc6dea1c2f6",
+[pytest:L149:17s]       "eligible": false,
+[pytest:L150:17s]       "reason": "no merged DEV PR for current head",
+[pytest:L151:17s]       "merged_pr": null,
+[pytest:L152:17s]       "status": "kept"
+[pytest:L153:17s]     }
+[pytest:L154:17s]   ],
+[pytest:L155:17s]   "errors": [
+[pytest:L156:17s]     "merged: Command '['git', 'push', '--porcelain', '--force-with-lease=refs/heads/merged:ddd21c5fdc9fe389cc2fd93992bb0bc6dea1c2f6', '--', '/tmp/pytest-of-runner/pytest-0/test_cleanup_use_case0/remote.git', ':refs/heads/merged']' returned non-zero exit status 128."
+[pytest:L157:17s]   ],
+[pytest:L158:17s]   "duration_s": 0.0046819689999964
+[pytest:L159:17s] }
+[pytest:L160:17s] - generated xml file: /home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/build/runs/51953422863-1/tests/ci-unit.xml -
+[pytest:L161:17s] =========================== short test summary info ============================
+[pytest:L162:17s] FAILED ci/tests/repository/test_cleanup.py::test_cleanup_use_case - AssertionError: assert 1 == 0
+[pytest:L163:17s]  +  where 1 = cleanup_cli(['--repo', 'owner/repo', '--apply'])
+[pytest:L164:17s] 1 failed, 559 passed in 15.16s
+uuid=01MAS83JZ2J5QQENDVYKDPJBMA: exit code 1
+
+# context
+[context:L0:0s] ▶  workflow_name=context
+[context:L1:0s] workflow_paths='context'
+[context:L2:0s] . ci/ci_tools/execution/workflow_result.sh
+[context:L3:0s] 
+[context:L4:0s] ▶  python -m ci context
+[context:L5:0s] {
+[context:L6:0s]   "output": "/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/build/context",
+[context:L7:0s]   "source_files": 124,
+[context:L8:0s]   "generated_files": 8,
+[context:L9:0s]   "bytes": 139270,
+[context:L10:0s]   "duration_s": 0.534669
+[context:L11:0s] }
+[context:L12:0s] ▶  mv build/context "${JOB_OUTPUT}/context"
+
+uuid=01MAS83JZ1Y1JWBV6DVC7YR1AW: exit code 1
+uuid=01MAS83JZ2J5QQENDVYKDPJBMA: exit code 1
