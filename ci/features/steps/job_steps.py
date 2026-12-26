@@ -48,11 +48,12 @@ def job(context, name):
     context.root = context.workspace / "source"
     context.root.mkdir()
     (context.root / ".woodpecker").mkdir()
-    for workflow in ("tests", "other"):
+    for workflow in ("tests", "other", "ci-pytest"):
         (context.root / f".woodpecker/{workflow}.yml").write_text("skip_clone: true\nsteps: []\n")
     (context.root / ".ci").mkdir()
     for target in ("pr", "dev"):
         (context.root / f".ci/{target}.yml").write_text(f"workflows: [{name}]\nparameters: {{}}\n")
+    (context.root / "job.pr.yml").write_text("workflows: [other]\nparameters: {}\n")
     git(context.root, "init", "-b", "dev")
     git(context.root, "config", "user.name", "CI scenario")
     git(context.root, "config", "user.email", "test@example.invalid")
@@ -62,7 +63,7 @@ def job(context, name):
     context.responses = [{"object": {"sha": context.revision}}]
 
 
-def execute(context, request_file, revision):
+def execute(context, request_file, revision, *, selection=None, pr=None):
     """Execute the actual job adapter, simulating only the native process."""
     output = context.workspace / "job"
     context.invoked = []
@@ -73,6 +74,7 @@ def execute(context, request_file, revision):
         assert f"JOB_OUTPUT={output.as_posix()}" in argv
         definition = Path(argv[-1])
         context.invoked.append(definition.stem)
+        context.native_arguments = argv
         markers = output / "reports/workflows"
         markers.mkdir(parents=True)
         (markers / f"{definition.stem}.txt").write_text("started\nexit=0\n")
@@ -80,7 +82,12 @@ def execute(context, request_file, revision):
 
     with patch("ci.ci_tools.execution.job.run_process", side_effect=native):
         context.exit_code = execute_job(
-            context.root, output, request_file=request_file, expected_revision=revision
+            context.root,
+            output,
+            request_file=request_file,
+            selection=selection,
+            expected_revision=revision,
+            pr=pr,
         )
     context.job_result = json.loads((output / "job.json").read_text())
     context.manifest = json.loads((output / "manifest.json").read_text())
@@ -232,3 +239,96 @@ def dev_requested(context):
     assert "source_branch=dev" in argv
     assert f"expected_revision={context.revision}" in argv
     assert not any("selection=" in token for token in argv)
+
+
+@given("a committed checkout for an open PR")
+def job_pr(context):
+    """Provide an actual source checkout and the matching GitHub PR response."""
+    job(context, "tests")
+    context.responses = [
+        {
+            "number": 42,
+            "state": "open",
+            "head": {
+                "ref": "topic",
+                "sha": context.revision,
+                "repo": {"full_name": REPO},
+            },
+            "base": {"ref": "dev", "repo": {"full_name": REPO}},
+        }
+    ]
+
+
+@given("the PR is closed")
+def close_pr(context):
+    """Simulate a closed native PR before the request."""
+    context.responses[0]["state"] = "closed"
+
+
+@given("the PR head has changed")
+def change_pr(context):
+    """Simulate a newer PR head than the reviewed local revision."""
+    context.responses[0]["head"]["sha"] = HEAD
+
+
+@when("the owner requests the previous PR revision")
+def request_previous(context):
+    """Submit the reviewed SHA after the native head changed."""
+    owner_request(context, f"/ci job pr 42 {context.revision}")
+
+
+@when("the requested PR job is executed through the native adapter")
+def run_requested_pr(context):
+    """Simulate the hosted handoff with the actual dispatched inputs."""
+    assert context.command_result["status"] == "success"
+    assert len(context.dispatched) == 1
+    argv = context.dispatched[0]
+    assert argv[:4] == ["gh", "workflow", "run", "ci.yml"]
+    assert argv[argv.index("--ref") + 1] == "commands"
+    inputs = dict(
+        argv[index + 1].split("=", 1) for index, value in enumerate(argv) if value == "-f"
+    )
+    assert inputs["pr"] == "42"
+    assert inputs["source_branch"] == "topic"
+    assert inputs["expected_revision"] == context.revision
+    context.dispatched_inputs = inputs
+    execute(
+        context,
+        {"job": ".ci/pr.yml", "custom": "job.pr.yml"}.get(inputs["target"]),
+        inputs["expected_revision"],
+        selection=inputs.get("selection"),
+        pr=int(inputs["pr"]),
+    )
+
+
+@then("the PR job uses {mode} and invokes only {workflow}")
+def pr_job_result(context, mode, workflow):
+    """Verify selected mode, actual execution and retained source/result."""
+    result = context.command_result["result"]
+    assert result["state"] == "requested"
+    assert result["mode"] == mode
+    assert result["pr"] == 42
+    assert result["revision"] == context.revision
+    assert context.dispatched_inputs["target"] == {"standard": "job"}.get(mode, mode)
+    selected(context, workflow)
+    assert context.job_result["pr"] == 42
+    expected_file = {"standard": ".ci/pr.yml", "custom": "job.pr.yml", "selection": None}[mode]
+    assert context.job_result["request_file"] == expected_file
+    if mode == "selection":
+        selector = "ci/tests/test_example.py"
+        selection = f"ci-pytest PYTEST_SELECTION={selector}"
+        assert context.dispatched_inputs["selection"] == selection
+        assert context.job_result["selection"] == selection
+        assert context.job_result["parameters"] == {"PYTEST_SELECTION": selector}
+        assert f"PYTEST_SELECTION={selector}" in context.native_arguments
+    else:
+        assert "selection" not in context.dispatched_inputs
+        assert context.job_result["parameters"] == {}
+
+
+@then("the PR job request is refused without dispatch")
+def refused_pr_job(context):
+    """Refuse invalid PR identity before calling the external workflow."""
+    assert context.command_result["status"] == "failed"
+    assert context.command_result["error"] == "Expected current same-repository DEV PR head"
+    assert context.dispatched == []
