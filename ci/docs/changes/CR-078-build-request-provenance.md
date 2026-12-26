@@ -4,7 +4,7 @@ component: reporting
 purpose: Identify who or what triggered every hosted build and retain any optional requester-supplied reason.
 id: CR-078
 title: Build request provenance
-status: in-progress
+status: done
 requirements: [sys04-06, sys05-15, sys05-16, sys05-17, sys05-18, sys05-19, sys05-20]
 ---
 
@@ -38,8 +38,12 @@ requirements: [sys04-06, sys05-15, sys05-16, sys05-17, sys05-18, sys05-19, sys05
 
 - 2026-12-25: [51832662206](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51832662206), source `81bd6ec5`: 528 native test cases passed (including four Behave scenarios); Ruff and context passed. Build and output evidence verified. The older active controller did not forward origin; the report correctly identifies the original requester as unavailable. Removed implementation-gap labels for the implemented source contracts.
 
+- 2026-12-25: [51834040096](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51834040096) verified final candidate `512f5a1d`: 528 native test cases passed, Ruff and context passed, output evidence verified. PR #102 squash merged into DEV as `4fc3c71a`. Activated the reviewed controller on commands as `c5fb21a1`.
+- 2026-12-25: [51834260740](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51834260740) verified integrated DEV `4fc3c71a`. The real [issue comment](https://github.com/brainboxemb/exp.2026-019.cbpf-build/issues/63#issuecomment-8074234079) supplied an optional reason; the command handler retained and forwarded the original account, application, command, reason and source. The controller prepared trigger data and published the retained summary successfully. Both the retained summary and build/dev record.json contain the actual origin, bot actor and exact run/attempt. All 528 native test cases passed, with Ruff and context, verified build and output evidence.
+
 ## Report
 
 - Candidate verification: `81bd6ec5`, run 51832662206, all selected workflows successful, verified build and output evidence.
 - Changed tests: new reason, origin, retry, failure and retained evidence tests; adjusted navigation fixture for new requirement links.
-- Open: reverify the documentation closure, merge to DEV, activate the reviewed commands controller and demonstrate an actual request with a reason. MAIN remains independently deployed; its existing controller cannot forward origin until promoted.
+- Integrated verification: DEV run 51834260740, 528 passing native test cases, no failures or skips; verified source and output evidence. Actual requester, app, reason and source link confirmed in the retained report. The controller activation is complete.
+- Deployment limit: MAIN remains independently deployed; its existing controller cannot forward origin until promoted. No MAIN promotion was authorized. The rendered GitHub web UI is not directly accessible; the actual summary publication step succeeded and retained Markdown was inspected.
