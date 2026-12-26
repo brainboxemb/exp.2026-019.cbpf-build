@@ -14,13 +14,14 @@ promotion triggers full verification.
 
 ```text
 Owner command
-  -> GitHub Actions    receives the request
-  -> Commands         authorizes and identifies the source revision
-       -> Execution   runs the selected Woodpecker workflows
-          -> Storage  retains the output and evidence in Git
-       -> Repository  performs requested merges and cleanup
-       -> Publication publishes verified output on request
-       -> Reporting   retrieves and presents results
+  -> Stable GitHub listener -> Active commands handler
+       -> Build controller -> Exact source checkout
+            -> Execution -> Woodpecker -> Build evidence
+            -> Reporting -> Build report
+            -> Storage (via hosted publication coordinator) -> Git
+       -> Repository -> Merge or cleanup
+       -> Publication -> Verified retained output -> Pages or release
+       -> Reporting -> Native run timing
 ```
 
 MAIN promotion also runs the dedicated MAIN job. Documentation is generated
@@ -45,7 +46,7 @@ Packages are relative to `ci/ci_tools/`.
 - **Explicit:** Woodpecker owns workflow execution and dependencies; the CI tool selects the work.
 - **Exact:** bind execution, results and merges to the requested source revision.
 - **Trusted:** the stable MAIN listener uses the reviewed commands ref. Owner-authorized same-repository build and storage share one runner with repository write access. Fork PRs are not executed.
-- **Verified:** publication consumes verified storage evidence; storage does not depend on publication.
+- **Verified:** publication consumes verified retained evidence. The hosted publication coordinator also orchestrates normal storage and recovery; the storage package supplies shared validation and snapshot operations. Pages publication is separately requested.
 - **Independent:** command activation does not require MAIN promotion. The consumer library does not import the CI tool.
 - Keep policy and side effects separate within each responsibility. Reuse `repository/github.py` for GitHub communication and `storage/snapshot/` for generated ref updates.
 
