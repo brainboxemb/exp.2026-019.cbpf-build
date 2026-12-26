@@ -38,6 +38,7 @@ def cleanup_plan(
 ) -> tuple[BranchDecision, ...]:
     """Select eligible refs from a complete inventory without side effects.
 
+    Implements commands-02.
     Implements cleanup-02.
     Implements cleanup-03.
 

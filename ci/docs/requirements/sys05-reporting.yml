@@ -11,7 +11,7 @@ requirements:
     text: "A failed CI run shall report any available information explaining the failure."
     parent: [uc02-02, uc02-03]
   - id: sys05-04
-    text: "Missing or invalid output shall be reported as unavailable."
+    text: "Missing or invalid output shall be identified and shall not be reported as verified. Unreadable or absent data shall be reported as unavailable."
     parent: uc02-03
   - id: sys05-05
     text: "The run report shall list the requested workflows."
@@ -39,7 +39,7 @@ requirements:
     parent: uc02-01
   - id: sys05-13
     text: "The exact source commit shall be recorded in the run data, not inferred from the run title."
-    parent: uc02-01
+    parent: [uc02-01, uc02-03]
 
   - id: sys05-14
     text: "The GitHub Actions Summary shall show the build report for successful and failed jobs. If no report was produced, it shall show that the report is unavailable."

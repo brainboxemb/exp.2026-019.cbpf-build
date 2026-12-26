@@ -10,7 +10,7 @@ requirements:
     text: The trusted default-branch publication workflow must execute the explicitly activated commands revision, record that revision and consume local output in the combined CI job, or retained artifacts on an exact owner request. Store build output and successful context directly through the storage operation; Pages publication is an independent explicit request using the shared read/validation path. Do not schedule run-history scans or create run-history branches.
     parent: [sys06-05, sys06-11, sys07-04]
   - id: hosted-publication-04
-    text: Preserve the native outcome even if job evidence is missing or invalid. Validate safe paths and file hashes against the original manifest; record missing or invalid evidence without claiming complete output. Do not publish products from invalid evidence.
+    text: Preserve the native outcome even if job evidence is missing or invalid. Apply the same native job outcome check during local storage and artifact recovery. Reject report evidence contradicting a known execution step outcome or a successful native run. Validate safe paths and file hashes against the original manifest; record missing or invalid evidence without claiming complete output. Do not publish products from invalid evidence.
     parent: [sys05-04, sys06-03]
 
   - id: hosted-publication-05

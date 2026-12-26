@@ -415,3 +415,37 @@ def test_retained_trigger_is_part_of_build_evidence(checkout, tmp_path, monkeypa
     summary = (output / "reports/summary.md").read_text()
     assert summary.startswith("## Build trigger\n")
     assert "| Reason | Verify CR-078 |" in summary
+
+
+@pytest.mark.parametrize(
+    "marker",
+    ["invalid start\n", "started\nexit=7\n", "started\n"],
+)
+def test_successful_process_with_invalid_workflow_evidence(checkout, tmp_path, marker):
+    """job-02, sys05-01, sys05-04: Do not report a passed job with invalid evidence."""
+    from ci.ci_tools.storage.run_record import compact_job
+
+    output = tmp_path / "run"
+
+    def native(root, argv, log, *, label):
+        reports = output / "reports/workflows"
+        reports.mkdir(parents=True)
+        (reports / "selected.txt").write_text(marker)
+        return 0
+
+    with (
+        patch("ci.ci_tools.execution.job.subprocess.check_output", side_effect=[REV, ""]),
+        patch("ci.ci_tools.execution.job.run_process", side_effect=native),
+    ):
+        assert execute_job(checkout, output) == 1
+    result = json.loads((output / "job.json").read_text())
+    assert result["exit_code"] == 0
+    assert result["passed"] is False
+    assert result["workflow_evidence_error"] == result["error"]
+    assert json.loads((output / "manifest.json").read_text())["producer"] == result
+    summary = (output / "reports/summary.md").read_text()
+    assert "| Result | failed |" in summary
+    assert "| Exit code | 0 |" in summary
+    assert result["error"] in summary
+    with pytest.raises(ValueError):
+        compact_job(result)

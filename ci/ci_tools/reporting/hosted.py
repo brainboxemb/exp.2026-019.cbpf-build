@@ -41,6 +41,8 @@ def interval(record: dict) -> dict:
 def collect(repository: str, run_id: int, attempt: int | None = None) -> dict:
     """Read the selected completed attempt and its exact job/step intervals.
 
+    Implements hosted-01.
+
     No remote write occurs. The first job start is a scheduling-delay proxy,
     not a separately measured runner queue. Job durations can overlap.
     """

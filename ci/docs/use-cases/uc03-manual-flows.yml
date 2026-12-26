@@ -25,11 +25,11 @@ use_cases:
     title: Activate a new command version
     actor: Repository owner
     steps:
-      - The owner selects a verified revision.
-      - The system makes it the active command version.
-      - Later commands use that version.
+      - The owner reviews the candidate verification and selects a verified revision.
+      - The owner explicitly updates the active commands ref using the inspected current ref as a guard.
+      - Later commands use the activated revision and report its identity.
     alternatives:
-      - "Unverified or changed revision: refuse activation."
+      - "Verification missing or ref changed: do not activate; review the candidate or current ref first."
 
   - id: uc03-04
     title: Clean up obsolete branches

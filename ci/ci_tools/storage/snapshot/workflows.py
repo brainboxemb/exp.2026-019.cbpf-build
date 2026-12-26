@@ -139,6 +139,7 @@ def stage_workflow_output(
     """Stage retained workflow directories and return files owned by this attempt.
 
     Implements hosted-publication-01.
+    Implements hosted-publication-02.
 
     Refuse older affected workflow records before changing the destination ref.
     A failed workflow with verified available evidence still replaces its own

@@ -274,6 +274,8 @@ def execute_request(
 def handle(event: dict, event_name: str, attempt: str, recorder: RunRecorder) -> dict:
     """Process an event and retain a command report for the current attempt.
 
+    Implements commands-02.
+
     Args:
         event: Native GitHub event, not a synthetic command string.
         event_name: Native event type used by authorize().

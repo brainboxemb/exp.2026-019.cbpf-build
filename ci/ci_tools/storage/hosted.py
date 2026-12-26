@@ -101,10 +101,6 @@ def prepare_attempt(
         evidence_error = None
         try:
             build = build_record(source, producer, repository)
-            if build is not None and (build.get("exit_code") == 0) != (
-                producer["conclusion"] == "success"
-            ):
-                raise ValueError("Local build outcome mismatch")
             record = native_record(producer, repository, build)
         except (OSError, ValueError, KeyError, TypeError) as exc:
             evidence_error = str(exc)
@@ -153,7 +149,9 @@ def store_run(
 ) -> dict:
     """Store current output or recover an exact retained build attempt.
 
+    Implements commands-04.
     Implements hosted-publication-01.
+    Implements hosted-publication-02.
     Implements hosted-publication-06.
 
     Basic storage also updates successful context if present. Exact recovery
