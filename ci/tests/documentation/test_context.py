@@ -385,6 +385,16 @@ def test_use_case_parent_and_test_links(checkout):
     generate(checkout)
     cases = section(checkout, "use-cases", "tools")["uc01-example"]["use_cases"]
     assert cases[1]["system_requirements"] == []
+    write(
+        checkout,
+        "ci/docs/requirements/system.yml",
+        "requirements:\n  - id: sys-01\n    text: Unlinked\n"
+        "  - id: sys-03\n    text: New behavior\n    parent: uc01-02\n",
+    )
+    generate(checkout)
+    cases = section(checkout, "use-cases", "tools")["uc01-example"]["use_cases"]
+    assert cases[0]["system_requirements"] == []
+    assert cases[1]["system_requirements"] == ["sys-03"]
 
 
 @pytest.mark.parametrize("parent", ["uc99-01", "sys-02", "[]", "[uc01-01, uc01-01]", "null"])
@@ -434,115 +444,35 @@ def test_duplicate_group_number(checkout):
         generate(checkout)
 
 
-def test_current_use_case_navigation(checkout):
-    """context-02: The repository's own cases link to system requirements."""
+def test_current_use_case_navigation():
+    """context-02: Index every authored case and its exact system requirement links."""
     root = Path(__file__).resolve().parents[3]
+    docs = root / "ci/docs"
+    expected = {}
+    for path in sorted((docs / "use-cases").glob("*.yml")):
+        authored = yaml.safe_load(path.read_text(encoding="utf-8"))
+        expected[path.stem] = {
+            "source": path.relative_to(root).as_posix(),
+            "cases": [(case["id"], case["title"]) for case in authored["use_cases"]],
+        }
+
+    parents = {identity: [] for group in expected.values() for identity, _ in group["cases"]}
+    for path in sorted((docs / "requirements").glob("sys*.yml")):
+        authored = yaml.safe_load(path.read_text(encoding="utf-8"))
+        for requirement in authored["requirements"]:
+            parent = requirement.get("parent", [])
+            for identity in [parent] if isinstance(parent, str) else parent:
+                parents[identity].append(requirement["id"])
+
     generate(root)
     cases = section(root, "use-cases", "ci-tools")
-    group = cases["uc01-standalone-development"]
-    assert [case["id"] for case in group["use_cases"]] == [
-        "uc01-01",
-        "uc01-02",
-    ]
-    assert group["use_cases"][1]["system_requirements"] == [
-        "sys02-01",
-        "sys02-02",
-        "sys02-04",
-        "sys02-05",
-        "sys02-06",
-        "sys02-07",
-    ]
-    github = cases["uc02-github-context"]["use_cases"]
-    assert [case["id"] for case in github] == ["uc02-01", "uc02-02", "uc02-03"]
-    assert github[-1]["system_requirements"] == [
-        "sys05-01",
-        "sys05-02",
-        "sys05-03",
-        "sys05-04",
-        "sys05-05",
-        "sys05-06",
-        "sys05-07",
-        "sys05-08",
-        "sys05-14",
-        "sys05-15",
-        "sys05-16",
-        "sys05-17",
-        "sys05-18",
-        "sys05-19",
-        "sys05-20",
-        "sys06-01",
-        "sys06-02",
-        "sys06-03",
-        "sys06-04",
-        "sys06-05",
-        "sys06-06",
-        "sys06-07",
-        "sys06-08",
-        "sys06-09",
-        "sys06-10",
-        "sys06-12",
-        "sys06-13",
-        "sys06-14",
-        "sys06-15",
-        "sys06-16",
-        "sys06-17",
-        "sys06-18",
-        "sys06-19",
-        "sys06-20",
-    ]
-    manual = cases["uc03-manual-flows"]["use_cases"]
-    assert [case["id"] for case in manual] == [
-        "uc03-01",
-        "uc03-02",
-        "uc03-03",
-        "uc03-04",
-        "uc03-05",
-        "uc03-06",
-        "uc03-07",
-        "uc03-08",
-    ]
-    assert manual[1]["system_requirements"] == [
-        "sys01-10",
-        "sys03-01",
-        "sys03-02",
-        "sys03-04",
-        "sys03-05",
-    ]
-    assert manual[3]["system_requirements"] == [
-        "sys03-06",
-        "sys03-07",
-        "sys03-08",
-        "sys03-09",
-        "sys03-10",
-        "sys03-11",
-    ]
-    assert manual[4]["system_requirements"] == [
-        "sys01-09",
-        "sys01-11",
-        "sys01-12",
-        "sys03-01",
-        "sys03-03",
-        "sys03-04",
-        "sys03-05",
-        "sys05-17",
-    ]
-    assert manual[5]["system_requirements"] == [
-        "sys01-01",
-        "sys01-06",
-        "sys01-09",
-        "sys04-02",
-        "sys04-03",
-        "sys04-06",
-    ]
-    assert manual[6]["system_requirements"] == [
-        "sys07-02",
-        "sys07-03",
-        "sys07-04",
-        "sys07-05",
-        "sys07-06",
-        "sys07-07",
-    ]
-    assert manual[7]["system_requirements"] == ["sys06-11"]
+    assert set(cases) == set(expected)
+    for name, group in expected.items():
+        actual = cases[name]
+        assert actual["source"] == group["source"]
+        assert [(case["id"], case["title"]) for case in actual["use_cases"]] == group["cases"]
+        for case in actual["use_cases"]:
+            assert case["system_requirements"] == sorted(parents[case["id"]])
 
 
 def test_functional_component_index(checkout):
