@@ -1,0 +1,190 @@
+products:
+  ci-tools:
+    uc01-standalone-development:
+      source: ci/docs/use-cases/uc01-standalone-development.yml
+      title: Standalone CI tool development
+      use_cases:
+      - id: uc01-01
+        title: Run the CI tool from source
+        system_requirements:
+        - sys01-02
+        declared_tests: []
+      - id: uc01-02
+        title: Test the CI tool locally
+        system_requirements:
+        - sys02-01
+        - sys02-02
+        - sys02-04
+        - sys02-05
+        - sys02-06
+        - sys02-07
+        declared_tests: []
+    uc02-github-context:
+      source: ci/docs/use-cases/uc02-github-context.yml
+      title: CI tool in GitHub context
+      use_cases:
+      - id: uc02-01
+        title: Run the CI tool on GitHub
+        system_requirements:
+        - sys01-04
+        - sys05-09
+        - sys05-10
+        - sys05-11
+        - sys05-12
+        - sys05-13
+        declared_tests: []
+      - id: uc02-02
+        title: Test the CI tool on GitHub
+        system_requirements:
+        - sys01-03
+        - sys02-03
+        - sys02-08
+        - sys02-09
+        - sys02-10
+        - sys05-01
+        - sys05-02
+        - sys05-03
+        declared_tests: []
+      - id: uc02-03
+        title: See the result of a CI run
+        system_requirements:
+        - sys05-01
+        - sys05-02
+        - sys05-03
+        - sys05-04
+        - sys05-05
+        - sys05-06
+        - sys05-07
+        - sys05-08
+        - sys05-13
+        - sys05-14
+        - sys05-15
+        - sys05-16
+        - sys05-17
+        - sys05-18
+        - sys05-19
+        - sys05-20
+        - sys06-01
+        - sys06-02
+        - sys06-03
+        - sys06-04
+        - sys06-05
+        - sys06-06
+        - sys06-07
+        - sys06-08
+        - sys06-09
+        - sys06-10
+        - sys06-12
+        - sys06-13
+        - sys06-14
+        - sys06-15
+        - sys06-16
+        - sys06-17
+        - sys06-18
+        - sys06-19
+        - sys06-20
+        declared_tests: []
+    uc03-manual-flows:
+      source: ci/docs/use-cases/uc03-manual-flows.yml
+      title: Explicit repository operations
+      use_cases:
+      - id: uc03-01
+        title: Run a job on a PR or DEV
+        system_requirements:
+        - sys01-05
+        - sys01-06
+        - sys01-07
+        - sys01-08
+        - sys01-10
+        - sys01-13
+        - sys04-01
+        - sys04-02
+        - sys04-03
+        - sys04-06
+        declared_tests:
+        - source: ci/features/jobs.feature
+          line: 42
+          test: Request integrated DEV and execute its standard job
+        - source: ci/features/jobs.feature
+          line: 53
+          test: Request a PR job in the selected mode
+        - source: ci/features/jobs.feature
+          line: 67
+          test: Refuse a closed PR job
+        - source: ci/features/jobs.feature
+          line: 75
+          test: Refuse a changed PR revision
+      - id: uc03-02
+        title: Merge a PR to DEV
+        system_requirements:
+        - sys01-10
+        - sys03-01
+        - sys03-02
+        - sys03-04
+        - sys03-05
+        declared_tests:
+        - source: ci/features/jobs.feature
+          line: 19
+          test: Merge a verified PR to DEV without starting another job
+        - source: ci/features/jobs.feature
+          line: 27
+          test: Check a verified PR without merging
+        - source: ci/features/jobs.feature
+          line: 34
+          test: Refuse a merge with stale build evidence
+      - id: uc03-03
+        title: Activate a new command version
+        system_requirements:
+        - sys04-04
+        - sys04-05
+        declared_tests: []
+      - id: uc03-04
+        title: Clean up obsolete branches
+        system_requirements:
+        - sys03-06
+        - sys03-07
+        - sys03-08
+        - sys03-09
+        - sys03-10
+        - sys03-11
+        declared_tests:
+        - source: ci/tests/repository/test_cleanup.py
+          line: 334
+          test: test_cleanup_use_case
+      - id: uc03-05
+        title: Promote DEV to MAIN
+        system_requirements:
+        - sys01-09
+        - sys01-11
+        - sys01-12
+        - sys03-01
+        - sys03-03
+        - sys03-04
+        - sys03-05
+        - sys05-17
+        declared_tests: []
+      - id: uc03-06
+        title: Run the standard MAIN job
+        system_requirements:
+        - sys01-01
+        - sys01-06
+        - sys01-09
+        - sys04-02
+        - sys04-03
+        - sys04-06
+        declared_tests: []
+      - id: uc03-07
+        title: Generate and read a navigation index
+        system_requirements:
+        - sys07-02
+        - sys07-03
+        - sys07-04
+        - sys07-05
+        - sys07-06
+        - sys07-07
+        declared_tests: []
+      - id: uc03-08
+        title: Publish the website
+        system_requirements:
+        - sys06-11
+        declared_tests: []

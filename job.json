@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "engine": "woodpecker",
+  "repository": "brainboxemb/exp.2026-019.cbpf-build",
+  "event": "workflow_dispatch",
+  "ref": "refs/heads/cr-090-job-use-case",
+  "run_id": "51954846708",
+  "run_attempt": "1",
+  "pr": 116,
+  "request_file": null,
+  "revision": "1651b7cc5b4f3baee51a721d05dd2eaa707c8dff",
+  "workflows": [
+    "ci-lint",
+    "ci-pytest",
+    "ci-behave",
+    "context"
+  ],
+  "parameters": {
+    "PYTEST_SELECTION": "ci/tests",
+    "BEHAVE_SELECTION": "ci/features"
+  },
+  "exit_code": 0,
+  "duration_s": 20.835559329000006,
+  "passed": true,
+  "build_trigger": {
+    "trigger": "issue_comment",
+    "requested_by": "brainboxemb",
+    "application": "ChatGPT Codex Connector",
+    "command": "/ci job pr 116 ci-lint ci-pytest ci-behave context --reason \"Verify final PR job use-case candidate\"",
+    "reason": "Verify final PR job use-case candidate",
+    "source": "https://github.com/brainboxemb/exp.2026-019.cbpf-build/issues/63#issuecomment-8094248328",
+    "target": "PR #116",
+    "workflow_actor": "github-actions[bot]",
+    "retry_actor": null,
+    "run_id": "51954846708",
+    "attempt": "1"
+  },
+  "source_state": "clean",
+  "selection": "ci-lint ci-pytest ci-behave context",
+  "job_sha256": "0449cd5b6bf1a7abea0dedd4b838900dd76d23c3b0c85e590a325889cab3d11a",
+  "total_s": 20.847462537000013,
+  "workflow_results": {
+    "ci-behave": {
+      "exit_code": 0,
+      "paths": [
+        "tests/behave"
+      ]
+    },
+    "ci-lint": {
+      "exit_code": 0,
+      "paths": []
+    },
+    "ci-pytest": {
+      "exit_code": 0,
+      "paths": [
+        "tests/ci-unit.xml"
+      ]
+    },
+    "context": {
+      "exit_code": 0,
+      "paths": [
+        "context"
+      ]
+    }
+  },
+  "test_counts": {
+    "passed": 571,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}
