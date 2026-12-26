@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "engine": "woodpecker",
+  "repository": "brainboxemb/exp.2026-019.cbpf-build",
+  "event": "workflow_dispatch",
+  "ref": "refs/heads/cr-079-merge-evidence-ownership",
+  "run_id": "51922128211",
+  "run_attempt": "1",
+  "pr": 105,
+  "request_file": ".ci/pr.yml",
+  "revision": "2dc2b0a05d9fc30e6e38ca2d953248b36948dd90",
+  "workflows": [
+    "ci-lint",
+    "ci-pytest",
+    "ci-behave"
+  ],
+  "parameters": {
+    "PYTEST_SELECTION": "ci/tests",
+    "BEHAVE_SELECTION": "ci/features"
+  },
+  "exit_code": 0,
+  "duration_s": 15.978590751999999,
+  "passed": true,
+  "build_trigger": {
+    "trigger": "issue_comment",
+    "requested_by": "brainboxemb",
+    "application": "ChatGPT Codex Connector",
+    "command": "/ci job pr 105 --reason \"Verify final CR-079 candidate\"",
+    "reason": "Verify final CR-079 candidate",
+    "source": "https://github.com/brainboxemb/exp.2026-019.cbpf-build/issues/63#issuecomment-8088706138",
+    "target": "PR #105",
+    "workflow_actor": "github-actions[bot]",
+    "retry_actor": null,
+    "run_id": "51922128211",
+    "attempt": "1"
+  },
+  "source_state": "clean",
+  "job_sha256": "9e35069d0fa7de34ddf2de5046d56c1ee6d71ed50273e2cd6a1792437f1f63c6",
+  "total_s": 15.987575240000002,
+  "workflow_results": {
+    "ci-behave": {
+      "exit_code": 0,
+      "paths": [
+        "tests/behave"
+      ]
+    },
+    "ci-lint": {
+      "exit_code": 0,
+      "paths": []
+    },
+    "ci-pytest": {
+      "exit_code": 0,
+      "paths": [
+        "tests/ci-unit.xml"
+      ]
+    }
+  },
+  "test_counts": {
+    "passed": 549,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}

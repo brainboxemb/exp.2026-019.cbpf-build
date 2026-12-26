@@ -1,0 +1,7 @@
+schema_version: 5
+generator: ci-context
+source_revision: 2e6a8d414a99bbf1797f30b0f29131d7c6de8abf
+source_state: clean
+entry: _catalog.yml
+source_files: 122
+contract_ids: 143

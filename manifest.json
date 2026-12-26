@@ -1,0 +1,107 @@
+{
+  "schema_version": 2,
+  "producer": {
+    "schema_version": 1,
+    "engine": "woodpecker",
+    "repository": "brainboxemb/exp.2026-019.cbpf-build",
+    "event": "workflow_dispatch",
+    "ref": "refs/heads/cr-079-merge-evidence-ownership",
+    "run_id": "51922128211",
+    "run_attempt": "1",
+    "pr": 105,
+    "request_file": ".ci/pr.yml",
+    "revision": "2dc2b0a05d9fc30e6e38ca2d953248b36948dd90",
+    "workflows": [
+      "ci-lint",
+      "ci-pytest",
+      "ci-behave"
+    ],
+    "parameters": {
+      "PYTEST_SELECTION": "ci/tests",
+      "BEHAVE_SELECTION": "ci/features"
+    },
+    "exit_code": 0,
+    "duration_s": 15.978590751999999,
+    "passed": true,
+    "build_trigger": {
+      "trigger": "issue_comment",
+      "requested_by": "brainboxemb",
+      "application": "ChatGPT Codex Connector",
+      "command": "/ci job pr 105 --reason \"Verify final CR-079 candidate\"",
+      "reason": "Verify final CR-079 candidate",
+      "source": "https://github.com/brainboxemb/exp.2026-019.cbpf-build/issues/63#issuecomment-8088706138",
+      "target": "PR #105",
+      "workflow_actor": "github-actions[bot]",
+      "retry_actor": null,
+      "run_id": "51922128211",
+      "attempt": "1"
+    },
+    "source_state": "clean",
+    "job_sha256": "9e35069d0fa7de34ddf2de5046d56c1ee6d71ed50273e2cd6a1792437f1f63c6",
+    "total_s": 15.987575240000002,
+    "workflow_results": {
+      "ci-behave": {
+        "exit_code": 0,
+        "paths": [
+          "tests/behave"
+        ]
+      },
+      "ci-lint": {
+        "exit_code": 0,
+        "paths": []
+      },
+      "ci-pytest": {
+        "exit_code": 0,
+        "paths": [
+          "tests/ci-unit.xml"
+        ]
+      }
+    },
+    "test_counts": {
+      "passed": 549,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "passed": true,
+  "files": {
+    "job.json": {
+      "size": 1623,
+      "sha256": "e72a62b8a784fb78de2a614c2420f917a19894aeaf7907e649d631b6c3f47516"
+    },
+    "tests/behave/TESTS-jobs.xml": {
+      "size": 2197,
+      "sha256": "7c8ace8efc179a47d90bb17b72ac136c2253932f3e348acdf9c58fa134f42357"
+    },
+    "tests/ci-unit.xml": {
+      "size": 100773,
+      "sha256": "b3b277772f0cbce422c1a19c302ead6d188f008de53069dfbe3eda3753ac4ad2"
+    },
+    "reports/summary.md": {
+      "size": 863,
+      "sha256": "b7ae4bf437747f4cb181302fae0839a4aff9119e629e04e8e4e514eb8825b1c2"
+    },
+    "reports/workflows/ci-behave.txt": {
+      "size": 28,
+      "sha256": "6f11f0c97a3a69bed52dd1770912f450fc1408fea90bd117bd1f3aa0833e0cda"
+    },
+    "reports/workflows/ci-lint.txt": {
+      "size": 16,
+      "sha256": "3e21fea031042248f5a89b3b962c622a229552f3c0ab0c0220d217b578a939c4"
+    },
+    "reports/workflows/ci-pytest.txt": {
+      "size": 33,
+      "sha256": "7eb150f4ef9c18f9e35eb433296024682fdd5415e222e61269355db4d114a308"
+    },
+    "logs/events.jsonl": {
+      "size": 1530,
+      "sha256": "f885bccc3dd61a2c3febbda93ced33dcd62aee5e1591db3fe5550db2c31f1573"
+    },
+    "logs/woodpecker.log": {
+      "size": 9509,
+      "sha256": "2975da9c5ba1afb221ad0ae0636be474d8919e713b1452a57f8fd7ffbd244b96"
+    }
+  },
+  "inventory_duration_s": 0.0010864150000031714
+}
