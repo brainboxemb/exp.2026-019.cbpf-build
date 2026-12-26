@@ -1,0 +1,89 @@
+{
+  "controller_sha": "604c22375b3117a2418b6972283582bdd6ab5cba",
+  "build_job_id": 160601242238,
+  "requested_pr": 110,
+  "schema_version": 1,
+  "repository": "brainboxemb/exp.2026-019.cbpf-build",
+  "run_id": 51944156414,
+  "attempt": 1,
+  "run_number": 305,
+  "event": "workflow_dispatch",
+  "head_sha": "a581e4e1f9ab7b67b95087f195438d35b13dc36c",
+  "head_branch": "cr-084-context-boundary",
+  "created_at": "2026-12-26T11:56:04Z",
+  "url": "https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51944156414/attempts/1",
+  "conclusion": "success",
+  "run_started_at": "2026-12-26T11:56:04Z",
+  "updated_at": "2026-12-26T11:56:39Z",
+  "build_evidence": "verified",
+  "build": {
+    "revision": "a581e4e1f9ab7b67b95087f195438d35b13dc36c",
+    "engine": "woodpecker",
+    "workflows": [
+      "ci-lint",
+      "ci-pytest",
+      "ci-behave",
+      "context"
+    ],
+    "build_trigger": {
+      "trigger": "issue_comment",
+      "requested_by": "brainboxemb",
+      "application": "ChatGPT Codex Connector",
+      "command": "/ci job pr 110 ci-lint ci-pytest ci-behave context --reason \"Verify context source boundary\"",
+      "reason": "Verify context source boundary",
+      "source": "https://github.com/brainboxemb/exp.2026-019.cbpf-build/issues/63#issuecomment-8092342887",
+      "target": "PR #110",
+      "workflow_actor": "github-actions[bot]",
+      "retry_actor": null,
+      "run_id": "51944156414",
+      "attempt": "1"
+    },
+    "exit_code": 0,
+    "timing_s": {
+      "execution": 19.875157010999995,
+      "total": 19.887467945
+    },
+    "tests": {
+      "passed": 551,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "workflow_results": {
+      "ci-behave": {
+        "exit_code": 0,
+        "paths": [
+          "tests/behave"
+        ]
+      },
+      "ci-lint": {
+        "exit_code": 0,
+        "paths": []
+      },
+      "ci-pytest": {
+        "exit_code": 0,
+        "paths": [
+          "tests/ci-unit.xml"
+        ]
+      },
+      "context": {
+        "exit_code": 0,
+        "paths": [
+          "context"
+        ]
+      }
+    },
+    "parameters": {
+      "PYTEST_SELECTION": "ci/tests",
+      "BEHAVE_SELECTION": "ci/features"
+    },
+    "pr": 110,
+    "request_mode": "selection"
+  },
+  "target": "build/pr-110",
+  "missing_files": [],
+  "output_errors": [],
+  "output_evidence": "verified",
+  "build_log": "logs/build/305-1-51944156414.log",
+  "storage_schema": 2
+}
