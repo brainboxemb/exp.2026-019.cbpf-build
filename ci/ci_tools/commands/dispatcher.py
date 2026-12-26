@@ -197,7 +197,9 @@ def execute_request(
         return collect(repository, int(args[0]), int(args[1]))
     if action == "cleanup":
         target = (args[1], args[2]) if args[0] == "branch" else None
-        return cleanup(repository, recorder, apply=args[-1] == "apply", target=target, setup_git=True)
+        return cleanup(
+            repository, recorder, apply=args[-1] == "apply", target=target, setup_git=True
+        )
     if action == "job":
         expected, tail = job_options(args)
         options = (

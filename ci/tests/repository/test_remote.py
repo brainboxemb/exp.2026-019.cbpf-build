@@ -323,7 +323,9 @@ def test_targeted_cleanup_dispatch(tmp_path, mode):
 
     decision = BranchDecision("feature/a", REV, True, "explicit discard")
     with (
-        patch("ci.ci_tools.repository.cleanup.operation.inspect", return_value=(decision,)) as inspect,
+        patch(
+            "ci.ci_tools.repository.cleanup.operation.inspect", return_value=(decision,)
+        ) as inspect,
         patch("ci.ci_tools.repository.cleanup.operation.delete_branch") as delete,
         patch("ci.ci_tools.repository.cleanup.operation.subprocess.run") as run,
     ):
@@ -338,7 +340,9 @@ def test_targeted_cleanup_dispatch(tmp_path, mode):
 def test_targeted_cleanup_refusal_is_failure(tmp_path):
     """sys03-10: A stale or unsafe target cannot trigger any deletion."""
     with (
-        patch("ci.ci_tools.repository.cleanup.operation.inspect", side_effect=ValueError("refused")),
+        patch(
+            "ci.ci_tools.repository.cleanup.operation.inspect", side_effect=ValueError("refused")
+        ),
         patch("ci.ci_tools.repository.cleanup.operation.delete_branch") as delete,
     ):
         result = handle(
