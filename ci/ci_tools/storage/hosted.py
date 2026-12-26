@@ -199,41 +199,37 @@ def store_run(
 
 def _store_context(report, producer, record, source, verify_target) -> None:
     """Update context only when the successful attempt actually produced it."""
-    repository = report["repository"]
     if (
-        record["build"] is not None
-        and producer["conclusion"] == "success"
-        and producer["event"] in ("push", "workflow_dispatch")
-        and json.loads((source / "manifest.json").read_text(encoding="utf-8")).get(
+        record["build"] is None
+        or producer["conclusion"] != "success"
+        or producer["event"] not in ("push", "workflow_dispatch")
+        or not json.loads((source / "manifest.json").read_text(encoding="utf-8")).get(
             "context_files"
         )
     ):
-        branch = record["target"].removeprefix("build/")
-        pr = None
-        if branch.startswith("pr-"):
-            pr = int(branch.removeprefix("pr-"))
-            if (
-                producer["event"] != "workflow_dispatch"
-                or producer.get("requested_pr") != pr
-            ):
-                raise ValueError(
-                    "PR context requires a trusted explicit source request"
-                )
-        record_snapshot(
-            report,
-            f"doc/{branch}",
-            lambda root: apply_context(
-                root,
-                source,
-                repository=repository,
-                branch=branch,
-                revision=producer["head_sha"],
-                run=report["run_id"],
-                attempt=report["attempt"],
-                run_number=producer["run_number"],
-                source_branch=producer["head_branch"],
-                pr=pr,
-            ),
-            verify=verify_target,
-            **({"repository": repository} if pr is not None else {}),
-        )
+        return
+    repository = report["repository"]
+    branch = record["target"].removeprefix("build/")
+    pr = None
+    if branch.startswith("pr-"):
+        pr = int(branch.removeprefix("pr-"))
+        if producer["event"] != "workflow_dispatch" or producer.get("requested_pr") != pr:
+            raise ValueError("PR context requires a trusted explicit source request")
+    record_snapshot(
+        report,
+        f"doc/{branch}",
+        lambda root: apply_context(
+            root,
+            source,
+            repository=repository,
+            branch=branch,
+            revision=producer["head_sha"],
+            run=report["run_id"],
+            attempt=report["attempt"],
+            run_number=producer["run_number"],
+            source_branch=producer["head_branch"],
+            pr=pr,
+        ),
+        verify=verify_target,
+        **({"repository": repository} if pr is not None else {}),
+    )
