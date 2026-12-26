@@ -1,0 +1,89 @@
+{
+  "controller_sha": "04845a503f9d487dc5dfc4c4b405d7826940ff31",
+  "build_job_id": 160597280009,
+  "requested_pr": 108,
+  "schema_version": 1,
+  "repository": "brainboxemb/exp.2026-019.cbpf-build",
+  "run_id": 51942893422,
+  "attempt": 1,
+  "run_number": 301,
+  "event": "workflow_dispatch",
+  "head_sha": "28b10a62547db529b1a81b87a59679ed09690ff4",
+  "head_branch": "cr-082-behave-contracts",
+  "created_at": "2026-12-26T11:44:12Z",
+  "url": "https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51942893422/attempts/1",
+  "conclusion": "success",
+  "run_started_at": "2026-12-26T11:44:12Z",
+  "updated_at": "2026-12-26T11:44:54Z",
+  "build_evidence": "verified",
+  "build": {
+    "revision": "28b10a62547db529b1a81b87a59679ed09690ff4",
+    "engine": "woodpecker",
+    "workflows": [
+      "ci-lint",
+      "ci-pytest",
+      "ci-behave",
+      "context"
+    ],
+    "build_trigger": {
+      "trigger": "issue_comment",
+      "requested_by": "brainboxemb",
+      "application": "ChatGPT Codex Connector",
+      "command": "/ci job pr 108 ci-lint ci-pytest ci-behave context --reason \"Verify functional scenarios\"",
+      "reason": "Verify functional scenarios",
+      "source": "https://github.com/brainboxemb/exp.2026-019.cbpf-build/issues/63#issuecomment-8092131128",
+      "target": "PR #108",
+      "workflow_actor": "github-actions[bot]",
+      "retry_actor": null,
+      "run_id": "51942893422",
+      "attempt": "1"
+    },
+    "exit_code": 0,
+    "timing_s": {
+      "execution": 13.423630981000002,
+      "total": 13.431545651999983
+    },
+    "tests": {
+      "passed": 551,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "workflow_results": {
+      "ci-behave": {
+        "exit_code": 0,
+        "paths": [
+          "tests/behave"
+        ]
+      },
+      "ci-lint": {
+        "exit_code": 0,
+        "paths": []
+      },
+      "ci-pytest": {
+        "exit_code": 0,
+        "paths": [
+          "tests/ci-unit.xml"
+        ]
+      },
+      "context": {
+        "exit_code": 0,
+        "paths": [
+          "context"
+        ]
+      }
+    },
+    "parameters": {
+      "PYTEST_SELECTION": "ci/tests",
+      "BEHAVE_SELECTION": "ci/features"
+    },
+    "pr": 108,
+    "request_mode": "selection"
+  },
+  "target": "build/pr-108",
+  "missing_files": [],
+  "output_errors": [],
+  "output_evidence": "verified",
+  "build_log": "logs/build/301-1-51942893422.log",
+  "storage_schema": 2
+}

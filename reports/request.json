@@ -1,0 +1,9 @@
+{
+  "repository": "brainboxemb/exp.2026-019.cbpf-build",
+  "run_id": 51942893422,
+  "attempt": 1,
+  "controller_sha": "04845a503f9d487dc5dfc4c4b405d7826940ff31",
+  "head_sha": "28b10a62547db529b1a81b87a59679ed09690ff4",
+  "head_branch": "cr-082-behave-contracts",
+  "requested_pr": 108
+}
