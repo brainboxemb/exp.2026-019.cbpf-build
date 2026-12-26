@@ -2,9 +2,10 @@
 ---
 kind: tests
 component: hosted-publication
-purpose: "Exercise trusted publication orchestration with real generated Git refs."
+purpose: "Exercise hosted storage and independent Pages publication with real generated Git refs."
 tests:
   - ci/ci_tools/publication/hosted_publication.py
+  - ci/ci_tools/storage/hosted.py
 context:
   architecture: ci/docs/architecture/publication.md
   requirements: ci/docs/design/hosted-publication.yml
@@ -19,7 +20,7 @@ from datetime import UTC, datetime
 import pytest
 
 from ci.ci_tools.publication import hosted_publication as adapter
-from ci.ci_tools.storage import build_output, run_history
+from ci.ci_tools.storage import build_output, hosted, run_history
 from ci.ci_tools.storage.artifacts import wheel_manifest
 from ci.ci_tools.storage.manifest import write_manifest
 from ci.ci_tools.storage.run_record import LEGACY_TASKS
@@ -102,13 +103,13 @@ def test_permanent_storage_uses_one_report_download(monkeypatch, tmp_path, remot
     """sys06-12: Store build output once and publish Pages separately without rewriting the build ref."""
     source = tmp_path / "evidence"
     fixture(source)
-    monkeypatch.setattr(adapter, "read_run", lambda *args, **kwargs: native())
+    monkeypatch.setattr(hosted, "read_run", lambda *args, **kwargs: native())
     monkeypatch.setattr(adapter, "verify_source", lambda *args, **kwargs: (REV, 12))
     monkeypatch.setattr(adapter, "_pages_enabled", lambda *args: enabled)
     monkeypatch.setattr(adapter, "gh_json", lambda *args: {"object": {"sha": REV}})
     monkeypatch.setattr(build_output, "gh_json", adapter.gh_json)
     monkeypatch.setattr(
-        adapter,
+        hosted,
         "update_snapshot",
         lambda _, branch, mutation, **kw: update_snapshot(str(remote), branch, mutation, **kw),
     )
@@ -126,7 +127,7 @@ def test_permanent_storage_uses_one_report_download(monkeypatch, tmp_path, remot
     monkeypatch.setattr(build_output, "download_group", download)
     monkeypatch.setattr(run_history, "download_group", download)
     output = tmp_path / "publication"
-    result = adapter.process_run(REPO, 42, 1, output)
+    result = hosted.store_run(REPO, 42, 1, output)
     assert result["status"] == "success", result
     assert downloads == ["report", "documentation", "products"]
     assert set(result["snapshots"]) == {"build/dev"}
@@ -153,12 +154,12 @@ def test_permanent_storage_uses_one_report_download(monkeypatch, tmp_path, remot
 
 def test_failed_native_run_is_recorded_without_build_products(monkeypatch, tmp_path, remote):
     """hosted-publication-01: retain failed attempt in its own ref without products."""
-    monkeypatch.setattr(adapter, "read_run", lambda *args, **kwargs: native(conclusion="failure"))
+    monkeypatch.setattr(hosted, "read_run", lambda *args, **kwargs: native(conclusion="failure"))
     monkeypatch.setattr(run_history, "download_group", lambda *args, **kw: None)
     monkeypatch.setattr(build_output, "download_group", lambda *args, **kw: None)
     monkeypatch.setattr(build_output, "gh_json", lambda *args: {"object": {"sha": REV}})
     monkeypatch.setattr(
-        adapter,
+        hosted,
         "update_snapshot",
         lambda _, branch, mutation, **kw: update_snapshot(str(remote), branch, mutation, **kw),
     )
@@ -240,13 +241,13 @@ def test_documentation_only_updates_independent_ref(monkeypatch, tmp_path, remot
     write_manifest(source)
 
     monkeypatch.setattr(
-        adapter, "read_run", lambda *args, **kwargs: native(event="workflow_dispatch")
+        hosted, "read_run", lambda *args, **kwargs: native(event="workflow_dispatch")
     )
     monkeypatch.setattr(adapter, "verify_source", lambda *args, **kwargs: (REV, 12))
     monkeypatch.setattr(adapter, "gh_json", lambda *args: {"object": {"sha": REV}})
     monkeypatch.setattr(build_output, "gh_json", adapter.gh_json)
     monkeypatch.setattr(
-        adapter,
+        hosted,
         "update_snapshot",
         lambda _, branch, mutation, **kw: update_snapshot(str(remote), branch, mutation, **kw),
     )
@@ -328,13 +329,13 @@ def test_native_job_context_without_products(monkeypatch, tmp_path, remote):
     (context / "catalog.yml").write_text("entries: []")
     write_manifest(source)
     monkeypatch.setattr(
-        adapter, "read_run", lambda *args, **kwargs: native(event="workflow_dispatch")
+        hosted, "read_run", lambda *args, **kwargs: native(event="workflow_dispatch")
     )
     monkeypatch.setattr(adapter, "verify_source", lambda *args, **kwargs: (REV, 12))
     monkeypatch.setattr(adapter, "gh_json", lambda *args: {"object": {"sha": REV}})
     monkeypatch.setattr(build_output, "gh_json", adapter.gh_json)
     monkeypatch.setattr(
-        adapter,
+        hosted,
         "update_snapshot",
         lambda _, branch, mutation, **kw: update_snapshot(str(remote), branch, mutation, **kw),
     )
@@ -361,7 +362,7 @@ def test_native_job_context_without_products(monkeypatch, tmp_path, remote):
 
 def test_invalid_report_still_records_native_failure(monkeypatch, tmp_path, remote):
     """hosted-publication-04: Corrupt evidence must not hide a completed attempt."""
-    monkeypatch.setattr(adapter, "read_run", lambda *args, **kwargs: native(conclusion="failure"))
+    monkeypatch.setattr(hosted, "read_run", lambda *args, **kwargs: native(conclusion="failure"))
 
     def invalid(*args, **kw):
         raise ValueError("corrupt report")
@@ -370,7 +371,7 @@ def test_invalid_report_still_records_native_failure(monkeypatch, tmp_path, remo
     monkeypatch.setattr(build_output, "download_group", lambda *args, **kw: None)
     monkeypatch.setattr(build_output, "gh_json", lambda *args: {"object": {"sha": REV}})
     monkeypatch.setattr(
-        adapter,
+        hosted,
         "update_snapshot",
         lambda _, branch, mutation, **kw: update_snapshot(str(remote), branch, mutation, **kw),
     )
@@ -514,10 +515,10 @@ def test_pr_context_snapshot(monkeypatch, tmp_path, remote, state, passed, with_
         "base": {"ref": "dev", "repo": {"full_name": REPO}},
         "head": {"ref": "feature/topic", "sha": REV, "repo": {"full_name": REPO}},
     }
-    monkeypatch.setattr(adapter, "read_run", lambda *args, **kwargs: producer)
+    monkeypatch.setattr(hosted, "read_run", lambda *args, **kwargs: producer)
     monkeypatch.setattr(build_output, "gh_json", lambda *args: pr)
     monkeypatch.setattr(
-        adapter,
+        hosted,
         "update_snapshot",
         lambda _, branch, mutation, **kw: update_snapshot(str(remote), branch, mutation, **kw),
     )
@@ -600,9 +601,9 @@ def test_pr_recovery_refusal_preserves_all_refs(monkeypatch, tmp_path, remote, r
         "base": {"ref": "dev", "repo": {"full_name": REPO}},
         "head": {"ref": "feature/topic", "sha": REV, "repo": {"full_name": REPO}},
     }
-    monkeypatch.setattr(adapter, "read_run", lambda *args, **kwargs: producer)
+    monkeypatch.setattr(hosted, "read_run", lambda *args, **kwargs: producer)
     monkeypatch.setattr(
-        adapter,
+        hosted,
         "update_snapshot",
         lambda _, branch, mutation, **kw: update_snapshot(str(remote), branch, mutation, **kw),
     )
@@ -689,12 +690,10 @@ def test_workflow_storage_and_exact_recovery(monkeypatch, tmp_path, remote):
         44: evidence(44, 14, "ci-pytest", ["tests/ci-unit.xml"], {"tests/ci-unit.xml": "report"}),
         41: evidence(41, 11, "packages", ["products"], {"products/ci/ci.whl": "old"}),
     }
-    monkeypatch.setattr(
-        adapter, "read_run", lambda repository, run, attempt, **kw: attempts[run][1]
-    )
+    monkeypatch.setattr(hosted, "read_run", lambda repository, run, attempt, **kw: attempts[run][1])
     monkeypatch.setattr(build_output, "gh_json", lambda *args: {"object": {"sha": REV}})
     monkeypatch.setattr(
-        adapter,
+        hosted,
         "update_snapshot",
         lambda _, branch, mutation, **kw: update_snapshot(str(remote), branch, mutation, **kw),
     )

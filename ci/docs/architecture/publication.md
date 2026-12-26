@@ -55,6 +55,9 @@ The retain-results action partitions output into report (job/run JSON, manifest,
 
 ## Execution
 
+`storage/hosted.py` owns normal storage and exact recovery. Its `prepare_attempt` reads and validates the native producer and available artifacts without writing refs; the same preparation is used by `publication/hosted_publication.py` for explicit Pages requests. Storage writes only build and, for normal successful jobs, navigation refs. Pages writes only its website ref. The existing hosted CLI routes to these operations and preserves `publication.json` for report compatibility. The remote recovery command calls storage directly.
+
+
 ```mermaid
 flowchart TD
     A[Trusted CI controller] --> B[Execute native workflows]
