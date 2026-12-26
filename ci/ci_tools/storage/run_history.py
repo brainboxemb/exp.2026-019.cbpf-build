@@ -123,6 +123,7 @@ def completed_build(
     steps = job.get("steps", [])
     execution = next((step for step in steps if step["name"] == "Execute selected job"), {})
     combined = any(step["name"] == "Store build and context" for step in steps)
+    execution_outcome = None
     if build_outcome is not None:
         # The controller supplies the actual step outcome while this job is still running.
         if build_outcome not in ("success", "failure", "cancelled", "skipped"):
@@ -131,6 +132,7 @@ def completed_build(
             raise ValueError("Local storage requires a running job")
         if execution.get("status") == "completed" and execution.get("conclusion") != build_outcome:
             raise ValueError("Execution step outcome mismatch")
+        execution_outcome = build_outcome
         conclusion = "failure" if build_outcome == "skipped" else build_outcome
         completed_at = execution.get("completed_at") or datetime.now(UTC).isoformat()
     else:
@@ -141,14 +143,18 @@ def completed_build(
         if combined:
             outcome = execution.get("conclusion")
             if outcome in ("success", "failure", "cancelled"):
+                execution_outcome = outcome
                 conclusion = outcome
                 completed_at = execution.get("completed_at") or completed_at
-            elif outcome == "skipped" and conclusion not in ("cancelled", "timed_out"):
-                conclusion = "failure"
+            elif outcome == "skipped":
+                execution_outcome = outcome
+                if conclusion not in ("cancelled", "timed_out"):
+                    conclusion = "failure"
     return {
         **producer,
         "controller_sha": producer.get("controller_sha", producer["head_sha"]),
         "build_job_id": job["id"],
+        "execution_outcome": execution_outcome,
         "status": "completed",
         "conclusion": conclusion,
         "updated_at": completed_at,
@@ -189,6 +195,12 @@ def build_record(source: Path, producer: dict, repository: str) -> dict | None:
         raise ValueError("Trusted source request mismatch")
     if native:
         record = {"revision": metadata["revision"], **compact_job(evidence)}
+        outcome = producer.get("execution_outcome")
+        passed = record["exit_code"] == 0
+        if (outcome is not None and passed != (outcome == "success")) or (
+            producer["conclusion"] == "success" and not passed
+        ):
+            raise ValueError("Build outcome mismatch")
         pr = evidence.get("pr")
         if pr is not None:
             if type(pr) is not int or pr < 1:
