@@ -1,0 +1,151 @@
+<testsuite name="jobs.Explicit CI jobs" tests="11" errors="0" failures="0" skipped="0" time="0.109331" timestamp="2026-12-26T13:34:52.432532" hostname="ip-10-0-134-250"><testcase classname="jobs.Explicit CI jobs" name="Execute only the requested workflow and retain its result" status="passed" time="0.017287"><system-out>
+<![CDATA[
+@scenario.begin
+
+  @verifies.job-01 @verifies.job-02
+  Scenario: Execute only the requested workflow and retain its result
+    Given a checkout with a job selecting the workflow tests ... passed in 0.012s
+    When the job is executed through the native adapter ... passed in 0.005s
+    Then only the workflow tests is invoked and reported ... passed in 0.000s
+
+@scenario.end
+--------------------------------------------------------------------------------
+]]>
+</system-out></testcase><testcase classname="jobs.Explicit CI jobs" name="Reject an unknown workflow before execution" status="passed" time="0.012827"><system-out>
+<![CDATA[
+@scenario.begin
+
+  @verifies.job-01
+  Scenario: Reject an unknown workflow before execution
+    Given a checkout with a job selecting the workflow missing ... passed in 0.009s
+    When the job is executed through the native adapter ... passed in 0.004s
+    Then no workflow is invoked and the retained job reports failure ... passed in 0.000s
+
+@scenario.end
+--------------------------------------------------------------------------------
+]]>
+</system-out></testcase><testcase classname="jobs.Explicit CI jobs" name="Merge a verified PR to DEV without starting another job" status="passed" time="0.001684"><system-out>
+<![CDATA[
+@scenario.begin
+
+  @verifies.uc03-02 @verifies.sys01-10 @verifies.sys03-05 @verifies.merge-01
+  Scenario: Merge a verified PR to DEV without starting another job
+    Given an open DEV pull request with current successful build evidence ... passed in 0.000s
+    When the owner submits /ci merge 42 ... passed in 0.001s
+    Then the inspected head is squash merged without dispatching a job ... passed in 0.000s
+
+@scenario.end
+--------------------------------------------------------------------------------
+]]>
+</system-out></testcase><testcase classname="jobs.Explicit CI jobs" name="Check a verified PR without merging" status="passed" time="0.001189"><system-out>
+<![CDATA[
+@scenario.begin
+
+  @verifies.uc03-02 @verifies.sys03-01 @verifies.merge-01
+  Scenario: Check a verified PR without merging
+    Given an open DEV pull request with current successful build evidence ... passed in 0.000s
+    When the owner submits /ci merge 42 check ... passed in 0.001s
+    Then the inspected head is reported as eligible without merging or dispatching a job ... passed in 0.000s
+
+@scenario.end
+--------------------------------------------------------------------------------
+]]>
+</system-out></testcase><testcase classname="jobs.Explicit CI jobs" name="Refuse a merge with stale build evidence" status="passed" time="0.001252"><system-out>
+<![CDATA[
+@scenario.begin
+
+  @verifies.uc03-02 @verifies.merge-01
+  Scenario: Refuse a merge with stale build evidence
+    Given an open DEV pull request with stale successful build evidence ... passed in 0.000s
+    When the owner submits /ci merge 42 ... passed in 0.001s
+    Then the command fails without merging or dispatching a job ... passed in 0.000s
+
+@scenario.end
+--------------------------------------------------------------------------------
+]]>
+</system-out></testcase><testcase classname="jobs.Explicit CI jobs" name="Request integrated DEV and execute its standard job" status="passed" time="0.013899"><system-out>
+<![CDATA[
+@scenario.begin
+
+  @verifies.uc03-01 @verifies.commands-06 @verifies.sys01-10
+  Scenario: Request integrated DEV and execute its standard job
+    Given a checkout with a job selecting the workflow tests ... passed in 0.009s
+    When the owner submits /ci job dev ... passed in 0.001s
+    Then the current DEV revision is dispatched using the standard job ... passed in 0.000s
+    When the requested DEV job is executed through the native adapter ... passed in 0.004s
+    Then only the workflow tests is invoked and reported ... passed in 0.000s
+
+@scenario.end
+--------------------------------------------------------------------------------
+]]>
+</system-out></testcase><testcase classname="jobs.Explicit CI jobs" name="Request a PR job in the selected mode -- @1.1 " status="passed" time="0.013791"><system-out>
+<![CDATA[
+@scenario.begin
+
+  @verifies.uc03-01 @verifies.commands-05 @verifies.job-03 @verifies.job-04
+  Scenario Outline: Request a PR job in the selected mode -- @1.1 
+    Given a committed checkout for an open PR ... passed in 0.009s
+    When the owner submits /ci job pr 42 ... passed in 0.001s
+    And the requested PR job is executed through the native adapter ... passed in 0.004s
+    Then the PR job uses standard and invokes only tests ... passed in 0.000s
+
+@scenario.end
+--------------------------------------------------------------------------------
+]]>
+</system-out></testcase><testcase classname="jobs.Explicit CI jobs" name="Request a PR job in the selected mode -- @1.2 " status="passed" time="0.013849"><system-out>
+<![CDATA[
+@scenario.begin
+
+  @verifies.uc03-01 @verifies.commands-05 @verifies.job-03 @verifies.job-04
+  Scenario Outline: Request a PR job in the selected mode -- @1.2 
+    Given a committed checkout for an open PR ... passed in 0.009s
+    When the owner submits /ci job pr 42 custom ... passed in 0.001s
+    And the requested PR job is executed through the native adapter ... passed in 0.004s
+    Then the PR job uses custom and invokes only other ... passed in 0.000s
+
+@scenario.end
+--------------------------------------------------------------------------------
+]]>
+</system-out></testcase><testcase classname="jobs.Explicit CI jobs" name="Request a PR job in the selected mode -- @1.3 " status="passed" time="0.014132"><system-out>
+<![CDATA[
+@scenario.begin
+
+  @verifies.uc03-01 @verifies.commands-05 @verifies.job-03 @verifies.job-04
+  Scenario Outline: Request a PR job in the selected mode -- @1.3 
+    Given a committed checkout for an open PR ... passed in 0.009s
+    When the owner submits /ci job pr 42 ci-pytest PYTEST_SELECTION=ci/tests/test_example.py ... passed in 0.001s
+    And the requested PR job is executed through the native adapter ... passed in 0.004s
+    Then the PR job uses selection and invokes only ci-pytest ... passed in 0.000s
+
+@scenario.end
+--------------------------------------------------------------------------------
+]]>
+</system-out></testcase><testcase classname="jobs.Explicit CI jobs" name="Refuse a closed PR job" status="passed" time="0.009622"><system-out>
+<![CDATA[
+@scenario.begin
+
+  @verifies.uc03-01 @verifies.sys04-01
+  Scenario: Refuse a closed PR job
+    Given a committed checkout for an open PR ... passed in 0.009s
+    And the PR is closed ... passed in 0.000s
+    When the owner submits /ci job pr 42 ... passed in 0.001s
+    Then the PR job request is refused without dispatch ... passed in 0.000s
+
+@scenario.end
+--------------------------------------------------------------------------------
+]]>
+</system-out></testcase><testcase classname="jobs.Explicit CI jobs" name="Refuse a changed PR revision" status="passed" time="0.009799"><system-out>
+<![CDATA[
+@scenario.begin
+
+  @verifies.uc03-01 @verifies.sys04-03
+  Scenario: Refuse a changed PR revision
+    Given a committed checkout for an open PR ... passed in 0.009s
+    And the PR head has changed ... passed in 0.000s
+    When the owner requests the previous PR revision ... passed in 0.001s
+    Then the PR job request is refused without dispatch ... passed in 0.000s
+
+@scenario.end
+--------------------------------------------------------------------------------
+]]>
+</system-out></testcase></testsuite>

@@ -1,0 +1,88 @@
+{
+  "controller_sha": "31ca30ca20803626f5fa0c6fd42ec3b5e3e7d075",
+  "build_job_id": 160635529792,
+  "requested_pr": 0,
+  "schema_version": 1,
+  "repository": "brainboxemb/exp.2026-019.cbpf-build",
+  "run_id": 51955100189,
+  "attempt": 1,
+  "run_number": 318,
+  "event": "workflow_dispatch",
+  "head_sha": "6ed7df336797cdb0203f480ffb09af51dcf18d52",
+  "head_branch": "dev",
+  "created_at": "2026-12-26T13:34:18Z",
+  "url": "https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51955100189/attempts/1",
+  "conclusion": "success",
+  "run_started_at": "2026-12-26T13:34:18Z",
+  "updated_at": "2026-12-26T13:35:04Z",
+  "build_evidence": "verified",
+  "build": {
+    "revision": "6ed7df336797cdb0203f480ffb09af51dcf18d52",
+    "engine": "woodpecker",
+    "workflows": [
+      "ci-lint",
+      "ci-pytest",
+      "ci-behave",
+      "context"
+    ],
+    "build_trigger": {
+      "trigger": "issue_comment",
+      "requested_by": "brainboxemb",
+      "application": "ChatGPT Codex Connector",
+      "command": "/ci job dev ci-lint ci-pytest ci-behave context --reason \"Verify integrated use-case improvements\"",
+      "reason": "Verify integrated use-case improvements",
+      "source": "https://github.com/brainboxemb/exp.2026-019.cbpf-build/issues/63#issuecomment-8094290289",
+      "target": "DEV",
+      "workflow_actor": "github-actions[bot]",
+      "retry_actor": null,
+      "run_id": "51955100189",
+      "attempt": "1"
+    },
+    "exit_code": 0,
+    "timing_s": {
+      "execution": 13.707144120000002,
+      "total": 13.715038190999998
+    },
+    "tests": {
+      "passed": 571,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "workflow_results": {
+      "ci-behave": {
+        "exit_code": 0,
+        "paths": [
+          "tests/behave"
+        ]
+      },
+      "ci-lint": {
+        "exit_code": 0,
+        "paths": []
+      },
+      "ci-pytest": {
+        "exit_code": 0,
+        "paths": [
+          "tests/ci-unit.xml"
+        ]
+      },
+      "context": {
+        "exit_code": 0,
+        "paths": [
+          "context"
+        ]
+      }
+    },
+    "parameters": {
+      "PYTEST_SELECTION": "ci/tests",
+      "BEHAVE_SELECTION": "ci/features"
+    },
+    "request_mode": "selection"
+  },
+  "target": "build/dev",
+  "missing_files": [],
+  "output_errors": [],
+  "output_evidence": "verified",
+  "build_log": "logs/build/318-1-51955100189.log",
+  "storage_schema": 2
+}
