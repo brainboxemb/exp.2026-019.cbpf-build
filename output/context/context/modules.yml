@@ -1,0 +1,672 @@
+products:
+  ci-tools:
+    ci:
+    - source: ci/__init__.py
+      purpose: Repository-local build tooling.
+      documents:
+      - ci/docs/architecture.md
+    entrypoint:
+    - source: ci/__main__.py
+      purpose: Repository-local command entry point.
+      documents:
+      - ci/docs/architecture.md
+    ci-tools:
+    - source: ci/ci_tools/__init__.py
+      purpose: Implementation modules of the repository-local build environment.
+      documents:
+      - ci/docs/architecture.md
+    cli:
+    - source: ci/ci_tools/cli.py
+      purpose: Select the requested CI or repository operation and delegate to its
+        owning CLI. Import operation modules only when selected; reject unknown commands
+        through argparse.
+      symbols:
+      - main
+      documents:
+      - ci/docs/architecture/execution.md
+      - ci/docs/design/cli.yml
+    commands:
+    - source: ci/ci_tools/commands/__init__.py
+      purpose: Validate typed remote requests and delegate authenticated CI commands
+        to the responsible functional modules.
+      documents:
+      - ci/docs/architecture.md
+    dispatcher:
+    - source: ci/ci_tools/commands/dispatcher.py
+      purpose: Coordinate authenticated CI commands. Authorize and parse GitHub events,
+        verify requested repository revisions, dispatch exact-source workflow jobs,
+        and delegate repository mutations and publication to their owning modules.
+        Retain the comma
+      symbols:
+      - dispatch_job
+      - execute_request
+      - handle
+      - main
+      implements:
+      - commands-04
+      - commands-06
+      - commands-09
+      documents:
+      - ci/docs/architecture/commands.md
+      - ci/docs/design/commands.yml
+      requirement_tests:
+      - ci/tests/repository/test_remote.py
+    request:
+    - source: ci/ci_tools/commands/request.py
+      purpose: Validate the supported command vocabulary and authorize requests before
+        dispatch. Treat user input as data rather than shell text.
+      symbols:
+      - Request
+      - parse
+      - job_options
+      - authorize
+      implements:
+      - commands-03
+      - commands-05
+      - commands-07
+      - commands-08
+      documents:
+      - ci/docs/architecture/commands.md
+      - ci/docs/design/commands.yml
+      requirement_tests:
+      - ci/tests/repository/test_remote.py
+    context:
+    - source: ci/ci_tools/documentation/__init__.py
+      purpose: Source navigation and traceability.
+      documents:
+      - ci/docs/architecture.md
+    - source: ci/ci_tools/documentation/context.py
+      purpose: Generate scoped navigation from source and requirement YAML without
+        imports.
+      symbols:
+      - generate
+      - context_cli
+      implements:
+      - context-01
+      - context-02
+      - context-03
+      - context-04
+      - context-05
+      - context-07
+      documents:
+      - ci/docs/architecture/publication.md
+      - ci/docs/design/context.yml
+      tested_by:
+      - ci/tests/documentation/test_context.py
+      requirement_tests:
+      - ci/tests/publication/test_snapshot_content.py
+    - source: ci/ci_tools/documentation/header.py
+      purpose: Load and validate the canonical documentation header API. Reject unknown
+        fields, duplicate YAML keys and invalid field types; callers validate referenced
+        targets in their own repository context.
+      symbols:
+      - parse_header
+      - module_purpose
+      implements:
+      - context-06
+      documents:
+      - ci/docs/architecture/publication.md
+      - ci/docs/design/context.yml
+      requirement_tests:
+      - ci/tests/documentation/test_context.py
+      - ci/tests/documentation/test_documentation.py
+    execution:
+    - source: ci/ci_tools/execution/__init__.py
+      purpose: Job selection and execution.
+      documents:
+      - ci/docs/architecture.md
+    job:
+    - source: ci/ci_tools/execution/job.py
+      purpose: Validate a selected job and its checkout revision, invoke the native
+        Woodpecker CLI once, and retain the actual workflow selection, exit status,
+        timing and test evidence. Do not schedule work or infer success from a dispatch.
+      symbols:
+      - load_job
+      - workflow_paths
+      - execute_job
+      - job_cli
+      implements:
+      - job-01
+      - job-02
+      - job-06
+      documents:
+      - ci/docs/architecture/job.md
+      - ci/docs/design/job.yml
+      requirement_tests:
+      - ci/features/jobs.feature
+      - ci/tests/execution/test_job.py
+    - source: ci/ci_tools/execution/job_selection.py
+      purpose: Parse explicit workflow names and test selectors as data without I/O.
+        Reject duplicate workflows, unknown selectors and paths outside their test
+        roots.
+      symbols:
+      - parse_selection
+      implements:
+      - job-04
+      documents:
+      - ci/docs/architecture/job.md
+      - ci/docs/design/job.yml
+      requirement_tests:
+      - ci/tests/execution/test_job.py
+    process:
+    - source: ci/ci_tools/execution/process.py
+      purpose: Adapt real subprocess execution; stream output to the console and log
+        file while retaining the actual exit status.
+      symbols:
+      - run_process
+      documents:
+      - ci/docs/architecture/execution.md
+    yaml-loader:
+    - source: ci/ci_tools/execution/yaml_loader.py
+      purpose: Provide a safe YAML loader for job requests and documentation, rejecting
+        duplicate or non-string mapping keys.
+      symbols:
+      - UniqueLoader
+      documents:
+      - ci/docs/architecture/job.md
+    publication:
+    - source: ci/ci_tools/publication/__init__.py
+      purpose: Publication of verified retained output.
+      documents:
+      - ci/docs/architecture.md
+    - source: ci/ci_tools/publication/pages/__init__.py
+      purpose: Pages publication policy, source verification, staging and snapshot.
+      documents:
+      - ci/docs/architecture/publication.md
+    - source: ci/ci_tools/publication/pages/policy.py
+      purpose: Plan the minimum artifact groups for a requested publication profile.
+      symbols:
+      - Publication
+      - Publication.directory
+      - Publication.groups
+      - Publication.artifact_names
+      documents:
+      - ci/docs/architecture/publication.md
+      tested_by:
+      - ci/tests/publication/test_publication.py
+    - source: ci/ci_tools/publication/pages/snapshot.py
+      purpose: Assemble the Pages snapshot and its overview.
+      symbols:
+      - pages_index
+      - apply_pages
+      - remove_preview
+      documents:
+      - ci/docs/architecture/publication.md
+      tested_by:
+      - ci/tests/publication/test_snapshot_content.py
+      candidate_tests:
+      - ci/tests/publication/test_snapshot.py
+    - source: ci/ci_tools/publication/pages/stage.py
+      purpose: Validate and stage selected retained build output without running a
+        build. Require the caller to verify native producer identity and current source
+        revision independently. Checksums alone cannot authenticate a producer.
+      symbols:
+      - stage_publication
+      documents:
+      - ci/docs/architecture/publication.md
+      tested_by:
+      - ci/tests/publication/test_publication.py
+      candidate_tests:
+      - ci/tests/repository/test_stage.py
+    hosted-publication:
+    - source: ci/ci_tools/publication/hosted_publication.py
+      purpose: Coordinate trusted hosted publication. Verify the producer and current
+        source, read retained build evidence and update the selected snapshots. Publication
+        and redeployment consume existing outputs; neither runs a new build.
+      symbols:
+      - select_publication
+      - process_run
+      - redeploy
+      - hosted_cli
+      implements:
+      - hosted-publication-01
+      - hosted-publication-03
+      - hosted-publication-05
+      - hosted-publication-06
+      documents:
+      - ci/docs/architecture/publication.md
+      - ci/docs/design/hosted-publication.yml
+      tested_by:
+      - ci/tests/publication/test_hosted_publication.py
+      requirement_tests:
+      - ci/tests/publication/test_artifact_download.py
+      - ci/tests/publication/test_run_record.py
+      - ci/tests/publication/test_snapshot_content.py
+    publication-source:
+    - source: ci/ci_tools/publication/pages/source.py
+      purpose: Read native producer identity before consuming retained publication
+        evidence.
+      symbols:
+      - verify_source
+      - prepare_publication
+      documents:
+      - ci/docs/architecture/publication.md
+      tested_by:
+      - ci/tests/publication/test_publication_source.py
+    release:
+    - source: ci/ci_tools/publication/release/__init__.py
+      purpose: Release preparation and staging.
+      documents:
+      - ci/docs/architecture.md
+    - source: ci/ci_tools/publication/release/operation.py
+      purpose: Prepare or draft a release from an exact successful MAIN build artifact.
+        Verify the producer run, revision, wheel version and tag before staging retained
+        outputs; create a draft only when explicitly requested.
+      symbols:
+      - verify_run
+      - library_version
+      - verify_tag
+      - release
+      - release_cli
+      documents:
+      - ci/docs/architecture/publication.md
+      tested_by:
+      - ci/tests/repository/test_release.py
+    stage:
+    - source: ci/ci_tools/publication/release/stage.py
+      purpose: Copy verified wheels and evidence from a trusted successful full build
+        into a fresh staging directory. Refuse mismatched revisions, dirty sources
+        or inconsistent manifests; never rebuild.
+      symbols:
+      - stage
+      - stage_cli
+      documents:
+      - ci/docs/architecture/publication.md
+      tested_by:
+      - ci/tests/repository/test_stage.py
+    reporting:
+    - source: ci/ci_tools/reporting/__init__.py
+      purpose: Record execution evidence and render reports from retained observations.
+      documents:
+      - ci/docs/architecture.md
+    build-trigger:
+    - source: ci/ci_tools/reporting/build_trigger.py
+      purpose: Collect build trigger provenance from native GitHub events and authenticated
+        command dispatch metadata. Render it independently of build execution so early
+        failures remain explainable.
+      symbols:
+      - literal
+      - validate_reason
+      - escape_cell
+      - object_value
+      - source_link
+      - application
+      - run_link
+      - command_origin
+      - forwarded_origin
+      - event_data
+      - collect_trigger
+      - normalize_trigger
+      - load_trigger
+      - render_trigger
+      - main
+      implements:
+      - commands-09
+      - summary-04
+      - summary-05
+      documents:
+      - ci/docs/architecture/execution.md
+      - ci/docs/design/summary.yml
+      tested_by:
+      - ci/tests/reporting/test_build_trigger.py
+      requirement_tests:
+      - ci/tests/execution/test_hosted_configuration.py
+      - ci/tests/repository/test_remote.py
+    hosted:
+    - source: ci/ci_tools/reporting/hosted.py
+      purpose: Read completed GitHub Actions attempts and retain observed job and
+        step timing. Do not invent missing timestamps or treat the first job start
+        as a measured runner queue.
+      symbols:
+      - elapsed
+      - interval
+      - collect
+      - timing_cli
+      documents:
+      - ci/docs/architecture/execution.md
+      - ci/docs/design/hosted.yml
+    layout:
+    - source: ci/ci_tools/reporting/layout.py
+      purpose: Canonical per-invocation output paths.
+      symbols:
+      - output_directory
+      - evidence_root
+      documents:
+      - ci/docs/architecture/publication.md
+    recorder:
+    - source: ci/ci_tools/reporting/recorder.py
+      purpose: Persist structured events, individual process logs and a final summary.
+      symbols:
+      - RunRecorder
+      - RunRecorder.event
+      documents:
+      - ci/docs/architecture/execution.md
+      - ci/docs/design/recorder.yml
+      tested_by:
+      - ci/tests/reporting/test_recorder.py
+    summary:
+    - source: ci/ci_tools/reporting/summary.py
+      purpose: Render retained job and command evidence as Markdown and count native
+        JUnit results. Escape external data in tables; distinguish unobserved values
+        from zero and requested work from completed work.
+      symbols:
+      - table
+      - duration
+      - junit_counts
+      - read_json
+      - job_summary
+      - command_summary
+      - report
+      - report_cli
+      documents:
+      - ci/docs/architecture/execution.md
+      - ci/docs/design/summary.yml
+      candidate_tests:
+      - ci/tests/reporting/test_summary.py
+    repository:
+    - source: ci/ci_tools/repository/__init__.py
+      purpose: Repository operations and policy.
+      documents:
+      - ci/docs/architecture.md
+    cleanup:
+    - source: ci/ci_tools/repository/cleanup/__init__.py
+      purpose: Cleanup decisions and guarded deletion.
+      documents:
+      - ci/docs/architecture.md
+    - source: ci/ci_tools/repository/cleanup/operation.py
+      purpose: Inspect GitHub branch and PR evidence for automatic or explicitly requested
+        cleanup. Verify generated targets and delete eligible branches only on apply,
+        guarded by their exact Git leases.
+      symbols:
+      - pages
+      - inspect
+      - delete_branch
+      - cleanup
+      - cleanup_cli
+      implements:
+      - cleanup-01
+      - cleanup-04
+      documents:
+      - ci/docs/architecture/execution.md
+      - ci/docs/design/cleanup.yml
+      tested_by:
+      - ci/tests/repository/test_cleanup.py
+    - source: ci/ci_tools/repository/cleanup/policy.py
+      purpose: Determine which branches may be removed from supplied branch and PR
+        evidence. Protect active source and publication branches; keep deletion and
+        remote API calls outside the policy.
+      symbols:
+      - BranchDecision
+      - cleanup_plan
+      implements:
+      - cleanup-02
+      - cleanup-03
+      documents:
+      - ci/docs/architecture/execution.md
+      - ci/docs/design/cleanup.yml
+      tested_by:
+      - ci/tests/repository/test_cleanup.py
+    github:
+    - source: ci/ci_tools/repository/github.py
+      purpose: Execute authenticated GitHub CLI requests.
+      symbols:
+      - gh_json
+      documents:
+      - ci/docs/architecture/execution.md
+    merge:
+    - source: ci/ci_tools/repository/merge/__init__.py
+      purpose: Guarded pull request merge and route policy.
+      documents:
+      - ci/docs/architecture/execution.md
+    - source: ci/ci_tools/repository/merge/operation.py
+      purpose: Execute or preview an explicitly requested PR merge. Own the route,
+        current head and candidate evidence checks for both local and remote callers;
+        retain the actual merge result.
+      symbols:
+      - verify_dev_evidence
+      - merge_pr
+      - merge_cli
+      implements:
+      - merge-01
+      documents:
+      - ci/docs/architecture/execution.md
+      - ci/docs/design/merge.yml
+      tested_by:
+      - ci/tests/repository/test_merge.py
+      requirement_tests:
+      - ci/tests/repository/test_remote.py
+    - source: ci/ci_tools/repository/merge/policy.py
+      purpose: Select the merge method for an allowed same-repository branch route.
+      symbols:
+      - merge_method
+      documents:
+      - ci/docs/architecture/execution.md
+      tested_by:
+      - ci/tests/planning/test_merge_routes.py
+    storage:
+    - source: ci/ci_tools/storage/__init__.py
+      purpose: Retained evidence and generated snapshots.
+      documents:
+      - ci/docs/architecture.md
+    - source: ci/ci_tools/storage/refs.py
+      purpose: Identify generated run, build and documentation refs and their snapshot
+        ownership markers. Keep generated refs distinct from source development targets.
+      symbols:
+      - run_branch
+      - is_run_branch
+      - is_build_branch
+      - is_doc_branch
+      - snapshot_message
+      - is_generated_branch
+      documents:
+      - ci/docs/architecture/publication.md
+    artifact-download:
+    - source: ci/ci_tools/storage/artifact_download.py
+      purpose: Download exact retained Actions artifacts into an isolated canonical
+        tree.
+      symbols:
+      - find_artifact
+      - unpack
+      - download_group
+      documents:
+      - ci/docs/architecture/publication.md
+      candidate_tests:
+      - ci/tests/publication/test_artifact_download.py
+    artifacts:
+    - source: ci/ci_tools/storage/artifacts.py
+      purpose: Describe and verify the actual wheel files produced by a build.
+      symbols:
+      - fingerprint
+      - wheel_manifest
+      documents:
+      - ci/docs/architecture/publication.md
+    build-output:
+    - source: ci/ci_tools/storage/build_output.py
+      purpose: Resolve the build target and validate available retained output against
+        its producer and revision. Assemble only evidence available for that target.
+      symbols:
+      - target_branch
+      - collect_output
+      implements:
+      - hosted-publication-02
+      - hosted-publication-04
+      documents:
+      - ci/docs/architecture/publication.md
+      - ci/docs/design/hosted-publication.yml
+      requirement_tests:
+      - ci/tests/publication/test_hosted_publication.py
+      - ci/tests/publication/test_run_record.py
+      - ci/tests/publication/test_snapshot_content.py
+    evidence:
+    - source: ci/ci_tools/storage/evidence.py
+      purpose: Read and verify retained build evidence and manifests. Reject unsafe
+        paths and inconsistent retained files before consumers use the output.
+      symbols:
+      - relative_path
+      - safe_file
+      - read_json
+      - read_evidence
+      - verify_manifest
+      implements:
+      - hosted-publication-04
+      documents:
+      - ci/docs/architecture/publication.md
+      tested_by:
+      - ci/tests/publication/test_run_record.py
+      requirement_tests:
+      - ci/tests/publication/test_hosted_publication.py
+      - ci/tests/publication/test_snapshot_content.py
+    manifest:
+    - source: ci/ci_tools/storage/manifest.py
+      purpose: Inventory completed build output for selective publication and provenance.
+      symbols:
+      - write_manifest
+      documents:
+      - ci/docs/architecture/publication.md
+      candidate_tests:
+      - ci/tests/reporting/test_manifest.py
+    partition:
+    - source: ci/ci_tools/storage/partition.py
+      purpose: Partition build evidence into independent upload groups without duplication.
+      symbols:
+      - partition
+      - partition_cli
+      documents:
+      - ci/docs/architecture/publication.md
+      candidate_tests:
+      - ci/tests/reporting/test_partition.py
+    run-history:
+    - source: ci/ci_tools/storage/run_history.py
+      purpose: Retrieve the exact completed CI attempt and its retained evidence,
+        validate build identity, and prepare a compact producer record. Never infer
+        a different attempt or rebuild missing artifacts.
+      symbols:
+      - read_run
+      - completed_build
+      - build_record
+      - prepare_run
+      - read_attempt_evidence
+      implements:
+      - hosted-publication-04
+      - hosted-publication-05
+      documents:
+      - ci/docs/architecture/publication.md
+      - ci/docs/design/hosted-publication.yml
+      tested_by:
+      - ci/tests/publication/test_run_record.py
+      requirement_tests:
+      - ci/tests/publication/test_hosted_publication.py
+      - ci/tests/publication/test_snapshot_content.py
+    run-record:
+    - source: ci/ci_tools/storage/run_record.py
+      purpose: Validate and reduce native CI evidence to the allowlisted run record
+        used in generated history and reports. Preserve observed durations, test counts,
+        workflow selection and requested source identity.
+      symbols:
+      - timestamp
+      - durations
+      - test_counts
+      - compact_build
+      - compact_job
+      - native_record
+      - requested_source
+      documents:
+      - ci/docs/architecture/publication.md
+      tested_by:
+      - ci/tests/publication/test_run_record.py
+    snapshot:
+    - source: ci/ci_tools/storage/snapshot/__init__.py
+      purpose: Git snapshot transport and content assembly.
+      documents:
+      - ci/docs/architecture.md
+    - source: ci/ci_tools/storage/snapshot/git.py
+      purpose: Transport generated snapshots to Git refs and export Pages content.
+        Replace the generated ref without accumulating reachable snapshot history;
+        guard updates against concurrent ref changes.
+      symbols:
+      - export_pages
+      - update_snapshot
+      documents:
+      - ci/docs/architecture/publication.md
+      tested_by:
+      - ci/tests/publication/test_snapshot.py
+    - source: ci/ci_tools/storage/snapshot/metadata.py
+      purpose: Validate snapshot metadata and producer ordering.
+      symbols:
+      - read_snapshot_json
+      - producer_order
+      documents:
+      - ci/docs/architecture/publication.md
+    snapshot-content:
+    - source: ci/ci_tools/storage/snapshot/build.py
+      purpose: Update latest job evidence, independent workflow output and bounded
+        build logs in one snapshot.
+      symbols:
+      - apply_build_output
+      implements:
+      - hosted-publication-01
+      documents:
+      - ci/docs/architecture/publication.md
+      tested_by:
+      - ci/tests/publication/test_snapshot_content.py
+      requirement_tests:
+      - ci/tests/publication/test_artifact_download.py
+      - ci/tests/publication/test_hosted_publication.py
+    - source: ci/ci_tools/storage/snapshot/context.py
+      purpose: Replace a documentation snapshot with verified retained context.
+      symbols:
+      - apply_context
+      documents:
+      - ci/docs/architecture/publication.md
+      tested_by:
+      - ci/tests/publication/test_snapshot_content.py
+      candidate_tests:
+      - ci/tests/documentation/test_context.py
+    - source: ci/ci_tools/storage/snapshot/logs.py
+      purpose: Keep one combined build log per original run attempt and retain only
+        the ten newest available logs.
+      symbols:
+      - retain_build_logs
+      implements:
+      - hosted-publication-07
+      documents:
+      - ci/docs/architecture/publication.md
+      - ci/docs/design/hosted-publication.yml
+      requirement_tests:
+      - ci/tests/publication/test_snapshot_content.py
+    - source: ci/ci_tools/storage/snapshot/workflows.py
+      purpose: Stage independently owned workflow outputs with exact attempt identity,
+        ordering and file evidence.
+      symbols:
+      - stage_workflow_output
+      implements:
+      - hosted-publication-01
+      documents:
+      - ci/docs/architecture/publication.md
+      - ci/docs/design/hosted-publication.yml
+      requirement_tests:
+      - ci/tests/publication/test_artifact_download.py
+      - ci/tests/publication/test_hosted_publication.py
+      - ci/tests/publication/test_snapshot_content.py
+    workflow-evidence:
+    - source: ci/ci_tools/storage/workflow_evidence.py
+      purpose: Read native workflow start and exit evidence and validate independent
+        output ownership.
+      symbols:
+      - validate_workflow_results
+      - read_workflow_results
+      implements:
+      - job-05
+      documents:
+      - ci/docs/architecture/job.md
+      - ci/docs/design/job.yml
+      requirement_tests:
+      - ci/tests/execution/test_job.py
+  cbpf-build-demo-library:
+    demo-library:
+    - source: src/demo_library/__init__.py
+      purpose: Small consumer fixture, not the CBPF implementation.
+      symbols:
+      - volume
+      documents:
+      - docs/api.yml

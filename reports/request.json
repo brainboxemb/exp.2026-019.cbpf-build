@@ -1,0 +1,9 @@
+{
+  "repository": "brainboxemb/exp.2026-019.cbpf-build",
+  "run_id": 51923863665,
+  "attempt": 1,
+  "controller_sha": "5ae77abc4ab700db787b01810b4635c9921a5e9e",
+  "head_sha": "7a62fd3620a110236009a82241011b3313598a1c",
+  "head_branch": "cr-081-shared-cleanup",
+  "requested_pr": 107
+}
