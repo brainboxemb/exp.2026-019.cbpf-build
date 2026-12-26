@@ -4,7 +4,7 @@ component: cleanup
 purpose: Remove duplicated cleanup execution from the local CLI and remote dispatcher.
 id: CR-081
 title: Shared cleanup operation
-status: in-progress
+status: done
 requirements: [cleanup-04, sys03-06, sys03-07, sys03-08]
 ---
 
@@ -19,4 +19,4 @@ requirements: [cleanup-04, sys03-06, sys03-07, sys03-08]
 
 ## Report
 
-- Exact candidate evidence is recorded in the PR and quality plan. Record final results in this document with the next planned source change, without a separate report-only verification.
+- [Final run 51923863665](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51923863665), source `7a62fd36`: 550 native cases passed; Ruff, context and build/output evidence verified. First run passed the tests but required formatting in two files. [PR #107](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/107) merged to DEV `0606811a`; active commands `04845a50` uses its verified tree. No real branch deletion was performed.
