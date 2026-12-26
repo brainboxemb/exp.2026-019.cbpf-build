@@ -1,0 +1,16 @@
+schema_version: 5
+generator: ci-context
+source_revision: 06abcff70219da0329c89f010ead93dd550fc065
+source_state: clean
+entry: _catalog.yml
+source_files: 123
+contract_ids: 143
+publication:
+  repository: brainboxemb/exp.2026-019.cbpf-build
+  branch: pr-109
+  revision: 06abcff70219da0329c89f010ead93dd550fc065
+  run_id: 51943676690
+  attempt: 1
+  run_number: 303
+  pr: 109
+  source_branch: cr-083-storage-boundary
