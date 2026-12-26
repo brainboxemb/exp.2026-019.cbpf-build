@@ -21,3 +21,5 @@ def test_merge_routes():
     assert merge_method("dev", "main") == "merge"
     with pytest.raises(ValueError):
         merge_method("feature/initial-ci", "main")
+    with pytest.raises(ValueError):
+        merge_method("feature/initial-ci", "dev", same_repository=False)

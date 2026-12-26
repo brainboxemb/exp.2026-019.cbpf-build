@@ -65,6 +65,12 @@ flowchart TD
 - A dispatch request is not a passed job.
 - The same CI job stores local output after execution (also on failure when the checkout is available). It writes the matching build ref and independently updates verified context. Native artifacts remain available for recovery. Pages requires a separate request.
 
+## Merge
+
+Local and remote merge requests use `repository/merge/operation.py::merge_pr`. The operation reads the PR from the requested repository, checks the route and current head, checks successful retained evidence for DEV or the native MAIN candidate check, and only then permits a preview or merge. `policy.py` selects the merge method. The dispatcher does not own eligibility checks. The remote caller separately requests integrated MAIN verification after a successful promotion; DEV remains explicit.
+
+A successful retained job identifies the work actually executed. Under the current DEV eligibility policy, a successful selected job is sufficient evidence; the check does not establish that the standard PR verification ran. Selection of sufficient verification for a particular change remains an owner decision. Do not combine independent attempts or describe a context-only result as passed software tests.
+
 ## Branch cleanup
 
 The repository/cleanup/operation.py module reads all branch and PR pages. Its policy.py module selects eligible refs without side effects. Automatic cleanup uses exact merged DEV PR evidence and verified closed PR build and documentation snapshot evidence and retired run snapshot evidence; it never discards unmerged topic work. An explicit targeted request selects one reviewed topic branch by name and exact SHA and may discard unmerged work. Both modes keep permanent, protected and open-PR refs; targeted cleanup refuses current generated storage; only explicitly named retired legacy storage is exempt. Preview never deletes. Apply uses a Git lease on the inspected SHA and records each actual result. The authenticated remote dispatcher and local CLI share this policy.

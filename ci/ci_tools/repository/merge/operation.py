@@ -3,15 +3,16 @@
 kind: implementation
 component: merge
 purpose: >-
-  Execute or preview an explicitly requested PR merge. Check the expected head, repository route
-  and MAIN candidate checks before allowing a mutation; retain the actual merge result.
-  DEV candidate evidence is checked by the remote command caller.
+  Execute or preview an explicitly requested PR merge. Own the route, current head and
+  candidate evidence checks for both local and remote callers; retain the actual merge result.
 context:
   architecture: ci/docs/architecture/execution.md
+  requirements: ci/docs/design/merge.yml
 ---
 """
 
 import argparse
+import base64
 import json
 import subprocess
 from pathlib import Path
@@ -24,6 +25,30 @@ from ..github import gh_json
 from .policy import merge_method
 
 
+def verify_dev_evidence(repository: str, number: int, head: str) -> None:
+    """Require one successful verified build for the current DEV candidate.
+
+    Implements merge-01.
+
+    Successful selected work is not proof that the standard job ran.
+    """
+    response = gh_json("api", f"repos/{repository}/contents/record.json?ref=build%2Fpr-{number}")
+    record = json.loads(base64.b64decode(response["content"]))
+    build = record.get("build") or {}
+    if (
+        record.get("repository") != repository
+        or record.get("target") != f"build/pr-{number}"
+        or record.get("requested_pr") != number
+        or record.get("head_sha") != head
+        or record.get("conclusion") != "success"
+        or record.get("build_evidence") != "verified"
+        or record.get("output_evidence") != "verified"
+        or build.get("revision") != head
+        or build.get("exit_code") != 0
+    ):
+        raise ValueError("Current PR head has no successful verified build; run its CI job")
+
+
 def merge_pr(
     repository: str,
     number: int,
@@ -34,8 +59,10 @@ def merge_pr(
 ) -> dict:
     """Preview or apply a merge guarded by the inspected head SHA.
 
-    DEV candidate verification belongs to the caller. MAIN requires the
-    successful CI / Build and test check here. This function does not dispatch CI.
+    Implements merge-01.
+
+    Both local and remote callers use the same candidate checks. MAIN requires
+    the successful CI / Build and test check. This function does not dispatch CI.
 
     Returns:
         Decision including the merge SHA on successful apply.
@@ -61,16 +88,18 @@ def merge_pr(
         raise ValueError("PR must be open, ready and mergeable.")
     if expected_head is not None and pr["headRefOid"] != expected_head:
         raise ValueError("PR head changed since request")
-    checks = [
-        c
-        for c in pr["statusCheckRollup"]
-        if c.get("name") == "Build and test" and c.get("workflowName") == "CI"
-    ]
-    if pr["baseRefName"] == "main" and (
-        not checks
-        or any(c.get("status") != "COMPLETED" or c.get("conclusion") != "SUCCESS" for c in checks)
-    ):
-        raise ValueError("CI / Build and test must be successful.")
+    if pr["baseRefName"] == "dev":
+        verify_dev_evidence(repository, number, pr["headRefOid"])
+    else:
+        checks = [
+            c
+            for c in pr["statusCheckRollup"]
+            if c.get("name") == "Build and test" and c.get("workflowName") == "CI"
+        ]
+        if not checks or any(
+            c.get("status") != "COMPLETED" or c.get("conclusion") != "SUCCESS" for c in checks
+        ):
+            raise ValueError("CI / Build and test must be successful.")
     decision = {
         "number": number,
         "method": method,

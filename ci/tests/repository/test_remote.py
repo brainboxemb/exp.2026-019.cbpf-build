@@ -168,7 +168,6 @@ def test_merge_preview_does_not_dispatch(tmp_path):
     """Check merge eligibility without dispatching a verification job."""
     recorder = RunRecorder(tmp_path / "run")
     with (
-        patch("ci.ci_tools.commands.dispatcher.verified_merge_head", return_value=REV),
         patch(
             "ci.ci_tools.commands.dispatcher.merge_pr", return_value={"method": "squash"}
         ) as merge,
@@ -184,7 +183,6 @@ def test_dev_merge_does_not_dispatch(tmp_path):
     """sys01-10: Do not start a DEV verification job automatically after a merge."""
     merged = "b" * 40
     with (
-        patch("ci.ci_tools.commands.dispatcher.verified_merge_head", return_value=REV),
         patch(
             "ci.ci_tools.commands.dispatcher.merge_pr",
             return_value={"target": "dev", "merge_sha": merged},
@@ -206,7 +204,6 @@ def test_merge_dispatch_failure_retains_merge_sha(tmp_path):
     from subprocess import CalledProcessError
 
     with (
-        patch("ci.ci_tools.commands.dispatcher.verified_merge_head", return_value=REV),
         patch(
             "ci.ci_tools.commands.dispatcher.merge_pr",
             return_value={"target": "main", "merge_sha": REV},
@@ -499,12 +496,17 @@ def test_short_branch_job_resolves_revision(tmp_path, command):
 @pytest.mark.parametrize("check", [False, True])
 @pytest.mark.parametrize("verified", [False, True])
 def test_short_merge_requires_current_verified_head(tmp_path, check, verified):
-    """sys03-02: Require successful verified evidence for the current DEV PR head."""
+    """sys03-02, merge-01: Remote requests exercise the shared merge eligibility operation."""
     pr = {
         "number": 1,
-        "state": "open",
-        "head": {"sha": REV, "repo": {"full_name": REPO}},
-        "base": {"ref": "dev", "repo": {"full_name": REPO}},
+        "state": "OPEN",
+        "headRefOid": REV,
+        "headRefName": "feature/example",
+        "baseRefName": "dev",
+        "isCrossRepository": False,
+        "isDraft": False,
+        "mergeable": "MERGEABLE",
+        "statusCheckRollup": [],
     }
     record = {
         "repository": REPO,
@@ -519,17 +521,21 @@ def test_short_merge_requires_current_verified_head(tmp_path, check, verified):
     response = {"content": base64.b64encode(json.dumps(record).encode()).decode()}
     recorder = RunRecorder(tmp_path / "run")
     command = "/ci merge 1 check" if check else "/ci merge 1"
-    with (
-        patch("ci.ci_tools.commands.dispatcher.gh_json", side_effect=[pr, response]),
-        patch("ci.ci_tools.commands.dispatcher.merge_pr", return_value={"target": "dev"}) as merge,
-    ):
+    with patch(
+        "ci.ci_tools.repository.merge.operation.gh_json",
+        side_effect=[pr, response, {"merged": True, "sha": "b" * 40}],
+    ) as gh:
         if verified:
-            execute_request(REPO, parse(command), recorder)
-            merge.assert_called_once_with(REPO, 1, recorder, dry_run=check, expected_head=REV)
+            result = execute_request(REPO, parse(command), recorder)
+            assert result["head_sha"] == REV
+            assert ("merge_sha" in result) is not check
         else:
             with pytest.raises(ValueError, match="no successful verified build"):
                 execute_request(REPO, parse(command), recorder)
-            merge.assert_not_called()
+    writes = [call for call in gh.call_args_list if "PUT" in call.args]
+    assert len(writes) == int(verified and not check)
+    if writes:
+        assert f"sha={REV}" in writes[0].args
 
 
 @pytest.mark.parametrize("target", ["pr 1", "dev", "main"])
@@ -617,7 +623,6 @@ def test_post_promotion_dispatch_preserves_source(tmp_path):
     """sys05-17, commands-09: Identify a verification caused by a completed MAIN promotion."""
     command = "/ci merge 1"
     with (
-        patch("ci.ci_tools.commands.dispatcher.verified_merge_head", return_value=REV),
         patch(
             "ci.ci_tools.commands.dispatcher.merge_pr",
             return_value={"target": "main", "merge_sha": REV},
