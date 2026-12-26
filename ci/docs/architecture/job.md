@@ -39,7 +39,7 @@ A selector requires its corresponding workflow. Only paths within that test root
 - Each repository workflow declares its name and owned output paths at the start of its native shell commands, then sources `ci/ci_tools/execution/workflow_result.sh`. The helper records the start and actual shell exit code. Paths must be disjoint; no marker means no observed execution, and a start without an exit has an unavailable result. The job still invokes Woodpecker once. The original per-attempt artifact paths remain unchanged.
 - The standalone CLI executes multiple workflows sequentially; use native steps for parallel work. No custom parallel scheduler.
 - PR request: an owner asks for an exact open same-repository PR head, not an implicit synthetic merge candidate. Report PR identity and actual tested revision. Refuse a changed head before dispatch and a different checkout.
-- Merge: separate owner command, expected head and existing route/merge method, native branch protection. No automatic DEV verification or build after the merge.
+- Merge: separate owner command with shared eligibility checks and an exact head guard. GitHub may impose additional restrictions. No automatic DEV verification or build after the merge.
 - DEV job: explicit owner request for the exact integrated DEV revision. No automatic DEV push or PR build.
 - MAIN verification uses the fixed .ci/main.yml request and the same execution module. Do not publish partial test output as complete products.
 
@@ -48,16 +48,19 @@ A selector requires its corresponding workflow. Only paths within that test root
 ```mermaid
 flowchart TD
     A[Owner request] --> B[Stable MAIN listener and active commands ref]
-    B --> C[Reviewed controller; read-only build at requested SHA]
+    B --> C[Reviewed controller; exact source checkout and combined build/storage]
     C --> D[Job file or explicit selection]
     E[.woodpecker native workflows] --> F[execution.job]
     D --> F
     F --> G[Woodpecker CLI]
     G --> H[Native reports and files]
     H --> I[Existing artifact retention]
-    I --> K[Reusable build and context storage]
+    H --> K[Verified local build and context storage]
+    C --> K
     B --> J[Separate guarded merge]
 ```
+
+The combined job has repository contents write permission for storage; checkout does not persist Git credentials. See [Commands](commands.md) for the trust boundary.
 
 Record the selected request path and SHA-256, or explicit selection and its canonical SHA-256, aggregate invocation timing and exit code, logs, native JUnit files and requested workflow names. Keep job.json and native test evidence in the per-run artifact groups. See [Publication](publication.md) for publication rules.
 
