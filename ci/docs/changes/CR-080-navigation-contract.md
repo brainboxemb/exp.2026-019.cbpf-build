@@ -4,7 +4,7 @@ component: context
 purpose: Keep navigation tests independent of the evolving requirement inventory and correct inaccurate architecture descriptions.
 id: CR-080
 title: Navigation contract and architecture consistency
-status: in-progress
+status: done
 requirements: [context-02, sys07-03, sys03-07, sys03-10, sys03-11]
 ---
 
@@ -19,4 +19,4 @@ requirements: [context-02, sys07-03, sys03-07, sys03-10, sys03-11]
 
 ## Report
 
-- Verification results are recorded on the linked PR and quality plan for the exact candidate. Do not edit the verified source solely to copy run results into the repository.
+- [Run 51923379949](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51923379949), source `e32f5a1d`: 545 pytest cases passed, Ruff and context passed, build and output evidence verified. Behave was not selected; production behavior was unchanged. [PR #106](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/106) was merged to DEV `0e897ed1`. The final report is recorded here with the next independently planned change rather than triggering a separate rebuild.

@@ -11,5 +11,5 @@ requirements:
     text: In targeted cleanup, select only the named branch with the exact requested 40-character commit SHA, regardless of merge history. Refuse missing, changed, permanent, generated, protected or open-pull-request branches, except explicitly named retired legacy storage as allowed by cleanup-01.
     parent: [sys03-09, sys03-10, sys03-11]
   - id: cleanup-04
-    text: Preview makes no changes. Apply deletes only eligible branches and refuses deletion if their head changed after inspection; retain actual success or failure for each deletion.
+    text: Local and remote cleanup requests use the same operation. Preview makes no changes. Apply deletes only eligible branches and refuses deletion if their head changed after inspection; retain actual success or failure for each deletion.
     parent: [sys03-06, sys03-07, sys03-08]

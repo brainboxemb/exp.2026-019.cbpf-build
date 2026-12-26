@@ -28,7 +28,7 @@ from ..reporting.build_trigger import command_origin
 from ..reporting.hosted import collect
 from ..reporting.layout import output_directory
 from ..reporting.recorder import RunRecorder
-from ..repository.cleanup.operation import delete_branch, inspect
+from ..repository.cleanup.operation import cleanup
 from ..repository.github import gh_json
 from ..repository.merge.operation import merge_pr
 from .request import Request, authorize, job_options, parse
@@ -197,24 +197,7 @@ def execute_request(
         return collect(repository, int(args[0]), int(args[1]))
     if action == "cleanup":
         target = (args[1], args[2]) if args[0] == "branch" else None
-        mode = args[-1]
-        decisions = inspect(repository, target=target) if target else inspect(repository)
-        result = {"branches": [], "errors": []}
-        if mode == "apply":
-            subprocess.run(["gh", "auth", "setup-git"], check=True, capture_output=True)
-        for decision in decisions:
-            item = asdict(decision)
-            item["status"] = "eligible" if decision.eligible else "kept"
-            if decision.eligible and mode == "apply":
-                try:
-                    delete_branch(f"https://github.com/{repository}.git", decision)
-                    item["status"] = "deleted"
-                except (OSError, ValueError, subprocess.CalledProcessError) as exc:
-                    item["status"] = "failed"
-                    result["errors"].append(decision.name + ": " + str(exc))
-            result["branches"].append(item)
-            recorder.event("branch_decision", **item)
-        return result
+        return cleanup(repository, recorder, apply=args[-1] == "apply", target=target, setup_git=True)
     if action == "job":
         expected, tail = job_options(args)
         options = (

@@ -18,7 +18,8 @@ from unittest.mock import patch
 
 import pytest
 
-from ci.ci_tools.repository.cleanup.operation import cleanup_cli, delete_branch, pages
+from ci.ci_tools.reporting.recorder import RunRecorder
+from ci.ci_tools.repository.cleanup.operation import cleanup, cleanup_cli, delete_branch, pages
 from ci.ci_tools.repository.cleanup.policy import BranchDecision, cleanup_plan
 
 REPO = "owner/repo"
@@ -308,3 +309,24 @@ def test_closed_pr_doc_cleanup(state, protected, valid, eligible):
     ):
         (decision,) = inspect(REPO)
     assert decision.eligible is eligible
+
+
+def test_cleanup_reports_actual_deletion_outcomes(tmp_path):
+    """cleanup-04, sys03-08: Report failed, successful and kept branches without hiding failures."""
+    decisions = (
+        BranchDecision("failed", REV, True, "merged"),
+        BranchDecision("removed", REV, True, "merged"),
+        BranchDecision("kept", REV, False, "protected"),
+    )
+    recorder = RunRecorder(tmp_path / "run")
+    with (
+        patch("ci.ci_tools.repository.cleanup.operation.inspect", return_value=decisions),
+        patch(
+            "ci.ci_tools.repository.cleanup.operation.delete_branch",
+            side_effect=[ValueError("stale lease"), None],
+        ) as delete,
+    ):
+        result = cleanup(REPO, recorder, apply=True)
+    assert [item["status"] for item in result["branches"]] == ["failed", "deleted", "kept"]
+    assert result["errors"] == ["failed: stale lease"]
+    assert [call.args[1] for call in delete.call_args_list] == list(decisions[:2])
