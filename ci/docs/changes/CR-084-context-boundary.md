@@ -4,7 +4,7 @@ component: context
 purpose: Separate source discovery and validation from compact navigation output.
 id: CR-084
 title: Context source and index boundary
-status: in-progress
+status: done
 requirements: [context-01, context-02, context-03, context-04, context-05, context-06, context-07]
 ---
 
@@ -18,4 +18,4 @@ requirements: [context-01, context-02, context-03, context-04, context-05, conte
 
 ## Report
 
-- Verification pending.
+- [Run 51944156414](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51944156414), source `a581e4e1`: all 551 native cases, Ruff and context passed; output evidence verified. [PR #110](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/110) merged DEV `92d9f701`. Index remains schema 5 (124 source records, 143 contracts, eight generated files). context.py reduced from 1,049 to 328 lines; the new source reader is 756 lines, a net increase of 35 lines across both modules. This separates responsibilities; it is not evidence of lower total complexity or faster agent work.

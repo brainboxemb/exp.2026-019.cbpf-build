@@ -43,6 +43,8 @@ def duration(value: float | None) -> str:
 def junit_counts(files: list[Path]) -> tuple[int, int, int, int] | None:
     """Sum leaf JUnit suites, avoiding double counting aggregate suites.
 
+    Implements summary-01.
+
     Counts are passed, failed, errors and skipped. Missing or malformed
     reports do not become zero tests or successful tests.
     """
@@ -79,7 +81,10 @@ def read_json(path: Path) -> dict | None:
 
 
 def job_summary(evidence: dict) -> list[str]:
-    """Describe the observed job outcome without inventing step results."""
+    """Describe the observed job outcome without inventing step results.
+
+    Implements summary-01.
+    """
     counts = evidence.get("test_counts")
     trigger = evidence.get("build_trigger")
     return [
@@ -110,7 +115,10 @@ def job_summary(evidence: dict) -> list[str]:
 
 
 def command_summary(report: dict | None) -> list[str]:
-    """Describe actual remote operation results, not an assumed downstream outcome."""
+    """Describe actual remote operation results, not an assumed downstream outcome.
+
+    Implements summary-02.
+    """
     if report is None:
         return ["## ⚠️ Command evidence unavailable", "See the preceding workflow steps."]
     request = report.get("request", {})
@@ -210,6 +218,8 @@ def report(
     output: Path, kind: str, *, job_status: str = "local", github_summary: Path | None = None
 ) -> str:
     """Save identical Markdown locally and optionally in the native job summary.
+
+    Implements summary-02.
 
     Job status is a snapshot before report generation and artifact upload.
     Missing evidence is reported explicitly even after an early step failure.

@@ -30,6 +30,8 @@ MAIN verification still dispatches the workflow on MAIN. Before that workflow su
 
 ## Development and activation
 
+The owner (or an authorized agent) reviews the verification and performs the guarded ref update. Activation is an explicit repository operation, not a CI command or an automatically enforced test gate. `commands-01` is implemented by the stable `.github/workflows/commands.yml` listener and its fixed-ref checkout, not by the Python parser. The navigation index currently indexes Python source and authored documents, not hidden workflow YAML; inspect the named workflow for this contract.
+
 Develop command changes on a topic branch, run the relevant source tests and an explicit job. Activate a reviewed, tested commit on commands separately by a fast-forward with an expected-head guard. MAIN product promotion is not required. Do not automatically advance commands after a DEV merge. Record the active handler SHA; retain commands during branch cleanup. The same activated revision supplies trusted publication and exact build-output recovery. Branch write access to commands is trusted privileged code access. Restrict changes to reviewed owner operations.
 
 ## Execution

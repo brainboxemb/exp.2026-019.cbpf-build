@@ -28,6 +28,7 @@ def apply_build_output(root: Path, source: Path, record: dict) -> None:
     """Update a generated branch without combining separate attempts as job evidence.
 
     Implements hosted-publication-01.
+    Implements hosted-publication-08.
     """
     if not is_build_branch(record["target"]):
         raise ValueError("Invalid build target")
