@@ -1,0 +1,68 @@
+<testsuite name="jobs.Explicit CI jobs" tests="5" errors="0" failures="0" skipped="0" time="0.080544" timestamp="2026-12-26T13:11:30.213341" hostname="runnervmee2he"><testcase classname="jobs.Explicit CI jobs" name="Execute only the requested workflow and retain its result" status="passed" time="0.026702"><system-out>
+<![CDATA[
+@scenario.begin
+
+  @verifies.job-01 @verifies.job-02
+  Scenario: Execute only the requested workflow and retain its result
+    Given a checkout with a job selecting the workflow tests ... passed in 0.018s
+    When the job is executed through the native adapter ... passed in 0.009s
+    Then only the workflow tests is invoked and reported ... passed in 0.000s
+
+@scenario.end
+--------------------------------------------------------------------------------
+]]>
+</system-out></testcase><testcase classname="jobs.Explicit CI jobs" name="Reject an unknown workflow before execution" status="passed" time="0.022257"><system-out>
+<![CDATA[
+@scenario.begin
+
+  @verifies.job-01
+  Scenario: Reject an unknown workflow before execution
+    Given a checkout with a job selecting the workflow missing ... passed in 0.016s
+    When the job is executed through the native adapter ... passed in 0.006s
+    Then no workflow is invoked and the retained job reports failure ... passed in 0.000s
+
+@scenario.end
+--------------------------------------------------------------------------------
+]]>
+</system-out></testcase><testcase classname="jobs.Explicit CI jobs" name="Merge a verified PR to DEV without starting another job" status="passed" time="0.002697"><system-out>
+<![CDATA[
+@scenario.begin
+
+  @verifies.sys01-10 @verifies.merge-01
+  Scenario: Merge a verified PR to DEV without starting another job
+    Given an open DEV pull request with current successful build evidence ... passed in 0.000s
+    When the owner submits /ci merge 42 ... passed in 0.002s
+    Then the inspected head is squash merged without dispatching a job ... passed in 0.000s
+
+@scenario.end
+--------------------------------------------------------------------------------
+]]>
+</system-out></testcase><testcase classname="jobs.Explicit CI jobs" name="Refuse a merge with stale build evidence" status="passed" time="0.002587"><system-out>
+<![CDATA[
+@scenario.begin
+
+  @verifies.merge-01
+  Scenario: Refuse a merge with stale build evidence
+    Given an open DEV pull request with stale successful build evidence ... passed in 0.000s
+    When the owner submits /ci merge 42 ... passed in 0.002s
+    Then the command fails without merging or dispatching a job ... passed in 0.000s
+
+@scenario.end
+--------------------------------------------------------------------------------
+]]>
+</system-out></testcase><testcase classname="jobs.Explicit CI jobs" name="Request integrated DEV and execute its standard job" status="passed" time="0.026301"><system-out>
+<![CDATA[
+@scenario.begin
+
+  @verifies.commands-06 @verifies.sys01-10
+  Scenario: Request integrated DEV and execute its standard job
+    Given a checkout with a job selecting the workflow tests ... passed in 0.017s
+    When the owner submits /ci job dev ... passed in 0.002s
+    Then the current DEV revision is dispatched using the standard job ... passed in 0.000s
+    When the requested DEV job is executed through the native adapter ... passed in 0.007s
+    Then only the workflow tests is invoked and reported ... passed in 0.000s
+
+@scenario.end
+--------------------------------------------------------------------------------
+]]>
+</system-out></testcase></testsuite>

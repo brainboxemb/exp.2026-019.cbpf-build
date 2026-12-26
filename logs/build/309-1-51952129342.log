@@ -1,0 +1,810 @@
+Run: 51952129342
+Attempt: 1
+Run number: 309
+Source: 422dcc13bb976d6ce36bfd246c94665e7faf8470
+
+Command: ['woodpecker-cli', 'exec', '--backend-engine', 'local', '--repo-path', '/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build', '--pipeline-event', 'manual', '--env', 'PYTEST_SELECTION=ci/tests', '--env', 'BEHAVE_SELECTION=ci/features', '--env', 'JOB_OUTPUT=/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/build/runs/51952129342-1', '/tmp/tmpu7e96aoj']
+Working directory: /home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build
+
+⚠️  pipeline has 4 warnings:
+   ⚠️  Consider adding a `when` block with an `event` filter to this step or the entire workflow
+   ⚠️  Consider adding a `when` block with an `event` filter to this step or the entire workflow
+   ⚠️  Consider adding a `when` block with an `event` filter to this step or the entire workflow
+   ⚠️  Consider adding a `when` block with an `event` filter to this step or the entire workflow
+# ci-behave
+[behave:L0:0s] ▶  workflow_name=ci-behave
+[behave:L1:0s] workflow_paths='tests/behave'
+[behave:L2:0s] . ci/ci_tools/execution/workflow_result.sh
+[behave:L3:0s] 
+[behave:L4:0s] ▶  python -m pip install -r ci/requirements-config.txt behave==1.3.3
+[behave:L5:0s] Collecting behave==1.3.3
+[behave:L6:0s]   Downloading behave-1.3.3-py2.py3-none-any.whl.metadata (10 kB)
+[behave:L7:0s] Requirement already satisfied: PyYAML==6.0.3 in /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages (from -r ci/requirements-config.txt (line 1)) (6.0.3)
+[behave:L8:0s] Collecting cucumber-tag-expressions>=4.1.0 (from behave==1.3.3)
+[behave:L9:0s]   Downloading cucumber_tag_expressions-11.2.0-py3-none-any.whl.metadata (4.7 kB)
+[behave:L10:0s] Collecting cucumber-expressions>=17.1.0 (from behave==1.3.3)
+[behave:L11:0s]   Downloading cucumber_expressions-20.2.0-py3-none-any.whl.metadata (1.7 kB)
+[behave:L12:0s] Collecting parse>=1.18.0 (from behave==1.3.3)
+[behave:L13:0s]   Downloading parse-1.22.4-py2.py3-none-any.whl.metadata (22 kB)
+[behave:L14:0s] Collecting parse-type>=0.6.0 (from behave==1.3.3)
+[behave:L15:0s]   Downloading parse_type-0.6.6-py2.py3-none-any.whl.metadata (12 kB)
+[behave:L16:0s] Collecting six>=1.15.0 (from behave==1.3.3)
+[behave:L17:0s]   Downloading six-1.17.0-py2.py3-none-any.whl.metadata (1.7 kB)
+[behave:L18:0s] Collecting colorama>=0.3.7 (from behave==1.3.3)
+[behave:L19:0s]   Downloading colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+[behave:L20:0s] Downloading behave-1.3.3-py2.py3-none-any.whl (223 kB)
+[behave:L21:0s] Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+[behave:L22:0s] Downloading cucumber_expressions-20.2.0-py3-none-any.whl (20 kB)
+[behave:L23:0s] Downloading cucumber_tag_expressions-11.2.0-py3-none-any.whl (9.8 kB)
+[behave:L24:0s] Downloading parse-1.22.4-py2.py3-none-any.whl (21 kB)
+[behave:L25:0s] Downloading parse_type-0.6.6-py2.py3-none-any.whl (27 kB)
+[behave:L26:0s] Downloading six-1.17.0-py2.py3-none-any.whl (11 kB)
+[behave:L27:0s] Installing collected packages: parse, six, cucumber-tag-expressions, cucumber-expressions, colorama, parse-type, behave
+[behave:L28:0s] 
+[behave:L29:0s] Successfully installed behave-1.3.3 colorama-0.4.6 cucumber-expressions-20.2.0 cucumber-tag-expressions-11.2.0 parse-1.22.4 parse-type-0.6.6 six-1.17.0
+[behave:L30:1s] ▶  mkdir -p "${JOB_OUTPUT}/tests/behave"
+[behave:L31:1s] ▶  python -m behave "${BEHAVE_SELECTION}" --junit --junit-directory "${JOB_OUTPUT}/tests/behave"
+[behave:L32:1s] USING RUNNER: behave.runner:Runner
+[behave:L33:1s] Feature: Explicit CI jobs # ci/features/jobs.feature:1
+[behave:L34:1s] 
+[behave:L35:1s]   @verifies.job-01 @verifies.job-02
+[behave:L36:1s]   Scenario: Execute only the requested workflow and retain its result  # ci/features/jobs.feature:4
+[behave:L37:1s]     Given a checkout with a job selecting the workflow tests           # ci/features/steps/job_steps.py:44
+[behave:L38:1s]     When the job is executed through the native adapter                # ci/features/steps/job_steps.py:89
+[behave:L39:1s] LOG_INFO:ci: job_started {'revision': '9d840b8e86e1aed536073ed9359d7077336546e3', 'workflows': ['tests']}
+[behave:L40:1s] LOG_INFO:ci: job_finished {'schema_version': 1, 'engine': 'woodpecker', 'repository': 'brainboxemb/exp.2026-019.cbpf-build', 'event': 'workflow_dispatch', 'ref': 'refs/heads/cr-087-consistent-attempt-validation', 'run_id': '51952129342', 'run_attempt': '1', 'pr': None, 'request_file': '.ci/pr.yml', 'revision': '9d840b8e86e1aed536073ed9359d7077336546e3', 'workflows': ['tests'], 'parameters': {}, 'exit_code': 0, 'duration_s': 0.00026982299999644965, 'passed': True, 'build_trigger': {'trigger': 'issue_comment', 'requested_by': 'brainboxemb', 'application': 'ChatGPT Codex Connector', 'command': '/ci job pr 113 ci-lint ci-pytest ci-behave context --reason "Verify shared attempt outcome validation"', 'reason': 'Verify shared attempt outcome validation', 'source': 'https://github.com/brainboxemb/exp.2026-019.cbpf-build/issues/63#issuecomment-8093778469', 'target': 'PR #113', 'workflow_actor': 'github-actions[bot]', 'retry_actor': None, 'run_id': '51952129342', 'attempt': '1'}, 'source_state': 'clean', 'job_sha256': '7e6bf562d5246b62ba0fc748d989d56978035ff6bd349394c4f70747c3ded748', 'total_s': 0.01907573700000853, 'workflow_results': {'tests': {'exit_code': 0, 'paths': []}}}
+[behave:L41:1s]     Then only the workflow tests is invoked and reported               # ci/features/steps/job_steps.py:102
+[behave:L42:1s] 
+[behave:L43:1s]   @verifies.job-01
+[behave:L44:1s]   Scenario: Reject an unknown workflow before execution              # ci/features/jobs.feature:10
+[behave:L45:1s]     Given a checkout with a job selecting the workflow missing       # ci/features/steps/job_steps.py:44
+[behave:L46:1s]     When the job is executed through the native adapter              # ci/features/steps/job_steps.py:89
+[behave:L47:1s] LOG_INFO:ci: job_finished {'schema_version': 1, 'engine': 'woodpecker', 'repository': 'brainboxemb/exp.2026-019.cbpf-build', 'event': 'workflow_dispatch', 'ref': 'refs/heads/cr-087-consistent-attempt-validation', 'run_id': '51952129342', 'run_attempt': '1', 'pr': None, 'request_file': '.ci/pr.yml', 'revision': '0427f1050382ff8b056c6faee835f51e2fbace67', 'workflows': [], 'parameters': {}, 'exit_code': None, 'duration_s': None, 'passed': False, 'build_trigger': {'trigger': 'issue_comment', 'requested_by': 'brainboxemb', 'application': 'ChatGPT Codex Connector', 'command': '/ci job pr 113 ci-lint ci-pytest ci-behave context --reason "Verify shared attempt outcome validation"', 'reason': 'Verify shared attempt outcome validation', 'source': 'https://github.com/brainboxemb/exp.2026-019.cbpf-build/issues/63#issuecomment-8093778469', 'target': 'PR #113', 'workflow_actor': 'github-actions[bot]', 'retry_actor': None, 'run_id': '51952129342', 'attempt': '1'}, 'source_state': 'clean', 'error': 'Unknown or linked Woodpecker workflow', 'total_s': 0.0035168280000021923, 'workflow_results': {}}
+[behave:L48:1s]     Then no workflow is invoked and the retained job reports failure # ci/features/steps/job_steps.py:114
+[behave:L49:1s] 
+[behave:L50:1s]   @verifies.sys01-10 @verifies.merge-01
+[behave:L51:1s]   Scenario: Merge a verified PR to DEV without starting another job       # ci/features/jobs.feature:17
+[behave:L52:1s]     Given an open DEV pull request with current successful build evidence # ci/features/steps/job_steps.py:124
+[behave:L53:1s]     When the owner submits /ci merge 42                                   # ci/features/steps/job_steps.py:154
+[behave:L54:1s] LOG_INFO:ci: command_requested {'action': 'merge', 'args': ('42',), 'reason': None}
+[behave:L55:1s] LOG_INFO:ci: merge_planned {'number': 42, 'method': 'squash', 'head_sha': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'target': 'dev'}
+[behave:L56:1s] LOG_INFO:ci: command_finished {'status': 'success', 'duration_s': 0.0007484699999906752}
+[behave:L57:1s]     Then the inspected head is squash merged without dispatching a job    # ci/features/steps/job_steps.py:179
+[behave:L58:1s] 
+[behave:L59:1s]   @verifies.merge-01
+[behave:L60:1s]   Scenario: Refuse a merge with stale build evidence                    # ci/features/jobs.feature:23
+[behave:L61:1s]     Given an open DEV pull request with stale successful build evidence # ci/features/steps/job_steps.py:124
+[behave:L62:1s]     When the owner submits /ci merge 42                                 # ci/features/steps/job_steps.py:154
+[behave:L63:1s] LOG_INFO:ci: command_requested {'action': 'merge', 'args': ('42',), 'reason': None}
+[behave:L64:1s] LOG_INFO:ci: command_finished {'status': 'failed', 'duration_s': 0.0003266140000022233}
+[behave:L65:1s]     Then the command fails without merging or dispatching a job         # ci/features/steps/job_steps.py:194
+[behave:L66:1s] 
+[behave:L67:1s]   @verifies.commands-06 @verifies.sys01-10
+[behave:L68:1s]   Scenario: Request integrated DEV and execute its standard job        # ci/features/jobs.feature:30
+[behave:L69:1s]     Given a checkout with a job selecting the workflow tests           # ci/features/steps/job_steps.py:44
+[behave:L70:1s]     When the owner submits /ci job dev                                 # ci/features/steps/job_steps.py:154
+[behave:L71:1s] LOG_INFO:ci: command_requested {'action': 'job', 'args': ('dev',), 'reason': None}
+[behave:L72:1s] LOG_INFO:ci: command_finished {'status': 'success', 'duration_s': 0.0005652760000032231}
+[behave:L73:1s]     Then the current DEV revision is dispatched using the standard job # ci/features/steps/job_steps.py:203
+[behave:L74:1s]     When the requested DEV job is executed through the native adapter  # ci/features/steps/job_steps.py:95
+[behave:L75:1s] LOG_INFO:ci: job_started {'revision': '9d840b8e86e1aed536073ed9359d7077336546e3', 'workflows': ['tests']}
+[behave:L76:1s] LOG_INFO:ci: job_finished {'schema_version': 1, 'engine': 'woodpecker', 'repository': 'brainboxemb/exp.2026-019.cbpf-build', 'event': 'workflow_dispatch', 'ref': 'refs/heads/cr-087-consistent-attempt-validation', 'run_id': '51952129342', 'run_attempt': '1', 'pr': None, 'request_file': '.ci/dev.yml', 'revision': '9d840b8e86e1aed536073ed9359d7077336546e3', 'workflows': ['tests'], 'parameters': {}, 'exit_code': 0, 'duration_s': 0.00021210299999552262, 'passed': True, 'build_trigger': {'trigger': 'issue_comment', 'requested_by': 'brainboxemb', 'application': 'ChatGPT Codex Connector', 'command': '/ci job pr 113 ci-lint ci-pytest ci-behave context --reason "Verify shared attempt outcome validation"', 'reason': 'Verify shared attempt outcome validation', 'source': 'https://github.com/brainboxemb/exp.2026-019.cbpf-build/issues/63#issuecomment-8093778469', 'target': 'PR #113', 'workflow_actor': 'github-actions[bot]', 'retry_actor': None, 'run_id': '51952129342', 'attempt': '1'}, 'source_state': 'clean', 'job_sha256': '7e6bf562d5246b62ba0fc748d989d56978035ff6bd349394c4f70747c3ded748', 'total_s': 0.004257569000003514, 'workflow_results': {'tests': {'exit_code': 0, 'paths': []}}}
+[behave:L77:1s]     Then only the workflow tests is invoked and reported               # ci/features/steps/job_steps.py:102
+[behave:L78:1s] 
+[behave:L79:1s] 1 feature passed, 0 failed, 0 skipped
+[behave:L80:1s] 5 scenarios passed, 0 failed, 0 skipped
+[behave:L81:1s] 17 steps passed, 0 failed, 0 skipped
+[behave:L82:1s] Took 0min 0.083s
+
+# ci-lint
+[lint:L0:0s] ▶  workflow_name=ci-lint
+[lint:L1:0s] workflow_paths=''
+[lint:L2:0s] . ci/ci_tools/execution/workflow_result.sh
+[lint:L3:0s] 
+[lint:L4:0s] ▶  python -m pip install ruff==0.17.8
+[lint:L5:0s] Collecting ruff==0.17.8
+[lint:L6:0s]   Downloading ruff-0.17.8-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (20 kB)
+[lint:L7:0s] Downloading ruff-0.17.8-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (10.7 MB)
+[lint:L8:0s]    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 10.7/10.7 MB 91.9 MB/s  0:00:00
+[lint:L9:0s] Installing collected packages: ruff
+[lint:L10:1s] Successfully installed ruff-0.17.8
+[lint:L11:1s] ▶  status=0
+[lint:L12:1s] python -m ruff check --config ci/pyproject.toml ci --statistics || status=1
+[lint:L13:1s] python -m ruff check --config ci/pyproject.toml ci --output-format concise || status=1
+[lint:L14:1s] python -m ruff format --check --config ci/pyproject.toml ci || status=1
+[lint:L15:1s] exit "$status"
+[lint:L16:1s] 
+[lint:L17:1s] All checks passed!
+[lint:L18:1s] 142 files already formatted
+
+# ci-pytest
+[pytest:L0:0s] ▶  workflow_name=ci-pytest
+[pytest:L1:0s] workflow_paths='tests/ci-unit.xml'
+[pytest:L2:0s] . ci/ci_tools/execution/workflow_result.sh
+[pytest:L3:0s] 
+[pytest:L4:0s] ▶  python -m pip install -r ci/requirements-config.txt pytest==8.4.2
+[pytest:L5:0s] Collecting pytest==8.4.2
+[pytest:L6:0s]   Downloading pytest-8.4.2-py3-none-any.whl.metadata (7.7 kB)
+[pytest:L7:0s] Requirement already satisfied: PyYAML==6.0.3 in /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages (from -r ci/requirements-config.txt (line 1)) (6.0.3)
+[pytest:L8:0s] Collecting iniconfig>=1 (from pytest==8.4.2)
+[pytest:L9:0s]   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+[pytest:L10:0s] Collecting packaging>=20 (from pytest==8.4.2)
+[pytest:L11:0s]   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+[pytest:L12:0s] Collecting pluggy<2,>=1.5 (from pytest==8.4.2)
+[pytest:L13:0s]   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+[pytest:L14:0s] Collecting pygments>=2.7.2 (from pytest==8.4.2)
+[pytest:L15:0s]   Downloading pygments-2.21.1-py3-none-any.whl.metadata (2.5 kB)
+[pytest:L16:0s] Downloading pytest-8.4.2-py3-none-any.whl (365 kB)
+[pytest:L17:0s] Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+[pytest:L18:0s] Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+[pytest:L19:0s] Downloading packaging-26.4-py3-none-any.whl (140 kB)
+[pytest:L20:0s] Downloading pygments-2.21.1-py3-none-any.whl (1.3 MB)
+[pytest:L21:0s]    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 61.9 MB/s  0:00:00
+[pytest:L22:0s] Installing collected packages: pygments, pluggy, packaging, iniconfig, pytest
+[pytest:L23:1s] 
+[pytest:L24:1s] Successfully installed iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pygments-2.21.1 pytest-8.4.2
+[pytest:L25:1s] ▶  mkdir -p "${JOB_OUTPUT}/tests"
+[pytest:L26:1s] ▶  python -m pytest -q -c ci/pyproject.toml "${PYTEST_SELECTION}" --junitxml="${JOB_OUTPUT}/tests/ci-unit.xml"
+[pytest:L27:6s] .....FF..................F....F............F............................ [ 12%]
+[pytest:L28:7s] ........................................................................ [ 25%]
+[pytest:L29:10s] ........................................................................ [ 38%]
+[pytest:L30:11s] ........................................................................ [ 51%]
+[pytest:L31:13s] ........................................................................ [ 64%]
+[pytest:L32:13s] ........................................................................ [ 77%]
+[pytest:L33:13s] ........................................................................ [ 90%]
+[pytest:L34:13s] .......................................................                  [100%]
+[pytest:L35:13s] =================================== FAILURES ===================================
+[pytest:L36:13s] _______________________ test_current_repository_context ________________________
+[pytest:L37:13s] 
+[pytest:L38:13s] tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_current_repository_contex0')
+[pytest:L39:13s] 
+[pytest:L40:13s]     def test_current_repository_context(tmp_path):
+[pytest:L41:13s]         """Use the public CLI against the actual repository and report measured size."""
+[pytest:L42:13s]         root = Path(__file__).resolve().parents[3]
+[pytest:L43:13s] >       result = subprocess.run(
+[pytest:L44:13s]             ["python", "-m", "ci", "context", "--root", str(root)],
+[pytest:L45:13s]             cwd=root,
+[pytest:L46:13s]             check=True,
+[pytest:L47:13s]             capture_output=True,
+[pytest:L48:13s]             text=True,
+[pytest:L49:13s]         )
+[pytest:L50:13s] 
+[pytest:L51:13s] ci/tests/documentation/test_context.py:213: 
+[pytest:L52:13s] _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+[pytest:L53:13s] 
+[pytest:L54:13s] input = None, capture_output = True, timeout = None, check = True
+[pytest:L55:13s] popenargs = (['python', '-m', 'ci', 'context', '--root', '/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build'],)
+[pytest:L56:13s] kwargs = {'cwd': PosixPath('/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build'), 'stderr': -1, 'stdout': -1, 'text': True}
+[pytest:L57:13s] process = <Popen: returncode: 1 args: ['python', '-m', 'ci', 'context', '--root', '/ho...>
+[pytest:L58:13s] stdout = ''
+[pytest:L59:13s] stderr = 'Traceback (most recent call last):\n  File "<frozen runpy>", line 198, in _run_module_as_main\n  File "<frozen runpy>..... al storage and artifact recovery: reject report evidence contrad ... \n                                         ^\n'
+[pytest:L60:13s] retcode = 1
+[pytest:L61:13s] 
+[pytest:L62:13s]     def run(*popenargs,
+[pytest:L63:13s]             input=None, capture_output=False, timeout=None, check=False, **kwargs):
+[pytest:L64:13s]         """Run command with arguments and return a CompletedProcess instance.
+[pytest:L65:13s]     
+[pytest:L66:13s]         The returned instance will have attributes args, returncode, stdout and
+[pytest:L67:13s]         stderr. By default, stdout and stderr are not captured, and those attributes
+[pytest:L68:13s]         will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+[pytest:L69:13s]         or pass capture_output=True to capture both.
+[pytest:L70:13s]     
+[pytest:L71:13s]         If check is True and the exit code was non-zero, it raises a
+[pytest:L72:13s]         CalledProcessError. The CalledProcessError object will have the return code
+[pytest:L73:13s]         in the returncode attribute, and output & stderr attributes if those streams
+[pytest:L74:13s]         were captured.
+[pytest:L75:13s]     
+[pytest:L76:13s]         If timeout (seconds) is given and the process takes too long,
+[pytest:L77:13s]          a TimeoutExpired exception will be raised.
+[pytest:L78:13s]     
+[pytest:L79:13s]         There is an optional argument "input", allowing you to
+[pytest:L80:13s]         pass bytes or a string to the subprocess's stdin.  If you use this argument
+[pytest:L81:13s]         you may not also use the Popen constructor's "stdin" argument, as
+[pytest:L82:13s]         it will be used internally.
+[pytest:L83:13s]     
+[pytest:L84:13s]         By default, all communication is in bytes, and therefore any "input" should
+[pytest:L85:13s]         be bytes, and the stdout and stderr will be bytes. If in text mode, any
+[pytest:L86:13s]         "input" should be a string, and stdout and stderr will be strings decoded
+[pytest:L87:13s]         according to locale encoding, or by "encoding" if set. Text mode is
+[pytest:L88:13s]         triggered by setting any of text, encoding, errors or universal_newlines.
+[pytest:L89:13s]     
+[pytest:L90:13s]         The other arguments are the same as for the Popen constructor.
+[pytest:L91:13s]         """
+[pytest:L92:13s]         if input is not None:
+[pytest:L93:13s]             if kwargs.get('stdin') is not None:
+[pytest:L94:13s]                 raise ValueError('stdin and input arguments may not both be used.')
+[pytest:L95:13s]             kwargs['stdin'] = PIPE
+[pytest:L96:13s]     
+[pytest:L97:13s]         if capture_output:
+[pytest:L98:13s]             if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+[pytest:L99:13s]                 raise ValueError('stdout and stderr arguments may not be used '
+[pytest:L100:13s]                                  'with capture_output.')
+[pytest:L101:13s]             kwargs['stdout'] = PIPE
+[pytest:L102:13s]             kwargs['stderr'] = PIPE
+[pytest:L103:13s]     
+[pytest:L104:13s]         with Popen(*popenargs, **kwargs) as process:
+[pytest:L105:13s]             try:
+[pytest:L106:13s]                 stdout, stderr = process.communicate(input, timeout=timeout)
+[pytest:L107:13s]             except TimeoutExpired as exc:
+[pytest:L108:13s]                 process.kill()
+[pytest:L109:13s]                 if _mswindows:
+[pytest:L110:13s]                     # Windows accumulates the output in a single blocking
+[pytest:L111:13s]                     # read() call run on child threads, with the timeout
+[pytest:L112:13s]                     # being done in a join() on those threads.  communicate()
+[pytest:L113:13s]                     # _after_ kill() is required to collect that and add it
+[pytest:L114:13s]                     # to the exception.
+[pytest:L115:13s]                     exc.stdout, exc.stderr = process.communicate()
+[pytest:L116:13s]                 else:
+[pytest:L117:13s]                     # POSIX _communicate already populated the output so
+[pytest:L118:13s]                     # far into the TimeoutExpired exception.
+[pytest:L119:13s]                     process.wait()
+[pytest:L120:13s]                 raise
+[pytest:L121:13s]             except:  # Including KeyboardInterrupt, communicate handled that.
+[pytest:L122:13s]                 process.kill()
+[pytest:L123:13s]                 # We don't call process.wait() as .__exit__ does that for us.
+[pytest:L124:13s]                 raise
+[pytest:L125:13s]             retcode = process.poll()
+[pytest:L126:13s]             if check and retcode:
+[pytest:L127:13s] >               raise CalledProcessError(retcode, process.args,
+[pytest:L128:13s]                                          output=stdout, stderr=stderr)
+[pytest:L129:13s] E               subprocess.CalledProcessError: Command '['python', '-m', 'ci', 'context', '--root', '/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build']' returned non-zero exit status 1.
+[pytest:L130:13s] 
+[pytest:L131:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/subprocess.py:571: CalledProcessError
+[pytest:L132:13s] _________________________ test_job_documentation_links _________________________
+[pytest:L133:13s] 
+[pytest:L134:13s]     def test_job_documentation_links():
+[pytest:L135:13s]         """The job request contract links its requirement, implementation and tests."""
+[pytest:L136:13s]         root = Path(__file__).resolve().parents[3]
+[pytest:L137:13s] >       generate(root)
+[pytest:L138:13s] 
+[pytest:L139:13s] ci/tests/documentation/test_context.py:234: 
+[pytest:L140:13s] _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+[pytest:L141:13s] ci/ci_tools/documentation/context.py:307: in generate
+[pytest:L142:13s]     count = _build_index(root, staging, revision, state)
+[pytest:L143:13s]             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L144:13s] ci/ci_tools/documentation/context.py:255: in _build_index
+[pytest:L145:13s]     records, contracts, products = load_sources(root)
+[pytest:L146:13s]                                    ^^^^^^^^^^^^^^^^^^
+[pytest:L147:13s] ci/ci_tools/documentation/context_sources.py:743: in load_sources
+[pytest:L148:13s]     records, contracts = _read_records(root, paths, products)
+[pytest:L149:13s]                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L150:13s] ci/ci_tools/documentation/context_sources.py:659: in _read_records
+[pytest:L151:13s]     _requirement_yaml(item, text, groups)
+[pytest:L152:13s] ci/ci_tools/documentation/context_sources.py:454: in _requirement_yaml
+[pytest:L153:13s]     data = yaml.load(text, Loader=UniqueLoader)
+[pytest:L154:13s]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L155:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/__init__.py:81: in load
+[pytest:L156:13s]     return loader.get_single_data()
+[pytest:L157:13s]            ^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L158:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/constructor.py:49: in get_single_data
+[pytest:L159:13s]     node = self.get_single_node()
+[pytest:L160:13s]            ^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L161:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/composer.py:36: in get_single_node
+[pytest:L162:13s]     document = self.compose_document()
+[pytest:L163:13s]                ^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L164:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/composer.py:55: in compose_document
+[pytest:L165:13s]     node = self.compose_node(None, None)
+[pytest:L166:13s]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L167:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/composer.py:84: in compose_node
+[pytest:L168:13s]     node = self.compose_mapping_node(anchor)
+[pytest:L169:13s]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L170:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/composer.py:133: in compose_mapping_node
+[pytest:L171:13s]     item_value = self.compose_node(node, item_key)
+[pytest:L172:13s]                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L173:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/composer.py:82: in compose_node
+[pytest:L174:13s]     node = self.compose_sequence_node(anchor)
+[pytest:L175:13s]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L176:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/composer.py:111: in compose_sequence_node
+[pytest:L177:13s]     node.value.append(self.compose_node(node, index))
+[pytest:L178:13s]                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L179:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/composer.py:84: in compose_node
+[pytest:L180:13s]     node = self.compose_mapping_node(anchor)
+[pytest:L181:13s]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L182:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/composer.py:127: in compose_mapping_node
+[pytest:L183:13s]     while not self.check_event(MappingEndEvent):
+[pytest:L184:13s]               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L185:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/parser.py:98: in check_event
+[pytest:L186:13s]     self.current_event = self.state()
+[pytest:L187:13s]                          ^^^^^^^^^^^^
+[pytest:L188:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/parser.py:428: in parse_block_mapping_key
+[pytest:L189:13s]     if self.check_token(KeyToken):
+[pytest:L190:13s]        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L191:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/scanner.py:116: in check_token
+[pytest:L192:13s]     self.fetch_more_tokens()
+[pytest:L193:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/scanner.py:223: in fetch_more_tokens
+[pytest:L194:13s]     return self.fetch_value()
+[pytest:L195:13s]            ^^^^^^^^^^^^^^^^^^
+[pytest:L196:13s] _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+[pytest:L197:13s] 
+[pytest:L198:13s] self = <ci.ci_tools.execution.yaml_loader.UniqueLoader object at 0x7f36cfe6a060>
+[pytest:L199:13s] 
+[pytest:L200:13s]     def fetch_value(self):
+[pytest:L201:13s]     
+[pytest:L202:13s]         # Do we determine a simple key?
+[pytest:L203:13s]         if self.flow_level in self.possible_simple_keys:
+[pytest:L204:13s]     
+[pytest:L205:13s]             # Add KEY.
+[pytest:L206:13s]             key = self.possible_simple_keys[self.flow_level]
+[pytest:L207:13s]             del self.possible_simple_keys[self.flow_level]
+[pytest:L208:13s]             self.tokens.insert(key.token_number-self.tokens_taken,
+[pytest:L209:13s]                     KeyToken(key.mark, key.mark))
+[pytest:L210:13s]     
+[pytest:L211:13s]             # If this key starts a new block mapping, we need to add
+[pytest:L212:13s]             # BLOCK-MAPPING-START.
+[pytest:L213:13s]             if not self.flow_level:
+[pytest:L214:13s]                 if self.add_indent(key.column):
+[pytest:L215:13s]                     self.tokens.insert(key.token_number-self.tokens_taken,
+[pytest:L216:13s]                             BlockMappingStartToken(key.mark, key.mark))
+[pytest:L217:13s]     
+[pytest:L218:13s]             # There cannot be two simple keys one after another.
+[pytest:L219:13s]             self.allow_simple_key = False
+[pytest:L220:13s]     
+[pytest:L221:13s]         # It must be a part of a complex key.
+[pytest:L222:13s]         else:
+[pytest:L223:13s]     
+[pytest:L224:13s]             # Block context needs additional checks.
+[pytest:L225:13s]             # (Do we really need them? They will be caught by the parser
+[pytest:L226:13s]             # anyway.)
+[pytest:L227:13s]             if not self.flow_level:
+[pytest:L228:13s]     
+[pytest:L229:13s]                 # We are allowed to start a complex value if and only if
+[pytest:L230:13s]                 # we can start a simple key.
+[pytest:L231:13s]                 if not self.allow_simple_key:
+[pytest:L232:13s] >                   raise ScannerError(None, None,
+[pytest:L233:13s]                             "mapping values are not allowed here",
+[pytest:L234:13s]                             self.get_mark())
+[pytest:L235:13s] E                   yaml.scanner.ScannerError: mapping values are not allowed here
+[pytest:L236:13s] E                     in "<unicode string>", line 13, column 165:
+[pytest:L237:13s] E                        ... al storage and artifact recovery: reject report evidence contrad ... 
+[pytest:L238:13s] E                                                            ^
+[pytest:L239:13s] 
+[pytest:L240:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/scanner.py:577: ScannerError
+[pytest:L241:13s] _______________________ test_current_use_case_navigation _______________________
+[pytest:L242:13s] 
+[pytest:L243:13s]     def test_current_use_case_navigation():
+[pytest:L244:13s]         """context-02: Index every authored case and its exact system requirement links."""
+[pytest:L245:13s]         root = Path(__file__).resolve().parents[3]
+[pytest:L246:13s]         docs = root / "ci/docs"
+[pytest:L247:13s]         expected = {}
+[pytest:L248:13s]         for path in sorted((docs / "use-cases").glob("*.yml")):
+[pytest:L249:13s]             authored = yaml.safe_load(path.read_text(encoding="utf-8"))
+[pytest:L250:13s]             expected[path.stem] = {
+[pytest:L251:13s]                 "source": path.relative_to(root).as_posix(),
+[pytest:L252:13s]                 "cases": [(case["id"], case["title"]) for case in authored["use_cases"]],
+[pytest:L253:13s]             }
+[pytest:L254:13s]     
+[pytest:L255:13s]         parents = {identity: [] for group in expected.values() for identity, _ in group["cases"]}
+[pytest:L256:13s]         for path in sorted((docs / "requirements").glob("sys*.yml")):
+[pytest:L257:13s]             authored = yaml.safe_load(path.read_text(encoding="utf-8"))
+[pytest:L258:13s]             for requirement in authored["requirements"]:
+[pytest:L259:13s]                 parent = requirement.get("parent", [])
+[pytest:L260:13s]                 for identity in [parent] if isinstance(parent, str) else parent:
+[pytest:L261:13s]                     parents[identity].append(requirement["id"])
+[pytest:L262:13s]     
+[pytest:L263:13s] >       generate(root)
+[pytest:L264:13s] 
+[pytest:L265:13s] ci/tests/documentation/test_context.py:468: 
+[pytest:L266:13s] _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+[pytest:L267:13s] ci/ci_tools/documentation/context.py:307: in generate
+[pytest:L268:13s]     count = _build_index(root, staging, revision, state)
+[pytest:L269:13s]             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L270:13s] ci/ci_tools/documentation/context.py:255: in _build_index
+[pytest:L271:13s]     records, contracts, products = load_sources(root)
+[pytest:L272:13s]                                    ^^^^^^^^^^^^^^^^^^
+[pytest:L273:13s] ci/ci_tools/documentation/context_sources.py:743: in load_sources
+[pytest:L274:13s]     records, contracts = _read_records(root, paths, products)
+[pytest:L275:13s]                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L276:13s] ci/ci_tools/documentation/context_sources.py:659: in _read_records
+[pytest:L277:13s]     _requirement_yaml(item, text, groups)
+[pytest:L278:13s] ci/ci_tools/documentation/context_sources.py:454: in _requirement_yaml
+[pytest:L279:13s]     data = yaml.load(text, Loader=UniqueLoader)
+[pytest:L280:13s]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L281:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/__init__.py:81: in load
+[pytest:L282:13s]     return loader.get_single_data()
+[pytest:L283:13s]            ^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L284:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/constructor.py:49: in get_single_data
+[pytest:L285:13s]     node = self.get_single_node()
+[pytest:L286:13s]            ^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L287:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/composer.py:36: in get_single_node
+[pytest:L288:13s]     document = self.compose_document()
+[pytest:L289:13s]                ^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L290:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/composer.py:55: in compose_document
+[pytest:L291:13s]     node = self.compose_node(None, None)
+[pytest:L292:13s]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L293:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/composer.py:84: in compose_node
+[pytest:L294:13s]     node = self.compose_mapping_node(anchor)
+[pytest:L295:13s]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L296:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/composer.py:133: in compose_mapping_node
+[pytest:L297:13s]     item_value = self.compose_node(node, item_key)
+[pytest:L298:13s]                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L299:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/composer.py:82: in compose_node
+[pytest:L300:13s]     node = self.compose_sequence_node(anchor)
+[pytest:L301:13s]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L302:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/composer.py:111: in compose_sequence_node
+[pytest:L303:13s]     node.value.append(self.compose_node(node, index))
+[pytest:L304:13s]                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L305:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/composer.py:84: in compose_node
+[pytest:L306:13s]     node = self.compose_mapping_node(anchor)
+[pytest:L307:13s]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L308:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/composer.py:127: in compose_mapping_node
+[pytest:L309:13s]     while not self.check_event(MappingEndEvent):
+[pytest:L310:13s]               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L311:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/parser.py:98: in check_event
+[pytest:L312:13s]     self.current_event = self.state()
+[pytest:L313:13s]                          ^^^^^^^^^^^^
+[pytest:L314:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/parser.py:428: in parse_block_mapping_key
+[pytest:L315:13s]     if self.check_token(KeyToken):
+[pytest:L316:13s]        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L317:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/scanner.py:116: in check_token
+[pytest:L318:13s]     self.fetch_more_tokens()
+[pytest:L319:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/scanner.py:223: in fetch_more_tokens
+[pytest:L320:13s]     return self.fetch_value()
+[pytest:L321:13s]            ^^^^^^^^^^^^^^^^^^
+[pytest:L322:13s] _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+[pytest:L323:13s] 
+[pytest:L324:13s] self = <ci.ci_tools.execution.yaml_loader.UniqueLoader object at 0x7f36cfd51910>
+[pytest:L325:13s] 
+[pytest:L326:13s]     def fetch_value(self):
+[pytest:L327:13s]     
+[pytest:L328:13s]         # Do we determine a simple key?
+[pytest:L329:13s]         if self.flow_level in self.possible_simple_keys:
+[pytest:L330:13s]     
+[pytest:L331:13s]             # Add KEY.
+[pytest:L332:13s]             key = self.possible_simple_keys[self.flow_level]
+[pytest:L333:13s]             del self.possible_simple_keys[self.flow_level]
+[pytest:L334:13s]             self.tokens.insert(key.token_number-self.tokens_taken,
+[pytest:L335:13s]                     KeyToken(key.mark, key.mark))
+[pytest:L336:13s]     
+[pytest:L337:13s]             # If this key starts a new block mapping, we need to add
+[pytest:L338:13s]             # BLOCK-MAPPING-START.
+[pytest:L339:13s]             if not self.flow_level:
+[pytest:L340:13s]                 if self.add_indent(key.column):
+[pytest:L341:13s]                     self.tokens.insert(key.token_number-self.tokens_taken,
+[pytest:L342:13s]                             BlockMappingStartToken(key.mark, key.mark))
+[pytest:L343:13s]     
+[pytest:L344:13s]             # There cannot be two simple keys one after another.
+[pytest:L345:13s]             self.allow_simple_key = False
+[pytest:L346:13s]     
+[pytest:L347:13s]         # It must be a part of a complex key.
+[pytest:L348:13s]         else:
+[pytest:L349:13s]     
+[pytest:L350:13s]             # Block context needs additional checks.
+[pytest:L351:13s]             # (Do we really need them? They will be caught by the parser
+[pytest:L352:13s]             # anyway.)
+[pytest:L353:13s]             if not self.flow_level:
+[pytest:L354:13s]     
+[pytest:L355:13s]                 # We are allowed to start a complex value if and only if
+[pytest:L356:13s]                 # we can start a simple key.
+[pytest:L357:13s]                 if not self.allow_simple_key:
+[pytest:L358:13s] >                   raise ScannerError(None, None,
+[pytest:L359:13s]                             "mapping values are not allowed here",
+[pytest:L360:13s]                             self.get_mark())
+[pytest:L361:13s] E                   yaml.scanner.ScannerError: mapping values are not allowed here
+[pytest:L362:13s] E                     in "<unicode string>", line 13, column 165:
+[pytest:L363:13s] E                        ... al storage and artifact recovery: reject report evidence contrad ... 
+[pytest:L364:13s] E                                                            ^
+[pytest:L365:13s] 
+[pytest:L366:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/scanner.py:577: ScannerError
+[pytest:L367:13s] _____________________ test_run_record_direct_traceability ______________________
+[pytest:L368:13s] 
+[pytest:L369:13s]     def test_run_record_direct_traceability():
+[pytest:L370:13s]         """context-05: Actual run-record and run-history tests have explicit software subjects."""
+[pytest:L371:13s]         root = Path(__file__).resolve().parents[3]
+[pytest:L372:13s] >       generate(root)
+[pytest:L373:13s] 
+[pytest:L374:13s] ci/tests/documentation/test_context.py:579: 
+[pytest:L375:13s] _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+[pytest:L376:13s] ci/ci_tools/documentation/context.py:307: in generate
+[pytest:L377:13s]     count = _build_index(root, staging, revision, state)
+[pytest:L378:13s]             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L379:13s] ci/ci_tools/documentation/context.py:255: in _build_index
+[pytest:L380:13s]     records, contracts, products = load_sources(root)
+[pytest:L381:13s]                                    ^^^^^^^^^^^^^^^^^^
+[pytest:L382:13s] ci/ci_tools/documentation/context_sources.py:743: in load_sources
+[pytest:L383:13s]     records, contracts = _read_records(root, paths, products)
+[pytest:L384:13s]                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L385:13s] ci/ci_tools/documentation/context_sources.py:659: in _read_records
+[pytest:L386:13s]     _requirement_yaml(item, text, groups)
+[pytest:L387:13s] ci/ci_tools/documentation/context_sources.py:454: in _requirement_yaml
+[pytest:L388:13s]     data = yaml.load(text, Loader=UniqueLoader)
+[pytest:L389:13s]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L390:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/__init__.py:81: in load
+[pytest:L391:13s]     return loader.get_single_data()
+[pytest:L392:13s]            ^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L393:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/constructor.py:49: in get_single_data
+[pytest:L394:13s]     node = self.get_single_node()
+[pytest:L395:13s]            ^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L396:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/composer.py:36: in get_single_node
+[pytest:L397:13s]     document = self.compose_document()
+[pytest:L398:13s]                ^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L399:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/composer.py:55: in compose_document
+[pytest:L400:13s]     node = self.compose_node(None, None)
+[pytest:L401:13s]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L402:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/composer.py:84: in compose_node
+[pytest:L403:13s]     node = self.compose_mapping_node(anchor)
+[pytest:L404:13s]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L405:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/composer.py:133: in compose_mapping_node
+[pytest:L406:13s]     item_value = self.compose_node(node, item_key)
+[pytest:L407:13s]                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L408:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/composer.py:82: in compose_node
+[pytest:L409:13s]     node = self.compose_sequence_node(anchor)
+[pytest:L410:13s]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L411:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/composer.py:111: in compose_sequence_node
+[pytest:L412:13s]     node.value.append(self.compose_node(node, index))
+[pytest:L413:13s]                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L414:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/composer.py:84: in compose_node
+[pytest:L415:13s]     node = self.compose_mapping_node(anchor)
+[pytest:L416:13s]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L417:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/composer.py:127: in compose_mapping_node
+[pytest:L418:13s]     while not self.check_event(MappingEndEvent):
+[pytest:L419:13s]               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L420:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/parser.py:98: in check_event
+[pytest:L421:13s]     self.current_event = self.state()
+[pytest:L422:13s]                          ^^^^^^^^^^^^
+[pytest:L423:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/parser.py:428: in parse_block_mapping_key
+[pytest:L424:13s]     if self.check_token(KeyToken):
+[pytest:L425:13s]        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L426:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/scanner.py:116: in check_token
+[pytest:L427:13s]     self.fetch_more_tokens()
+[pytest:L428:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/scanner.py:223: in fetch_more_tokens
+[pytest:L429:13s]     return self.fetch_value()
+[pytest:L430:13s]            ^^^^^^^^^^^^^^^^^^
+[pytest:L431:13s] _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+[pytest:L432:13s] 
+[pytest:L433:13s] self = <ci.ci_tools.execution.yaml_loader.UniqueLoader object at 0x7f36cfc7ec30>
+[pytest:L434:13s] 
+[pytest:L435:13s]     def fetch_value(self):
+[pytest:L436:13s]     
+[pytest:L437:13s]         # Do we determine a simple key?
+[pytest:L438:13s]         if self.flow_level in self.possible_simple_keys:
+[pytest:L439:13s]     
+[pytest:L440:13s]             # Add KEY.
+[pytest:L441:13s]             key = self.possible_simple_keys[self.flow_level]
+[pytest:L442:13s]             del self.possible_simple_keys[self.flow_level]
+[pytest:L443:13s]             self.tokens.insert(key.token_number-self.tokens_taken,
+[pytest:L444:13s]                     KeyToken(key.mark, key.mark))
+[pytest:L445:13s]     
+[pytest:L446:13s]             # If this key starts a new block mapping, we need to add
+[pytest:L447:13s]             # BLOCK-MAPPING-START.
+[pytest:L448:13s]             if not self.flow_level:
+[pytest:L449:13s]                 if self.add_indent(key.column):
+[pytest:L450:13s]                     self.tokens.insert(key.token_number-self.tokens_taken,
+[pytest:L451:13s]                             BlockMappingStartToken(key.mark, key.mark))
+[pytest:L452:13s]     
+[pytest:L453:13s]             # There cannot be two simple keys one after another.
+[pytest:L454:13s]             self.allow_simple_key = False
+[pytest:L455:13s]     
+[pytest:L456:13s]         # It must be a part of a complex key.
+[pytest:L457:13s]         else:
+[pytest:L458:13s]     
+[pytest:L459:13s]             # Block context needs additional checks.
+[pytest:L460:13s]             # (Do we really need them? They will be caught by the parser
+[pytest:L461:13s]             # anyway.)
+[pytest:L462:13s]             if not self.flow_level:
+[pytest:L463:13s]     
+[pytest:L464:13s]                 # We are allowed to start a complex value if and only if
+[pytest:L465:13s]                 # we can start a simple key.
+[pytest:L466:13s]                 if not self.allow_simple_key:
+[pytest:L467:13s] >                   raise ScannerError(None, None,
+[pytest:L468:13s]                             "mapping values are not allowed here",
+[pytest:L469:13s]                             self.get_mark())
+[pytest:L470:13s] E                   yaml.scanner.ScannerError: mapping values are not allowed here
+[pytest:L471:13s] E                     in "<unicode string>", line 13, column 165:
+[pytest:L472:13s] E                        ... al storage and artifact recovery: reject report evidence contrad ... 
+[pytest:L473:13s] E                                                            ^
+[pytest:L474:13s] 
+[pytest:L475:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/scanner.py:577: ScannerError
+[pytest:L476:13s] _______________________ test_authored_tests_have_intent ________________________
+[pytest:L477:13s] 
+[pytest:L478:13s]     def test_authored_tests_have_intent():
+[pytest:L479:13s]         """context-07: Every authored repository test has an indexed purpose."""
+[pytest:L480:13s]         root = Path(__file__).resolve().parents[3]
+[pytest:L481:13s] >       generate(root)
+[pytest:L482:13s] 
+[pytest:L483:13s] ci/tests/documentation/test_context.py:867: 
+[pytest:L484:13s] _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+[pytest:L485:13s] ci/ci_tools/documentation/context.py:307: in generate
+[pytest:L486:13s]     count = _build_index(root, staging, revision, state)
+[pytest:L487:13s]             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L488:13s] ci/ci_tools/documentation/context.py:255: in _build_index
+[pytest:L489:13s]     records, contracts, products = load_sources(root)
+[pytest:L490:13s]                                    ^^^^^^^^^^^^^^^^^^
+[pytest:L491:13s] ci/ci_tools/documentation/context_sources.py:743: in load_sources
+[pytest:L492:13s]     records, contracts = _read_records(root, paths, products)
+[pytest:L493:13s]                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L494:13s] ci/ci_tools/documentation/context_sources.py:659: in _read_records
+[pytest:L495:13s]     _requirement_yaml(item, text, groups)
+[pytest:L496:13s] ci/ci_tools/documentation/context_sources.py:454: in _requirement_yaml
+[pytest:L497:13s]     data = yaml.load(text, Loader=UniqueLoader)
+[pytest:L498:13s]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L499:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/__init__.py:81: in load
+[pytest:L500:13s]     return loader.get_single_data()
+[pytest:L501:13s]            ^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L502:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/constructor.py:49: in get_single_data
+[pytest:L503:13s]     node = self.get_single_node()
+[pytest:L504:13s]            ^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L505:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/composer.py:36: in get_single_node
+[pytest:L506:13s]     document = self.compose_document()
+[pytest:L507:13s]                ^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L508:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/composer.py:55: in compose_document
+[pytest:L509:13s]     node = self.compose_node(None, None)
+[pytest:L510:13s]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L511:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/composer.py:84: in compose_node
+[pytest:L512:13s]     node = self.compose_mapping_node(anchor)
+[pytest:L513:13s]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L514:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/composer.py:133: in compose_mapping_node
+[pytest:L515:13s]     item_value = self.compose_node(node, item_key)
+[pytest:L516:13s]                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L517:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/composer.py:82: in compose_node
+[pytest:L518:13s]     node = self.compose_sequence_node(anchor)
+[pytest:L519:13s]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L520:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/composer.py:111: in compose_sequence_node
+[pytest:L521:13s]     node.value.append(self.compose_node(node, index))
+[pytest:L522:13s]                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L523:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/composer.py:84: in compose_node
+[pytest:L524:13s]     node = self.compose_mapping_node(anchor)
+[pytest:L525:13s]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L526:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/composer.py:127: in compose_mapping_node
+[pytest:L527:13s]     while not self.check_event(MappingEndEvent):
+[pytest:L528:13s]               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L529:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/parser.py:98: in check_event
+[pytest:L530:13s]     self.current_event = self.state()
+[pytest:L531:13s]                          ^^^^^^^^^^^^
+[pytest:L532:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/parser.py:428: in parse_block_mapping_key
+[pytest:L533:13s]     if self.check_token(KeyToken):
+[pytest:L534:13s]        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L535:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/scanner.py:116: in check_token
+[pytest:L536:13s]     self.fetch_more_tokens()
+[pytest:L537:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/scanner.py:223: in fetch_more_tokens
+[pytest:L538:13s]     return self.fetch_value()
+[pytest:L539:13s]            ^^^^^^^^^^^^^^^^^^
+[pytest:L540:13s] _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+[pytest:L541:13s] 
+[pytest:L542:13s] self = <ci.ci_tools.execution.yaml_loader.UniqueLoader object at 0x7f36d10480e0>
+[pytest:L543:13s] 
+[pytest:L544:13s]     def fetch_value(self):
+[pytest:L545:13s]     
+[pytest:L546:13s]         # Do we determine a simple key?
+[pytest:L547:13s]         if self.flow_level in self.possible_simple_keys:
+[pytest:L548:13s]     
+[pytest:L549:13s]             # Add KEY.
+[pytest:L550:13s]             key = self.possible_simple_keys[self.flow_level]
+[pytest:L551:13s]             del self.possible_simple_keys[self.flow_level]
+[pytest:L552:13s]             self.tokens.insert(key.token_number-self.tokens_taken,
+[pytest:L553:13s]                     KeyToken(key.mark, key.mark))
+[pytest:L554:13s]     
+[pytest:L555:13s]             # If this key starts a new block mapping, we need to add
+[pytest:L556:13s]             # BLOCK-MAPPING-START.
+[pytest:L557:13s]             if not self.flow_level:
+[pytest:L558:13s]                 if self.add_indent(key.column):
+[pytest:L559:13s]                     self.tokens.insert(key.token_number-self.tokens_taken,
+[pytest:L560:13s]                             BlockMappingStartToken(key.mark, key.mark))
+[pytest:L561:13s]     
+[pytest:L562:13s]             # There cannot be two simple keys one after another.
+[pytest:L563:13s]             self.allow_simple_key = False
+[pytest:L564:13s]     
+[pytest:L565:13s]         # It must be a part of a complex key.
+[pytest:L566:13s]         else:
+[pytest:L567:13s]     
+[pytest:L568:13s]             # Block context needs additional checks.
+[pytest:L569:13s]             # (Do we really need them? They will be caught by the parser
+[pytest:L570:13s]             # anyway.)
+[pytest:L571:13s]             if not self.flow_level:
+[pytest:L572:13s]     
+[pytest:L573:13s]                 # We are allowed to start a complex value if and only if
+[pytest:L574:13s]                 # we can start a simple key.
+[pytest:L575:13s]                 if not self.allow_simple_key:
+[pytest:L576:13s] >                   raise ScannerError(None, None,
+[pytest:L577:13s]                             "mapping values are not allowed here",
+[pytest:L578:13s]                             self.get_mark())
+[pytest:L579:13s] E                   yaml.scanner.ScannerError: mapping values are not allowed here
+[pytest:L580:13s] E                     in "<unicode string>", line 13, column 165:
+[pytest:L581:13s] E                        ... al storage and artifact recovery: reject report evidence contrad ... 
+[pytest:L582:13s] E                                                            ^
+[pytest:L583:13s] 
+[pytest:L584:13s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/scanner.py:577: ScannerError
+[pytest:L585:13s] - generated xml file: /home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/build/runs/51952129342-1/tests/ci-unit.xml -
+[pytest:L586:13s] =========================== short test summary info ============================
+[pytest:L587:13s] FAILED ci/tests/documentation/test_context.py::test_current_repository_context - subprocess.CalledProcessError: Command '['python', '-m', 'ci', 'context', '--root', '/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build']' returned non-zero exit status 1.
+[pytest:L588:13s] FAILED ci/tests/documentation/test_context.py::test_job_documentation_links - yaml.scanner.ScannerError: mapping values are not allowed here
+[pytest:L589:13s]   in "<unicode string>", line 13, column 165:
+[pytest:L590:13s]      ... al storage and artifact recovery: reject report evidence contrad ... 
+[pytest:L591:13s]                                          ^
+[pytest:L592:13s] FAILED ci/tests/documentation/test_context.py::test_current_use_case_navigation - yaml.scanner.ScannerError: mapping values are not allowed here
+[pytest:L593:13s]   in "<unicode string>", line 13, column 165:
+[pytest:L594:13s]      ... al storage and artifact recovery: reject report evidence contrad ... 
+[pytest:L595:13s]                                          ^
+[pytest:L596:13s] FAILED ci/tests/documentation/test_context.py::test_run_record_direct_traceability - yaml.scanner.ScannerError: mapping values are not allowed here
+[pytest:L597:13s]   in "<unicode string>", line 13, column 165:
+[pytest:L598:13s]      ... al storage and artifact recovery: reject report evidence contrad ... 
+[pytest:L599:13s]                                          ^
+[pytest:L600:13s] FAILED ci/tests/documentation/test_context.py::test_authored_tests_have_intent - yaml.scanner.ScannerError: mapping values are not allowed here
+[pytest:L601:13s]   in "<unicode string>", line 13, column 165:
+[pytest:L602:13s]      ... al storage and artifact recovery: reject report evidence contrad ... 
+[pytest:L603:13s]                                          ^
+[pytest:L604:13s] 5 failed, 554 passed in 11.80s
+uuid=01MAS7EMFH398FTWWA5ZA53VE3: exit code 1
+
+# context
+[context:L0:0s] ▶  workflow_name=context
+[context:L1:0s] workflow_paths='context'
+[context:L2:0s] . ci/ci_tools/execution/workflow_result.sh
+[context:L3:0s] 
+[context:L4:0s] ▶  python -m ci context
+[context:L5:0s] Traceback (most recent call last):
+[context:L6:0s]   File "<frozen runpy>", line 198, in _run_module_as_main
+[context:L7:0s]   File "<frozen runpy>", line 88, in _run_code
+[context:L8:0s]   File "/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/ci/__main__.py", line 13, in <module>
+[context:L9:0s]     raise SystemExit(main())
+[context:L10:0s]                      ^^^^^^
+[context:L11:0s]   File "/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/ci/ci_tools/cli.py", line 30, in main
+[context:L12:0s]     return context_cli(sys.argv[2:])
+[context:L13:0s]            ^^^^^^^^^^^^^^^^^^^^^^^^^
+[context:L14:0s]   File "/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/ci/ci_tools/documentation/context.py", line 330, in context_cli
+[context:L15:0s]     print(json.dumps(generate(args.root), indent=2))
+[context:L16:0s]                      ^^^^^^^^^^^^^^^^^^^
+[context:L17:0s]   File "/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/ci/ci_tools/documentation/context.py", line 307, in generate
+[context:L18:0s]     count = _build_index(root, staging, revision, state)
+[context:L19:0s]             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[context:L20:0s]   File "/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/ci/ci_tools/documentation/context.py", line 255, in _build_index
+[context:L21:0s]     records, contracts, products = load_sources(root)
+[context:L22:0s]                                    ^^^^^^^^^^^^^^^^^^
+[context:L23:0s]   File "/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/ci/ci_tools/documentation/context_sources.py", line 743, in load_sources
+[context:L24:0s]     records, contracts = _read_records(root, paths, products)
+[context:L25:0s]                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[context:L26:0s]   File "/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/ci/ci_tools/documentation/context_sources.py", line 659, in _read_records
+[context:L27:0s]     _requirement_yaml(item, text, groups)
+[context:L28:0s]   File "/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/ci/ci_tools/documentation/context_sources.py", line 454, in _requirement_yaml
+[context:L29:0s]     data = yaml.load(text, Loader=UniqueLoader)
+[context:L30:0s]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[context:L31:0s]   File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/__init__.py", line 81, in load
+[context:L32:0s]     return loader.get_single_data()
+[context:L33:0s]            ^^^^^^^^^^^^^^^^^^^^^^^^
+[context:L34:0s]   File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/constructor.py", line 49, in get_single_data
+[context:L35:0s]     node = self.get_single_node()
+[context:L36:0s]            ^^^^^^^^^^^^^^^^^^^^^^
+[context:L37:0s]   File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/composer.py", line 36, in get_single_node
+[context:L38:0s]     document = self.compose_document()
+[context:L39:0s]                ^^^^^^^^^^^^^^^^^^^^^^^
+[context:L40:0s]   File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/composer.py", line 55, in compose_document
+[context:L41:0s]     node = self.compose_node(None, None)
+[context:L42:0s]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[context:L43:0s]   File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/composer.py", line 84, in compose_node
+[context:L44:0s]     node = self.compose_mapping_node(anchor)
+[context:L45:0s]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[context:L46:0s]   File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/composer.py", line 133, in compose_mapping_node
+[context:L47:0s]     item_value = self.compose_node(node, item_key)
+[context:L48:0s]                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[context:L49:0s]   File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/composer.py", line 82, in compose_node
+[context:L50:0s]     node = self.compose_sequence_node(anchor)
+[context:L51:0s]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[context:L52:0s]   File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/composer.py", line 111, in compose_sequence_node
+[context:L53:0s]     node.value.append(self.compose_node(node, index))
+[context:L54:0s]                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[context:L55:0s]   File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/composer.py", line 84, in compose_node
+[context:L56:0s]     node = self.compose_mapping_node(anchor)
+[context:L57:0s]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[context:L58:0s]   File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/composer.py", line 127, in compose_mapping_node
+[context:L59:0s]     while not self.check_event(MappingEndEvent):
+[context:L60:0s]               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[context:L61:0s]   File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/parser.py", line 98, in check_event
+[context:L62:0s]     self.current_event = self.state()
+[context:L63:0s]                          ^^^^^^^^^^^^
+[context:L64:0s]   File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/parser.py", line 428, in parse_block_mapping_key
+[context:L65:0s]     if self.check_token(KeyToken):
+[context:L66:0s]        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+[context:L67:0s]   File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/scanner.py", line 116, in check_token
+[context:L68:0s]     self.fetch_more_tokens()
+[context:L69:0s]   File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/scanner.py", line 223, in fetch_more_tokens
+[context:L70:0s]     return self.fetch_value()
+[context:L71:0s]            ^^^^^^^^^^^^^^^^^^
+[context:L72:0s]   File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yaml/scanner.py", line 577, in fetch_value
+[context:L73:0s]     raise ScannerError(None, None,
+[context:L74:0s] yaml.scanner.ScannerError: mapping values are not allowed here
+[context:L75:0s]   in "<unicode string>", line 13, column 165:
+[context:L76:0s]      ... al storage and artifact recovery: reject report evidence contrad ... 
+[context:L77:0s]                                          ^
+uuid=01MAS7EMFH398FTWWA64JE6ETR: exit code 1
+
+uuid=01MAS7EMFH398FTWWA5ZA53VE3: exit code 1
+uuid=01MAS7EMFH398FTWWA64JE6ETR: exit code 1
