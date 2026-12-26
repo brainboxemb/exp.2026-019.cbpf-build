@@ -363,13 +363,15 @@ def test_cleanup_use_case(tmp_path, monkeypatch, capsys):
         assert url == f"https://github.com/{REPO}.git"
         delete_branch(str(remote), decision)
 
-    monkeypatch.chdir(tmp_path)
+    monkeypatch.chdir(work)
     monkeypatch.setattr("ci.ci_tools.repository.cleanup.operation.gh_json", api)
     monkeypatch.setattr("ci.ci_tools.repository.cleanup.operation.delete_branch", delete)
 
     def invoke(*args, expected=0):
-        assert cleanup_cli(["--repo", REPO, *args]) == expected
-        return json.loads(capsys.readouterr().out)
+        code = cleanup_cli(["--repo", REPO, *args])
+        report = json.loads(capsys.readouterr().out)
+        assert code == expected, report
+        return report
 
     preview = invoke()
     assert refs() == initial
