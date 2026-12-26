@@ -347,7 +347,9 @@ def test_cleanup_use_case(tmp_path, monkeypatch, capsys):
     pulls = [pull("merged", sha), pull("active", sha, state="open", merged=False)]
 
     def refs():
-        return set(git(remote, "for-each-ref", "--format=%(refname:short)", "refs/heads").splitlines())
+        return set(
+            git(remote, "for-each-ref", "--format=%(refname:short)", "refs/heads").splitlines()
+        )
 
     def api(command, endpoint):
         assert command == "api"
