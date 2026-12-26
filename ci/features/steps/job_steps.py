@@ -312,11 +312,8 @@ def pr_job_result(context, mode, workflow):
     assert context.dispatched_inputs["target"] == {"standard": "job"}.get(mode, mode)
     selected(context, workflow)
     assert context.job_result["pr"] == 42
-    assert context.job_result["request_file"] == {
-        "standard": ".ci/pr.yml",
-        "custom": "job.pr.yml",
-        "selection": None,
-    }[mode]
+    expected_file = {"standard": ".ci/pr.yml", "custom": "job.pr.yml", "selection": None}[mode]
+    assert context.job_result["request_file"] == expected_file
     if mode == "selection":
         selector = "ci/tests/test_example.py"
         selection = f"ci-pytest PYTEST_SELECTION={selector}"
