@@ -4,7 +4,7 @@ requirements:
     text: Validate workflow names and string parameters in the selected job file or explicit selection; reject duplicates, missing definitions and reserved output parameters. Pass only the selected native workflows and parameters to a single Woodpecker invocation.
     parent: sys01-05
   - id: job-02
-    text: Record the actual source revision, request, Woodpecker exit code, elapsed invocation time, log and produced test reports in a fresh run directory. Do not invent individual step results from the aggregate exit code.
+    text: Record the actual source revision, request, Woodpecker exit code, elapsed invocation time, log and produced test reports in a fresh run directory. Do not invent individual step results from the aggregate exit code. If workflow evidence is invalid or contradicts a successful native exit, fail the job and report the evidence error while retaining the actual native exit code.
     parent: [sys05-01, sys05-02, sys05-03, sys05-05, sys05-07]
 
   - id: job-03
