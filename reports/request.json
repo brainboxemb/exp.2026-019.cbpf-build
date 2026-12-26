@@ -1,0 +1,9 @@
+{
+  "repository": "brainboxemb/exp.2026-019.cbpf-build",
+  "run_id": 51951729566,
+  "attempt": 1,
+  "controller_sha": "604c22375b3117a2418b6972283582bdd6ab5cba",
+  "head_sha": "51b2b85fa302ec991586aa7fd35052e9ab100337",
+  "head_branch": "cr-086-consistent-job-result",
+  "requested_pr": 112
+}
