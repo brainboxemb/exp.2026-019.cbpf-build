@@ -1,0 +1,16 @@
+schema_version: 5
+generator: ci-context
+source_revision: 28b10a62547db529b1a81b87a59679ed09690ff4
+source_state: clean
+entry: _catalog.yml
+source_files: 122
+contract_ids: 143
+publication:
+  repository: brainboxemb/exp.2026-019.cbpf-build
+  branch: pr-108
+  revision: 28b10a62547db529b1a81b87a59679ed09690ff4
+  run_id: 51942893422
+  attempt: 1
+  run_number: 301
+  pr: 108
+  source_branch: cr-082-behave-contracts
