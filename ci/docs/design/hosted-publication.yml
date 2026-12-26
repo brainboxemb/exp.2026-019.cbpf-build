@@ -7,7 +7,7 @@ requirements:
     text: Resolve the target from native run identity and validated PR information. Refuse closed, changed or ambiguous PRs and changed integrated revisions; recheck before writing. Compare the original run number and attempt for each affected workflow. Refuse recovery if any affected workflow would be replaced by older output. Recover only the requested attempt without running CI or publishing other outputs.
     parent: [sys06-05, sys06-06, sys06-07, sys06-08, sys06-09, sys06-19]
   - id: hosted-publication-03
-    text: The trusted default-branch publication workflow must execute the explicitly activated commands revision, record that revision and consume local output in the combined CI job, or retained artifacts on an exact owner request. Store build output and successful context directly; Pages publication is an independent explicit request. Do not schedule run-history scans or create run-history branches.
+    text: The trusted default-branch publication workflow must execute the explicitly activated commands revision, record that revision and consume local output in the combined CI job, or retained artifacts on an exact owner request. Store build output and successful context directly through the storage operation; Pages publication is an independent explicit request using the shared read/validation path. Do not schedule run-history scans or create run-history branches.
     parent: [sys06-05, sys06-11, sys07-04]
   - id: hosted-publication-04
     text: Preserve the native outcome even if job evidence is missing or invalid. Validate safe paths and file hashes against the original manifest; record missing or invalid evidence without claiming complete output. Do not publish products from invalid evidence.
