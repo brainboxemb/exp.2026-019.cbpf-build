@@ -4,7 +4,7 @@ component: hosted-storage
 purpose: Separate normal build storage and recovery from explicit website publication.
 id: CR-083
 title: Hosted storage and publication boundary
-status: in-progress
+status: done
 requirements: [hosted-publication-01, hosted-publication-02, hosted-publication-03, hosted-publication-04, hosted-publication-05, hosted-publication-06]
 ---
 
@@ -19,4 +19,4 @@ requirements: [hosted-publication-01, hosted-publication-02, hosted-publication-
 
 ## Report
 
-- Verification pending.
+- [Final run 51943676690](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51943676690), source `06abcff7`: all 551 native cases, Ruff and context passed; actual build/output evidence verified. Initial candidate passed tests but needed two lint corrections and formatting in one test file. [PR #109](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/109) merged DEV `496f1661`; active commands `604c2237` uses the verified tree. Existing real local Git tests cover storage and Pages isolation; no live Pages publication.

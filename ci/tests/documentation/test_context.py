@@ -8,6 +8,7 @@ purpose: >-
   replacing prior output.
 tests:
   - ci/ci_tools/documentation/context.py
+  - ci/ci_tools/documentation/context_sources.py
 context:
   architecture: ci/docs/architecture/publication.md
   requirements: ci/docs/design/context.yml
