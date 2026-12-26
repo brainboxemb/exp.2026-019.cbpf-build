@@ -159,6 +159,48 @@ def delete_branch(remote: str, decision: BranchDecision) -> None:
     )
 
 
+def cleanup(
+    repository: str,
+    recorder: RunRecorder,
+    *,
+    apply: bool,
+    target: tuple[str, str] | None = None,
+    setup_git: bool = False,
+) -> dict:
+    """Preview or apply the same inspected cleanup decisions for either entry point.
+
+    Implements cleanup-04.
+
+    Args:
+        repository: Repository to inspect.
+        recorder: Destination for actual branch decision events.
+        apply: Explicitly delete eligible branches rather than previewing.
+        target: Optional reviewed branch and exact current SHA.
+        setup_git: Configure GitHub CLI credentials for hosted deletion only.
+
+    Returns:
+        Branch decisions with actual statuses and any deletion errors.
+
+    Inventory and target validation errors propagate without deleting anything.
+    """
+    decisions = inspect(repository, target=target) if target else inspect(repository)
+    if apply and setup_git:
+        subprocess.run(["gh", "auth", "setup-git"], check=True, capture_output=True)
+    result = {"branches": [], "errors": []}
+    for decision in decisions:
+        item = {**asdict(decision), "status": "eligible" if decision.eligible else "kept"}
+        if apply and decision.eligible:
+            try:
+                delete_branch(f"https://github.com/{repository}.git", decision)
+                item["status"] = "deleted"
+            except (OSError, ValueError, subprocess.CalledProcessError) as exc:
+                item["status"] = "failed"
+                result["errors"].append(f"{decision.name}: {exc}")
+        result["branches"].append(item)
+        recorder.event("branch_decision", **item)
+    return result
+
+
 def cleanup_cli(argv: list[str]) -> int:
     """Preview by default. Apply explicitly, with a fresh inventory and logs."""
     parser = argparse.ArgumentParser(
@@ -178,20 +220,8 @@ def cleanup_cli(argv: list[str]) -> int:
     report = {"repository": args.repo, "apply": args.apply, "branches": [], "errors": []}
     recorder.event("cleanup_started", repository=args.repo, apply=args.apply)
     try:
-        decisions = (
-            inspect(args.repo, target=tuple(args.branch)) if args.branch else inspect(args.repo)
-        )
-        for decision in decisions:
-            item = {**asdict(decision), "status": "eligible" if decision.eligible else "kept"}
-            report["branches"].append(item)
-            if args.apply and decision.eligible:
-                try:
-                    delete_branch(f"https://github.com/{args.repo}.git", decision)
-                    item["status"] = "deleted"
-                except (OSError, ValueError, subprocess.CalledProcessError) as exc:
-                    item["status"] = "failed"
-                    report["errors"].append(f"{decision.name}: {exc}")
-            recorder.event("branch_decision", **item)
+        target = tuple(args.branch) if args.branch else None
+        report.update(cleanup(args.repo, recorder, apply=args.apply, target=target))
     except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as exc:
         report["errors"].append(str(exc))
     report["duration_s"] = perf_counter() - start
