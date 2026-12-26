@@ -1,0 +1,81 @@
+{
+  "controller_sha": "5ae77abc4ab700db787b01810b4635c9921a5e9e",
+  "build_job_id": 160535724470,
+  "requested_pr": 106,
+  "schema_version": 1,
+  "repository": "brainboxemb/exp.2026-019.cbpf-build",
+  "run_id": 51923379949,
+  "attempt": 1,
+  "run_number": 298,
+  "event": "workflow_dispatch",
+  "head_sha": "e32f5a1d05ec788625fe5591e8059144eec89bab",
+  "head_branch": "cr-080-navigation-contract",
+  "created_at": "2026-12-26T08:42:52Z",
+  "url": "https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51923379949/attempts/1",
+  "conclusion": "success",
+  "run_started_at": "2026-12-26T08:42:52Z",
+  "updated_at": "2026-12-26T08:43:28Z",
+  "build_evidence": "verified",
+  "build": {
+    "revision": "e32f5a1d05ec788625fe5591e8059144eec89bab",
+    "engine": "woodpecker",
+    "workflows": [
+      "ci-lint",
+      "ci-pytest",
+      "context"
+    ],
+    "build_trigger": {
+      "trigger": "issue_comment",
+      "requested_by": "brainboxemb",
+      "application": "ChatGPT Codex Connector",
+      "command": "/ci job pr 106 ci-lint ci-pytest context --reason \"Verify navigation contract\"",
+      "reason": "Verify navigation contract",
+      "source": "https://github.com/brainboxemb/exp.2026-019.cbpf-build/issues/63#issuecomment-8088912842",
+      "target": "PR #106",
+      "workflow_actor": "github-actions[bot]",
+      "retry_actor": null,
+      "run_id": "51923379949",
+      "attempt": "1"
+    },
+    "exit_code": 0,
+    "timing_s": {
+      "execution": 18.483076988000022,
+      "total": 18.495012414
+    },
+    "tests": {
+      "passed": 545,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "workflow_results": {
+      "ci-lint": {
+        "exit_code": 0,
+        "paths": []
+      },
+      "ci-pytest": {
+        "exit_code": 0,
+        "paths": [
+          "tests/ci-unit.xml"
+        ]
+      },
+      "context": {
+        "exit_code": 0,
+        "paths": [
+          "context"
+        ]
+      }
+    },
+    "parameters": {
+      "PYTEST_SELECTION": "ci/tests"
+    },
+    "pr": 106,
+    "request_mode": "selection"
+  },
+  "target": "build/pr-106",
+  "missing_files": [],
+  "output_errors": [],
+  "output_evidence": "verified",
+  "build_log": "logs/build/298-1-51923379949.log",
+  "storage_schema": 2
+}

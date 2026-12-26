@@ -1,0 +1,9 @@
+{
+  "repository": "brainboxemb/exp.2026-019.cbpf-build",
+  "run_id": 51923379949,
+  "attempt": 1,
+  "controller_sha": "5ae77abc4ab700db787b01810b4635c9921a5e9e",
+  "head_sha": "e32f5a1d05ec788625fe5591e8059144eec89bab",
+  "head_branch": "cr-080-navigation-contract",
+  "requested_pr": 106
+}

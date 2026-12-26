@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "engine": "woodpecker",
+  "repository": "brainboxemb/exp.2026-019.cbpf-build",
+  "event": "workflow_dispatch",
+  "ref": "refs/heads/cr-080-navigation-contract",
+  "run_id": "51923379949",
+  "run_attempt": "1",
+  "pr": 106,
+  "request_file": null,
+  "revision": "e32f5a1d05ec788625fe5591e8059144eec89bab",
+  "workflows": [
+    "ci-lint",
+    "ci-pytest",
+    "context"
+  ],
+  "parameters": {
+    "PYTEST_SELECTION": "ci/tests"
+  },
+  "exit_code": 0,
+  "duration_s": 18.483076988000022,
+  "passed": true,
+  "build_trigger": {
+    "trigger": "issue_comment",
+    "requested_by": "brainboxemb",
+    "application": "ChatGPT Codex Connector",
+    "command": "/ci job pr 106 ci-lint ci-pytest context --reason \"Verify navigation contract\"",
+    "reason": "Verify navigation contract",
+    "source": "https://github.com/brainboxemb/exp.2026-019.cbpf-build/issues/63#issuecomment-8088912842",
+    "target": "PR #106",
+    "workflow_actor": "github-actions[bot]",
+    "retry_actor": null,
+    "run_id": "51923379949",
+    "attempt": "1"
+  },
+  "source_state": "clean",
+  "selection": "ci-lint ci-pytest context",
+  "job_sha256": "209fdd1bc1da6b4df4eaee5957bddbad6f17dfbbfe716bfb8ff0cf187ad43d67",
+  "total_s": 18.495012414,
+  "workflow_results": {
+    "ci-lint": {
+      "exit_code": 0,
+      "paths": []
+    },
+    "ci-pytest": {
+      "exit_code": 0,
+      "paths": [
+        "tests/ci-unit.xml"
+      ]
+    },
+    "context": {
+      "exit_code": 0,
+      "paths": [
+        "context"
+      ]
+    }
+  },
+  "test_counts": {
+    "passed": 545,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}
