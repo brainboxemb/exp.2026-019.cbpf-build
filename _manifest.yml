@@ -1,0 +1,16 @@
+schema_version: 5
+generator: ci-context
+source_revision: 51b2b85fa302ec991586aa7fd35052e9ab100337
+source_state: clean
+entry: _catalog.yml
+source_files: 124
+contract_ids: 143
+publication:
+  repository: brainboxemb/exp.2026-019.cbpf-build
+  branch: pr-112
+  revision: 51b2b85fa302ec991586aa7fd35052e9ab100337
+  run_id: 51951729566
+  attempt: 1
+  run_number: 308
+  pr: 112
+  source_branch: cr-086-consistent-job-result
