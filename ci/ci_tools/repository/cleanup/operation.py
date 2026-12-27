@@ -21,6 +21,7 @@ from pathlib import Path
 from time import perf_counter
 from uuid import uuid4
 
+from ...documentation.context_layout import CURRENT_LAYOUT
 from ...documentation.header import module_purpose
 from ...reporting.recorder import RunRecorder
 from ...storage.refs import run_branch, snapshot_message
@@ -86,7 +87,9 @@ def _verify_generated(repository: str, decision: BranchDecision) -> BranchDecisi
             # The generated commit message names the repository and PR.
             # The command handler runs without PyYAML. Check the generated manifest
             # without importing the YAML loader.
-            payload = gh_json("api", f"{base}/contents/_manifest.yml?ref={decision.sha}")
+            payload = gh_json(
+                "api", f"{base}/contents/{CURRENT_LAYOUT.manifest_name}?ref={decision.sha}"
+            )
             if payload.get("type") == "file" and payload.get("encoding") == "base64":
                 return replace(
                     decision, eligible=True, reason="closed PR doc snapshot", snapshot_check=None

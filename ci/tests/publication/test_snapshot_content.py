@@ -360,6 +360,17 @@ def test_flat_context_snapshot_requires_exact_inventory(tmp_path, schema):
         expected.add("module_requirements.yml")
     assert {p.name for p in root.iterdir()} == expected
     assert yaml.safe_load((root / "_manifest.yml").read_text())["schema_version"] == schema
+    # YAML floats compare equal to integers in Python, but are not schema versions.
+    manifest_path = context / "_manifest.yml"
+    original = manifest_path.read_text()
+    malformed = yaml.safe_load(original)
+    malformed["schema_version"] = float(schema)
+    manifest_path.write_text(yaml.safe_dump(malformed))
+    write_manifest(source)
+    with pytest.raises(ValueError, match="Context source identity mismatch"):
+        apply_context(root, source, **args)
+    assert yaml.safe_load((root / "_manifest.yml").read_text())["schema_version"] == schema
+    manifest_path.write_text(original)
     (context / "extra.yml").write_text("unwanted: true")
     write_manifest(source)
     with pytest.raises(ValueError, match="context inventory"):

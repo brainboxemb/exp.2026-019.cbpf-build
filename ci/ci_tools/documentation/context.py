@@ -22,18 +22,9 @@ from time import perf_counter
 
 import yaml
 
+from .context_layout import CURRENT_LAYOUT, GENERATOR, existing_manifest
 from .context_sources import contract_section, git_query, load_sources, short_summary
 from .header import module_purpose
-
-_SECTIONS = (
-    "use-cases",
-    "requirements",
-    "module_requirements",
-    "architecture",
-    "modules",
-    "tests",
-)
-_GENERATOR = "ci-context"
 
 
 def _write(root, path, value):
@@ -187,7 +178,7 @@ class ContextIndex:
 
     def __init__(self, root: Path) -> None:
         self.records, self.contracts, self.products = load_sources(root)
-        self.sections = {section: {} for section in _SECTIONS}
+        self.sections = {section: {} for section in CURRENT_LAYOUT.sections}
 
     def _mapping(self, section: str, product: str) -> dict:
         return self.sections[section].setdefault(product, {})
@@ -239,7 +230,7 @@ class ContextIndex:
 
     def write(self, destination: Path, revision: str, state: str) -> int:
         """Write the eight YAML files from this index and return the source count."""
-        self.sections = {section: {} for section in _SECTIONS}
+        self.sections = {section: {} for section in CURRENT_LAYOUT.sections}
         for path, item in self.records.items():
             self._add_source(path, item)
         for (product, identity), refs in sorted(self.contracts.items()):
@@ -250,24 +241,24 @@ class ContextIndex:
             _write(destination, section + ".yml", {"products": entries})
         _write(
             destination,
-            "_catalog.yml",
+            CURRENT_LAYOUT.catalog_name,
             {
                 "products": [
                     {"name": name, "root": prefix or "."}
                     for prefix, name in sorted(self.products.items())
                 ],
-                "sections": {section: section + ".yml" for section in _SECTIONS},
+                "sections": {section: section + ".yml" for section in CURRENT_LAYOUT.sections},
             },
         )
         _write(
             destination,
-            "_manifest.yml",
+            CURRENT_LAYOUT.manifest_name,
             {
-                "schema_version": 5,
-                "generator": _GENERATOR,
+                "schema_version": CURRENT_LAYOUT.version,
+                "generator": GENERATOR,
                 "source_revision": revision,
                 "source_state": state,
-                "entry": "_catalog.yml",
+                "entry": CURRENT_LAYOUT.catalog_name,
                 "source_files": len(self.records),
                 "contract_ids": len(self.contracts),
             },
@@ -290,16 +281,14 @@ class ContextGenerator:
         self.build.mkdir(exist_ok=True)
         if not self.output.exists():
             return
-        manifest = self.output / "_manifest.yml"
-        if not manifest.exists():
-            manifest = self.output / "manifest.yml"
+        manifest = existing_manifest(self.output)
         if manifest.is_symlink() or not manifest.is_file():
             raise ValueError("Refusing to overwrite an unrelated context directory")
         try:
             previous = yaml.safe_load(manifest.read_text(encoding="utf-8"))
         except yaml.YAMLError as exc:
             raise ValueError("Refusing to overwrite an unrelated context directory") from exc
-        if not isinstance(previous, dict) or previous.get("generator") != _GENERATOR:
+        if not isinstance(previous, dict) or previous.get("generator") != GENERATOR:
             raise ValueError("Refusing to overwrite an unrelated context directory")
 
     def run(self) -> dict:
