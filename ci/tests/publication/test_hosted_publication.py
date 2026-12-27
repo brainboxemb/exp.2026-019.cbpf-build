@@ -129,7 +129,7 @@ def test_permanent_storage_uses_one_report_download(monkeypatch, tmp_path, remot
     monkeypatch.setattr(build_output, "download_group", download)
     monkeypatch.setattr(run_history, "download_group", download)
     output = tmp_path / "publication"
-    result = hosted.store_run(REPO, 42, 1, output)
+    result = hosted.BuildStorage(REPO, 42, 1, output).run()
     assert result["status"] == "success", result
     assert downloads == ["report", "documentation", "products"]
     assert set(result["snapshots"]) == {"build/dev"}
@@ -141,7 +141,7 @@ def test_permanent_storage_uses_one_report_download(monkeypatch, tmp_path, remot
     # Explicit Pages is independent and does not rewrite the build branch.
     before = git(remote, "rev-parse", "build/dev")
     output = tmp_path / "pages"
-    result = adapter.process_run(REPO, 42, 1, output, operation="publish")
+    result = adapter.PagesPublication(REPO, 42, 1, output).run()
     assert result["status"] == "success", result
     assert set(result["snapshots"]) == {"gh-pages"}
     assert git(remote, "rev-parse", "build/dev") == before
@@ -165,7 +165,7 @@ def test_failed_native_run_is_recorded_without_build_products(monkeypatch, tmp_p
         "update_snapshot",
         lambda _, branch, mutation, **kw: update_snapshot(str(remote), branch, mutation, **kw),
     )
-    result = adapter.process_run(REPO, 42, 1, tmp_path / "output")
+    result = hosted.BuildStorage(REPO, 42, 1, tmp_path / "output").run()
     assert result["status"] == "success"
     assert set(result["snapshots"]) == {"build/dev"}
     record = json.loads(git(remote, "show", "build/dev:record.json"))
@@ -267,7 +267,7 @@ def test_documentation_only_updates_independent_ref(monkeypatch, tmp_path, remot
     monkeypatch.setattr(build_output, "download_group", download)
     monkeypatch.setattr(run_history, "download_group", download)
     update_snapshot(str(remote), "doc/main", lambda root: (root / "keep").write_text("MAIN"))
-    first = adapter.process_run(REPO, 42, 1, tmp_path / "publication")
+    first = hosted.BuildStorage(REPO, 42, 1, tmp_path / "publication").run()
     assert first["status"] == "success", first
     assert downloads == ["report", "documentation", "products", "context"]
     assert set(first["snapshots"]) == {"build/dev", "doc/dev"}
@@ -279,12 +279,12 @@ def test_documentation_only_updates_independent_ref(monkeypatch, tmp_path, remot
     assert git(remote, "rev-list", "--count", "doc/dev") == "1"
     (context / "docs/README.md").unlink()
     write_manifest(source)
-    second = adapter.process_run(REPO, 42, 1, tmp_path / "second")
+    second = hosted.BuildStorage(REPO, 42, 1, tmp_path / "second").run()
     assert second["status"] == "success", second
     assert "docs/README.md" not in git(remote, "ls-tree", "-r", "--name-only", "doc/dev")
     assert git(remote, "rev-list", "--count", "doc/dev") == "1"
     (context / "catalog.yml").write_text("tampered")
-    failed = adapter.process_run(REPO, 42, 1, tmp_path / "failed")
+    failed = hosted.BuildStorage(REPO, 42, 1, tmp_path / "failed").run()
     assert failed["status"] == "failed"
     assert "checksum" in failed["error"]
     assert git(remote, "rev-parse", "doc/dev") == second["snapshots"]["doc/dev"]["sha"]
@@ -354,7 +354,7 @@ def test_native_job_context_without_products(monkeypatch, tmp_path, remote):
 
     monkeypatch.setattr(build_output, "download_group", download)
     monkeypatch.setattr(run_history, "download_group", download)
-    result = adapter.process_run(REPO, 42, 1, tmp_path / "output")
+    result = hosted.BuildStorage(REPO, 42, 1, tmp_path / "output").run()
     assert result["status"] == "success", result
     assert downloads == ["report", "context"]
     assert set(result["snapshots"]) == {"build/dev", "doc/dev"}
@@ -377,7 +377,7 @@ def test_invalid_report_still_records_native_failure(monkeypatch, tmp_path, remo
         "update_snapshot",
         lambda _, branch, mutation, **kw: update_snapshot(str(remote), branch, mutation, **kw),
     )
-    result = adapter.process_run(REPO, 42, 1, tmp_path / "output")
+    result = hosted.BuildStorage(REPO, 42, 1, tmp_path / "output").run()
     assert result["status"] == "failed"
     assert result["error"] == "corrupt report"
     assert set(result["snapshots"]) == {"build/dev"}
@@ -554,7 +554,7 @@ def test_pr_context_snapshot(
         if local
         else {}
     )
-    result = adapter.process_run(REPO, 42, 1, tmp_path / "output", **options)
+    result = hosted.BuildStorage(REPO, 42, 1, tmp_path / "output", **options).run()
     if local:
         assert result["artifacts"] == []
     if state == "closed":
@@ -643,7 +643,9 @@ def test_pr_recovery_refusal_preserves_all_refs(monkeypatch, tmp_path, remote, r
     monkeypatch.setattr(run_history, "download_group", download)
     monkeypatch.setattr(build_output, "download_group", download)
     monkeypatch.setattr(build_output, "gh_json", lambda *args: pr)
-    first = adapter.process_run(REPO, 42, 1, tmp_path / "initial", operation="store")
+    first = hosted.BuildStorage(
+        REPO, 42, 1, tmp_path / "initial", mode=hosted.StorageMode.RECOVERY
+    ).run()
     assert first["status"] == "success", first
     for branch in ("doc/pr-7", "doc/dev", "gh-pages", "build/dev"):
         update_snapshot(
@@ -669,7 +671,9 @@ def test_pr_recovery_refusal_preserves_all_refs(monkeypatch, tmp_path, remote, r
         monkeypatch.setattr(build_output, "gh_json", lambda *args: next(responses))
     else:
         monkeypatch.setattr(build_output, "gh_json", current_pr)
-    result = adapter.process_run(REPO, 42, 1, tmp_path / "refused", operation="store")
+    result = hosted.BuildStorage(
+        REPO, 42, 1, tmp_path / "refused", mode=hosted.StorageMode.RECOVERY
+    ).run()
     assert result["status"] == "failed", result
     assert "PR source changed or closed" in result["error"]
     assert result["snapshots"] == {}
@@ -741,7 +745,7 @@ def test_workflow_storage_and_exact_recovery(monkeypatch, tmp_path, remote):
     published = {branch: git(remote, "rev-parse", branch) for branch in ("doc/dev", "gh-pages")}
 
     for run in (42, 44):
-        result = adapter.process_run(
+        result = hosted.BuildStorage(
             REPO,
             run,
             1,
@@ -749,27 +753,35 @@ def test_workflow_storage_and_exact_recovery(monkeypatch, tmp_path, remote):
             within_run=True,
             local_source=attempts[run][0],
             build_outcome="success",
-        )
+        ).run()
         assert result["status"] == "success", result
 
     latest = git(remote, "show", "build/dev:record.json")
     assert json.loads(latest)["run_id"] == 44
     assert git(remote, "show", "build/dev:output/packages/products/ci/ci.whl") == "package"
-    result = adapter.process_run(REPO, 43, 1, tmp_path / "recover-docs", operation="store")
+    result = hosted.BuildStorage(
+        REPO, 43, 1, tmp_path / "recover-docs", mode=hosted.StorageMode.RECOVERY
+    ).run()
     assert result["status"] == "success", result
     assert set(result["snapshots"]) == {"build/dev"}
     assert git(remote, "show", "build/dev:output/docs/documentation/index.html") == "site"
     assert git(remote, "show", "build/dev:record.json") == latest
     before = git(remote, "rev-parse", "build/dev")
-    result = adapter.process_run(REPO, 43, 1, tmp_path / "recover-docs-again", operation="store")
+    result = hosted.BuildStorage(
+        REPO, 43, 1, tmp_path / "recover-docs-again", mode=hosted.StorageMode.RECOVERY
+    ).run()
     assert result["status"] == "success", result
     assert git(remote, "rev-parse", "build/dev") == before
-    result = adapter.process_run(REPO, 41, 1, tmp_path / "recover-old", operation="store")
+    result = hosted.BuildStorage(
+        REPO, 41, 1, tmp_path / "recover-old", mode=hosted.StorageMode.RECOVERY
+    ).run()
     assert result["status"] == "failed", result
     assert git(remote, "rev-parse", "build/dev") == before
     assert {branch: git(remote, "rev-parse", branch) for branch in published} == published
     monkeypatch.setattr(build_output, "gh_json", lambda *args: {"object": {"sha": "b" * 40}})
-    result = adapter.process_run(REPO, 44, 1, tmp_path / "recover-changed", operation="store")
+    result = hosted.BuildStorage(
+        REPO, 44, 1, tmp_path / "recover-changed", mode=hosted.StorageMode.RECOVERY
+    ).run()
     assert result["status"] == "failed", result
     assert "Integrated source changed" in result["error"]
     assert result["snapshots"] == {}
@@ -826,7 +838,7 @@ def test_generated_context_survives_invalid_replacement(monkeypatch, tmp_path, r
             execution_outcome="success",
         )
         monkeypatch.setattr(hosted, "read_run", lambda *args, **kwargs: producer)
-        return hosted.store_run(
+        return hosted.BuildStorage(
             REPO,
             run,
             1,
@@ -834,7 +846,7 @@ def test_generated_context_survives_invalid_replacement(monkeypatch, tmp_path, r
             within_run=True,
             local_source=source,
             build_outcome="success",
-        )
+        ).run()
 
     result = store(42)
     assert result["status"] == "success", result

@@ -103,7 +103,7 @@ The retain-results action partitions output into report (job/run JSON, manifest,
 
 ## Execution
 
-`storage/hosted.py` contains BuildStorage for normal storage and exact recovery. BuildAttempt.read() reads the GitHub attempt and validates the available files without writing refs; both BuildStorage and explicit Pages publication use it. BuildAttempt keeps its source path, checked run, record and target together. Its verify_target() checks the same source again before storage updates Git. Storage writes only build and, for normal successful jobs, navigation refs. Pages writes only its website ref. The existing hosted CLI routes to these operations and preserves `publication.json` for report compatibility. The shared `build_record` validation checks reported native job exit against the observed execution-step outcome, whether reading local output or recovering an artifact. If an older failed run lacks a separate execution outcome, its successful job report may still be verified without changing the failed native conclusion. A successful native run cannot have a failed job report. The remote recovery command calls storage directly.
+`storage/hosted.py` contains BuildStorage for normal storage and exact recovery. BuildAttempt.read() reads the GitHub attempt and validates the available files without writing refs; both BuildStorage and explicit Pages publication use it. BuildAttempt keeps its source path, checked run, record and target together. Its verify_target() checks the same source again before storage updates Git. Storage writes only build and, for normal successful jobs, navigation refs. Pages writes only its website ref. The hosted CLI creates BuildStorage or PagesPublication directly after checking the event. The remote recovery command creates BuildStorage in RECOVERY mode. All operations keep the existing `publication.json` report. `AttemptEvidence.read()` in `storage/run_history.py` checks local output and downloaded reports through the same build_record() call. It returns the checked record, download details and any validation error together. It never downloads local output, and reuses a report already downloaded to resolve the requested source. The build_record() check compares the reported job exit with the observed execution-step outcome. If an older failed run lacks a separate execution outcome, its successful job report may still be verified without changing the failed native conclusion. A successful native run cannot have a failed job report.
 
 
 ```mermaid
@@ -150,7 +150,14 @@ classDiagram
         CURRENT
         RECOVERY
     }
-    BuildAttempt ..> RetainedReport : validates report
+    class AttemptEvidence {
+        transfer
+        record
+        error
+        read() AttemptEvidence
+    }
+    BuildAttempt ..> AttemptEvidence : reads local or saved report
+    AttemptEvidence ..> RetainedReport : validates report
     BuildStorage ..> BuildAttempt : reads and checks
     BuildStorage --> StorageMode
 ```
@@ -159,7 +166,7 @@ For explicit PR and DEV jobs the controller is the reviewed commands ref; the re
 
 ## Functional navigation index
 
-The context generator derives an index from the exact source checkout, without importing code or rendering HTML. Source paths are classified by product and functional section. The same classification determines input selection, permitted typed relationships and output location. `documentation/context_sources.py` discovers and classifies source files once, extracts records and contract declarations, validates contract and typed software references, and resolves reverse links. PythonSource reads one Python file's AST, keeps qualified class and method names, and uses those names in requirement links. Two classes with a run() method therefore have distinct implementation references. `ContextIndex` in `documentation/context.py` reads and groups the validated records. Its write() method writes the eight YAML files without changing the source records. `ContextGenerator` holds the working tree and output directory, reads a fresh index for every run, and replaces the previous generated directory only after all files have been written. Source parsing does not write output; index generation does not reparse source files. Validation completes before index output replaces the previous snapshot. The root catalog lists projects by the names and roots declared in pyproject.toml and links to six flat section indexes: use-cases.yml, requirements.yml, module_requirements.yml, architecture.yml, modules.yml and tests.yml. An unnamed repository uses a root product. Together with _manifest.yml and _catalog.yml, the generated index has eight files. It contains navigation and traceability, not copies of authored documentation.
+The context generator derives an index from the exact source checkout, without importing code or rendering HTML. Source paths are classified by product and functional section. The same classification determines input selection, permitted typed relationships and output location. `SourceCatalog` in `documentation/context_sources.py` reads one checkout. Each file has a `SourceRecord` with its project, section, description, symbols, tests and links. SourceCatalog finds the project and section once per file, fills those records, checks requirement IDs and software links, and adds reverse links before ContextIndex writes anything. PythonSource reads one Python file's AST, keeps qualified class and method names, and uses those names in requirement links. Two classes with a run() method therefore have distinct implementation references. `ContextIndex` in `documentation/context.py` reads and groups the validated records. Its write() method writes the eight YAML files without changing the source records. `ContextGenerator` holds the working tree and output directory, reads a fresh index for every run, and replaces the previous generated directory only after all files have been written. Source parsing does not write output; index generation does not reparse source files. Validation completes before index output replaces the previous snapshot. The root catalog lists projects by the names and roots declared in pyproject.toml and links to six flat section indexes: use-cases.yml, requirements.yml, module_requirements.yml, architecture.yml, modules.yml and tests.yml. An unnamed repository uses a root product. Together with _manifest.yml and _catalog.yml, the generated index has eight files. It contains navigation and traceability, not copies of authored documentation.
 
 - Use cases: source group, case IDs and titles, derived requirements and declared tests.
 - Requirements: system requirement IDs, source paths and declared traceability; no copied requirement text.
@@ -180,13 +187,32 @@ classDiagram
         run() dict
     }
     class ContextIndex {
-        records
-        contracts
-        products
+        sources
         sections
         write(destination, revision, state) int
     }
+    class SourceCatalog {
+        root
+        records
+        contracts
+        products
+    }
+    class SourceRecord {
+        source
+        product
+        section
+        metadata
+        symbols
+        test_cases
+        links
+        backlinks
+        contracts
+        add_link()
+        add_contract()
+    }
     ContextGenerator ..> ContextIndex : reads fresh records and writes YAML
+    ContextIndex --> SourceCatalog
+    SourceCatalog "1" *-- "*" SourceRecord
 ```
 
 ## Independent publication

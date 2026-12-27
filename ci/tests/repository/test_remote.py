@@ -24,9 +24,10 @@ from ci.ci_tools.commands.arguments import (
     MergeArguments,
     ReleaseArguments,
 )
-from ci.ci_tools.commands.dispatcher import CommandHandler, JobDispatch, execute_request, handle
+from ci.ci_tools.commands.dispatcher import CommandExecutor, CommandHandler, JobDispatch
 from ci.ci_tools.commands.request import parse
 from ci.ci_tools.reporting.recorder import RunRecorder
+from ci.ci_tools.storage.hosted import StorageMode
 
 REV = "a" * 40
 REPO = "owner/repo"
@@ -131,8 +132,8 @@ def test_invalid_commands(body):
 def test_rejected_requests_do_not_execute(tmp_path, payload, attempt):
     """Reject unauthorized or invalid command events without executing their action."""
     recorder = RunRecorder(tmp_path / "run")
-    with patch("ci.ci_tools.commands.dispatcher.execute_request") as execute:
-        result = handle(payload, "issue_comment", attempt, recorder)
+    with patch("ci.ci_tools.commands.dispatcher.CommandExecutor.run") as execute:
+        result = CommandHandler(payload, "issue_comment", attempt, recorder).run()
     execute.assert_not_called()
     assert result["status"] == "failed"
     assert json.loads((recorder.output / "command.json").read_text()) == result
@@ -143,11 +144,13 @@ def test_manual_request(tmp_path):
     payload = event("")
     payload["inputs"] = {"command": "/ci cleanup preview"}
     with patch(
-        "ci.ci_tools.commands.dispatcher.execute_request", return_value={"branches": []}
+        "ci.ci_tools.commands.dispatcher.CommandExecutor.run", return_value={"branches": []}
     ) as execute:
-        result = handle(payload, "workflow_dispatch", "1", RunRecorder(tmp_path / "run"))
+        result = CommandHandler(
+            payload, "workflow_dispatch", "1", RunRecorder(tmp_path / "run")
+        ).run()
     assert result["status"] == "success"
-    assert execute.call_args.args[1] == parse("/ci cleanup preview")
+    execute.assert_called_once_with(parse("/ci cleanup preview"), origin=None)
 
 
 def test_main_job_dispatches_exact_revision(tmp_path):
@@ -156,7 +159,9 @@ def test_main_job_dispatches_exact_revision(tmp_path):
         patch("ci.ci_tools.commands.dispatcher.gh_json", return_value={"object": {"sha": REV}}),
         patch("ci.ci_tools.commands.dispatcher.subprocess.run") as run,
     ):
-        result = execute_request(REPO, parse(f"/ci job main {REV}"), RunRecorder(tmp_path / "run"))
+        result = CommandExecutor(REPO, RunRecorder(tmp_path / "run")).run(
+            parse(f"/ci job main {REV}")
+        )
     assert result["state"] == "requested"
     assert run.call_args.args[0] == [
         "gh",
@@ -181,9 +186,9 @@ def test_merge_preview_does_not_dispatch(tmp_path):
         patch(
             "ci.ci_tools.commands.dispatcher.merge_pr", return_value={"method": "squash"}
         ) as merge,
-        patch("ci.ci_tools.commands.dispatcher.dispatch_job") as dispatch,
+        patch("ci.ci_tools.commands.dispatcher.JobDispatch") as dispatch,
     ):
-        result = execute_request(REPO, parse(f"/ci merge 1 {REV} preview"), recorder)
+        result = CommandExecutor(REPO, recorder).run(parse(f"/ci merge 1 {REV} preview"))
     merge.assert_called_once_with(REPO, 1, recorder, dry_run=True, expected_head=REV)
     dispatch.assert_not_called()
     assert result["method"] == "squash"
@@ -198,11 +203,11 @@ def test_dev_merge_does_not_dispatch(tmp_path):
             return_value={"target": "dev", "merge_sha": merged},
         ),
         patch(
-            "ci.ci_tools.commands.dispatcher.dispatch_job", return_value={"state": "requested"}
+            "ci.ci_tools.commands.dispatcher.JobDispatch", return_value={"state": "requested"}
         ) as dispatch,
     ):
-        result = execute_request(
-            REPO, parse(f"/ci merge 1 {REV} apply"), RunRecorder(tmp_path / "run")
+        result = CommandExecutor(REPO, RunRecorder(tmp_path / "run")).run(
+            parse(f"/ci merge 1 {REV} apply")
         )
     dispatch.assert_not_called()
     assert result["merge_sha"] == merged
@@ -219,11 +224,11 @@ def test_merge_dispatch_failure_retains_merge_sha(tmp_path):
             return_value={"target": "main", "merge_sha": REV},
         ),
         patch(
-            "ci.ci_tools.commands.dispatcher.dispatch_job", side_effect=CalledProcessError(1, "gh")
+            "ci.ci_tools.commands.dispatcher.JobDispatch", side_effect=CalledProcessError(1, "gh")
         ),
     ):
-        result = execute_request(
-            REPO, parse(f"/ci merge 1 {REV} apply"), RunRecorder(tmp_path / "run")
+        result = CommandExecutor(REPO, RunRecorder(tmp_path / "run")).run(
+            parse(f"/ci merge 1 {REV} apply")
         )
     assert result["merge_sha"] == REV
     assert result["errors"]
@@ -241,7 +246,9 @@ def test_cleanup_preview_has_no_mutation(tmp_path):
         patch("ci.ci_tools.repository.cleanup.operation.delete_branch") as delete,
         patch("ci.ci_tools.repository.cleanup.operation.subprocess.run") as run,
     ):
-        result = execute_request(REPO, parse("/ci cleanup preview"), RunRecorder(tmp_path / "run"))
+        result = CommandExecutor(REPO, RunRecorder(tmp_path / "run")).run(
+            parse("/ci cleanup preview")
+        )
     assert result["branches"][0]["status"] == "eligible"
     delete.assert_not_called()
     run.assert_not_called()
@@ -252,8 +259,8 @@ def test_release_prepare_never_creates_draft(tmp_path):
     with patch(
         "ci.ci_tools.commands.dispatcher.release", return_value={"status": "prepared"}
     ) as release:
-        result = execute_request(
-            REPO, parse(f"/ci release prepare 42 1 {REV} v0.1.0"), RunRecorder(tmp_path / "run")
+        result = CommandExecutor(REPO, RunRecorder(tmp_path / "run")).run(
+            parse(f"/ci release prepare 42 1 {REV} v0.1.0")
         )
     assert result["status"] == "prepared"
     assert release.call_args.kwargs["draft"] is False
@@ -271,7 +278,9 @@ def test_pr_job_dispatches_only_requested_revision(tmp_path):
         patch("ci.ci_tools.commands.dispatcher.gh_json", return_value=pr),
         patch("ci.ci_tools.commands.dispatcher.subprocess.run") as run,
     ):
-        result = execute_request(REPO, parse(f"/ci job pr 1 {REV}"), RunRecorder(tmp_path / "run"))
+        result = CommandExecutor(REPO, RunRecorder(tmp_path / "run")).run(
+            parse(f"/ci job pr 1 {REV}")
+        )
     assert result["state"] == "requested"
     assert run.call_args.args[0] == [
         "gh",
@@ -302,7 +311,7 @@ def test_stale_dev_job_never_dispatches(tmp_path):
         patch("ci.ci_tools.commands.dispatcher.subprocess.run") as run,
         pytest.raises(ValueError, match="revision changed"),
     ):
-        execute_request(REPO, parse(f"/ci job dev {REV}"), RunRecorder(tmp_path / "run"))
+        CommandExecutor(REPO, RunRecorder(tmp_path / "run")).run(parse(f"/ci job dev {REV}"))
     run.assert_not_called()
 
 
@@ -310,18 +319,23 @@ def test_dev_job_dispatches_exact_revision(tmp_path):
     """sys04-02: Request integrated DEV without an automatic full build."""
     with (
         patch("ci.ci_tools.commands.dispatcher.gh_json", return_value={"object": {"sha": REV}}),
-        patch("ci.ci_tools.commands.dispatcher.dispatch_job") as dispatch,
+        patch("ci.ci_tools.commands.dispatcher.JobDispatch") as dispatch,
     ):
-        execute_request(REPO, parse(f"/ci job dev {REV}"), RunRecorder(tmp_path / "run"))
-    dispatch.assert_called_once_with(REPO, "dev", REV, None)
+        CommandExecutor(REPO, RunRecorder(tmp_path / "run")).run(parse(f"/ci job dev {REV}"))
+    dispatch.assert_called_once_with(
+        REPO, "dev", REV, None, mode=JobMode.STANDARD, selection=None, origin=None
+    )
+    dispatch.return_value.run.assert_called_once_with()
 
 
 def test_handler_revision_in_evidence(tmp_path, monkeypatch):
     """commands-02, sys04-05: Retain the active command implementation SHA."""
     monkeypatch.setenv("COMMAND_REVISION", REV)
     recorder = RunRecorder(tmp_path / "run")
-    with patch("ci.ci_tools.commands.dispatcher.execute_request", return_value={"branches": []}):
-        result = handle(event("/ci cleanup preview"), "issue_comment", "1", recorder)
+    with patch(
+        "ci.ci_tools.commands.dispatcher.CommandExecutor.run", return_value={"branches": []}
+    ):
+        result = CommandHandler(event("/ci cleanup preview"), "issue_comment", "1", recorder).run()
     assert result["handler_revision"] == REV
     assert json.loads((recorder.output / "command.json").read_text())["handler_revision"] == REV
 
@@ -339,8 +353,8 @@ def test_targeted_cleanup_dispatch(tmp_path, mode):
         patch("ci.ci_tools.repository.cleanup.operation.delete_branch") as delete,
         patch("ci.ci_tools.repository.cleanup.operation.subprocess.run") as run,
     ):
-        result = execute_request(
-            REPO, parse(f"/ci cleanup branch feature/a {REV} {mode}"), RunRecorder(tmp_path / "run")
+        result = CommandExecutor(REPO, RunRecorder(tmp_path / "run")).run(
+            parse(f"/ci cleanup branch feature/a {REV} {mode}")
         )
     inspect.assert_called_once_with(REPO, target=("feature/a", REV))
     assert result["branches"][0]["status"] == ("deleted" if mode == "apply" else "eligible")
@@ -355,12 +369,12 @@ def test_targeted_cleanup_refusal_is_failure(tmp_path):
         ),
         patch("ci.ci_tools.repository.cleanup.operation.delete_branch") as delete,
     ):
-        result = handle(
+        result = CommandHandler(
             event(f"/ci cleanup branch feature/a {REV} apply"),
             "issue_comment",
             "1",
             RunRecorder(tmp_path / "run"),
-        )
+        ).run()
     assert result["status"] == "failed"
     delete.assert_not_called()
 
@@ -368,16 +382,18 @@ def test_targeted_cleanup_refusal_is_failure(tmp_path):
 def test_build_recovery_dispatches_only_storage(tmp_path):
     """commands-04: Exact recovery does not start a build or website publication."""
     with (
-        patch(
-            "ci.ci_tools.commands.dispatcher.store_run", return_value={"status": "success"}
-        ) as store,
-        patch("ci.ci_tools.commands.dispatcher.dispatch_job") as dispatch,
+        patch("ci.ci_tools.commands.dispatcher.BuildStorage") as store,
+        patch("ci.ci_tools.commands.dispatcher.JobDispatch") as dispatch,
         patch("ci.ci_tools.commands.dispatcher.subprocess.run") as run,
     ):
-        result = execute_request(REPO, parse("/ci build store 42 1"), RunRecorder(tmp_path / "run"))
+        store.return_value.run.return_value = {"status": "success"}
+        result = CommandExecutor(REPO, RunRecorder(tmp_path / "run")).run(
+            parse("/ci build store 42 1")
+        )
     assert result["status"] == "success"
     dispatch.assert_not_called()
-    store.assert_called_once_with(REPO, 42, 1, tmp_path / "run/storage", operation="store")
+    store.assert_called_once_with(REPO, 42, 1, tmp_path / "run/storage", mode=StorageMode.RECOVERY)
+    store.return_value.run.assert_called_once_with()
     run.assert_called_once_with(["gh", "auth", "setup-git"], check=True, capture_output=True)
 
 
@@ -404,7 +420,7 @@ def test_custom_dispatch_is_explicit(tmp_path, command, branch, pr):
         patch("ci.ci_tools.commands.dispatcher.gh_json", return_value=response),
         patch("ci.ci_tools.commands.dispatcher.subprocess.run") as run,
     ):
-        result = execute_request(REPO, parse(command), RunRecorder(tmp_path / "run"))
+        result = CommandExecutor(REPO, RunRecorder(tmp_path / "run")).run(parse(command))
     assert result["mode"] == "custom"
     assert run.call_args.args[0] == [
         "gh",
@@ -429,7 +445,7 @@ def test_custom_dispatch_is_explicit(tmp_path, command, branch, pr):
 def test_pages_dispatch_is_independent(tmp_path):
     """commands-06: Dispatch exact Pages evidence without requesting a build."""
     with patch("ci.ci_tools.commands.dispatcher.subprocess.run") as run:
-        result = execute_request(REPO, parse("/ci publish 42 1"), RunRecorder(tmp_path / "run"))
+        result = CommandExecutor(REPO, RunRecorder(tmp_path / "run")).run(parse("/ci publish 42 1"))
     assert result == {"run_id": 42, "attempt": 1, "state": "requested"}
     assert run.call_args.args[0] == [
         "gh",
@@ -471,7 +487,7 @@ def test_explicit_workflow_dispatch(tmp_path, target, pr):
         patch("ci.ci_tools.commands.dispatcher.gh_json", return_value=response),
         patch("ci.ci_tools.commands.dispatcher.subprocess.run") as run,
     ):
-        result = execute_request(REPO, parse(command), RunRecorder(tmp_path / "run"))
+        result = CommandExecutor(REPO, RunRecorder(tmp_path / "run")).run(parse(command))
     assert result["mode"] == "selection"
     assert result["selection"] == selection
     assert run.call_args.args[0] == [
@@ -501,10 +517,13 @@ def test_short_branch_job_resolves_revision(tmp_path, command):
     """sys04-02: Resolve the current branch commit for a short job command."""
     with (
         patch("ci.ci_tools.commands.dispatcher.gh_json", return_value={"object": {"sha": REV}}),
-        patch("ci.ci_tools.commands.dispatcher.dispatch_job") as dispatch,
+        patch("ci.ci_tools.commands.dispatcher.JobDispatch") as dispatch,
     ):
-        execute_request(REPO, parse(command), RunRecorder(tmp_path / "run"))
-    dispatch.assert_called_once_with(REPO, command.split()[-1], REV, None)
+        CommandExecutor(REPO, RunRecorder(tmp_path / "run")).run(parse(command))
+    dispatch.assert_called_once_with(
+        REPO, command.split()[-1], REV, None, mode=JobMode.STANDARD, selection=None, origin=None
+    )
+    dispatch.return_value.run.assert_called_once_with()
 
 
 @pytest.mark.parametrize("check", [False, True])
@@ -540,12 +559,12 @@ def test_short_merge_requires_current_verified_head(tmp_path, check, verified):
         side_effect=[pr, response, {"merged": True, "sha": "b" * 40}],
     ) as gh:
         if verified:
-            result = execute_request(REPO, parse(command), recorder)
+            result = CommandExecutor(REPO, recorder).run(parse(command))
             assert result["head_sha"] == REV
             assert ("merge_sha" in result) is not check
         else:
             with pytest.raises(ValueError, match="no successful verified build"):
-                execute_request(REPO, parse(command), recorder)
+                CommandExecutor(REPO, recorder).run(parse(command))
     writes = [call for call in gh.call_args_list if "PUT" in call.args]
     assert len(writes) == int(verified and not check)
     if writes:
@@ -594,7 +613,7 @@ def test_authenticated_comment_forwards_original_origin(tmp_path):
         patch("ci.ci_tools.commands.dispatcher.gh_json", return_value={"object": {"sha": REV}}),
         patch("ci.ci_tools.commands.dispatcher.subprocess.run") as run,
     ):
-        result = handle(payload, "issue_comment", "1", RunRecorder(tmp_path / "run"))
+        result = CommandHandler(payload, "issue_comment", "1", RunRecorder(tmp_path / "run")).run()
     assert result["status"] == "success"
     assert result["result"]["origin_forwarded"] is True
     args = run.call_args.args[0]
@@ -626,7 +645,9 @@ def test_main_origin_respects_independent_controller(tmp_path, supported):
         ),
         patch("ci.ci_tools.commands.dispatcher.subprocess.run") as run,
     ):
-        result = handle(event(command), "issue_comment", "1", RunRecorder(tmp_path / "run"))
+        result = CommandHandler(
+            event(command), "issue_comment", "1", RunRecorder(tmp_path / "run")
+        ).run()
     assert result["status"] == "success"
     assert result["result"]["origin_forwarded"] is supported
     assert any(arg.startswith("build_origin=") for arg in run.call_args.args[0]) is supported
@@ -641,11 +662,12 @@ def test_post_promotion_dispatch_preserves_source(tmp_path):
             "ci.ci_tools.commands.dispatcher.merge_pr",
             return_value={"target": "main", "merge_sha": REV},
         ),
-        patch(
-            "ci.ci_tools.commands.dispatcher.dispatch_job", return_value={"state": "requested"}
-        ) as dispatch,
+        patch("ci.ci_tools.commands.dispatcher.JobDispatch") as dispatch,
     ):
-        result = handle(event(command), "issue_comment", "1", RunRecorder(tmp_path / "run"))
+        dispatch.return_value.run.return_value = {"state": "requested"}
+        result = CommandHandler(
+            event(command), "issue_comment", "1", RunRecorder(tmp_path / "run")
+        ).run()
     assert result["status"] == "success"
     origin = dispatch.call_args.kwargs["origin"]
     assert origin["trigger"] == "promotion_verification"
@@ -707,22 +729,27 @@ def test_command_handlers_keep_reports_separate(tmp_path):
         RunRecorder(tmp_path / "refused"),
     )
     with patch(
-        "ci.ci_tools.commands.dispatcher.execute_request", return_value={"branches": []}
+        "ci.ci_tools.commands.dispatcher.CommandExecutor.run",
+        autospec=True,
+        return_value={"branches": []},
     ) as execute:
         first = allowed.run()
         second = refused.run()
     assert first["status"] == "success"
     assert second["status"] == "failed"
     assert "request" not in second
-    execute.assert_called_once_with(REPO, parse("/ci cleanup preview"), allowed.recorder)
+    executor = execute.call_args.args[0]
+    assert executor.repository == REPO
+    assert executor.recorder is allowed.recorder
+    execute.assert_called_once_with(executor, parse("/ci cleanup preview"), origin=None)
     assert json.loads((allowed.recorder.output / "command.json").read_text())["status"] == "success"
     assert json.loads((refused.recorder.output / "command.json").read_text()) == second
 
 
 def test_job_dispatch_objects_keep_inputs_separate():
     """commands-06, commands-09: Each dispatch uses only its own source and inputs."""
-    first = JobDispatch(REPO, "dev", REV, None, selection="ci-pytest context")
-    second = JobDispatch("other/repo", "feature/topic", "b" * 40, 7, custom=True)
+    first = JobDispatch(REPO, "dev", REV, None, JobMode.SELECTION, "ci-pytest context")
+    second = JobDispatch("other/repo", "feature/topic", "b" * 40, 7, JobMode.CUSTOM)
     with patch("ci.ci_tools.commands.dispatcher.subprocess.run") as run:
         result_a = first.run()
         result_b = second.run()
