@@ -78,9 +78,7 @@ def test_one_native_invocation(checkout, tmp_path, exit_code, monkeypatch):
     assert result["workflows"] == ["selected"]
     assert result["pr"] == 1
     assert result["event"] == "workflow_dispatch"
-    events = [
-        json.loads(line) for line in (output / "logs/events.jsonl").read_text().splitlines()
-    ]
+    events = [json.loads(line) for line in (output / "logs/events.jsonl").read_text().splitlines()]
     assert [event["event"] for event in events] == ["job_started", "job_finished"]
     assert events[-1]["source_event"] == result["event"]
     assert events[-1]["exit_code"] == exit_code
