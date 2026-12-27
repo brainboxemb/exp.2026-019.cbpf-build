@@ -19,6 +19,7 @@ from functools import cache
 
 from ..execution.job_selection import parse_selection
 
+
 class CommandAction(StrEnum):
     """Names accepted after /ci."""
 
