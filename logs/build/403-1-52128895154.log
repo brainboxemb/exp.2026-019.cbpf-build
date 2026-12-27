@@ -1,0 +1,242 @@
+Run: 52128895154
+Attempt: 1
+Run number: 403
+Source: 8ac43193c9a64d62e2541fa2a97588cc503612f1
+
+Command: ['woodpecker-cli', 'exec', '--backend-engine', 'local', '--repo-path', '/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build', '--pipeline-event', 'manual', '--env', 'PYTEST_SELECTION=ci/tests', '--env', 'BEHAVE_SELECTION=ci/features', '--env', 'JOB_OUTPUT=/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/build/runs/52128895154-1', '/tmp/tmpdk3n0hsi']
+Working directory: /home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build
+
+⚠️  pipeline has 4 warnings:
+   ⚠️  Consider adding a `when` block with an `event` filter to this step or the entire workflow
+   ⚠️  Consider adding a `when` block with an `event` filter to this step or the entire workflow
+   ⚠️  Consider adding a `when` block with an `event` filter to this step or the entire workflow
+   ⚠️  Consider adding a `when` block with an `event` filter to this step or the entire workflow
+# ci-behave
+[behave:L0:0s] ▶  workflow_name=ci-behave
+[behave:L1:0s] workflow_paths='tests/behave'
+[behave:L2:0s] . ci/ci_tools/execution/workflow_result.sh
+[behave:L3:0s] 
+[behave:L4:0s] ▶  python -m pip install -r ci/requirements-config.txt behave==1.3.3
+[behave:L5:0s] Collecting behave==1.3.3
+[behave:L6:0s]   Downloading behave-1.3.3-py2.py3-none-any.whl.metadata (10 kB)
+[behave:L7:0s] Requirement already satisfied: PyYAML==6.0.3 in /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages (from -r ci/requirements-config.txt (line 1)) (6.0.3)
+[behave:L8:0s] Collecting cucumber-tag-expressions>=4.1.0 (from behave==1.3.3)
+[behave:L9:0s]   Downloading cucumber_tag_expressions-11.2.0-py3-none-any.whl.metadata (4.7 kB)
+[behave:L10:0s] Collecting cucumber-expressions>=17.1.0 (from behave==1.3.3)
+[behave:L11:0s]   Downloading cucumber_expressions-20.2.0-py3-none-any.whl.metadata (1.7 kB)
+[behave:L12:0s] Collecting parse>=1.18.0 (from behave==1.3.3)
+[behave:L13:0s]   Downloading parse-1.22.4-py2.py3-none-any.whl.metadata (22 kB)
+[behave:L14:0s] Collecting parse-type>=0.6.0 (from behave==1.3.3)
+[behave:L15:0s]   Downloading parse_type-0.6.6-py2.py3-none-any.whl.metadata (12 kB)
+[behave:L16:0s] Collecting six>=1.15.0 (from behave==1.3.3)
+[behave:L17:0s]   Downloading six-1.17.0-py2.py3-none-any.whl.metadata (1.7 kB)
+[behave:L18:0s] Collecting colorama>=0.3.7 (from behave==1.3.3)
+[behave:L19:0s]   Downloading colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+[behave:L20:0s] Downloading behave-1.3.3-py2.py3-none-any.whl (223 kB)
+[behave:L21:0s] Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+[behave:L22:0s] Downloading cucumber_expressions-20.2.0-py3-none-any.whl (20 kB)
+[behave:L23:0s] Downloading cucumber_tag_expressions-11.2.0-py3-none-any.whl (9.8 kB)
+[behave:L24:0s] Downloading parse-1.22.4-py2.py3-none-any.whl (21 kB)
+[behave:L25:0s] Downloading parse_type-0.6.6-py2.py3-none-any.whl (27 kB)
+[behave:L26:0s] Downloading six-1.17.0-py2.py3-none-any.whl (11 kB)
+[behave:L27:0s] Installing collected packages: parse, six, cucumber-tag-expressions, cucumber-expressions, colorama, parse-type, behave
+[behave:L28:1s] 
+[behave:L29:1s] Successfully installed behave-1.3.3 colorama-0.4.6 cucumber-expressions-20.2.0 cucumber-tag-expressions-11.2.0 parse-1.22.4 parse-type-0.6.6 six-1.17.0
+[behave:L30:1s] ▶  mkdir -p "${JOB_OUTPUT}/tests/behave"
+[behave:L31:1s] ▶  python -m behave "${BEHAVE_SELECTION}" --junit --junit-directory "${JOB_OUTPUT}/tests/behave"
+[behave:L32:1s] USING RUNNER: behave.runner:Runner
+[behave:L33:1s] Feature: Explicit CI jobs # ci/features/jobs.feature:1
+[behave:L34:1s] 
+[behave:L35:1s]   @verifies.job-01 @verifies.job-02
+[behave:L36:1s]   Scenario: Execute only the requested workflow and retain its result  # ci/features/jobs.feature:4
+[behave:L37:1s]     Given a checkout with a job selecting the workflow ci-pytest       # ci/features/steps/job_steps.py:30
+[behave:L38:1s]     When the job is executed through the native adapter                # ci/features/steps/job_steps.py:37
+[behave:L39:1s] LOG_INFO:ci: job_started {'revision': 'bded805507cf0c0382bf9c8345e0ded1c138c5f9', 'workflows': ['ci-pytest']}
+[behave:L40:1s] LOG_INFO:ci: job_finished {'schema_version': 1, 'engine': 'woodpecker', 'repository': 'owner/repo', 'ref': 'refs/heads/topic', 'run_id': '42', 'run_attempt': '1', 'pr': 42, 'request_file': '.ci/pr.yml', 'revision': 'bded805507cf0c0382bf9c8345e0ded1c138c5f9', 'workflows': ['ci-pytest'], 'parameters': {}, 'exit_code': 0, 'duration_s': 0.00025777399999782347, 'passed': True, 'build_trigger': {'trigger': 'unknown', 'requested_by': None, 'application': None, 'command': None, 'reason': None, 'source': None, 'target': None, 'workflow_actor': 'github-actions[bot]', 'retry_actor': None, 'run_id': '42', 'attempt': '1'}, 'source_state': 'clean', 'job_sha256': '5ff2e9f2d853170939965734eac90120283feb09c079384f788696befd7cd038', 'total_s': 0.0037499839999988183, 'workflow_results': {'ci-pytest': {'exit_code': 0, 'paths': ['tests/result.xml']}}, 'source_event': 'workflow_dispatch'}
+[behave:L41:1s]     Then only the workflow ci-pytest is invoked and reported           # ci/features/steps/job_steps.py:46
+[behave:L42:1s] 
+[behave:L43:1s]   @verifies.job-01
+[behave:L44:1s]   Scenario: Reject an unknown workflow before execution              # ci/features/jobs.feature:10
+[behave:L45:1s]     Given a checkout with a job selecting the workflow missing       # ci/features/steps/job_steps.py:30
+[behave:L46:1s]     When the job is executed through the native adapter              # ci/features/steps/job_steps.py:37
+[behave:L47:1s] LOG_INFO:ci: job_finished {'schema_version': 1, 'engine': 'woodpecker', 'repository': 'owner/repo', 'ref': 'refs/heads/topic', 'run_id': '42', 'run_attempt': '1', 'pr': 42, 'request_file': '.ci/pr.yml', 'revision': '412e3ad5cc89f8979a4bce73753b51234cd01635', 'workflows': [], 'parameters': {}, 'exit_code': None, 'duration_s': None, 'passed': False, 'build_trigger': {'trigger': 'unknown', 'requested_by': None, 'application': None, 'command': None, 'reason': None, 'source': None, 'target': None, 'workflow_actor': 'github-actions[bot]', 'retry_actor': None, 'run_id': '42', 'attempt': '1'}, 'source_state': 'clean', 'error': 'Unknown or linked Woodpecker workflow', 'total_s': 0.0028866599999979314, 'workflow_results': {}, 'source_event': 'workflow_dispatch'}
+[behave:L48:1s]     Then no workflow is invoked and the retained job reports failure # ci/features/steps/job_steps.py:60
+[behave:L49:1s] 
+[behave:L50:1s]   @verifies.uc03-01 @verifies.sys04-01
+[behave:L51:1s]   Scenario: Refuse a closed PR job                      # ci/features/jobs.feature:17
+[behave:L52:1s]     Given a committed checkout for an open PR           # ci/features/steps/job_steps.py:69
+[behave:L53:1s]     And the PR is closed                                # ci/features/steps/job_steps.py:86
+[behave:L54:1s]     When the owner submits /ci job pr 42                # ci/features/steps/job_steps.py:98
+[behave:L55:1s] LOG_INFO:ci: command_requested {'action': 'job', 'args': ('pr', '42'), 'reason': None}
+[behave:L56:1s] LOG_INFO:ci: command_finished {'status': 'failed', 'duration_s': 0.0017526200000013148}
+[behave:L57:1s]     Then the PR job request is refused without dispatch # ci/features/steps/job_steps.py:111
+[behave:L58:1s] 
+[behave:L59:1s]   @verifies.uc03-01 @verifies.sys04-03
+[behave:L60:1s]   Scenario: Refuse a changed PR revision                # ci/features/jobs.feature:25
+[behave:L61:1s]     Given a committed checkout for an open PR           # ci/features/steps/job_steps.py:69
+[behave:L62:1s]     And the PR head has changed                         # ci/features/steps/job_steps.py:92
+[behave:L63:1s]     When the owner requests the previous PR revision    # ci/features/steps/job_steps.py:105
+[behave:L64:1s] LOG_INFO:ci: command_requested {'action': 'job', 'args': ('pr', '42', 'bded805507cf0c0382bf9c8345e0ded1c138c5f9'), 'reason': None}
+[behave:L65:1s] LOG_INFO:ci: command_finished {'status': 'failed', 'duration_s': 0.00037248499999975593}
+[behave:L66:1s]     Then the PR job request is refused without dispatch # ci/features/steps/job_steps.py:111
+[behave:L67:1s] 
+[behave:L68:1s] 1 feature passed, 0 failed, 0 skipped
+[behave:L69:1s] 4 scenarios passed, 0 failed, 0 skipped
+[behave:L70:1s] 14 steps passed, 0 failed, 0 skipped
+[behave:L71:1s] Took 0min 0.215s
+
+# ci-lint
+[lint:L0:0s] ▶  workflow_name=ci-lint
+[lint:L1:0s] workflow_paths=''
+[lint:L2:0s] . ci/ci_tools/execution/workflow_result.sh
+[lint:L3:0s] 
+[lint:L4:0s] ▶  python -m pip install ruff==0.17.8
+[lint:L5:0s] Collecting ruff==0.17.8
+[lint:L6:0s]   Downloading ruff-0.17.8-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (20 kB)
+[lint:L7:0s] Downloading ruff-0.17.8-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (10.7 MB)
+[lint:L8:0s]    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 10.7/10.7 MB 84.5 MB/s  0:00:00
+[lint:L9:0s] Installing collected packages: ruff
+[lint:L10:1s] Successfully installed ruff-0.17.8
+[lint:L11:1s] ▶  status=0
+[lint:L12:1s] python -m ruff check --config ci/pyproject.toml ci --statistics || status=1
+[lint:L13:1s] python -m ruff check --config ci/pyproject.toml ci --output-format concise || status=1
+[lint:L14:1s] python -m ruff format --check --config ci/pyproject.toml ci || status=1
+[lint:L15:1s] exit "$status"
+[lint:L16:1s] 
+[lint:L17:1s] 3		invalid-syntax
+[lint:L18:1s] Found 3 errors.
+[lint:L19:1s] ci/tests/integration/execution/test_job.py:143:36: invalid-syntax: Expected `,`, found `:`
+[lint:L20:1s] ci/tests/integration/execution/test_job.py:144:89: invalid-syntax: Expected `)`, found newline
+[lint:L21:1s] ci/tests/integration/execution/test_job.py:145:5: invalid-syntax: Expected an indented block after `for` statement
+[lint:L22:1s] Found 3 errors.
+[lint:L23:1s] invalid-syntax: Expected `,`, found `:`
+[lint:L24:1s]    --> ci/tests/integration/execution/test_job.py:143:36
+[lint:L25:1s]     |
+[lint:L26:1s] 141 |         (".ci/main.yml", "other"),
+[lint:L27:1s] 142 |         ("job.pr.yml", "other"),
+[lint:L28:1s] 143 |         ("job.dev.yml", "selected"):
+[lint:L29:1s]     |                                    ^
+[lint:L30:1s] 144 |         (job_checkout / name).write_text(f"workflows: [{selected}]\nparameters: {{}}\n")
+[lint:L31:1s] 145 |     with patch("ci.ci_tools.execution.job.run_process", return_value=0) as run:
+[lint:L32:1s]     |
+[lint:L33:1s] 
+[lint:L34:1s] 210 files already formatted
+uuid=01MAW18QENWBG2WB8E04JDY9MR: exit code 1
+
+# ci-pytest
+[pytest:L0:0s] ▶  workflow_name=ci-pytest
+[pytest:L1:0s] workflow_paths='tests/ci-unit.xml'
+[pytest:L2:0s] . ci/ci_tools/execution/workflow_result.sh
+[pytest:L3:0s] 
+[pytest:L4:0s] ▶  python -m pip install -r ci/requirements-config.txt pytest==8.4.2
+[pytest:L5:0s] Collecting pytest==8.4.2
+[pytest:L6:0s]   Downloading pytest-8.4.2-py3-none-any.whl.metadata (7.7 kB)
+[pytest:L7:0s] Requirement already satisfied: PyYAML==6.0.3 in /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages (from -r ci/requirements-config.txt (line 1)) (6.0.3)
+[pytest:L8:0s] Collecting iniconfig>=1 (from pytest==8.4.2)
+[pytest:L9:0s]   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+[pytest:L10:0s] Collecting packaging>=20 (from pytest==8.4.2)
+[pytest:L11:0s]   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+[pytest:L12:0s] Collecting pluggy<2,>=1.5 (from pytest==8.4.2)
+[pytest:L13:0s]   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+[pytest:L14:0s] Collecting pygments>=2.7.2 (from pytest==8.4.2)
+[pytest:L15:0s]   Downloading pygments-2.21.1-py3-none-any.whl.metadata (2.5 kB)
+[pytest:L16:0s] Downloading pytest-8.4.2-py3-none-any.whl (365 kB)
+[pytest:L17:0s] Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+[pytest:L18:0s] Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+[pytest:L19:0s] Downloading packaging-26.4-py3-none-any.whl (140 kB)
+[pytest:L20:0s] Downloading pygments-2.21.1-py3-none-any.whl (1.3 MB)
+[pytest:L21:0s]    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 53.2 MB/s  0:00:00
+[pytest:L22:0s] Installing collected packages: pygments, pluggy, packaging, iniconfig, pytest
+[pytest:L23:1s] 
+[pytest:L24:1s] Successfully installed iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pygments-2.21.1 pytest-8.4.2
+[pytest:L25:1s] ▶  mkdir -p "${JOB_OUTPUT}/tests"
+[pytest:L26:1s] ▶  python -m pytest -q -c ci/pyproject.toml "${PYTEST_SELECTION}" --junitxml="${JOB_OUTPUT}/tests/ci-unit.xml"
+[pytest:L27:2s] 
+[pytest:L28:2s] ==================================== ERRORS ====================================
+[pytest:L29:2s] ___________ ERROR collecting tests/integration/execution/test_job.py ___________
+[pytest:L30:2s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/_pytest/python.py:498: in importtestmodule
+[pytest:L31:2s]     mod = import_path(
+[pytest:L32:2s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/_pytest/pathlib.py:587: in import_path
+[pytest:L33:2s]     importlib.import_module(module_name)
+[pytest:L34:2s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/importlib/__init__.py:90: in import_module
+[pytest:L35:2s]     return _bootstrap._gcd_import(name[level:], package, level)
+[pytest:L36:2s]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L37:2s] <frozen importlib._bootstrap>:1387: in _gcd_import
+[pytest:L38:2s]     ???
+[pytest:L39:2s] <frozen importlib._bootstrap>:1360: in _find_and_load
+[pytest:L40:2s]     ???
+[pytest:L41:2s] <frozen importlib._bootstrap>:1331: in _find_and_load_unlocked
+[pytest:L42:2s]     ???
+[pytest:L43:2s] <frozen importlib._bootstrap>:935: in _load_unlocked
+[pytest:L44:2s]     ???
+[pytest:L45:2s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:177: in exec_module
+[pytest:L46:2s]     source_stat, co = _rewrite_test(fn, self.config)
+[pytest:L47:2s]                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L48:2s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:357: in _rewrite_test
+[pytest:L49:2s]     tree = ast.parse(source, filename=strfn)
+[pytest:L50:2s]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L51:2s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/ast.py:52: in parse
+[pytest:L52:2s]     return compile(source, filename, mode, flags,
+[pytest:L53:2s] E     File "/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/ci/tests/integration/execution/test_job.py", line 139
+[pytest:L54:2s] E       for name, selected in (
+[pytest:L55:2s] E                             ^
+[pytest:L56:2s] E   SyntaxError: '(' was never closed
+[pytest:L57:2s] - generated xml file: /home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/build/runs/52128895154-1/tests/ci-unit.xml -
+[pytest:L58:2s] =========================== short test summary info ============================
+[pytest:L59:2s] ERROR ci/tests/integration/execution/test_job.py
+[pytest:L60:2s] !!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+[pytest:L61:2s] 1 error in 0.70s
+uuid=01MAW18QENWBG2WB8E0A9PP2CD: exit code 2
+
+# context
+[context:L0:0s] ▶  workflow_name=context
+[context:L1:0s] workflow_paths='context'
+[context:L2:0s] . ci/ci_tools/execution/workflow_result.sh
+[context:L3:0s] 
+[context:L4:0s] ▶  python -m ci context
+[context:L5:0s] Traceback (most recent call last):
+[context:L6:0s]   File "<frozen runpy>", line 198, in _run_module_as_main
+[context:L7:0s]   File "<frozen runpy>", line 88, in _run_code
+[context:L8:0s]   File "/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/ci/__main__.py", line 13, in <module>
+[context:L9:0s]     raise SystemExit(main())
+[context:L10:0s]                      ^^^^^^
+[context:L11:0s]   File "/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/ci/ci_tools/cli.py", line 271, in main
+[context:L12:0s]     return CLI(CIApplication()).run(sys.argv[1:] if argv is None else argv)
+[context:L13:0s]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[context:L14:0s]   File "/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/ci/ci_tools/cli.py", line 266, in run
+[context:L15:0s]     return args.handler(args)
+[context:L16:0s]            ^^^^^^^^^^^^^^^^^^
+[context:L17:0s]   File "/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/ci/ci_tools/cli.py", line 178, in _context
+[context:L18:0s]     print(json.dumps(self.application.generate_context(args.root), indent=2))
+[context:L19:0s]                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[context:L20:0s]   File "/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/ci/ci_tools/application/application.py", line 81, in generate_context
+[context:L21:0s]     return ContextGenerator(root).run()
+[context:L22:0s]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[context:L23:0s]   File "/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/ci/ci_tools/documentation/context.py", line 309, in run
+[context:L24:0s]     index = ContextIndex(self.root)
+[context:L25:0s]             ^^^^^^^^^^^^^^^^^^^^^^^
+[context:L26:0s]   File "/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/ci/ci_tools/documentation/context.py", line 177, in __init__
+[context:L27:0s]     self.sources = SourceCatalog(root)
+[context:L28:0s]                    ^^^^^^^^^^^^^^^^^^^
+[context:L29:0s]   File "/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/ci/ci_tools/documentation/context_sources.py", line 725, in __init__
+[context:L30:0s]     self._read()
+[context:L31:0s]   File "/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/ci/ci_tools/documentation/context_sources.py", line 741, in _read
+[context:L32:0s]     self._read_file(item, text, modules, test_names, groups)
+[context:L33:0s]   File "/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/ci/ci_tools/documentation/context_sources.py", line 753, in _read_file
+[context:L34:0s]     PythonSource(item, text).index()
+[context:L35:0s]     ^^^^^^^^^^^^^^^^^^^^^^^^
+[context:L36:0s]   File "/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/ci/ci_tools/documentation/context_sources.py", line 255, in __init__
+[context:L37:0s]     self.tree = ast.parse(text, filename=record.source)
+[context:L38:0s]                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[context:L39:0s]   File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/ast.py", line 52, in parse
+[context:L40:0s]     return compile(source, filename, mode, flags,
+[context:L41:0s]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[context:L42:0s]   File "ci/tests/integration/execution/test_job.py", line 139
+[context:L43:0s]     for name, selected in (
+[context:L44:0s]                           ^
+[context:L45:0s] SyntaxError: '(' was never closed
+uuid=01MAW18QENWBG2WB8E0D8JBWS6: exit code 1
+
+uuid=01MAW18QENWBG2WB8E04JDY9MR: exit code 1
+uuid=01MAW18QENWBG2WB8E0A9PP2CD: exit code 2
+uuid=01MAW18QENWBG2WB8E0D8JBWS6: exit code 1
