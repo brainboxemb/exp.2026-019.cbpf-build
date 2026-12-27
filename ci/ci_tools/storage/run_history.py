@@ -207,19 +207,12 @@ def build_record(source: Path, producer: dict, repository: str) -> dict | None:
             record["pr"] = pr
         request = evidence.get("request_file")
         if request is not None:
-            if request not in (
-                "job.yml",
-                "ci/main-job.yml",
-                "ci/jobs/pr.yml",
-                "ci/jobs/dev.yml",
-                "ci/jobs/main.yml",
-                "job.pr.yml",
-                "job.dev.yml",
-                ".ci/pr.yml",
-                ".ci/dev.yml",
-                ".ci/main.yml",
-                ".ci/pr.custom.yml",
-                ".ci/dev.custom.yml",
+            # This is the filename written by the original job, not a file to run.
+            # Check its format without requiring it to exist in today's checkout.
+            if (
+                not isinstance(request, str)
+                or not re.fullmatch(r"[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*\.yml", request)
+                or any(part in (".", "..") for part in request.split("/"))
             ):
                 raise ValueError("Invalid recorded request file")
             record["request_file"] = request

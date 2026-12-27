@@ -46,7 +46,7 @@ Legacy attempts without workflow markers remain readable. The first independent 
 - Resolve integrated MAIN or DEV from the native source; resolve PR N from native or validated explicit PR identity and the current same-repository PR head. Reject closed, changed or ambiguous targets. Check source again before pushing.
 - Read only the destination ref, at depth one without tags. Compare run number and attempt for each affected workflow; preserve other output and rotate logs.
 - Stage a commit without parents and push using the exact observed ref lease. The branch has one reachable commit. Never merge build branches. Preserve only the separate workflow outputs and bounded logs described above.
-- Keep original Actions artifacts for historical attempts and exact release inputs. No run-history branches, index or scheduled historical reconciliation.
+- Keep original Actions artifacts for historical attempts and exact release inputs. The recorded request filename is report metadata, not a job to execute. Validate that it is a relative YAML filename without traversal; do not compare it with a list of previous job filenames. No run-history branches, index or scheduled historical reconciliation.
 - Generated storage is not a development or merge target. Explicit cleanup removes verified closed PR build and documentation refs; permanent targets remain.
 
 ## Artifact groups

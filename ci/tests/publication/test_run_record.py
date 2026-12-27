@@ -503,3 +503,57 @@ def test_retained_job_outcome_validation(tmp_path, conclusion, outcome, code, ve
     else:
         assert error == "Build outcome mismatch"
         assert record["build"] is None
+
+
+@pytest.mark.parametrize(
+    "recorded_path",
+    [".ci/pr.yml", "job.pr.yml", "ci/jobs/pr.yml", "job.yml", "old/location/build.yml"],
+)
+def test_recorded_job_path_is_metadata(tmp_path, recorded_path):
+    """hosted-publication-04: Keep a historical YAML filename without opening it."""
+    from ci.ci_tools.storage.manifest import write_manifest
+
+    evidence = {
+        "schema_version": 1,
+        "engine": "woodpecker",
+        "repository": REPO,
+        "run_id": "42",
+        "run_attempt": "1",
+        "event": "push",
+        "revision": "a" * 40,
+        "workflows": ["tests"],
+        "exit_code": 7,
+        "passed": False,
+        "request_file": recorded_path,
+    }
+    (tmp_path / "job.json").write_text(json.dumps(evidence))
+    write_manifest(tmp_path)
+    assert not (tmp_path / recorded_path).exists()
+    assert run_history.build_record(tmp_path, producer(), REPO)["request_file"] == recorded_path
+
+
+@pytest.mark.parametrize(
+    "recorded_path",
+    ["../job.yml", "/job.yml", "ci/../job.yml", "ci//job.yml", "ci/./job.yml", "job.sh", 42, []],
+)
+def test_invalid_recorded_job_path(tmp_path, recorded_path):
+    """hosted-publication-04: Reject malformed or unsafe recorded filenames."""
+    from ci.ci_tools.storage.manifest import write_manifest
+
+    evidence = {
+        "schema_version": 1,
+        "engine": "woodpecker",
+        "repository": REPO,
+        "run_id": "42",
+        "run_attempt": "1",
+        "event": "push",
+        "revision": "a" * 40,
+        "workflows": ["tests"],
+        "exit_code": 7,
+        "passed": False,
+        "request_file": recorded_path,
+    }
+    (tmp_path / "job.json").write_text(json.dumps(evidence))
+    write_manifest(tmp_path)
+    with pytest.raises(ValueError, match="Invalid recorded request file"):
+        run_history.build_record(tmp_path, producer(), REPO)

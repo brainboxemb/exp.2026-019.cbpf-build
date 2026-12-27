@@ -15,7 +15,7 @@ from unittest.mock import patch
 
 import pytest
 
-from ci.ci_tools.execution.job import JobExecution, execute_job, load_job
+from ci.ci_tools.execution.job import JobDefinition, JobExecution, execute_job, load_job
 
 REV = "a" * 40
 
@@ -478,3 +478,21 @@ def test_independent_job_objects(checkout, tmp_path):
     assert second.result["exit_code"] == 7
     assert json.loads((first.output / "job.json").read_text()) == first.result
     assert json.loads((second.output / "job.json").read_text()) == second.result
+
+
+@pytest.mark.parametrize("request_file", ["job.yml", "ci/jobs/pr.yml", "../job.yml", "other.yml"])
+def test_historical_job_files_are_not_executable(checkout, tmp_path, request_file):
+    """job-03: Only current job definitions can be executed."""
+    with pytest.raises(ValueError, match="Unknown job request file"):
+        JobExecution(checkout, tmp_path / "run", request_file=request_file)
+    with pytest.raises(ValueError, match="Unknown job request file"):
+        load_job(checkout, request_file)
+    assert not (tmp_path / "run").exists()
+
+
+def test_job_definition_is_shared_by_execution(checkout, tmp_path):
+    """job-03: The job object uses the selected definition, not an arbitrary path."""
+    job = JobExecution(checkout, tmp_path / "run", request_file=JobDefinition.DEV)
+    assert job.definition is JobDefinition.DEV
+    assert JobExecution(checkout, tmp_path / "default").definition is JobDefinition.PR
+    assert JobExecution(checkout, tmp_path / "direct", selection="selected").definition is None

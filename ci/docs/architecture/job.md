@@ -72,7 +72,7 @@ classDiagram
         root
         output
         expected_revision
-        request_file
+        definition
         selection
         result
         run() int
@@ -85,11 +85,22 @@ classDiagram
         output
         event()
     }
+    class JobDefinition {
+        <<enumeration>>
+        PR
+        DEV
+        MAIN
+        PR_CUSTOM
+        DEV_CUSTOM
+        from_path()
+    }
+    JobExecution --> JobDefinition : selected file
     JobExecution ..> RunRecorder : creates per run
 ```
 
 - Create one `JobExecution` for one build. The constructor checks the requested mode; `run()` creates the output directory, checks HEAD, runs Woodpecker and saves the result. Each job has its own request and result.
 - `execute_job()` remains a small entry point for existing callers and tests. Job YAML parsing and workflow selection remain functions because they do not hold job state.
+- `JobDefinition` lists the five current job files once. Both the CLI and the job class use it. A stored report may name a historical file, but that name is never used to select a new job.
 - The CLI, native workflow files, report format and exit codes stay the same.
 
 ## Decisions
