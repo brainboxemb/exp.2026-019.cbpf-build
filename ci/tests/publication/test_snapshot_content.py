@@ -68,7 +68,15 @@ def staged(root, request, number=1, attempt=1):
 
 
 def test_independent_pages_and_preview_cleanup(remote, tmp_path):
-    """Remove a selected PR preview without deleting other published environments."""
+    """Remove a selected PR preview without deleting other published environments.
+
+    Scenario:
+    - Publish MAIN and DEV full output, TEST PR 1 report, and TEST PR 2 documentation into a real
+      temporary gh-pages ref.
+    - Remove only preview PR 1.
+    - Expect MAIN HTML, DEV wheel and PR 2 documentation preserved, PR 1 files and index entry
+      gone, and one commit in gh-pages history.
+    """
     for i, request in enumerate(
         (
             Publication("main", "full"),
@@ -94,7 +102,16 @@ def test_independent_pages_and_preview_cleanup(remote, tmp_path):
 
 
 def test_build_output_replaces_everything_without_history(remote, tmp_path):
-    """Legacy attempts without workflow evidence retain their original flat storage behavior."""
+    """Legacy attempts without workflow evidence retain their original flat storage behavior.
+
+    Scenario:
+    - Store a legacy flat build/dev snapshot with old.txt and separately store build/main. Replace
+      DEV with a newer failed run containing failure.log.
+    - Expect a new single-commit DEV ref containing only failure.log and record.json, with MAIN
+      unchanged.
+    - Attempt an older replacement and expect ValueError; repeating the identical current snapshot
+      must return the same SHA.
+    """
     src = tmp_path / "source"
     src.mkdir()
     (src / "old.txt").write_text("old")
@@ -129,7 +146,13 @@ def test_build_output_replaces_everything_without_history(remote, tmp_path):
 
 
 def test_incomplete_recovery_does_not_erase_verified_snapshot(remote, tmp_path):
-    """hosted-publication-04: Missing artifacts cannot erase the same verified attempt."""
+    """hosted-publication-04: Missing artifacts cannot erase the same verified attempt.
+
+    Scenario:
+    - Store verified build/dev output for run 42 attempt 1 in a temporary Git remote.
+    - Recover that same attempt with output_evidence=unavailable.
+    - Expect ValueError about erasing verified output and the original ref unchanged.
+    """
     src = tmp_path / "source"
     src.mkdir()
     record = {
@@ -154,7 +177,13 @@ def test_incomplete_recovery_does_not_erase_verified_snapshot(remote, tmp_path):
 
 
 def test_older_page_attempt_cannot_replace_newer_attempt(remote, tmp_path):
-    """Reject older Pages output without modifying the current published ref."""
+    """Reject older Pages output without modifying the current published ref.
+
+    Scenario:
+    - Publish TEST PR 1 report for run number 2 attempt 2.
+    - Try publishing attempt 1 of the same run.
+    - Expect ValueError about newer output and the original gh-pages SHA unchanged.
+    """
     request = Publication("test", "report", 1)
     newer = staged(tmp_path / "new", request, number=2, attempt=2)
     first = update_snapshot(str(remote), "gh-pages", lambda root: apply_pages(root, newer, request))
@@ -165,7 +194,15 @@ def test_older_page_attempt_cannot_replace_newer_attempt(remote, tmp_path):
 
 
 def test_context_readme_publication(tmp_path):
-    """The publisher accepts the generator's root README, but not arbitrary files."""
+    """The publisher accepts the generator's root README, but not arbitrary files.
+
+    Scenario:
+    - Create a valid legacy context manifest/catalog and README.md, with matching producer metadata
+      and file fingerprints.
+    - Apply context to a temporary output; expect the README contents.
+    - Add unexpected.txt, regenerate the manifest and apply again. Expect ValueError and the
+      original README to remain.
+    """
     import yaml
 
     from ci.ci_tools.storage.snapshot.context import apply_context
@@ -229,7 +266,16 @@ def test_context_readme_publication(tmp_path):
 
 @pytest.mark.parametrize("schema", [2, 3])
 def test_functional_context_replaces_previous_layout(tmp_path, schema):
-    """context-03: Publish a functional schema, replace old output, and refuse legacy paths."""
+    """context-03: Publish a functional schema, replace old output, and refuse legacy paths.
+
+    Scenario:
+    - Create schema 2 or 3 functional context files, including ci/modules/job.yml; prepare an
+      existing schema 1 publication with tree/old.yml.
+    - Apply verified run 2 context and expect the old tree removed, job.yml copied and correct
+      schema version.
+    - Add a legacy tree path to the source and recompute its manifest. Expect refusal and the
+      previously published job.yml unchanged.
+    """
     import yaml
 
     from ci.ci_tools.storage.manifest import write_manifest
@@ -295,7 +341,14 @@ def test_functional_context_replaces_previous_layout(tmp_path, schema):
 
 @pytest.mark.parametrize("schema", [4, 5])
 def test_flat_context_snapshot_requires_exact_inventory(tmp_path, schema):
-    """context-03: Publish only the flat navigation files of the declared schema."""
+    """context-03: Publish only the flat navigation files of the declared schema.
+
+    Scenario:
+    - Create verified flat context schema 4 or 5 with its exact required YAML files.
+    - Apply to output; expect exactly the declared files and schema version.
+    - Try a floating-point schema version, an extra YAML file, then a missing tests.yml. Expect
+      each rejected; previously published manifest and tests.yml remain, and extra.yml is absent.
+    """
     import yaml
 
     from ci.ci_tools.storage.manifest import write_manifest
@@ -374,7 +427,16 @@ def test_flat_context_snapshot_requires_exact_inventory(tmp_path, schema):
 
 
 def test_build_log_rotation_and_original_identity(remote, tmp_path):
-    """sys06-16, hosted-publication-07, sys06-15, sys06-17, sys06-20: Store at most ten combined logs per branch, including failed attempts."""
+    """sys06-16, hosted-publication-07, sys06-15, sys06-17, sys06-20: Store at most ten combined logs per branch, including failed attempts.
+
+    Scenario:
+    - Seed build/dev with a legacy log for run 41 and build/main with its own log. Store DEV runs 2
+      through 12, alternating success/failure, then retry run 12.
+    - Expect old logs migrated, at most ten retained, oldest removed, exact retry filename,
+      run/attempt/source header and content; identical retry is idempotent.
+    - Try altered content for the same attempt and expect refusal without changing the ref/log.
+      Store run 13 without a log; expect no rotation, one DEV commit and MAIN unchanged.
+    """
     source = tmp_path / "source"
     (source / "logs").mkdir(parents=True)
     record = {
@@ -452,7 +514,18 @@ def test_build_log_rotation_and_original_identity(remote, tmp_path):
 
 
 def test_workflow_output_is_independent(remote, tmp_path):
-    """sys06-13, hosted-publication-01, hosted-publication-08, sys06-02, sys06-03, sys06-04, sys06-14, sys06-18: Preserve unexecuted workflow output and exact attempt evidence."""
+    """sys06-13, hosted-publication-01, hosted-publication-08, sys06-02, sys06-03, sys06-04, sys06-14, sys06-18: Preserve unexecuted workflow output and exact attempt evidence.
+
+    Scenario:
+    - Store DEV run 1 with pytest and docs output; run 3 fails a selected pytest case without
+      executing docs, at a different source SHA.
+    - Expect docs preserved and pytest files/record replaced with failed outcome, exact selector
+      and SHA. Recover older run 2 context without changing latest record.
+    - Try recovering older pytest, changing same-attempt bytes/parameters, or mixing recoverable
+      Behave with a stale pytest result; expect each rejected atomically. Store run 4 failed pytest
+      without a report; expect only its previous files cleared, docs/context preserved and one
+      commit.
+    """
     from ci.ci_tools.storage.manifest import write_manifest
 
     def store(number, names, results, files, *, revision="a", attempt=1, parameters=None):
@@ -582,7 +655,15 @@ def test_workflow_output_is_independent(remote, tmp_path):
 
 
 def test_migrate_available_legacy_workflow_output(remote, tmp_path):
-    """Preserve available old files without inventing their individual outcome."""
+    """Preserve available old files without inventing their individual outcome.
+
+    Scenario:
+    - Store legacy DEV docs output without individual workflow result metadata, then a newer
+      successful ci-lint workflow.
+    - Expect the old docs file migrated under output/docs with original run ID and unavailable
+      outcome.
+    - Store a later partial attempt; expect verified ci-lint record and legacy HTML still present.
+    """
     from ci.ci_tools.storage.manifest import write_manifest
 
     source = tmp_path / "legacy"
