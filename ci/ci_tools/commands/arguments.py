@@ -127,7 +127,7 @@ class CleanupArguments:
     def from_tokens(cls, tokens: tuple[str, ...]) -> Self:
         """Read automatic or targeted cleanup mode and check the branch name and SHA."""
         if tokens in (("preview",), ("apply",)):
-            return cls(tokens[0] == "apply", None)
+            return cls(False, None)
         if (
             len(tokens) == 4
             and tokens[0] == "branch"

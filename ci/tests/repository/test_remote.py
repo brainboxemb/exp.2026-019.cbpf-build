@@ -780,3 +780,35 @@ def test_job_dispatch_objects_keep_inputs_separate():
         "-f",
         "pr=7",
     ]
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "/ci merge 1",
+        "/ci merge 1 check",
+        "/ci job pr 1",
+        "/ci job dev",
+        "/ci job main",
+        "/ci job pr 1 custom",
+        "/ci job dev ci-pytest context",
+        "/ci cleanup preview",
+        "/ci cleanup apply",
+        f"/ci cleanup branch feature/a {REV} preview",
+        f"/ci cleanup branch feature/a {REV} apply",
+        f"/ci job pr 1 {REV}",
+        f"/ci job dev {REV}",
+        f"/ci job main {REV}",
+        f"/ci job pr 1 {REV} custom",
+        f"/ci job dev {REV} custom",
+        "/ci timing 42 1",
+        "/ci build store 42 1",
+        f"/ci merge 1 {REV} preview",
+        f"/ci merge 1 {REV} apply",
+        f"/ci release prepare 42 1 {REV} v0.1.0",
+        f"/ci release draft 42 1 {REV} v0.1.0",
+    ],
+)
+def test_valid_commands(body):
+    """Accept supported owner command syntax and resolve the requested action."""
+    assert parse(body).action == body.split()[1]
