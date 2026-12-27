@@ -15,6 +15,7 @@ context:
 
 import json
 import os
+import shutil
 import subprocess
 from contextlib import ExitStack, chdir, contextmanager
 from pathlib import Path
@@ -40,6 +41,8 @@ class MockCI:
         self.checkout = root / "source"
         self.remote = root / "remote.git"
         self.responses = {}
+        self.legacy_downloads = {}
+        self.next_artifact = 1
         self.gh_calls = []
         self.native_calls = []
         self.native_exit = 0
@@ -122,10 +125,31 @@ class MockCI:
         """Register an exact external command and its response or response function."""
         self.responses[args] = response
 
+    def expect_missing_artifact(self, group, *, run=42, attempt=1):
+        """Return an empty GitHub artifact list for this exact run and group."""
+        name = f"build-{group}-{run}-{attempt}"
+        self.expect_gh(
+            "api",
+            f"repos/{self.repository}/actions/runs/{run}/artifacts?name={name}&per_page=100",
+            response={"total_count": 0, "artifacts": []},
+        )
+
+    def expect_legacy_download(self, source, *, run=42, attempt=1):
+        """Supply a retained combined artifact to the old gh run download command."""
+        name = f"build-evidence-{run}-{attempt}"
+        prefix = ("run", "download", str(run), "--repo", self.repository, "--name", name, "--dir")
+        self.legacy_downloads[prefix] = source
+        self.expect_missing_artifact("report", run=run, attempt=attempt)
+
     def run_external(self, args, **kwargs):
         """Execute local Git or return a registered GitHub CLI response."""
         if args[0] == "git":
             return self._run(args, **kwargs)
+        if args[0] == "gh" and tuple(args[1:-1]) in self.legacy_downloads:
+            self.gh_calls.append(tuple(args[1:]))
+            source = self.legacy_downloads[tuple(args[1:-1])]
+            shutil.copytree(source, Path(args[-1]), dirs_exist_ok=True)
+            return subprocess.CompletedProcess(args, 0, "", "")
         if args[0] != "gh" or tuple(args[1:]) not in self.responses:
             raise AssertionError(f"Unexpected external command: {args!r}")
         self.gh_calls.append(tuple(args[1:]))
@@ -339,10 +363,14 @@ class MockCI:
         )
 
     def retain_artifacts(self, output, run=42):
-        """Partition real job output and register simulated GitHub ZIP downloads."""
+        """Partition retained output, register ZIP downloads and return group-to-ID mapping."""
         destination = self.root / f"artifacts-{run}"
         assert main(["partition", "--source", str(output), "--output", str(destination)]) == 0
-        for identity, folder in enumerate(sorted(destination.iterdir()), start=1):
+        identities = {}
+        for folder in sorted(destination.iterdir()):
+            identity = self.next_artifact
+            self.next_artifact += 1
+            identities[folder.name] = identity
             archive = self.root / f"artifact-{run}-{identity}.zip"
             with ZipFile(archive, "w") as stream:
                 for file in sorted(folder.rglob("*")):
@@ -362,6 +390,7 @@ class MockCI:
                 f"repos/{self.repository}/actions/artifacts/{identity}/zip",
                 response=archive.read_bytes(),
             )
+        return identities
 
 
 @contextmanager
