@@ -19,7 +19,7 @@ from unittest.mock import patch
 
 import pytest
 
-from ci.ci_tools.execution.job import JobDefinition, JobExecution, execute_job, load_job
+from ci.ci_tools.execution.job import JobExecution, execute_job, load_job
 
 REV = "a" * 40
 
