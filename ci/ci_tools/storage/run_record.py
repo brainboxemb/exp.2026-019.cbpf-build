@@ -18,6 +18,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from ..reporting.build_trigger import normalize_trigger
+from ..reporting.summary import valid_test_counts
 from .artifact_download import download_group
 from .evidence import read_json
 from .workflow_evidence import validate_workflow_results
@@ -50,16 +51,13 @@ def test_counts(value: dict) -> list[dict]:
     """Accept only the known test suites, counts and evidence states."""
     allowed = {"ci-unit", "ci-bdd", "library-test"}
     states = {"passed", "failed", "blocked", "not selected", "report unavailable", "missing result"}
-    keys = {"passed", "failed", "errors", "skipped"}
     records = []
     for row in value["suites"]:
         task = row["task"]
         counts = row["counts"]
         if task not in allowed or row["evidence"] not in states:
             raise ValueError("Invalid test suite evidence")
-        if counts is not None and (
-            set(counts) != keys or any(type(n) is not int or n < 0 for n in counts.values())
-        ):
+        if counts is not None and not valid_test_counts(counts):
             raise ValueError("Invalid test counts")
         allowed.remove(task)
         records.append({"task": task, "evidence": row["evidence"], "counts": counts})
@@ -103,11 +101,7 @@ def compact_job(evidence: dict) -> dict:
     ):
         raise ValueError("Invalid job evidence")
     counts = evidence.get("test_counts")
-    if counts is not None and (
-        not isinstance(counts, dict)
-        or set(counts) != {"passed", "failed", "errors", "skipped"}
-        or any(type(n) is not int or n < 0 for n in counts.values())
-    ):
+    if counts is not None and not valid_test_counts(counts):
         raise ValueError("Invalid job test counts")
     workflow_data = {}
     if "workflow_evidence_error" in evidence:

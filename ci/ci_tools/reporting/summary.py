@@ -24,6 +24,18 @@ from .build_trigger import render_trigger
 from .layout import evidence_root
 
 
+COUNT_FIELDS = ("passed", "failed", "errors", "skipped")
+
+
+def valid_test_counts(value: object) -> bool:
+    """Check the shared native test count contract without inventing missing counts."""
+    return (
+        isinstance(value, dict)
+        and set(value) == set(COUNT_FIELDS)
+        and all(type(number) is int and number >= 0 for number in value.values())
+    )
+
+
 def table(headers: tuple[str, ...], rows) -> str:
     """Create one Markdown table with escaped data cells."""
     return "\n".join(
@@ -87,6 +99,18 @@ def job_summary(evidence: dict) -> list[str]:
     """
     counts = evidence.get("test_counts")
     trigger = evidence.get("build_trigger")
+    passed, code = evidence.get("passed"), evidence.get("exit_code")
+    result = "unavailable"
+    if passed is False:
+        result = "failed"
+    elif passed is True and type(code) is int and code == 0:
+        result = "passed"
+    workflows = evidence.get("workflows")
+    names = (
+        ", ".join(workflows)
+        if isinstance(workflows, list) and all(isinstance(name, str) for name in workflows)
+        else None
+    )
     return [
         *([render_trigger(trigger)] if isinstance(trigger, dict) else []),
         "## Woodpecker job",
@@ -95,8 +119,8 @@ def job_summary(evidence: dict) -> list[str]:
             [
                 ("Revision", evidence.get("revision")),
                 ("PR", evidence.get("pr")),
-                ("Workflows", ", ".join(evidence.get("workflows", []))),
-                ("Result", "passed" if evidence.get("passed") else "failed"),
+                ("Workflows", names),
+                ("Result", result),
                 ("Exit code", evidence.get("exit_code")),
                 ("Invocation seconds", evidence.get("duration_s")),
                 ("Error", evidence.get("error")),
@@ -105,11 +129,7 @@ def job_summary(evidence: dict) -> list[str]:
         "## Native test reports",
         table(
             ("Passed", "Failed", "Errors", "Skipped"),
-            [
-                tuple(counts.get(k) for k in ("passed", "failed", "errors", "skipped"))
-                if counts is not None
-                else (None,) * 4
-            ],
+            [tuple(counts[key] for key in COUNT_FIELDS) if valid_test_counts(counts) else (None,) * 4],
         ),
     ]
 
@@ -122,8 +142,12 @@ def command_summary(report: dict | None) -> list[str]:
     if report is None:
         return ["## ⚠️ Command evidence unavailable", "See the preceding workflow steps."]
     request = report.get("request", {})
-    action = request.get("action", "unavailable")
     result = report.get("result", {})
+    if report.get("status") not in ("success", "failed") or not all(
+        isinstance(value, dict) for value in (request, result)
+    ):
+        raise ValueError("Invalid command evidence")
+    action = request.get("action", "unavailable")
     lines = [
         "## " + ("✅ Command completed" if report["status"] == "success" else "❌ Command failed"),
         table(

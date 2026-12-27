@@ -161,3 +161,59 @@ def test_run_report_identifies_native_attempt(tmp_path, monkeypatch):
     monkeypatch.setenv("GITHUB_RUN_ATTEMPT", "3")
     result = report(tmp_path, "job", job_status="failure")
     assert "| Run / attempt | 42 / 3 |" in result
+
+
+@pytest.mark.parametrize(
+    "fields",
+    [
+        {},
+        {"passed": "false", "exit_code": 0},
+        {"passed": True, "exit_code": 1},
+        {"passed": True, "exit_code": False},
+        {"passed": True},
+    ],
+)
+def test_unavailable_job_result_is_not_success_or_failure(tmp_path, fields):
+    """summary-01, sys05-04: Do not invent a result from absent or contradictory status."""
+    write_json(tmp_path / "job.json", fields)
+    result = report(tmp_path, "job")
+    assert "| Result | unavailable |" in result
+
+
+@pytest.mark.parametrize(
+    "counts",
+    [
+        [],
+        {"passed": 3},
+        {"passed": 3, "failed": -1, "errors": 0, "skipped": 0},
+        {"passed": "3", "failed": 0, "errors": 0, "skipped": 0},
+        {"passed": True, "failed": 0, "errors": 0, "skipped": 0},
+    ],
+)
+def test_invalid_counts_are_unavailable(tmp_path, counts):
+    """summary-01, sys05-04: Preserve a known outcome but never render invalid counts."""
+    write_json(
+        tmp_path / "job.json",
+        {"passed": True, "exit_code": 0, "test_counts": counts},
+    )
+    result = report(tmp_path, "job")
+    assert "| Result | passed |" in result
+    assert "| — | — | — | — |" in result
+
+
+@pytest.mark.parametrize(
+    "evidence",
+    [
+        {"status": "pending"},
+        {"status": "success", "result": []},
+        {"status": "success", "request": []},
+    ],
+)
+def test_invalid_command_status_or_shape_is_unavailable(tmp_path, evidence):
+    """summary-02, sys05-04: Invalid command evidence must not imply completion."""
+    write_json(tmp_path / "command.json", evidence)
+    result = report(tmp_path, "command")
+    assert "Incomplete evidence" in result
+    assert "Invalid command evidence" in result
+    assert "Command completed" not in result
+    assert "Command failed" not in result
