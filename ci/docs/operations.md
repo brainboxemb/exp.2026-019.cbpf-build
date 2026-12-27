@@ -41,15 +41,15 @@ Edit job.pr.yml or job.dev.yml for explicit custom work. Standard files are .ci/
 To bypass job files, append workflow names and optional selectors after the PR number or branch target. For example:
 
 ```text
-/ci job dev ci-pytest PYTEST_SELECTION=ci/tests/execution
-/ci job pr PR ci-pytest PYTEST_SELECTION=ci/tests/execution/test_job.py::test_changed_checkout
+/ci job dev ci-pytest PYTEST_SELECTION=ci/tests/integration/execution
+/ci job pr PR ci-pytest PYTEST_SELECTION=ci/tests/integration/execution/test_job.py::test_changed_checkout
 /ci job dev context
 ```
 
 Without a selector the chosen test workflow runs its full directory. Only explicitly named workflows run. Ordinary PR and DEV jobs do not build HTML or packages. Select context for navigation; select docs only for HTML verification or publication. The same selection is available locally:
 
 ```sh
-python -m ci job --selection 'ci-pytest context PYTEST_SELECTION=ci/tests/execution'
+python -m ci job --selection 'ci-pytest context PYTEST_SELECTION=ci/tests/integration/execution'
 ```
 
 The stable MAIN listener loads the active commands branch; no full promotion is needed. Existing publication and release operations remain separate.
@@ -88,20 +88,28 @@ Read `tests.yml` on the matching `doc/` branch for individual test functions, sc
 To test source code without creating wheels, install `ci/requirements-dev.txt` and run the relevant suite directly:
 
 ```sh
-python -m pytest -c ci/pyproject.toml ci/tests/execution/test_job.py -q --tb=short
+python -m pytest -c ci/pyproject.toml ci/tests/unit -q
+python -m pytest -c ci/pyproject.toml ci/tests/integration -q
+python -m pytest -c ci/pyproject.toml ci/tests/integration/commands/test_commands.py -q
+python -m pytest -c ci/pyproject.toml ci/tests/integration/execution/test_job.py -q --tb=short
 python -m pytest -c ci/pyproject.toml ci/tests
 python -m behave ci/features
 python -m pytest tests
 ```
 
-Tests live with their product. CI tests are grouped by responsibility. Behave scenarios in ci/features/jobs.feature exercise the job and command request interface. Read the actual test docstrings and assertions for inputs and expected results.
+Tests live with their product. The CI tool has two pytest layers:
+- `ci/tests/unit/<package>/`: call a package's functions or classes directly, using small input files and substitute external dependencies.
+- `ci/tests/integration/<topic>/`: exercise the real CLI, application and interacting packages, or use local Git/processes and the actual workflow configuration. Start with `integration/commands/test_commands.py` for the public command flows. Its `mock_ci` fixture uses `ci/tests/support/mock_ci.py`, shared with Behave, to create a temporary checkout and bare Git remote, simulate GitHub CLI responses and native workflow output, and refuse unregistered external calls. Git transport is file-only.
+- `ci/features/`: Gherkin scenarios for direct job execution and refused PR job requests. The pytest command suite covers successful owner dispatch and merge; those scenarios are not repeated in Behave.
+
+Read the test docstrings and assertions for inputs and expected results. Select either pytest layer in a hosted job using `PYTEST_SELECTION=ci/tests/unit` or `PYTEST_SELECTION=ci/tests/integration`. The standard job still runs all pytest tests and Behave; neither selection builds wheels or HTML.
 
 Use the full build before promotion. It builds both wheels, runs the test suites and checks the MkDocs site in strict mode. Local Git tests and mocked GitHub calls do not prove that hosted publication works. Record the exact revision, run IDs and results in the PR review.
 
 ## Make a pull request
 
 1. Create a topic branch from the latest DEV. Read CLAUDE.md and the relevant requirements and source. Read architecture if the change crosses module boundaries.
-2. Make the smallest change. Update affected requirements and tests if behavior changes. For a CR, use the existing template in the software-change skill.
+2. Choose a maintainable solution that fixes the cause. Refactor affected components where needed; keep unrelated changes out of scope. Update affected requirements and tests if behavior changes. Follow the software-change skill.
 3. Run focused tests and open a PR to DEV. Check the actual candidate run and its results.
 4. Squash-merge only after the exact candidate has passed.
 5. Request an integrated DEV job only when needed. Cleanup is separate.
@@ -128,7 +136,7 @@ An owner can submit a single-line command in a GitHub issue or PR comment, or us
 | `/ci job dev custom` | Execute job.dev.yml. |
 | `/ci job dev context` | Generate only the navigation index. |
 | `/ci job dev docs` | Generate only the HTML site. |
-| `/ci job pr PR ci-pytest PYTEST_SELECTION=ci/tests/execution` | Run a selected test directory on the PR. |
+| `/ci job pr PR ci-pytest PYTEST_SELECTION=ci/tests/integration/execution` | Run a selected test directory on the PR. |
 | `/ci job main` | Execute the full MAIN verification request. |
 | `/ci job dev ci-pytest context --reason "Verify CR-078"` | Run the selected workflows and record an optional reason. |
 | `/ci merge PR check` | Check whether the exact PR head can be merged. |

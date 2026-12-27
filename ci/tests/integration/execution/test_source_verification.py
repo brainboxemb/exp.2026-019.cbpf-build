@@ -20,7 +20,7 @@ from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(__file__).resolve().parents[4]
 PYTEST = [sys.executable, "-m", "pytest", "-c", "ci/pyproject.toml"]
 
 
@@ -42,10 +42,13 @@ def test_source_entry_point_without_installed_package(monkeypatch):
 @pytest.mark.parametrize(
     "selection,count",
     [
-        ("ci/tests/planning", 1),
-        ("ci/tests/planning/test_merge_routes.py", 1),
-        ("ci/tests/planning/test_merge_routes.py::test_merge_routes", 1),
-        ("ci/tests/repository/test_merge.py::test_merge_method[dev-main-merge]", 1),
+        ("ci/tests/unit/repository/merge", 1),
+        ("ci/tests/unit/repository/merge/test_merge_routes.py", 1),
+        ("ci/tests/unit/repository/merge/test_merge_routes.py::test_merge_routes", 1),
+        (
+            "ci/tests/unit/commands/test_request.py::test_optional_reason_does_not_change_selection[dev]",
+            1,
+        ),
     ],
 )
 def test_source_pytest_selection(tmp_path, selection, count):
@@ -73,7 +76,7 @@ def test_source_integration_selection_uses_local_git(tmp_path, monkeypatch):
     subprocess.run(
         [
             *PYTEST,
-            "ci/tests/publication/test_snapshot.py::test_failed_mutation_does_not_change_ref",
+            "ci/tests/integration/storage/test_snapshot.py::test_failed_mutation_does_not_change_ref",
             "-q",
             f"--junitxml={report}",
         ],

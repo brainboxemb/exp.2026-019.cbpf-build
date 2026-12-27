@@ -20,7 +20,7 @@ EXP-019 is the repository-local Python CI tool. This repository owns its documen
 - [Skill authoring](.claude/skills/skill-authoring/SKILL.md) — write or revise a skill.
 
 ## Project facts
-- Tooling: `ci/ci_tools/` (functional packages); tests: `ci/tests/<responsibility>/`; library: `src/` and `tests/`. Tests are grouped by behavior, not necessarily one module per source file.
+- Tooling: `ci/ci_tools/` (functional packages); tests: `ci/tests/unit/<package>/` and `ci/tests/integration/<topic>/`; library: `src/` and `tests/`. Unit tests exercise a package in isolation; integration tests exercise the real public interface and interacting packages with external services simulated. Behave integration scenarios stay in `ci/features/` and use the same `ci/tests/support/mock_ci.py` environment as pytest; do not duplicate scenarios across frameworks.
 - Shared rules: [docs/documentation-spec.md](docs/documentation-spec.md). Choose owning product first: CI tool docs are `ci/docs/`, code `ci/ci_tools/`, tests `ci/tests/`; root `docs/`, `src/`, `tests/` belong to the consumer. CI [requirements](ci/docs/requirements/), [architecture](ci/docs/architecture.md), [API](ci/docs/api.yml), [use-case groups](ci/docs/index.md), [operations and test commands](ci/docs/operations.md), [publication](ci/docs/architecture/publication.md). Module keys use hyphens instead of underscores.
 - Navigation without checkout: read `_manifest.yml` and `_catalog.yml` on `doc/dev`, `doc/main` or `doc/pr-N`. Check the exact source SHA. Open the relevant flat section index (use-cases.yml, requirements.yml (system), module_requirements.yml, architecture.yml, modules.yml or tests.yml), then the original source at the recorded revision. If absent or stale, read targeted source and docs directly. Locally run `python -m ci context`; open `build/context/_catalog.yml`.
 - Architecture and requirements describe the intended design, not migration history, progress or earlier implementations. Put change rationale and verification results in the CR. Mark only actual implementation gaps using the specification's exception labels.
@@ -39,15 +39,18 @@ python -m pip install -r ci/requirements-dev.txt
 python -m ruff check --config ci/pyproject.toml ci
 python -m ruff format --check --config ci/pyproject.toml ci
 python -m ci --help
-python -m pytest -c ci/pyproject.toml ci/tests/execution/test_job.py::test_changed_checkout -q
-python -m pytest -c ci/pyproject.toml ci/tests/publication/test_hosted_publication.py::test_generated_context_survives_invalid_replacement -q
+python -m pytest -c ci/pyproject.toml ci/tests/unit/repository/merge/test_merge_routes.py::test_merge_routes -q
+python -m pytest -c ci/pyproject.toml ci/tests/integration/commands/test_commands.py -q
+python -m pytest -c ci/pyproject.toml ci/tests/unit
+python -m pytest -c ci/pyproject.toml ci/tests/integration
+python -m pytest -c ci/pyproject.toml ci/tests/integration/publication/test_hosted_publication.py::test_generated_context_survives_invalid_replacement -q
 python -m behave ci/features --name 'Execute only the requested workflow and retain its result'
 python -m pytest -c ci/pyproject.toml ci/tests
 python -m behave ci/features
 ```
 
 - Use `ci.ci_tools` for direct Python imports from this checkout.
-- The first pytest example selects a single unit test; the second runs a single integration test using a real Git repository. The first Behave command selects one scenario.
+- The first pytest example selects one unit test; the second runs the basic public commands in the isolated mock CI environment. The next two select an entire layer, and the hosted publication example selects one integration case using real local Git. The first Behave command selects one scenario.
 - The commands above run from source. They do not require a CI wheel or a consumer wheel.
 - When invoking pytest from the repository root, always supply `ci/tests` or a narrower CI test path together with `-c ci/pyproject.toml`. The config argument alone does not select only CI tests.
 - Select the relevant tests first. Run the entire CI suite for cross-module changes.

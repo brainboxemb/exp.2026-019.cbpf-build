@@ -219,7 +219,7 @@ def test_unrelated_output_is_not_removed(checkout, manifest):
 @pytest.fixture(scope="module")
 def repository_context():
     """Generate the real checkout index once for the read-only navigation checks."""
-    root = Path(__file__).resolve().parents[3]
+    root = Path(__file__).resolve().parents[4]
     result = subprocess.run(
         ["python", "-m", "ci", "context", "--root", str(root)],
         cwd=root,
@@ -317,7 +317,7 @@ def test_navigation_preserves_authored_context(checkout):
 
 def test_context_command_without_build_tools(checkout):
     """cli-01: Generate navigation without building or testing software."""
-    root = Path(__file__).resolve().parents[3]
+    root = Path(__file__).resolve().parents[4]
     subprocess.run(
         ["python", "-m", "ci", "context", "--root", str(checkout)],
         cwd=root,

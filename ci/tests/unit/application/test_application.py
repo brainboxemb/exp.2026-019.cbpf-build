@@ -2,7 +2,7 @@
 ---
 kind: tests
 component: cli
-purpose: Check application reports and the Python-only listener.
+purpose: Check application reports when called directly.
 context:
   architecture: ci/docs/architecture.md
 ---
@@ -11,39 +11,11 @@ context:
 # Call CIApplication directly with temporary files and simulated GitHub events.
 # Check that a failed cleanup leaves an error report and that storage writes the
 # runner outputs and summary without needing the command-line interface.
-# A separate process checks that CLI help and listener imports need no YAML reader.
 
 import json
-import subprocess
-import sys
 from unittest.mock import patch
 
 from ci.ci_tools.application import CIApplication
-
-
-def test_listener_and_help_work_without_yaml():
-    """Check that the context command can display help without PyYAML.
-
-    Scenario:
-    - Start a Python subprocess with the yaml module marked unavailable.
-    - Import CIApplication, CLI and CommandHandler and request context --help.
-    - Expect exit code 0 and a description of the source navigation command.
-    """
-    result = subprocess.run(
-        [
-            sys.executable,
-            "-c",
-            "import sys; sys.modules['yaml'] = None; "
-            "from ci.ci_tools.application import CIApplication; "
-            "from ci.ci_tools.cli import CLI; "
-            "from ci.ci_tools.commands.dispatcher import CommandHandler; "
-            "CLI(CIApplication()).run(['context', '--help'])",
-        ],
-        capture_output=True,
-        text=True,
-    )
-    assert result.returncode == 0, result.stderr
-    assert "Generate the source navigation index" in result.stdout
 
 
 def test_application_retains_cleanup_failure_without_cli(tmp_path, monkeypatch):

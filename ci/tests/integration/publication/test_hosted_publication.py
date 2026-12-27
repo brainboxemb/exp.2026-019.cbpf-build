@@ -398,7 +398,7 @@ def test_publication_listener_has_no_history_schedule():
 
     import yaml
 
-    root = Path(__file__).resolve().parents[3]
+    root = Path(__file__).resolve().parents[4]
     workflow = yaml.load(
         (root / ".github/workflows/publication.yml").read_text(), Loader=yaml.BaseLoader
     )

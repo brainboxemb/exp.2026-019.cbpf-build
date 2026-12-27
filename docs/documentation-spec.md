@@ -30,7 +30,7 @@ Use cases in `docs/use-cases/uc<nn>-<name>.yml` describe the results a user or a
 | 4. Module design | How is this module built inside? Only when needed. | `docs/design/<module>.md` | level 3 |
 | 5. Code and tests | Implementation and verification | `src/<pkg>/<module>.py`, `tests/unit/test_<module>.py`, `tests/integration/test_<topic>.py` | levels 1-4 |
 
-Black-box tests verify system requirements. Unit tests verify module requirements. In EXP-019 the existing responsibility-based tests and Behave scenarios remain in ci/tests/ and ci/features/; do not move executable modules or tests merely to match the reference layout.
+Black-box integration tests verify observable system behavior. Unit tests verify package/module behavior. EXP-019 uses `ci/tests/unit/<package>/` for isolated package tests and `ci/tests/integration/<topic>/` for public command flows and interacting components. Shared test fixtures live under `ci/tests/`. Pytest and Gherkin integration scenarios use the same mock CI environment; the separately selected Gherkin scenarios remain in `ci/features/` and do not repeat pytest command scenarios.
 
 ## 3. Paths and names
 - Use-case files: `docs/use-cases/uc<group>-<name>.yml`, e.g. `uc02-export.yml`. The numeric prefix defines ordering and stays fixed when the descriptive name changes.

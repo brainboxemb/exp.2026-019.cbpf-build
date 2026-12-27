@@ -5,7 +5,7 @@ description: Add, audit, consolidate or improve software tests and reproduce def
 
 # Write test
 
-Use the owning product's paths and commands in CLAUDE.md. CI tests live under ci/tests/<responsibility>/; shared fixtures are in ci/tests/conftest.py. The consumer uses its existing tests/ layout.
+Use the owning product's paths and commands in CLAUDE.md. CI unit tests live under `ci/tests/unit/<package>/`; integration tests under `ci/tests/integration/<topic>/`. Shared fixtures are in `ci/tests/conftest.py`. For a public command integration test use the `mock_ci` fixture in `ci/tests/integration/conftest.py`. It uses the same `ci/tests/support/mock_ci.py` environment as Behave: simulate external GitHub and Woodpecker calls, but run the real CLI, application and local Git. Gherkin scenarios for direct job execution and refused PR requests are in `ci/features/`. Do not repeat the same public command scenario in both frameworks. The consumer uses its existing tests/ layout.
 
 ## Choose a useful test
 
