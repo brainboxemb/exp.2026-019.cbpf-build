@@ -150,3 +150,17 @@ def test_preparation_downloads_only_selected(monkeypatch, tmp_path, profile, exp
         assert len(result["artifacts"]) == len(expected)
         assert (output / "index.html").read_text() == "staged"
     assert groups == expected
+
+
+def test_checked_pages_candidates_keep_separate_sources(monkeypatch, tmp_path):
+    """A checked candidate cannot reuse the source revision of a different run."""
+    request = Publication("dev", "full")
+    revisions = iter([(REV, 12), (HEAD, 13), (HEAD, 13), (HEAD, 13)])
+    monkeypatch.setattr(adapter, "verify_source", lambda *args, **kwargs: next(revisions))
+    first = adapter.PagesCandidate.read(REPO, 42, 1, request, tmp_path / "first")
+    second = adapter.PagesCandidate.read(REPO, 43, 1, request, tmp_path / "second")
+    assert (first.run, first.revision, first.run_number) == (42, REV, 12)
+    assert (second.run, second.revision, second.run_number) == (43, HEAD, 13)
+    with pytest.raises(ValueError, match="changed"):
+        first.verify()
+    second.verify()

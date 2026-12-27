@@ -27,7 +27,7 @@ from zipfile import BadZipFile
 from .build_output import collect_output, target_branch
 from .run_history import build_record, read_attempt_evidence, read_run
 from .run_record import native_record
-from .snapshot.build import apply_build_output
+from .snapshot.build import BuildSnapshot
 from .snapshot.context import apply_context
 from .snapshot.git import update_snapshot
 
@@ -224,7 +224,7 @@ class BuildStorage:
             record_snapshot(
                 report,
                 build.target,
-                lambda root: apply_build_output(root, build.source, build.record),
+                BuildSnapshot(build.source, build.record).apply,
                 verify=build.verify_target,
             )
             build.require_complete()

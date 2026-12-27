@@ -21,7 +21,7 @@ from zipfile import BadZipFile
 from ..repository.github import gh_json
 from .artifact_download import download_group
 from .artifacts import fingerprint
-from .evidence import read_evidence, read_json, safe_file, verify_manifest
+from .evidence import RetainedReport, read_json, safe_file
 from .run_record import compact_build, compact_job, native_record, requested_source
 
 
@@ -164,9 +164,10 @@ def build_record(source: Path, producer: dict, repository: str) -> dict | None:
     """Check job.json or run.json against the GitHub run and manifest.json."""
     if not (source / "manifest.json").exists():
         return None
-    name, evidence, metadata = read_evidence(source)
-    manifest = verify_manifest(source, name, evidence, metadata)
-    native = name == "job.json"
+    retained = RetainedReport.read(source)
+    manifest = retained.manifest()
+    evidence, metadata = retained.data, retained.metadata
+    native = retained.native
     if (
         metadata.get("repository") != repository
         or metadata.get("run_id") != str(producer["id"])

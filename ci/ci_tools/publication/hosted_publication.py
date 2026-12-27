@@ -22,7 +22,7 @@ from time import perf_counter
 
 from ..documentation.header import module_purpose
 from ..repository.github import gh_json
-from ..storage.evidence import read_evidence
+from ..storage.evidence import RetainedReport
 from ..storage.hosted import (
     BuildAttempt,
     attempt_report,
@@ -32,8 +32,7 @@ from ..storage.hosted import (
 from ..storage.snapshot.git import export_pages
 from .pages.policy import Publication
 from .pages.snapshot import apply_pages
-from .pages.source import verify_source
-from .pages.stage import stage_publication
+from .pages.source import PagesCandidate
 
 
 def select_publication(producer: dict, metadata: dict, *, explicit: bool) -> Publication | None:
@@ -64,47 +63,57 @@ def _pages_enabled(repository: str) -> bool:
     return info["has_pages"] is True
 
 
+class PagesPublication:
+    """Publish one saved run without updating build or documentation branches."""
+
+    def __init__(self, repository: str, run: int, attempt: int, output: Path) -> None:
+        self.repository = repository
+        self.run_id = run
+        self.attempt = attempt
+        self.output = output
+
+    def run(self) -> dict:
+        """Check the saved files and update gh-pages only on success.
+
+        Implements hosted-publication-03.
+        """
+        with (
+            attempt_report(self.repository, self.run_id, self.attempt, self.output) as report,
+            TemporaryDirectory() as directory,
+        ):
+            root = Path(directory)
+            build = BuildAttempt.read(
+                self.repository, self.run_id, self.attempt, root / "source", report["artifacts"]
+            )
+            build.require_complete()
+            metadata = (
+                RetainedReport.read(build.source).metadata
+                if build.record["build"] is not None
+                else {}
+            )
+            request = select_publication(build.producer, metadata, explicit=True)
+            if request is None:
+                raise ValueError("Run has no eligible recorded Pages publication target")
+            candidate = PagesCandidate.read(
+                self.repository, self.run_id, self.attempt, request, build.source
+            )
+            staged = root / "publication"
+            report["publication"] = candidate.stage(staged)
+            enabled = _pages_enabled(self.repository)
+            record_snapshot(
+                report,
+                "gh-pages",
+                lambda root: apply_pages(root, staged, candidate.request),
+                verify=candidate.verify,
+                export_to=self.output / "site" if enabled else None,
+            )
+            report["pages_state"] = "ready" if enabled else "disabled"
+        return report
+
+
 def publish_run(repository: str, run: int, attempt: int, output: Path) -> dict:
-    """Publish checked website files from one saved run without updating build/* or doc/*."""
-    with (
-        attempt_report(repository, run, attempt, output) as report,
-        TemporaryDirectory() as directory,
-    ):
-        source = Path(directory) / "source"
-        build = BuildAttempt.read(repository, run, attempt, source, report["artifacts"])
-        build.require_complete()
-        metadata = read_evidence(source)[2] if build.record["build"] is not None else {}
-        request = select_publication(build.producer, metadata, explicit=True)
-        if request is None:
-            raise ValueError("Run has no eligible recorded Pages publication target")
-        identity = verify_source(repository, run, attempt, request, source=source)
-        revision, number = identity
-        staged = Path(directory) / "publication"
-        report["publication"] = stage_publication(
-            source,
-            staged,
-            request,
-            repository=repository,
-            run=run,
-            attempt=attempt,
-            revision=revision,
-            run_number=number,
-        )
-
-        def verify():
-            if verify_source(repository, run, attempt, request, source=source) != identity:
-                raise ValueError("Source changed before snapshot update")
-
-        enabled = _pages_enabled(repository)
-        record_snapshot(
-            report,
-            "gh-pages",
-            lambda root: apply_pages(root, staged, request),
-            verify=verify,
-            export_to=output / "site" if enabled else None,
-        )
-        report["pages_state"] = "ready" if enabled else "disabled"
-    return report
+    """Publish the requested saved run."""
+    return PagesPublication(repository, run, attempt, output).run()
 
 
 def process_run(

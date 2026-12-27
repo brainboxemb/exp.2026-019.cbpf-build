@@ -19,7 +19,12 @@ from zipfile import ZipFile
 
 import pytest
 
-from ci.ci_tools.publication.release.operation import release, verify_run, verify_tag
+from ci.ci_tools.publication.release.operation import (
+    ReleaseOperation,
+    release,
+    verify_run,
+    verify_tag,
+)
 from ci.ci_tools.reporting.recorder import RunRecorder
 from ci.ci_tools.storage.artifacts import wheel_manifest
 from ci.ci_tools.storage.run_record import LEGACY_TASKS
@@ -279,3 +284,41 @@ def test_native_main_release(tmp_path, artifact, monkeypatch, request_file):
     assert report["status"] == "prepared", report
     assert (tmp_path / "release/staged/job.json").is_file()
     assert len(report["wheels"]) == 2
+
+
+def test_release_operations_keep_modes_and_outputs_separate(tmp_path, artifact):
+    """Prepare and draft objects must not share notes, output directories or modes."""
+    calls = []
+    notes = tmp_path / "notes.md"
+    notes.write_text("Test release")
+    prepared = ReleaseOperation(REPO, 42, 1, REV, "v0.1.0", tmp_path / "prepared")
+    draft = ReleaseOperation(
+        REPO, 42, 1, REV, "v0.1.0", tmp_path / "draft", draft=True, notes=notes
+    )
+    with (
+        patch(
+            "ci.ci_tools.publication.release.operation.gh_json",
+            side_effect=[
+                successful_main(),
+                legacy_jobs(),
+                successful_main(),
+                legacy_jobs(),
+                {"object": {"type": "commit", "sha": REV}},
+            ],
+        ),
+        patch(
+            "ci.ci_tools.publication.release.operation.subprocess.run",
+            side_effect=download_stub(artifact, calls),
+        ),
+    ):
+        first = prepared.run()
+        second = draft.run()
+    assert first["status"] == "prepared"
+    assert second["status"] == "draft"
+    assert len(calls) == 3
+    assert calls[-1][:4] == ["gh", "release", "create", "v0.1.0"]
+    assert str(notes) in calls[-1]
+    assert str(draft.output / "staged/run.json") in calls[-1]
+    assert str(prepared.output / "staged/run.json") not in calls[-1]
+    assert json.loads((prepared.output / "release.json").read_text()) == first
+    assert json.loads((draft.output / "release.json").read_text()) == second

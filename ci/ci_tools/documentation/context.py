@@ -22,18 +22,9 @@ from time import perf_counter
 
 import yaml
 
+from .context_layout import CURRENT_LAYOUT, GENERATOR, existing_manifest
 from .context_sources import contract_section, git_query, load_sources, short_summary
 from .header import module_purpose
-
-_SECTIONS = (
-    "use-cases",
-    "requirements",
-    "module_requirements",
-    "architecture",
-    "modules",
-    "tests",
-)
-_GENERATOR = "ci-context"
 
 
 def _write(root, path, value):
@@ -182,19 +173,22 @@ def _compact_requirement(refs):
     return result
 
 
-def _write_index(destination, records, contracts, products):
-    """Write one YAML file per index section, grouping entries by project name."""
-    sections = {section: {} for section in _SECTIONS}
+class ContextIndex:
+    """Group validated source and requirement records into the navigation sections."""
 
-    def mapping(section, product):
-        return sections[section].setdefault(product, {})
+    def __init__(self, root: Path) -> None:
+        self.records, self.contracts, self.products = load_sources(root)
+        self.sections = {section: {} for section in CURRENT_LAYOUT.sections}
 
-    for path, item in records.items():
+    def _mapping(self, section: str, product: str) -> dict:
+        return self.sections[section].setdefault(product, {})
+
+    def _add_source(self, path: str, item: dict) -> None:
         product, section = item["product"], item["section"]
         if section == "use-cases":
             cases = []
             for definition in item["contracts"]:
-                refs = contracts[definition["key"]]
+                refs = self.contracts[definition["key"]]
                 cases.append(
                     {
                         "id": definition["id"],
@@ -205,122 +199,137 @@ def _write_index(destination, records, contracts, products):
                         "declared_tests": _test_locations(refs),
                     }
                 )
-            mapping(section, product)[PurePosixPath(path).stem] = {
+            self._mapping(section, product)[PurePosixPath(path).stem] = {
                 "source": path,
                 "title": item["summary"],
                 "use_cases": cases,
             }
         elif section == "modules":
-            item["declared_tests"] = sorted(
+            declared_tests = sorted(
                 {
                     ref["source"]
                     for contract in item["contracts"]
                     if contract["role"] == "source_reference"
-                    for ref in contracts[contract["key"]]
+                    for ref in self.contracts[contract["key"]]
                     if ref["role"] == "declared_test"
                 }
             )
-            mapping(section, product).setdefault(_component(path, item), []).append(
-                _compact_module(item)
-            )
+            module = _compact_module({**item, "declared_tests": declared_tests})
+            self._mapping(section, product).setdefault(_component(path, item), []).append(module)
         elif section == "tests":
-            mapping(section, product).setdefault(_component(path, item), []).append(
+            self._mapping(section, product).setdefault(_component(path, item), []).append(
                 _compact_test(item)
             )
         elif section == "architecture":
-            sections[section].setdefault(product, []).append(
+            self.sections[section].setdefault(product, []).append(
                 {
                     "source": path,
                     "purpose": short_summary(item["summary"] or item.get("description", "")),
                 }
             )
-    for (product, identity), refs in sorted(contracts.items()):
-        section = contract_section(identity)
-        if section is not None:
-            mapping(section, product)[identity] = _compact_requirement(refs)
 
-    for section, entries in sections.items():
-        _write(destination, section + ".yml", {"products": entries})
-    _write(
-        destination,
-        "_catalog.yml",
-        {
-            "products": [
-                {"name": name, "root": prefix or "."} for prefix, name in sorted(products.items())
-            ],
-            "sections": {section: section + ".yml" for section in _SECTIONS},
-        },
-    )
+    def write(self, destination: Path, revision: str, state: str) -> int:
+        """Write the eight YAML files from this index and return the source count."""
+        self.sections = {section: {} for section in CURRENT_LAYOUT.sections}
+        for path, item in self.records.items():
+            self._add_source(path, item)
+        for (product, identity), refs in sorted(self.contracts.items()):
+            section = contract_section(identity)
+            if section is not None:
+                self._mapping(section, product)[identity] = _compact_requirement(refs)
+        for section, entries in self.sections.items():
+            _write(destination, section + ".yml", {"products": entries})
+        _write(
+            destination,
+            CURRENT_LAYOUT.catalog_name,
+            {
+                "products": [
+                    {"name": name, "root": prefix or "."}
+                    for prefix, name in sorted(self.products.items())
+                ],
+                "sections": {section: section + ".yml" for section in CURRENT_LAYOUT.sections},
+            },
+        )
+        _write(
+            destination,
+            CURRENT_LAYOUT.manifest_name,
+            {
+                "schema_version": CURRENT_LAYOUT.version,
+                "generator": GENERATOR,
+                "source_revision": revision,
+                "source_state": state,
+                "entry": CURRENT_LAYOUT.catalog_name,
+                "source_files": len(self.records),
+                "contract_ids": len(self.contracts),
+            },
+        )
+        return len(self.records)
 
 
-def _build_index(root: Path, destination: Path, revision: str, state: str) -> int:
-    records, contracts, products = load_sources(root)
-    _write_index(destination, records, contracts, products)
-    _write(
-        destination,
-        "_manifest.yml",
-        {
-            "schema_version": 5,
-            "generator": _GENERATOR,
-            "source_revision": revision,
-            "source_state": state,
-            "entry": "_catalog.yml",
-            "source_files": len(records),
-            "contract_ids": len(contracts),
-        },
-    )
-    return len(records)
+class ContextGenerator:
+    """Generate the navigation index for one Git working tree."""
 
+    def __init__(self, root: Path) -> None:
+        self.root = root.resolve()
+        self.build = self.root / "build"
+        self.output = self.build / "context"
 
-def generate(root: Path) -> dict:
-    """Read the source tree and replace build/context only if it belongs to this generator.
-
-    Implements context-01.
-    Implements context-02.
-    Implements context-03.
-    """
-    root = root.resolve()
-    if Path(git_query(root, "rev-parse", "--show-toplevel").decode().strip()).resolve() != root:
-        raise ValueError("--root must be the Git working tree root")
-    start = perf_counter()
-    revision = git_query(root, "rev-parse", "HEAD").decode().strip()
-    state = (
-        "dirty"
-        if git_query(root, "status", "--porcelain", "--untracked-files=normal").strip()
-        else "clean"
-    )
-    build = root / "build"
-    output = build / "context"
-    if build.is_symlink() or output.is_symlink():
-        raise ValueError("Context output must not be a symlink")
-    build.mkdir(exist_ok=True)
-    if output.exists():
-        manifest = output / "_manifest.yml"
-        if not manifest.exists():
-            manifest = output / "manifest.yml"
+    def _check_output(self) -> None:
+        """Allow replacement only when the previous directory belongs to this generator."""
+        if self.build.is_symlink() or self.output.is_symlink():
+            raise ValueError("Context output must not be a symlink")
+        self.build.mkdir(exist_ok=True)
+        if not self.output.exists():
+            return
+        manifest = existing_manifest(self.output)
         if manifest.is_symlink() or not manifest.is_file():
             raise ValueError("Refusing to overwrite an unrelated context directory")
         try:
             previous = yaml.safe_load(manifest.read_text(encoding="utf-8"))
         except yaml.YAMLError as exc:
             raise ValueError("Refusing to overwrite an unrelated context directory") from exc
-        if not isinstance(previous, dict) or previous.get("generator") != _GENERATOR:
+        if not isinstance(previous, dict) or previous.get("generator") != GENERATOR:
             raise ValueError("Refusing to overwrite an unrelated context directory")
-    with tempfile.TemporaryDirectory(prefix="context-", dir=build) as temp:
-        staging = Path(temp) / "generated"
-        count = _build_index(root, staging, revision, state)
-        generated = [p for p in staging.rglob("*") if p.is_file()]
-        size = sum(p.stat().st_size for p in generated)
-        if output.exists():
-            shutil.rmtree(output)
-        staging.rename(output)
-    return {
-        "output": str(output),
-        "source_files": count,
-        "generated_files": len(generated),
-        "bytes": size,
-        "duration_s": round(perf_counter() - start, 6),
-    }
+
+    def run(self) -> dict:
+        """Read the current checkout and replace its index after validation succeeds.
+
+        Implements context-01.
+        Implements context-02.
+        Implements context-03.
+        """
+        top = git_query(self.root, "rev-parse", "--show-toplevel").decode().strip()
+        if Path(top).resolve() != self.root:
+            raise ValueError("--root must be the Git working tree root")
+        start = perf_counter()
+        revision = git_query(self.root, "rev-parse", "HEAD").decode().strip()
+        state = (
+            "dirty"
+            if git_query(self.root, "status", "--porcelain", "--untracked-files=normal").strip()
+            else "clean"
+        )
+        self._check_output()
+        index = ContextIndex(self.root)
+        with tempfile.TemporaryDirectory(prefix="context-", dir=self.build) as temp:
+            staging = Path(temp) / "generated"
+            count = index.write(staging, revision, state)
+            generated = [p for p in staging.rglob("*") if p.is_file()]
+            size = sum(p.stat().st_size for p in generated)
+            if self.output.exists():
+                shutil.rmtree(self.output)
+            staging.rename(self.output)
+        return {
+            "output": str(self.output),
+            "source_files": count,
+            "generated_files": len(generated),
+            "bytes": size,
+            "duration_s": round(perf_counter() - start, 6),
+        }
+
+
+def generate(root: Path) -> dict:
+    """Generate the index for the requested working tree."""
+    return ContextGenerator(root).run()
 
 
 def context_cli(argv: list[str]) -> int:

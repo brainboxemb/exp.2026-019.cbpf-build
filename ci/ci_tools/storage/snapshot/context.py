@@ -13,8 +13,15 @@ context:
 import shutil
 from pathlib import Path, PurePosixPath
 
+from ...documentation.context_layout import (
+    CURRENT_LAYOUT,
+    GENERATOR,
+    LEGACY_LAYOUT,
+    ContextLayout,
+    existing_manifest,
+)
 from ..artifacts import fingerprint
-from ..evidence import read_evidence, safe_file, verify_manifest
+from ..evidence import RetainedReport, safe_file
 from .metadata import producer_order
 
 
@@ -59,9 +66,10 @@ def apply_context(
         or source_branch == "commands"
     ):
         raise ValueError("Invalid PR documentation identity")
-    name, evidence, metadata = read_evidence(source)
-    manifest = verify_manifest(source, name, evidence, metadata, successful=True)
-    native = name == "job.json"
+    retained = RetainedReport.read(source)
+    manifest = retained.manifest(successful=True)
+    metadata = retained.metadata
+    native = retained.native
     expected = {
         "repository": repository,
         "revision": revision,
@@ -85,35 +93,24 @@ def apply_context(
     ):
         raise ValueError("Context producer mismatch")
     inventory = manifest["context_files"]
-    manifest_name = "_manifest.yml" if "context/_manifest.yml" in inventory else "manifest.yml"
-    catalog_name = "_catalog.yml" if manifest_name.startswith("_") else "catalog.yml"
+    names = (
+        CURRENT_LAYOUT if f"context/{CURRENT_LAYOUT.manifest_name}" in inventory else LEGACY_LAYOUT
+    )
+    manifest_name = names.manifest_name
+    catalog_name = names.catalog_name
     if not {f"context/{manifest_name}", f"context/{catalog_name}"} <= set(inventory):
         raise ValueError("Incomplete context inventory")
     context = _read_manifest(safe_file(source, f"context/{manifest_name}"))
+    layout = ContextLayout(context.get("schema_version"))
     if (
-        context.get("generator") != "ci-context"
-        or context.get("schema_version") not in (1, 2, 3, 4, 5)
+        context.get("generator") != GENERATOR
         or context.get("source_revision") != revision
         or context.get("source_state") != "clean"
         or context.get("entry") != catalog_name
-        or (context["schema_version"] >= 3) != manifest_name.startswith("_")
+        or layout.manifest_name != manifest_name
     ):
         raise ValueError("Context source identity mismatch")
-    flat_files = {
-        "_manifest.yml",
-        "_catalog.yml",
-        "use-cases.yml",
-        "requirements.yml",
-        "architecture.yml",
-        "modules.yml",
-        "tests.yml",
-    }
-    if context["schema_version"] == 5:
-        flat_files.add("module_requirements.yml")
-    if context["schema_version"] >= 4 and set(inventory) != {
-        "context/" + name for name in flat_files
-    }:
-        raise ValueError("Unexpected or incomplete context inventory")
+    layout.check_inventory(set(inventory))
     actual = {}
     for path in (source / "context").rglob("*"):
         if path.is_symlink():
@@ -121,29 +118,7 @@ def apply_context(
         if path.is_file():
             name = path.relative_to(source).as_posix()
             relative = path.relative_to(source / "context")
-            if context["schema_version"] == 1:
-                allowed = (
-                    relative.as_posix() in ("manifest.yml", "catalog.yml", "README.md")
-                    or (relative.parts[0] in ("tree", "contracts") and path.suffix == ".yml")
-                    or (relative.parts[0] == "docs" and path.suffix == ".md")
-                )
-            elif context["schema_version"] >= 4:
-                allowed = relative.as_posix() in flat_files
-            else:
-                parts = relative.parts
-                allowed = relative.as_posix() in (manifest_name, catalog_name) or (
-                    parts[0] in ("ci", "consumer")
-                    and (
-                        (len(parts) == 2 and parts[1] == catalog_name)
-                        or (
-                            len(parts) == 3
-                            and parts[1]
-                            in ("modules", "tests", "architecture", "requirements", "use-cases")
-                            and path.suffix == ".yml"
-                        )
-                    )
-                )
-            if not allowed:
+            if not layout.allows(relative):
                 raise ValueError("Unexpected context file")
             actual[name] = fingerprint(path)
     if actual != inventory:
@@ -159,16 +134,14 @@ def apply_context(
     if pr is not None:
         publication.update(pr=pr, source_branch=source_branch)
     producer_order(publication)
-    previous = root / "_manifest.yml"
-    if not previous.exists():
-        previous = root / "manifest.yml"
+    previous = existing_manifest(root)
     entries = [path for path in root.iterdir() if path.name != ".git"]
     if entries:
         if previous.is_symlink() or not previous.is_file():
             raise ValueError("Not a generated documentation snapshot")
         existing = _read_manifest(previous)
         if (
-            existing.get("generator") != "ci-context"
+            existing.get("generator") != GENERATOR
             or existing["publication"]["branch"] != branch
             or (
                 pr is not None

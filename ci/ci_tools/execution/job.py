@@ -18,41 +18,22 @@ import os
 import re
 import shutil
 import subprocess
-from enum import StrEnum
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import perf_counter
-from typing import Self
 
 import yaml
 
 from ..reporting.build_trigger import load_trigger
 from ..reporting.layout import output_directory
 from ..reporting.recorder import RunRecorder
-from ..reporting.summary import job_summary, junit_counts
+from ..reporting.summary import JobReport, junit_counts
 from ..storage.manifest import write_manifest
 from ..storage.workflow_evidence import read_workflow_results
+from .definition import JobDefinition
 from .job_selection import parse_selection
 from .process import run_process
 from .yaml_loader import UniqueLoader
-
-
-class JobDefinition(StrEnum):
-    """The job files that can be run in the current repository."""
-
-    PR = ".ci/pr.yml"
-    DEV = ".ci/dev.yml"
-    MAIN = ".ci/main.yml"
-    PR_CUSTOM = "job.pr.yml"
-    DEV_CUSTOM = "job.dev.yml"
-
-    @classmethod
-    def from_path(cls, path: str) -> Self:
-        """Reject any file outside the five supported job definitions."""
-        try:
-            return cls(path)
-        except ValueError as exc:
-            raise ValueError("Unknown job request file") from exc
 
 
 def load_job(root: Path, request_file: str = JobDefinition.PR) -> tuple[list[Path], dict[str, str]]:
@@ -311,7 +292,7 @@ class JobExecution:
         (self.output / "job.json").write_text(
             json.dumps(self.result, indent=2) + "\n", encoding="utf-8"
         )
-        summary = "\n\n".join(job_summary(self.result)) + "\n"
+        summary = "\n\n".join(JobReport(self.result).render()) + "\n"
         (reports / "summary.md").write_text(summary, encoding="utf-8")
         write_manifest(self.output)
 

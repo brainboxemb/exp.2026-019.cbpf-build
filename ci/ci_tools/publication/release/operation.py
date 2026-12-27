@@ -14,6 +14,7 @@ import argparse
 import json
 import re
 import subprocess
+from dataclasses import dataclass
 from email.parser import BytesParser
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -25,7 +26,7 @@ from ...reporting.layout import evidence_root
 from ...repository.github import gh_json
 from ...storage.artifact_download import download_group, find_artifact
 from ...storage.artifacts import wheel_manifest
-from ...storage.evidence import read_evidence
+from ...storage.evidence import RetainedReport
 from ...storage.run_history import completed_build
 from .stage import stage
 
@@ -78,6 +79,166 @@ def verify_tag(repository: str, tag: str, revision: str) -> None:
         raise ValueError("Release tag does not identify the verified MAIN commit")
 
 
+@dataclass(frozen=True)
+class PreparedRelease:
+    """Verified release files in their staging directory."""
+
+    directory: Path
+    evidence_name: str
+    wheels: dict
+
+    @property
+    def assets(self) -> list[str]:
+        """Return the files to attach to a draft release."""
+        names = [*self.wheels, self.evidence_name, "stage.json"]
+        if self.evidence_name == "job.json":
+            names.append("manifest.json")
+        return [str(self.directory / name) for name in names]
+
+
+class ReleaseOperation:
+    """Prepare a release from one successful MAIN attempt and optional draft notes."""
+
+    def __init__(
+        self,
+        repository: str,
+        run_id: int,
+        attempt: int,
+        revision: str,
+        tag: str,
+        output: Path,
+        *,
+        draft: bool = False,
+        notes: Path | None = None,
+    ) -> None:
+        if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository):
+            raise ValueError("Expected OWNER/REPO")
+        if run_id < 1 or attempt < 1 or not re.fullmatch(r"[0-9a-f]{40}", revision):
+            raise ValueError("Expected positive run/attempt and full commit SHA")
+        if not re.fullmatch(r"v[A-Za-z0-9][A-Za-z0-9._+-]*", tag):
+            raise ValueError("Expected version tag vVERSION")
+        if draft and (notes is None or not notes.is_file()):
+            raise ValueError("Draft requires a release notes file")
+        self.repository = repository
+        self.run_id = run_id
+        self.attempt = attempt
+        self.revision = revision
+        self.tag = tag
+        self.output = output
+        self.draft = draft
+        self.notes = notes
+
+    def _download(self, destination: Path, report: dict) -> None:
+        """Read the exact attempt's artifacts; older runs used one combined archive."""
+        identity = f"{self.run_id}-{self.attempt}"
+        artifact = f"build-evidence-{identity}"
+        report["artifact"] = artifact
+        if find_artifact(self.repository, self.run_id, f"build-report-{identity}") is not None:
+            transfers = [
+                download_group(self.repository, self.run_id, self.attempt, group, destination)
+                for group in ("report", "products")
+            ]
+            report["artifacts"] = transfers
+            report["artifact"] = ", ".join(item["name"] for item in transfers)
+            return
+        subprocess.run(
+            [
+                "gh",
+                "run",
+                "download",
+                str(self.run_id),
+                "--repo",
+                self.repository,
+                "--name",
+                artifact,
+                "--dir",
+                str(destination),
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+
+    def _prepare(self, report: dict) -> PreparedRelease:
+        """Check the run, stage its wheels and verify that the tag matches their version."""
+        verify_run(self.repository, self.run_id, self.attempt, self.revision)
+        with TemporaryDirectory() as directory:
+            download = Path(directory)
+            self._download(download, report)
+            source = evidence_root(download, "build")
+            retained = RetainedReport.read(source)
+            metadata = retained.metadata
+            if retained.native and (
+                metadata.get("repository") != self.repository
+                or metadata.get("ref") != "refs/heads/main"
+            ):
+                raise ValueError("Job evidence does not identify MAIN")
+            if metadata["run_id"] != str(self.run_id) or metadata["run_attempt"] != str(
+                self.attempt
+            ):
+                raise ValueError("Downloaded build evidence does not match run/attempt")
+            staged = self.output / "staged"
+            evidence = stage(source, staged, self.revision)
+        if self.tag != "v" + library_version(staged):
+            raise ValueError("Release tag must match the built library version")
+        return PreparedRelease(staged, retained.name, evidence["wheels"])
+
+    def _create_draft(self, prepared: PreparedRelease) -> str:
+        """Check the existing tag before creating a draft with the staged files."""
+        verify_tag(self.repository, self.tag, self.revision)
+        response = subprocess.run(
+            [
+                "gh",
+                "release",
+                "create",
+                self.tag,
+                "--repo",
+                self.repository,
+                "--verify-tag",
+                "--draft",
+                "--notes-file",
+                str(self.notes),
+                *prepared.assets,
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        return response.stdout.strip()
+
+    def run(self) -> dict:
+        """Prepare the release and write release.json, including any errors.
+
+        No build, test, tag creation or public release is performed.
+        """
+        self.output.mkdir(parents=True, exist_ok=False)
+        start = perf_counter()
+        report = {
+            "repository": self.repository,
+            "run_id": self.run_id,
+            "attempt": self.attempt,
+            "revision": self.revision,
+            "tag": self.tag,
+            "status": "failed",
+        }
+        try:
+            prepared = self._prepare(report)
+            report["wheels"] = prepared.wheels
+            report["status"] = "prepared"
+            if self.draft:
+                report["release_url"] = self._create_draft(prepared)
+                report["status"] = "draft"
+        except (OSError, ValueError, KeyError, BadZipFile, subprocess.CalledProcessError) as exc:
+            report["status"] = "failed"
+            report["error"] = str(exc)
+        finally:
+            report["duration_s"] = perf_counter() - start
+            (self.output / "release.json").write_text(
+                json.dumps(report, indent=2) + "\n", encoding="utf-8"
+            )
+        return report
+
+
 def release(
     repository: str,
     run_id: int,
@@ -89,107 +250,10 @@ def release(
     draft: bool = False,
     notes: Path | None = None,
 ) -> dict:
-    """Download and check the wheel files, then create a draft release if requested.
-
-    No build, test, tag creation or public release is performed. A draft
-    requires an existing verified tag and explicitly supplied release notes.
-    """
-    if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository):
-        raise ValueError("Expected OWNER/REPO")
-    if run_id < 1 or attempt < 1 or not re.fullmatch(r"[0-9a-f]{40}", revision):
-        raise ValueError("Expected positive run/attempt and full commit SHA")
-    if not re.fullmatch(r"v[A-Za-z0-9][A-Za-z0-9._+-]*", tag):
-        raise ValueError("Expected version tag vVERSION")
-    if draft and (notes is None or not notes.is_file()):
-        raise ValueError("Draft requires a release notes file")
-    output.mkdir(parents=True, exist_ok=False)
-    start = perf_counter()
-    report = {
-        "repository": repository,
-        "run_id": run_id,
-        "attempt": attempt,
-        "revision": revision,
-        "tag": tag,
-        "status": "failed",
-    }
-    try:
-        verify_run(repository, run_id, attempt, revision)
-        artifact = f"build-evidence-{run_id}-{attempt}"
-        report["artifact"] = artifact
-        with TemporaryDirectory() as directory:
-            download = Path(directory)
-            # Current runs store separate artifact groups. Older runs used a combined archive.
-            if find_artifact(repository, run_id, f"build-report-{run_id}-{attempt}") is not None:
-                report["artifacts"] = [
-                    download_group(repository, run_id, attempt, group, download)
-                    for group in ("report", "products")
-                ]
-                report["artifact"] = ", ".join(item["name"] for item in report["artifacts"])
-            else:
-                subprocess.run(
-                    [
-                        "gh",
-                        "run",
-                        "download",
-                        str(run_id),
-                        "--repo",
-                        repository,
-                        "--name",
-                        artifact,
-                        "--dir",
-                        str(download),
-                    ],
-                    check=True,
-                    capture_output=True,
-                    text=True,
-                )
-            source = evidence_root(download, "build")
-            evidence_name, _, metadata = read_evidence(source)
-            if evidence_name == "job.json" and (
-                metadata.get("repository") != repository or metadata.get("ref") != "refs/heads/main"
-            ):
-                raise ValueError("Job evidence does not identify MAIN")
-            if metadata["run_id"] != str(run_id) or metadata["run_attempt"] != str(attempt):
-                raise ValueError("Downloaded build evidence does not match run/attempt")
-            staged = output / "staged"
-            evidence = stage(source, staged, revision)
-        if tag != "v" + library_version(staged):
-            raise ValueError("Release tag must match the built library version")
-        report["wheels"] = evidence["wheels"]
-        report["status"] = "prepared"
-        if draft:
-            verify_tag(repository, tag, revision)
-            assets = [str(staged / name) for name in evidence["wheels"]]
-            assets += [str(staged / evidence_name), str(staged / "stage.json")]
-            if evidence_name == "job.json":
-                assets.append(str(staged / "manifest.json"))
-            response = subprocess.run(
-                [
-                    "gh",
-                    "release",
-                    "create",
-                    tag,
-                    "--repo",
-                    repository,
-                    "--verify-tag",
-                    "--draft",
-                    "--notes-file",
-                    str(notes),
-                    *assets,
-                ],
-                check=True,
-                capture_output=True,
-                text=True,
-            )
-            report["release_url"] = response.stdout.strip()
-            report["status"] = "draft"
-    except (OSError, ValueError, KeyError, BadZipFile, subprocess.CalledProcessError) as exc:
-        report["status"] = "failed"
-        report["error"] = str(exc)
-    finally:
-        report["duration_s"] = perf_counter() - start
-        (output / "release.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    return report
+    """Run a release operation for local and remote callers."""
+    return ReleaseOperation(
+        repository, run_id, attempt, revision, tag, output, draft=draft, notes=notes
+    ).run()
 
 
 def release_cli(argv: list[str]) -> int:
