@@ -16,16 +16,16 @@ import base64
 import json
 import re
 import subprocess
-from dataclasses import asdict
+from dataclasses import replace
 from pathlib import Path
 from time import perf_counter
 from uuid import uuid4
 
 from ...documentation.header import module_purpose
 from ...reporting.recorder import RunRecorder
-from ...storage.refs import is_run_branch, run_branch, snapshot_message
+from ...storage.refs import run_branch, snapshot_message
 from ..github import gh_json
-from .policy import BranchDecision, cleanup_plan
+from .policy import BranchDecision, SnapshotCheck, cleanup_plan
 
 
 def pages(endpoint: str) -> list[dict]:
@@ -64,23 +64,9 @@ def inspect(
     decisions = cleanup_plan(repository, metadata["default_branch"], branches, pulls, target=target)
     if target is not None:
         return decisions
-    protected = {b["name"] for b in branches if b["protected"]}
-    active = {
-        ref["ref"]
-        for p in pulls
-        if p["state"] == "open"
-        for ref in (p["head"], p["base"])
-        if (ref.get("repo") or {}).get("full_name") == repository
-    }
     return tuple(
-        _verify_generated(repository, d)
-        if (
-            is_run_branch(d.name)
-            or d.reason in ("closed PR build; verify snapshot", "closed PR doc; verify snapshot")
-        )
-        and d.name not in protected | active | {metadata["default_branch"]}
-        else d
-        for d in decisions
+        _verify_generated(repository, decision) if decision.snapshot_check is not None else decision
+        for decision in decisions
     )
 
 
@@ -96,14 +82,14 @@ def _verify_generated(repository: str, decision: BranchDecision) -> BranchDecisi
             or commit["commit"]["message"] != snapshot_message(decision.name, repository)
         ):
             return decision
-        if decision.reason == "closed PR doc; verify snapshot":
+        if decision.snapshot_check is SnapshotCheck.DOC:
             # The generated commit message names the repository and PR.
             # The command handler runs without PyYAML. Check the generated manifest
             # without importing the YAML loader.
             payload = gh_json("api", f"{base}/contents/_manifest.yml?ref={decision.sha}")
             if payload.get("type") == "file" and payload.get("encoding") == "base64":
-                return BranchDecision(
-                    decision.name, decision.sha, True, "closed PR doc snapshot", decision.merged_pr
+                return replace(
+                    decision, eligible=True, reason="closed PR doc snapshot", snapshot_check=None
                 )
             return decision
         payload = gh_json("api", f"{base}/contents/record.json?ref={decision.sha}")
@@ -112,17 +98,16 @@ def _verify_generated(repository: str, decision: BranchDecision) -> BranchDecisi
         record = json.loads(base64.b64decode(payload["content"]))
         if record["schema_version"] != 1 or record["repository"] != repository:
             return decision
-        if is_run_branch(decision.name):
+        if decision.snapshot_check is SnapshotCheck.RUN:
             if run_branch(record["run_id"], record["attempt"]) == decision.name:
-                return BranchDecision(
-                    decision.name, decision.sha, True, "retired native run snapshot"
+                return replace(
+                    decision, eligible=True, reason="retired native run snapshot", snapshot_check=None
                 )
         elif (
-            record.get("target") == decision.name
-            and decision.reason == "closed PR build; verify snapshot"
+            decision.snapshot_check is SnapshotCheck.BUILD and record.get("target") == decision.name
         ):
-            return BranchDecision(
-                decision.name, decision.sha, True, "closed PR build snapshot", decision.merged_pr
+            return replace(
+                decision, eligible=True, reason="closed PR build snapshot", snapshot_check=None
             )
     except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError):
         pass
@@ -158,6 +143,49 @@ def delete_branch(remote: str, decision: BranchDecision) -> None:
     )
 
 
+class CleanupOperation:
+    """Inspect one repository and optionally delete the eligible branches."""
+
+    def __init__(
+        self,
+        repository: str,
+        recorder: RunRecorder,
+        *,
+        target: tuple[str, str] | None = None,
+    ) -> None:
+        self.repository = repository
+        self.recorder = recorder
+        self.target = target
+
+    def run(self, *, apply: bool, setup_git: bool = False) -> dict:
+        """Read the current branches again, then preview or apply the decisions.
+
+        Implements cleanup-04.
+
+        A failed deletion is recorded with its error; other eligible branches
+        can still be deleted. Git refuses deletion if the branch SHA changed.
+        """
+        decisions = (
+            inspect(self.repository, target=self.target) if self.target else inspect(self.repository)
+        )
+        if apply and setup_git:
+            subprocess.run(["gh", "auth", "setup-git"], check=True, capture_output=True)
+        result = {"branches": [], "errors": []}
+        for decision in decisions:
+            item = decision.to_report()
+            item["status"] = "eligible" if decision.eligible else "kept"
+            if apply and decision.eligible:
+                try:
+                    delete_branch(f"https://github.com/{self.repository}.git", decision)
+                    item["status"] = "deleted"
+                except (OSError, ValueError, subprocess.CalledProcessError) as exc:
+                    item["status"] = "failed"
+                    result["errors"].append(f"{decision.name}: {exc}")
+            result["branches"].append(item)
+            self.recorder.event("branch_decision", **item)
+        return result
+
+
 def cleanup(
     repository: str,
     recorder: RunRecorder,
@@ -166,38 +194,10 @@ def cleanup(
     target: tuple[str, str] | None = None,
     setup_git: bool = False,
 ) -> dict:
-    """Use the same branch deletion checks for the CLI and /ci cleanup.
-
-    Implements cleanup-04.
-
-    Args:
-        repository: Repository to inspect.
-        recorder: Destination for actual branch decision events.
-        apply: Explicitly delete eligible branches rather than previewing.
-        target: Optional reviewed branch and exact current SHA.
-        setup_git: Configure GitHub CLI credentials for hosted deletion only.
-
-    Returns:
-        Branch decisions with actual statuses and any deletion errors.
-
-    Inventory and target validation errors propagate without deleting anything.
-    """
-    decisions = inspect(repository, target=target) if target else inspect(repository)
-    if apply and setup_git:
-        subprocess.run(["gh", "auth", "setup-git"], check=True, capture_output=True)
-    result = {"branches": [], "errors": []}
-    for decision in decisions:
-        item = {**asdict(decision), "status": "eligible" if decision.eligible else "kept"}
-        if apply and decision.eligible:
-            try:
-                delete_branch(f"https://github.com/{repository}.git", decision)
-                item["status"] = "deleted"
-            except (OSError, ValueError, subprocess.CalledProcessError) as exc:
-                item["status"] = "failed"
-                result["errors"].append(f"{decision.name}: {exc}")
-        result["branches"].append(item)
-        recorder.event("branch_decision", **item)
-    return result
+    """Run a cleanup operation for existing CLI and command callers."""
+    return CleanupOperation(repository, recorder, target=target).run(
+        apply=apply, setup_git=setup_git
+    )
 
 
 def cleanup_cli(argv: list[str]) -> int:
