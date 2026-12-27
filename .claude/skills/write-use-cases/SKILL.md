@@ -5,11 +5,14 @@ description: Add or change use cases in docs/use-cases/ucNN-name.yml. Describe t
 
 # Write use cases
 
-Use the owning product paths in CLAUDE.md and docs/documentation-spec.md (sections 2–6).
+Use the owning product paths in CLAUDE.md and documentation-spec.md sections 2–6. Read its index and relevant use-case group.
 
-## Choose the group
-- Read the product's docs/index.md and the relevant group file.
-- One functional group per file: uc<group>-<name>.yml. Match the ID prefix to the filename. Preserve established IDs unless an explicit renumbering updates all references.
+## Describe the user's goal
+
+- Identify the actor, triggering situation, goal and observable result. A use case explains how the actor uses the software, not what a developer must implement or how a test is coded.
+- Describe the usual interaction in a few clear steps. Include relevant alternative outcomes, such as a missing or invalid input, rejected authorization or a failure to complete. Include important starting conditions where the actor needs them.
+- Combine variants of the same goal. Do not split every command option into a separate use case or copy all requirements into steps. Name a real command when it helps the reader understand usage, but keep internal algorithms and module design out.
+- Check actual support. Do not claim a capability exists because an interface name or requirement is present. Use the specification's exception labels for unfinished functionality.
 
 ## Format
 
@@ -26,15 +29,9 @@ use_cases:
       - "No match: return an empty result."
 ```
 
-Required group fields: group, use_cases. Required case fields: id, title, actor, steps. Optional: alternatives and status (exception labels in the specification). Do not add a separate goal field. A short group description is optional if it clarifies scope.
+Use one functional group per uc<group>-<name>.yml. Match ID prefix to filename and preserve existing IDs. Group fields: group, use_cases, optional description. Case fields: id, title, actor, steps, optional alternatives and status. Follow the specification for exception labels.
 
-## Write
-- Give the actor's goal in the title.
-- Describe the normal interaction in two to four short steps, including the observable result.
-- Add relevant failure or alternative outcomes only. Do not copy all linked requirements.
-- Combine selections and variants of the same goal. Do not describe internal modules, file formats or implementation mechanisms.
-- Check actual behavior. Mark unfinished functionality; do not invent support.
+## Verify
 
-## Check
-- Run the context generator or its relevant documentation tests.
-- Check unique IDs and filename/ID agreement; keep requirement parents and declared integration tests aligned.
+- Check that the steps can be followed by the named actor and the result is observable. Review related requirements for missing or contradictory behavior.
+- Run existing context generation to validate IDs and links. Review actual integration scenarios before claiming coverage. A valid YAML document does not establish that the use case works.

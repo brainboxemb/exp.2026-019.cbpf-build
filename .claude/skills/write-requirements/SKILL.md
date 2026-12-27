@@ -5,40 +5,30 @@ description: Add, change or remove a system requirement or module requirement in
 
 # Write requirements
 
-Levels, paths, ids, links and status labels: `docs/documentation-spec.md` sections 2, 3, 4, 5 and 6.
+Use the owning product paths in CLAUDE.md and documentation-spec.md sections 2–6. For CI, requirements are under ci/docs/requirements/ and ci/docs/design/.
 
-## 1. Which file?
-1. Behavior seen from outside the system: the relevant numbered `docs/requirements/sys<group>-<name>.yml` group, linked from the product index.
-2. Behavior of one module, derived from a system requirement or an architecture rule: `docs/design/<module>.yml`. Create the file only when the module has none and its system requirements are too coarse.
-3. Search first: `grep -rn "<topic>" docs/requirements/ docs/design/`. System requirements and component requirements have separate locations. If a requirement on the topic exists, change it. Do not add a duplicate.
+## Define behavior
 
-## 2. Format
+1. Read the relevant use case and existing requirements. Search the owning product for the obligation before adding a new ID. Change an existing requirement rather than creating a second version.
+2. Write system requirements for observable behavior and module requirements only where a system requirement is too coarse. Keep architecture and implementation decisions in design unless an interface or mechanism is itself required.
+3. State the actual condition, input, required action and observable result, including relevant failure or boundary behavior. Use measurable limits only when the user or contract specifies them. Avoid vague quality terms or invented acceptance criteria.
+4. Distinguish required behavior from current implementation. A defect does not justify changing the requirement. Mark unimplemented behavior with the existing exception labels.
+
+## Format
+
 ```yaml
-# docs/design/<module>.yml
-component: <module>          # module file only
+component: example
 requirements:
-  - id: <module>-<nn>
-    text: <one testable sentence>
-    parent: sys06-02         # one or more relevant system requirement IDs, or architecture with a note
-    status: not-built        # only when not built (spec section 6)
-    cr: CR-<nr>              # optional
-    note: <optional>
+  - id: example-01
+    text: Reject a request with an empty source name without starting a job.
+    parent: sys01-01
 ```
-For a system group, replace `component` with `group` (title) and `description`, use `sys<group>-<nn>` IDs matching the filename (e.g. `sys06-02`) and link the relevant use-case ID(s) via `parent`. Keep one definition per ID. Only the shown requirement fields are allowed. `id` and `text` are required; module requirements require `parent`.
 
-## 3. Write the text
-- One independently testable obligation per ID. Prefer short sentences in plain English. State the actor, action, result and condition where needed.
-- Define unfamiliar domain terms in the product index before using them. Prefer explicit names over words such as target, context or stale. Use measurable limits (e.g. retention days) when the contract specifies them.
-- Check the current implementation for triggers, failure conditions and time limits. Link to the actual use case; do not invent behavior or coverage.
-- Keep implementation mechanisms in design. User-facing command and configuration file names may be requirements when they are part of the interface.
-- Put the text in quotes if it contains a colon followed by a space.
+This is an illustrative format, not a new requirement. For system groups use group, description, sys<group>-<nn> IDs and use-case parents. For modules use component, <module>-<nn> IDs and existing system parents (or architecture with a section note). Follow the specification for optional status, cr and note. Preserve IDs and use the next unused number.
 
-## 4. Add, change, remove
-- Add: use the next unused number within the system group or module file (spec section 4). When moving between system groups, update the ID and every current reference. A requirement that is not built yet gets `status: not-built`.
-- Change behavior: change the text, and in the same change the tests whose docstring names the id.
-- Remove: delete the entry. Never reuse the id. Remove `Implements <id>.` lines and tests that name it, or point them to another requirement.
+## Change and check
 
-## 5. Check
-1. The file loads: `python -c "import sys, yaml; yaml.safe_load(open(sys.argv[1]))" PATH_TO_REQUIREMENTS`.
-2. The id is unique: `grep -rn "<id>" src tests docs`. Code and tests name it, unless it is `not-built`.
-3. Every module requirement has a `parent` naming one or more existing system requirements, or `architecture` with a note.
+- Review affected callers, design, tests and failure cases when behavior changes. Update tests only where their asserted contract or test quality requires it.
+- On removal, delete or update obsolete links; retain a test if it still checks valid behavior. Do not automatically delete tests solely because their requirement ID changed or disappeared.
+- Run the existing context generator to validate definitions, unique IDs and typed links. Check the actual implementation and test assertions before declaring coverage. Missing links do not automatically mean untested behavior.
+- For a behavior change, follow software-change and run the relevant tests. Documentation validation alone does not prove a requirement is implemented.

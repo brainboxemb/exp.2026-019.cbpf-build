@@ -50,7 +50,7 @@ purpose: Which modules do the work and how they fit together.
 ---
 ```
 
-- Every authored Python file starts with a module docstring containing only the YAML header defined by the Python profile of the header API. Use the YAML `purpose` as the sole module description; do not repeat it above or below the header. Add `context` links to the relevant architecture and existing requirements, using repository-relative paths. Only link documents that exist; do not invent requirements or coverage. When a module is used as a CLI help description, display the YAML purpose, not the header.
+- Every authored Python file starts with a module docstring containing only the YAML header defined by the Python profile of the header API. Use the YAML `purpose` as the navigation summary. Add a human-readable overview below the header when needed to explain use and responsibilities; do not simply repeat the purpose. Add `context` links to the relevant architecture and existing requirements, using repository-relative paths. Only link documents that exist; do not invent requirements or coverage. CLI help describes user-facing commands and arguments independently of implementation metadata.
 - The [documentation header API](../ci/ci_tools/documentation/header-api.yml) defines field names, types, required fields and applicable profiles. The parser and tests consume this contract directly. Do not invent extra header fields. Python module purposes explain responsibilities and boundaries when needed; use function/class docstrings for their contracts, and architecture documents for cross-module decisions. A structurally valid header or one-line docstring is not evidence of adequate documentation. Review the content for actual responsibilities, inputs, outputs, failure behavior and non-obvious decisions where relevant.
 - File names: lowercase, hyphens, no spaces.
 
@@ -94,7 +94,7 @@ Only for what is not done. No label means built and conforming.
 - In YAML: field `status:`, with optional `cr:` and `note:`.
 - In Markdown: after the item, `[not-built]`, `[partial CR-021]` or `[deviates: reason]`.
 - The change that finishes an item removes its label in the same pull request.
-- Code that differs from a document without a `deviates` label: change neither. Report it in the change request and ask.
+- When code differs from a document, determine the intended contract from the requirement and authorized request. Fix a clear defect within that scope; correct an inaccurate document if the intended contract is unchanged. Record the mismatch and decision in the PR or CR. Ask only when the intended behavior is genuinely unresolved and a choice would change the contract.
 
 ## 7. Order of work
 - New project: top-down. Use cases, system requirements, architecture, module requirements, code and tests.
@@ -115,6 +115,6 @@ Use the existing `python -m ci context` or `git grep -n "<id>" -- ci src tests d
 
 ## 10. Not kept, on purpose
 - No status file.
-- No description of the current state. The code is that.
+- No separate manually maintained inventory of the current state. Explain the current responsibilities and usage in source and architecture.
 - No hand-written table of which module covers which requirement.
 - No status field in documents. Only a CR has a workflow status.

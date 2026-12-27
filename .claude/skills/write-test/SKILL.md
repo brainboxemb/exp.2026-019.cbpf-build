@@ -5,47 +5,26 @@ description: Add or change a test in this Python project. Use when asked to add 
 
 # Write test
 
-Test commands are in `AGENTS.md`. Paths and requirement ids: `docs/documentation-spec.md` sections 2, 3 and 5.
+Use the owning product's paths and commands in CLAUDE.md. CI tests live under ci/tests/<responsibility>/; shared fixtures are in ci/tests/conftest.py. The consumer uses its existing tests/ layout.
 
-## Where
-- Module behavior (module requirement): `tests/unit/test_<module>.py`. Create the file if it is missing.
-- System behavior seen from outside (system requirement): `tests/integration/test_<topic>.py`.
-- Shared fixtures live in `tests/conftest.py`. Check there first. Do not duplicate a fixture.
+## Choose a useful test
 
-## When to add a test
-Add a test only if it covers one of these and no existing test would already fail when the behavior breaks:
-- new behavior
-- a boundary: empty input, one item, the limit, invalid input
-- a bug you reproduced (regression)
+- Identify the concrete fault the test would catch and the expected observable behavior. Read existing cases before adding one. Prefer tests of the public interface or operation, with actual output and failure assertions.
+- Cover normal behavior, meaningful boundaries and failure paths. Parameterize distinct inputs that exercise the same rule; do not repeat equivalent cases just to increase the count.
+- For a regression, reproduce the failure on the old code when feasible, then prove the fix passes. If it cannot be reproduced, state the limitation.
+- Simulate external GitHub calls, time or process results where needed. Use real temporary files and local Git repositories for file/ref behavior. Do not mock the operation being tested merely to inspect argument forwarding. Check external requests when they are the observable result or safety boundary.
+- Do not test agent instructions, comment presence, arbitrary filenames or internal object identity as software behavior. Configuration tests are useful only when they check required runtime behavior or safety.
+- Improve or remove redundant, brittle or incorrect tests when there is a concrete reason and equivalent valid behavior remains covered. Never change expectations just to make a failing build green.
 
-Do not add a test to raise the test count. Do not assert internals: private functions, call counts, or exact error text that is not part of the contract.
-- Test software behavior, not agent instructions, required comments, folder conventions or a hardcoded list of repository files. A parser test uses controlled input; a workflow configuration test checks required runtime behavior or a safety rule.
-- Prefer exercising the public operation with external services simulated over mocking the operation itself to check argument forwarding. Reuse an existing test when it detects the same fault.
+## Write and document
 
-## Template
-```python
-def test_<function>_<situation>_<expected>():
-    """interval-02: <one sentence: what must hold>."""
-    # arrange
-    ...
-    # act
-    result = ...
-    # assert
-    assert result == expected
-```
-- Declare the tested source file in the test module's YAML header using `tests` (a repository-relative path or list of paths). See the header API linked in documentation-spec.md. The test module purpose is a YAML-only description; individual tests document their behavioral contracts.
-- For a requirement test, the first docstring line starts with its requirement ID (`interval-02`, `sys01-01`), or comma-separated IDs when the assertions directly exercise more than one. Use `@verifies.<id>` immediately before a Behave scenario for its declared requirements. Link only behavior the test actually checks. Alternatively declare `verifies` in module metadata for a module-level requirement test. A unit test of a software item may instead use a plain description; do not invent a requirement solely for traceability.
-- Add a short comment block above the imports explaining what the test file exercises, how it does so and which external dependencies are simulated.
-- Give every test function a short docstring describing its observable contract. The navigation index extracts the first line and explicitly declared requirement ID; missing links remain visible and must not be invented.
-- One behavior per test.
-- Actual collected cases and outcomes remain in JUnit, separate from the source index.
-- Same behavior with different inputs: use `@pytest.mark.parametrize`.
-- Errors: `with pytest.raises(<ExactError>):`.
+Follow write-code-documentation and the coding standard's test scenario format. Describe the starting conditions, action, expected result and simulated dependencies. One sentence or a requirement ID is not a scenario.
 
-## Change an existing test
-Only when the contract changed and the change request lists the test under "may change". Otherwise the test is right and the code is wrong.
+- Keep each test focused on one behavior; check all observable results needed to establish that behavior.
+- Use descriptive names, reusable fixtures and pytest.mark.parametrize. Use pytest.raises with the specific exception. Assert actual output, errors and absence of forbidden effects; avoid incidental internal call order or exact wording unless required.
+- Link only requirements or use cases actually exercised. Preserve an existing ID prefix on the first docstring line; use @verifies.<id> for Behave. File-level tests metadata identifies the software target. See documentation-spec.md section 5.
+- Test collection and results come from native JUnit, not the static source index.
 
-## Check
-1. Run the new test: `pytest tests/unit/test_<module>.py::<test_name> -q`.
-2. For a bug fix: the test must fail before the fix and pass after it.
-3. Run the whole test file.
+## Verify
+
+Run the selected test using CLAUDE.md (CI: `python -m pytest -c ci/pyproject.toml ci/tests/<path>.py::<test_name> -q`), then its file and affected suite. Use operate-ci for hosted runs. Check that the test fails for the intended incorrect behavior, not an unrelated setup error. Review the diff and report which cases ran; passing tests alone do not measure fault-detection effectiveness.

@@ -22,7 +22,13 @@ from ci.ci_tools.application import CIApplication
 
 
 def test_listener_and_help_work_without_yaml():
-    """The listener and local help do not need the YAML documentation reader."""
+    """Check that the context command can display help without PyYAML.
+
+    Scenario:
+    - Start a Python subprocess with the yaml module marked unavailable.
+    - Import CIApplication, CLI and CommandHandler and request context --help.
+    - Expect exit code 0 and a description of the source navigation command.
+    """
     result = subprocess.run(
         [
             sys.executable,
@@ -41,7 +47,16 @@ def test_listener_and_help_work_without_yaml():
 
 
 def test_application_retains_cleanup_failure_without_cli(tmp_path, monkeypatch):
-    """Keep local failure evidence when the application is called directly."""
+    """Check that a failed cleanup writes a report and event log without the CLI.
+
+    Scenario:
+    - Use a temporary working directory and call cleanup for owner/repo in preview mode.
+    - Simulate a cleanup failure by raising ValueError("Invalid branch").
+    - Expect the returned report to contain that error and the saved cleanup.json
+      to contain the same report.
+    - Expect logs/events.jsonl to contain cleanup_started and cleanup_finished,
+      with one error recorded in the final event.
+    """
     monkeypatch.chdir(tmp_path)
     application = CIApplication()
     with patch.object(application, "cleanup", side_effect=ValueError("Invalid branch")):
@@ -56,7 +71,17 @@ def test_application_retains_cleanup_failure_without_cli(tmp_path, monkeypatch):
 
 
 def test_application_writes_publication_outputs_without_cli(tmp_path):
-    """The trusted storage operation writes its runner outputs without a CLI."""
+    """Check the GitHub output and summary when a build is stored without Pages.
+
+    Scenario:
+    - Supply a trusted workflow_dispatch event for owner/repo, run 42, attempt 1.
+    - Simulate successful build storage with Pages disabled, one build/dev snapshot
+      and a report artifact of 100 bytes.
+    - Call hosted_publication in basic mode, without the CLI.
+    - Expect the same storage report and the exact run arguments to reach storage.
+    - Expect pages_ready=false and a summary naming the status, publisher revision,
+      build ref, artifact size and that no rebuild is needed.
+    """
     event = tmp_path / "event.json"
     event.write_text(json.dumps({"repository": {"full_name": "owner/repo"}}))
     output = tmp_path / "github-output"

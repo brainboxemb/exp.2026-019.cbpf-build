@@ -5,11 +5,11 @@ description: Run, inspect or merge a CI job in EXP-019. Use when asked to test a
 
 # Operate CI
 
-1. Read the changed files and choose the smallest verification that covers the change. Use a standard PR or DEV job for normal cross-module software verification. Do not select unrelated workflows.
-2. Submit one command at a time in permanent issue #63. Commands below use the current target revision. Use the existing explicit SHA form when the caller supplied a specific SHA.
-3. Read the command reply and follow its linked run. A successful dispatch is not a successful build. Read `record.json` on the matching `build/pr-N` or `build/dev` branch; confirm the source SHA, run, attempt, selected workflows, conclusion and evidence.
-4. Read only the failing test report or relevant log if a run fails. Correct the cause and rerun the affected workflow; do not rebuild unrelated outputs. Report completed results only.
-5. For an authorized merge, verify the current candidate before `/ci merge PR`. After a DEV merge, verify DEV only as required; if a navigation refresh is requested, select `context`. MAIN promotion is a separate operation.
+1. Read the actual diff and select work that can detect the affected failures. A documentation-only change needs context if it changes indexed content, not a full software build. A Python behavior change needs affected tests and lint; cross-module changes need the standard source suite.
+2. Submit one command at a time in permanent issue #63. Bind verification to the requested source SHA. Do independent work in the authorized scope while CI runs; do not start a second job for the same target before checking its current result.
+3. Follow the command reply to its run. Read record.json on the matching build/pr-N or build/dev. Confirm exact source SHA, run ID and attempt, selected workflows, conclusion, build and output evidence. Read JUnit for concrete test outcomes when needed. A successful dispatch, skipped job or unrelated run is not verification.
+4. On failure, read the failing report or relevant log. Reproduce or identify the cause, correct it and rerun affected work. Never weaken a test or broaden permissions to obtain a passing run.
+5. For an authorized merge, verify the current candidate before /ci merge PR. Confirm the merge actually completed and inspect the resulting DEV revision. If its tree differs from the verified candidate, select verification covering the difference. State exactly what was tested. Integrated DEV work and command activation are explicit; MAIN promotion is separate.
 
 ## Select work
 
@@ -22,13 +22,11 @@ description: Run, inspect or merge a CI job in EXP-019. Use when asked to test a
 | Refresh DEV navigation | `/ci job dev context` |
 | Standard DEV verification | `/ci job dev` |
 
-- Replace PR and PATH with the actual number and test path; do not type placeholders. A normal PR/DEV job uses .ci/pr.yml or .ci/dev.yml and selects lint, pytest and Behave, not HTML or packages.
-- Use `context` for changes that affect the navigation index. It generates eight YAML files, not HTML.
-- Select `docs` only when HTML generation or website verification is required. Never add it merely because Markdown, YAML, code or a skill changed.
-- Select `packages` only for requested packaging verification. Do not use the full MAIN job as a development test.
-- Do not change job files just to select a one-off test. Do not add a new workflow or tool to work around an existing command.
-- For timing, use `/ci timing RUN ATTEMPT` on the exact completed attempt. For release, cleanup, custom jobs and publication, read the matching section of `ci/docs/operations.md`.
+- Replace PR and PATH with real values. Use the existing explicit SHA form when the caller supplied a specific SHA. Standard PR/DEV jobs select lint, pytest and Behave, not HTML or packages.
+- Select context for indexed source changes, docs for required HTML verification, and packages for required packaging. Do not select the full MAIN job as a development test.
+- Do not edit job files for one-off selection or add tooling around an existing command.
+- For timing, use `/ci timing RUN ATTEMPT`. For release, cleanup, publication and custom jobs, read the corresponding section of ci/docs/operations.md. Verify the exact reviewed SHA before command activation; never execute fork code or bypass authorization.
 
 ## Read outputs
 
-Read `record.json` first, not an entire build branch. The root record describes the latest job only. Read output/<workflow>/record.json for that workflow's own revision, attempt, result and parameters. Do not combine independent workflow records as proof of one successful build. Read logs/build/ for up to ten recent logs. Read the navigation index on `doc/<target>` when needed. See the [build output](../../../ci/docs/architecture/publication.md#storage) layout.
+Read record.json first. It describes the latest job only. Read output/<workflow>/record.json for the individual workflow's revision, attempt, outcome and parameters. Do not combine independent runs as proof of one successful job. Read logs/build/ for recent logs and doc/<target> for the navigation index. See the [storage layout](../../../ci/docs/architecture/publication.md#storage).
