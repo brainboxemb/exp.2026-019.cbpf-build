@@ -52,7 +52,7 @@ def load_job(root: Path, request_file: str = ".ci/pr.yml") -> tuple[list[Path], 
             workflow definitions or linked workflow files.
         OSError: Job file cannot be read.
 
-    This function reads configuration only; execute_job() runs the workflows.
+    This function reads configuration only; JobExecution.run() runs the workflows.
     """
     try:
         request = yaml.load((root / request_file).read_text(encoding="utf-8"), Loader=UniqueLoader)
@@ -103,122 +103,146 @@ def workflow_paths(root: Path, names: list[str]) -> list[Path]:
     return paths
 
 
-def execute_job(
-    root: Path,
-    output: Path,
-    *,
-    expected_revision: str | None = None,
-    pr: int | None = None,
-    request_file: str | None = None,
-    selection: str | None = None,
-) -> int:
-    """Run the selected workflows once and write the build results.
+class JobExecution:
+    """Run one build in an existing checkout and write its results to a new directory."""
 
-    Implements job-01.
-    Implements job-02.
-    Implements job-03.
-    Implements job-06.
+    def __init__(
+        self,
+        root: Path,
+        output: Path,
+        *,
+        expected_revision: str | None = None,
+        pr: int | None = None,
+        request_file: str | None = None,
+        selection: str | None = None,
+    ) -> None:
+        """Check the request options without starting a build or creating files."""
+        if selection is not None and request_file is not None:
+            raise ValueError("Select a job file or explicit workflows, not both")
+        if selection is None:
+            request_file = request_file or ".ci/pr.yml"
+            if request_file not in (
+                ".ci/pr.yml",
+                ".ci/dev.yml",
+                ".ci/main.yml",
+                "job.pr.yml",
+                "job.dev.yml",
+            ):
+                raise ValueError("Unknown job request file")
+        self.root = root.resolve()
+        self.output = output.resolve()
+        self.expected_revision = expected_revision
+        self.pr = pr
+        self.request_file = request_file
+        self.selection = selection
+        self.result: dict = {}
 
-    Args:
-        root: Existing source checkout; no additional clone is performed.
-        output: New output directory for reports and logs. Must not already exist.
-        expected_revision: Required Git commit SHA, if supplied.
-        pr: Optional pull request number for job.json.
-        request_file: One supported standard or custom job path; defaults to
-            .ci/pr.yml when no explicit selection is supplied.
-        selection: Explicit workflow names and test selectors, mutually exclusive
-            with request_file.
+    def run(self) -> int:
+        """Check HEAD, run Woodpecker once and write the reports.
 
-    Returns:
-        Woodpecker exit code, or 1 if execution could not start or workflow results are invalid.
+        Implements job-01.
+        Implements job-02.
+        Implements job-03.
+        Implements job-06.
 
-    Raises:
-        ValueError: Conflicting selection modes or unsupported request file.
-        OSError: The output directory or report files cannot be created.
+        The output directory must not exist. Return the actual Woodpecker exit
+        code, or 1 if execution cannot start or the workflow results are invalid.
+        """
+        start = perf_counter()
+        recorder = RunRecorder(self.output)
+        self._start_result()
+        try:
+            self._check_checkout()
+            paths, parameters = self._select_workflows()
+            self._run_woodpecker(paths, parameters, recorder)
+        except (OSError, ValueError, subprocess.CalledProcessError) as exc:
+            self.result["error"] = str(exc)
+        finally:
+            self._write_results(recorder, start)
+        if "workflow_evidence_error" in self.result:
+            return 1
+        code = self.result["exit_code"]
+        return code if code is not None else 1
 
-    After creating the output directory, write expected errors to job.json.
-    Save the job configuration hash, Git SHA, timings, JUnit counts and file hashes.
-    If HEAD does not match expected_revision, do not start Woodpecker.
-    """
-    if selection is not None and request_file is not None:
-        raise ValueError("Select a job file or explicit workflows, not both")
-    if selection is None:
-        request_file = request_file or ".ci/pr.yml"
-        if request_file not in (
-            ".ci/pr.yml",
-            ".ci/dev.yml",
-            ".ci/main.yml",
-            "job.pr.yml",
-            "job.dev.yml",
-        ):
-            raise ValueError("Unknown job request file")
-    root, output = root.resolve(), output.resolve()
-    start = perf_counter()
-    recorder = RunRecorder(output)
-    evidence = {
-        "schema_version": 1,
-        "engine": "woodpecker",
-        "repository": os.getenv("GITHUB_REPOSITORY", "local"),
-        "event": os.getenv("GITHUB_EVENT_NAME", "local"),
-        "ref": os.getenv("CI_SOURCE_REF", os.getenv("GITHUB_REF", "local")),
-        "run_id": os.getenv("GITHUB_RUN_ID", "local"),
-        "run_attempt": os.getenv("GITHUB_RUN_ATTEMPT", "local"),
-        "pr": pr,
-        "request_file": request_file,
-        "revision": None,
-        "workflows": [],
-        "parameters": {},
-        "exit_code": None,
-        "duration_s": None,
-        "passed": False,
-    }
-    trigger = load_trigger(os.environ)
-    if trigger is not None:
-        evidence["build_trigger"] = trigger
-    try:
+    def _start_result(self) -> None:
+        """Record the job request and the GitHub run before checking the checkout."""
+        self.result = {
+            "schema_version": 1,
+            "engine": "woodpecker",
+            "repository": os.getenv("GITHUB_REPOSITORY", "local"),
+            "event": os.getenv("GITHUB_EVENT_NAME", "local"),
+            "ref": os.getenv("CI_SOURCE_REF", os.getenv("GITHUB_REF", "local")),
+            "run_id": os.getenv("GITHUB_RUN_ID", "local"),
+            "run_attempt": os.getenv("GITHUB_RUN_ATTEMPT", "local"),
+            "pr": self.pr,
+            "request_file": self.request_file,
+            "revision": None,
+            "workflows": [],
+            "parameters": {},
+            "exit_code": None,
+            "duration_s": None,
+            "passed": False,
+        }
+        trigger = load_trigger(os.environ)
+        if trigger is not None:
+            self.result["build_trigger"] = trigger
+
+    def _check_checkout(self) -> None:
+        """Read HEAD and refuse a different commit before starting Woodpecker."""
         revision = subprocess.check_output(
-            ["git", "rev-parse", "HEAD"], cwd=root, text=True
+            ["git", "rev-parse", "HEAD"], cwd=self.root, text=True
         ).strip()
-        evidence["revision"] = revision
-        evidence["source_state"] = (
+        self.result["revision"] = revision
+        self.result["source_state"] = (
             "dirty"
             if subprocess.check_output(
-                ["git", "status", "--porcelain"], cwd=root, text=True
+                ["git", "status", "--porcelain"], cwd=self.root, text=True
             ).strip()
             else "clean"
         )
-        if expected_revision is not None and revision != expected_revision:
+        if self.expected_revision is not None and revision != self.expected_revision:
             raise ValueError("Checkout revision does not match request")
-        if selection is None:
-            paths, parameters = load_job(root, request_file)
-            request_bytes = (root / request_file).read_bytes()
+
+    def _select_workflows(self) -> tuple[list[Path], dict[str, str]]:
+        """Read the selected workflows and record the request checksum."""
+        if self.selection is None:
+            paths, parameters = load_job(self.root, self.request_file)
+            request_bytes = (self.root / self.request_file).read_bytes()
         else:
-            evidence["selection"] = selection
-            names, parameters = parse_selection(selection)
-            paths = workflow_paths(root, names)
+            self.result["selection"] = self.selection
+            names, parameters = parse_selection(self.selection)
+            paths = workflow_paths(self.root, names)
             request_bytes = json.dumps(
                 {"workflows": names, "parameters": parameters},
                 sort_keys=True,
                 separators=(",", ":"),
             ).encode("utf-8")
-        evidence.update(
+        self.result.update(
             workflows=[p.stem for p in paths],
             parameters=parameters,
             job_sha256=hashlib.sha256(request_bytes).hexdigest(),
         )
+        return paths, parameters
+
+    def _run_woodpecker(
+        self, paths: list[Path], parameters: dict[str, str], recorder: RunRecorder
+    ) -> None:
+        """Pass only the selected YAML files to one Woodpecker command."""
         command = [
             "woodpecker-cli",
             "exec",
             "--backend-engine",
             "local",
             "--repo-path",
-            str(root),
+            str(self.root),
             "--pipeline-event",
             "manual",
         ]
-        for key, value in {**parameters, "JOB_OUTPUT": output.as_posix()}.items():
+        for key, value in {**parameters, "JOB_OUTPUT": self.output.as_posix()}.items():
             command.extend(("--env", f"{key}={value}"))
-        recorder.event("job_started", revision=revision, workflows=evidence["workflows"])
+        recorder.event(
+            "job_started", revision=self.result["revision"], workflows=self.result["workflows"]
+        )
         with TemporaryDirectory() as directory:
             if len(paths) == 1:
                 selected = str(paths[0])
@@ -229,52 +253,74 @@ def execute_job(
             begin = perf_counter()
             try:
                 code = run_process(
-                    root, [*command, selected], output / "logs/woodpecker.log", label="woodpecker"
+                    self.root,
+                    [*command, selected],
+                    self.output / "logs/woodpecker.log",
+                    label="woodpecker",
                 )
-                evidence.update(exit_code=code, passed=code == 0)
+                self.result.update(exit_code=code, passed=code == 0)
             finally:
-                evidence["duration_s"] = perf_counter() - begin
-    except (OSError, ValueError, subprocess.CalledProcessError) as exc:
-        evidence["error"] = str(exc)
-    finally:
-        evidence["total_s"] = perf_counter() - start
+                self.result["duration_s"] = perf_counter() - begin
+
+    def _write_results(self, recorder: RunRecorder, start: float) -> None:
+        """Save job.json, test counts, the Markdown report and file checksums."""
+        self.result["total_s"] = perf_counter() - start
         try:
-            results = read_workflow_results(output, evidence["workflows"])
-            evidence["workflow_results"] = results
-            if evidence["exit_code"] == 0 and any(
+            results = read_workflow_results(self.output, self.result["workflows"])
+            self.result["workflow_results"] = results
+            if self.result["exit_code"] == 0 and any(
                 result["exit_code"] != 0 for result in results.values()
             ):
                 raise ValueError("Workflow result contradicts successful job")
         except (OSError, ValueError) as exc:
-            evidence["passed"] = False
-            evidence["workflow_evidence_error"] = str(exc)
-            evidence["error"] = str(exc)
-        finished = evidence.copy()
+            self.result["passed"] = False
+            self.result["workflow_evidence_error"] = str(exc)
+            self.result["error"] = str(exc)
+        finished = self.result.copy()
         finished["source_event"] = finished.pop("event")
         recorder.event("job_finished", **finished)
-        reports = output / "reports"
+        reports = self.output / "reports"
         reports.mkdir(exist_ok=True)
-        counts = junit_counts(sorted((output / "tests").rglob("*.xml")))
-        evidence["test_counts"] = (
+        counts = junit_counts(sorted((self.output / "tests").rglob("*.xml")))
+        self.result["test_counts"] = (
             dict(zip(("passed", "failed", "errors", "skipped"), counts, strict=True))
             if counts is not None
             else None
         )
         if (
-            request_file == ".ci/main.yml"
-            and evidence["ref"] == "refs/heads/main"
-            and evidence["event"] in ("push", "workflow_dispatch")
+            self.request_file == ".ci/main.yml"
+            and self.result["ref"] == "refs/heads/main"
+            and self.result["event"] in ("push", "workflow_dispatch")
         ):
-            evidence.update(publication_environment="main", publication_policy="full")
+            self.result.update(publication_environment="main", publication_policy="full")
         if os.getenv("PR_HEAD_SHA"):
-            evidence["pr_head"] = os.environ["PR_HEAD_SHA"]
-        (output / "job.json").write_text(json.dumps(evidence, indent=2) + "\n", encoding="utf-8")
-        summary = "\n\n".join(job_summary(evidence)) + "\n"
+            self.result["pr_head"] = os.environ["PR_HEAD_SHA"]
+        (self.output / "job.json").write_text(
+            json.dumps(self.result, indent=2) + "\n", encoding="utf-8"
+        )
+        summary = "\n\n".join(job_summary(self.result)) + "\n"
         (reports / "summary.md").write_text(summary, encoding="utf-8")
-        write_manifest(output)
-    if "workflow_evidence_error" in evidence:
-        return 1
-    return evidence["exit_code"] if evidence["exit_code"] is not None else 1
+        write_manifest(self.output)
+
+
+def execute_job(
+    root: Path,
+    output: Path,
+    *,
+    expected_revision: str | None = None,
+    pr: int | None = None,
+    request_file: str | None = None,
+    selection: str | None = None,
+) -> int:
+    """Run a JobExecution using the existing function interface."""
+    return JobExecution(
+        root,
+        output,
+        expected_revision=expected_revision,
+        pr=pr,
+        request_file=request_file,
+        selection=selection,
+    ).run()
 
 
 def job_cli(argv: list[str]) -> int:

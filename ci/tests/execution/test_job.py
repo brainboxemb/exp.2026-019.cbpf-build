@@ -15,7 +15,7 @@ from unittest.mock import patch
 
 import pytest
 
-from ci.ci_tools.execution.job import execute_job, load_job
+from ci.ci_tools.execution.job import JobExecution, execute_job, load_job
 
 REV = "a" * 40
 
@@ -455,3 +455,26 @@ def test_successful_process_with_invalid_workflow_evidence(checkout, tmp_path, m
     assert result["error"] in summary
     with pytest.raises(ValueError):
         compact_job(result)
+
+
+def test_independent_job_objects(checkout, tmp_path):
+    """job-02, job-03: Two jobs keep separate requests and results."""
+    (checkout / ".ci/dev.yml").write_text("workflows: [other]\nparameters: {}\n")
+    first = JobExecution(checkout, tmp_path / "pr", expected_revision=REV, pr=42)
+    second = JobExecution(checkout, tmp_path / "dev", request_file=".ci/dev.yml")
+    assert not first.output.exists()
+    assert not second.output.exists()
+    with (
+        patch("ci.ci_tools.execution.job.subprocess.check_output", side_effect=[REV, ""] * 2),
+        patch("ci.ci_tools.execution.job.run_process", side_effect=[0, 7]),
+    ):
+        assert first.run() == 0
+        assert second.run() == 7
+    assert first.result["workflows"] == ["selected"]
+    assert second.result["workflows"] == ["other"]
+    assert first.result["pr"] == 42
+    assert second.result["pr"] is None
+    assert first.result["exit_code"] == 0
+    assert second.result["exit_code"] == 7
+    assert json.loads((first.output / "job.json").read_text()) == first.result
+    assert json.loads((second.output / "job.json").read_text()) == second.result
