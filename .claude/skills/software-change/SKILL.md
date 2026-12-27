@@ -17,7 +17,8 @@ Use the owning product paths and branch policy in CLAUDE.md. Use operate-ci for 
 
 ## 2. Implement
 
-- Make the smallest coherent change, remove replaced code and keep the public interfaces stable unless the request changes them. Do not preserve a second implementation merely for convenience.
+- Choose the solution that best meets the intended behavior, architecture and long-term maintainability. Fix the underlying cause, not just the visible symptom. Do not minimize the diff at the expense of code quality.
+- Refactor or replace affected components when necessary for a sound design. Remove superseded code, duplicated logic and temporary workarounds. Keep public interfaces stable unless the authorized change requires otherwise. Keep unrelated changes outside the scope.
 - Validate external inputs at their boundary. Preserve authorization, exact revision checks and side-effect guards. Keep errors observable; do not catch and silently discard unexpected exceptions.
 - Use write-test for behavior and regression tests and write-code-documentation for explanatory comments and docstrings. Review test quality as well as count; keep useful assertions. If a test is wrong, redundant or implementation-bound, document the reason and preserve the behavior it was meant to check.
 - Review the diff for unused code, duplicated decisions, accidental coupling, inconsistent error handling and unclear explanations. Use the configured Ruff commands; never hide errors with blanket suppressions.
