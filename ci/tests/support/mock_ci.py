@@ -15,15 +15,14 @@ context:
 
 import json
 import os
-import shutil
 import subprocess
 from contextlib import ExitStack, chdir, contextmanager
-from pathlib import Path
 from unittest.mock import patch
-from zipfile import ZipFile
 
 from ci.ci_tools.cli import main
 from ci.ci_tools.execution import job
+from ci.tests.support.mock_github import MockGitHub
+from ci.tests.support.mock_woodpecker import MockWoodpecker
 
 
 class MockCI:
@@ -40,14 +39,10 @@ class MockCI:
         self.root = root
         self.checkout = root / "source"
         self.remote = root / "remote.git"
-        self.responses = {}
-        self.legacy_downloads = {}
-        self.next_artifact = 1
-        self.gh_calls = []
-        self.native_calls = []
-        self.native_exit = 0
         self.next_run = 100
         self._run = subprocess.run
+        self.github = MockGitHub(root, self.repository, self._run)
+        self.woodpecker = MockWoodpecker(self.checkout)
         stack.enter_context(chdir(root))
         for key in list(os.environ):
             if key.startswith(("GITHUB_", "RUNNER_", "CI_SOURCE_", "CI_BUILD_")) or key in (
@@ -90,15 +85,17 @@ class MockCI:
             self.git(self.checkout, "push", str(self.remote), f"HEAD:refs/heads/{name}")
         # The hosted command handler runs in a checked-out Git repository.
         stack.enter_context(chdir(self.checkout))
-        stack.enter_context(patch.object(subprocess, "run", self.run_external))
-        stack.enter_context(patch.object(job, "run_process", self.run_native))
+        stack.enter_context(patch.object(subprocess, "run", self.github.run_external))
+        stack.enter_context(patch.object(job, "run_process", self.woodpecker.run_native))
 
     def write(self, name, content):
+        """Write a file relative to the temporary source checkout."""
         path = self.checkout / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content, encoding="utf-8")
 
     def git(self, root, *args):
+        """Run real Git in the given local directory and return standard output."""
         return self._run(
             ["git", *args], cwd=root, check=True, capture_output=True, text=True
         ).stdout.strip()
@@ -119,97 +116,46 @@ class MockCI:
         return self.git(self.checkout, "rev-parse", "HEAD")
 
     def refs(self):
+        """List the current refs and commit SHAs in the local bare remote."""
         return self.git(self.remote, "for-each-ref", "--format=%(refname:short) %(objectname)")
 
+    @property
+    def gh_calls(self):
+        """Return the GitHub CLI requests made by the application."""
+        return self.github.gh_calls
+
+    @property
+    def native_calls(self):
+        """Return the Woodpecker invocations made by the job adapter."""
+        return self.woodpecker.native_calls
+
+    @property
+    def native_exit(self):
+        """Return the exit code used by the simulated native runner."""
+        return self.woodpecker.native_exit
+
+    @native_exit.setter
+    def native_exit(self, code):
+        self.woodpecker.native_exit = code
+
     def expect_gh(self, *args, response=None):
-        """Register an exact external command and its response or response function."""
-        self.responses[args] = response
+        """Register a simulated external GitHub CLI response."""
+        self.github.expect_gh(*args, response=response)
 
     def expect_missing_artifact(self, group, *, run=42, attempt=1):
-        """Return an empty GitHub artifact list for this exact run and group."""
-        name = f"build-{group}-{run}-{attempt}"
-        self.expect_gh(
-            "api",
-            f"repos/{self.repository}/actions/runs/{run}/artifacts?name={name}&per_page=100",
-            response={"total_count": 0, "artifacts": []},
-        )
+        """Register a missing artifact for the requested run and attempt."""
+        self.github.expect_missing_artifact(group, run=run, attempt=attempt)
 
     def expect_legacy_download(self, source, *, run=42, attempt=1):
-        """Supply a retained combined artifact to the old gh run download command."""
-        name = f"build-evidence-{run}-{attempt}"
-        prefix = ("run", "download", str(run), "--repo", self.repository, "--name", name, "--dir")
-        self.legacy_downloads[prefix] = source
-        self.expect_missing_artifact("report", run=run, attempt=attempt)
-
-    def run_external(self, args, **kwargs):
-        """Execute local Git or return a registered GitHub CLI response."""
-        if args[0] == "git":
-            return self._run(args, **kwargs)
-        if args[0] == "gh" and tuple(args[1:-1]) in self.legacy_downloads:
-            self.gh_calls.append(tuple(args[1:]))
-            source = self.legacy_downloads[tuple(args[1:-1])]
-            shutil.copytree(source, Path(args[-1]), dirs_exist_ok=True)
-            return subprocess.CompletedProcess(args, 0, "", "")
-        if args[0] != "gh" or tuple(args[1:]) not in self.responses:
-            raise AssertionError(f"Unexpected external command: {args!r}")
-        self.gh_calls.append(tuple(args[1:]))
-        response = self.responses[tuple(args[1:])]
-        if callable(response):
-            response = response()
-        payload = response if isinstance(response, bytes) else json.dumps(response).encode()
-        if hasattr(kwargs.get("stdout"), "write"):
-            kwargs["stdout"].write(payload)
-            payload = b""
-        stdout = payload.decode() if kwargs.get("text") else payload
-        return subprocess.CompletedProcess(args, 0, stdout, "" if kwargs.get("text") else b"")
-
-    def run_native(self, root, args, log, *, label):
-        """Produce native workflow result files without installing or running Woodpecker."""
-        assert root == self.checkout
-        assert args[:2] == ["woodpecker-cli", "exec"]
-        assert label == "woodpecker"
-        self.native_calls.append(args)
-        output = Path(
-            next(arg.removeprefix("JOB_OUTPUT=") for arg in args if arg.startswith("JOB_OUTPUT="))
-        )
-        definition = Path(args[-1])
-        files = sorted(definition.glob("*.yml")) if definition.is_dir() else [definition]
-        markers = output / "reports/workflows"
-        markers.mkdir(parents=True)
-        for path in files:
-            marker = f"started\nexit={self.native_exit}\n"
-            if path.stem == "ci-pytest":
-                report = output / "tests/result.xml"
-                report.parent.mkdir()
-                failed = int(self.native_exit != 0)
-                case = '<failure message="simulated failure"/>' if failed else ""
-                report.write_text(
-                    f'<testsuite tests="1" failures="{failed}" errors="0" skipped="0">'
-                    f'<testcase name="example">{case}</testcase></testsuite>'
-                )
-                marker = f"started\ntests/result.xml\nexit={self.native_exit}\n"
-            elif path.stem == "packages":
-                for group in ("ci", "library"):
-                    wheel = output / "products" / group / "fixture-0.1.0-py3-none-any.whl"
-                    wheel.parent.mkdir(parents=True)
-                    with ZipFile(wheel, "w") as archive:
-                        archive.writestr(
-                            "fixture-0.1.0.dist-info/METADATA",
-                            "Name: fixture\nVersion: 0.1.0\n",
-                        )
-                marker = f"started\nproducts\nexit={self.native_exit}\n"
-            (markers / f"{path.stem}.txt").write_text(marker)
-        log.write_text("Simulated native workflow output\n")
-        return self.native_exit
+        """Register a combined artifact retained by an older workflow."""
+        self.github.expect_legacy_download(source, run=run, attempt=attempt)
 
     def expect_dispatch(self, workflow, ref, inputs):
-        args = ["workflow", "run", workflow, "--repo", self.repository, "--ref", ref]
-        for name, value in inputs.items():
-            args.extend(("-f", f"{name}={value}"))
-        self.expect_gh(*args)
-        return tuple(args)
+        """Register the exact expected workflow dispatch request."""
+        return self.github.expect_dispatch(workflow, ref, inputs)
 
     def origin(self, command, *, reason=None, application=None):
+        """Describe the expected request metadata for an owner comment."""
         return {
             "trigger": "issue_comment",
             "requested_by": "owner",
@@ -271,6 +217,7 @@ class MockCI:
         return report
 
     def completed_run(self, run=42, branch="dev"):
+        """Construct the GitHub response for a completed run at the fixture revision."""
         return {
             "id": run,
             "run_number": run,
@@ -363,34 +310,8 @@ class MockCI:
         )
 
     def retain_artifacts(self, output, run=42):
-        """Partition retained output, register ZIP downloads and return group-to-ID mapping."""
-        destination = self.root / f"artifacts-{run}"
-        assert main(["partition", "--source", str(output), "--output", str(destination)]) == 0
-        identities = {}
-        for folder in sorted(destination.iterdir()):
-            identity = self.next_artifact
-            self.next_artifact += 1
-            identities[folder.name] = identity
-            archive = self.root / f"artifact-{run}-{identity}.zip"
-            with ZipFile(archive, "w") as stream:
-                for file in sorted(folder.rglob("*")):
-                    if file.is_file():
-                        stream.write(file, file.relative_to(folder).as_posix())
-            name = f"build-{folder.name}-{run}-1"
-            self.expect_gh(
-                "api",
-                f"repos/{self.repository}/actions/runs/{run}/artifacts?name={name}&per_page=100",
-                response={
-                    "total_count": 1,
-                    "artifacts": [{"id": identity, "name": name, "expired": False}],
-                },
-            )
-            self.expect_gh(
-                "api",
-                f"repos/{self.repository}/actions/artifacts/{identity}/zip",
-                response=archive.read_bytes(),
-            )
-        return identities
+        """Register ZIP artifacts for the retained output of this run."""
+        return self.github.retain_artifacts(output, run=run)
 
 
 @contextmanager
