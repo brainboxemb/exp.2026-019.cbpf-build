@@ -212,8 +212,9 @@ def test_unrelated_output_is_not_removed(checkout, manifest):
         assert (checkout / "build/context/_manifest.yml").read_text() == manifest
 
 
-def test_current_repository_context(tmp_path):
-    """Use the public CLI against the actual repository and report measured size."""
+@pytest.fixture(scope="module")
+def repository_context():
+    """Generate the real checkout index once for the read-only navigation checks."""
     root = Path(__file__).resolve().parents[3]
     result = subprocess.run(
         ["python", "-m", "ci", "context", "--root", str(root)],
@@ -222,7 +223,12 @@ def test_current_repository_context(tmp_path):
         capture_output=True,
         text=True,
     )
-    measured = json.loads(result.stdout)
+    return root, json.loads(result.stdout)
+
+
+def test_current_repository_context(repository_context):
+    """Use the public CLI against the actual repository and report measured size."""
+    root, measured = repository_context
     assert measured["source_files"] > 30
     manifest = read(root, "_manifest.yml")
     assert manifest["source_revision"]
@@ -233,10 +239,9 @@ def test_current_repository_context(tmp_path):
     print("CONTEXT_MEASUREMENT " + json.dumps(measured))
 
 
-def test_job_documentation_links():
+def test_job_documentation_links(repository_context):
     """The job request contract links its requirement, implementation and tests."""
-    root = Path(__file__).resolve().parents[3]
-    generate(root)
+    root, _ = repository_context
     requirements = section(root, "requirements", "ci-tools")
     record = section(root, "module_requirements", "ci-tools")["job-01"]
     assert record["source"] == "ci/docs/design/job.yml"
@@ -465,9 +470,9 @@ def test_duplicate_group_number(checkout):
         generate(checkout)
 
 
-def test_current_use_case_navigation():
+def test_current_use_case_navigation(repository_context):
     """context-02: Index every authored case and its exact system requirement links."""
-    root = Path(__file__).resolve().parents[3]
+    root, _ = repository_context
     docs = root / "ci/docs"
     expected = {}
     for path in sorted((docs / "use-cases").glob("*.yml")):
@@ -485,7 +490,6 @@ def test_current_use_case_navigation():
             for identity in [parent] if isinstance(parent, str) else parent:
                 parents[identity].append(requirement["id"])
 
-    generate(root)
     cases = section(root, "use-cases", "ci-tools")
     assert set(cases) == set(expected)
     for name, group in expected.items():
@@ -593,10 +597,9 @@ tests: src/pkg/missing.py
     assert (checkout / "build/context/_manifest.yml").read_bytes() == before
 
 
-def test_run_record_direct_traceability():
+def test_run_record_direct_traceability(repository_context):
     """context-05: Actual run-record and run-history tests have explicit software subjects."""
-    root = Path(__file__).resolve().parents[3]
-    generate(root)
+    root, _ = repository_context
     for component in ("run-record", "run-history"):
         record = section(root, "modules", "ci-tools")[component][0]
         assert "ci/tests/publication/test_run_record.py" in record["tested_by"]
@@ -881,10 +884,9 @@ def test_feature_scenarios_are_indexed(checkout):
     ]
 
 
-def test_authored_tests_have_intent():
+def test_authored_tests_have_intent(repository_context):
     """context-07: Every authored repository test has an indexed purpose."""
-    root = Path(__file__).resolve().parents[3]
-    generate(root)
+    root, _ = repository_context
     index = read(root, "tests.yml")["products"]
     for components in index.values():
         for files in components.values():
