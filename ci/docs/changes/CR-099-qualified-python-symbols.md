@@ -4,7 +4,7 @@ component: context
 purpose: Use qualified Python names in requirement links when indexing classes.
 id: CR-099
 title: Qualified class and method links
-status: in-progress
+status: done
 requirements: [context-04, context-05]
 ---
 
@@ -19,4 +19,4 @@ requirements: [context-04, context-05]
 
 ## Report
 
-- Verification pending.
+- [Final run 52069058611](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52069058611), source `972924ee`: 634 tests, Ruff, context and build/output checks passed. [PR #128](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/128) merged DEV `03d21eff`. Actual index links contain JobExecution.run, MergeOperation.check/run, BranchInventory.plan and CleanupOperation.run. Initial run needed fixture component and formatting corrections.

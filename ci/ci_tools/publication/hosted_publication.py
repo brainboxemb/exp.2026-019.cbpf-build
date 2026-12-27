@@ -24,10 +24,9 @@ from ..documentation.header import module_purpose
 from ..repository.github import gh_json
 from ..storage.evidence import read_evidence
 from ..storage.hosted import (
+    BuildAttempt,
     attempt_report,
-    prepare_attempt,
     record_snapshot,
-    require_complete,
     store_run,
 )
 from ..storage.snapshot.git import export_pages
@@ -72,12 +71,10 @@ def publish_run(repository: str, run: int, attempt: int, output: Path) -> dict:
         TemporaryDirectory() as directory,
     ):
         source = Path(directory) / "source"
-        producer, record, error = prepare_attempt(
-            repository, run, attempt, source, report["artifacts"]
-        )
-        require_complete(record, error)
-        metadata = read_evidence(source)[2] if record["build"] is not None else {}
-        request = select_publication(producer, metadata, explicit=True)
+        build = BuildAttempt.read(repository, run, attempt, source, report["artifacts"])
+        build.require_complete()
+        metadata = read_evidence(source)[2] if build.record["build"] is not None else {}
+        request = select_publication(build.producer, metadata, explicit=True)
         if request is None:
             raise ValueError("Run has no eligible recorded Pages publication target")
         identity = verify_source(repository, run, attempt, request, source=source)

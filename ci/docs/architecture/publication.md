@@ -55,7 +55,7 @@ The retain-results action partitions output into report (job/run JSON, manifest,
 
 ## Execution
 
-`storage/hosted.py` owns normal storage and exact recovery. Its `prepare_attempt` reads and validates the native producer and available artifacts without writing refs; the same preparation is used by `publication/hosted_publication.py` for explicit Pages requests. Storage writes only build and, for normal successful jobs, navigation refs. Pages writes only its website ref. The existing hosted CLI routes to these operations and preserves `publication.json` for report compatibility. The shared `build_record` validation checks reported native job exit against the observed execution-step outcome, whether reading local output or recovering an artifact. If an older failed run lacks a separate execution outcome, its successful job report may still be verified without changing the failed native conclusion. A successful native run cannot have a failed job report. The remote recovery command calls storage directly.
+`storage/hosted.py` contains BuildStorage for normal storage and exact recovery. BuildAttempt.read() reads the GitHub attempt and validates the available files without writing refs; both BuildStorage and explicit Pages publication use it. BuildAttempt keeps its source path, checked run, record and target together. Its verify_target() checks the same source again before storage updates Git. Storage writes only build and, for normal successful jobs, navigation refs. Pages writes only its website ref. The existing hosted CLI routes to these operations and preserves `publication.json` for report compatibility. The shared `build_record` validation checks reported native job exit against the observed execution-step outcome, whether reading local output or recovering an artifact. If an older failed run lacks a separate execution outcome, its successful job report may still be verified without changing the failed native conclusion. A successful native run cannot have a failed job report. The remote recovery command calls storage directly.
 
 
 ```mermaid
@@ -66,6 +66,35 @@ flowchart TD
     D --> E[Update matching build branch]
     E --> F[Update verified doc context if present]
     P[Explicit Pages request] --> G[Validate retained output and deploy Pages]
+```
+
+```mermaid
+classDiagram
+    class BuildAttempt {
+        repository
+        source
+        producer
+        record
+        target
+        read() BuildAttempt
+        require_complete()
+        verify_target()
+    }
+    class BuildStorage {
+        repository
+        run_id
+        attempt
+        mode
+        output
+        run() dict
+    }
+    class StorageMode {
+        <<enumeration>>
+        CURRENT
+        RECOVERY
+    }
+    BuildStorage ..> BuildAttempt : reads and checks
+    BuildStorage --> StorageMode
 ```
 
 For explicit PR and DEV jobs the controller is the reviewed commands ref; the requested source SHA and branch are separate inputs. MAIN runs its trusted workflow. The controller writes the validated request identity to `reports/request.json` before retaining the existing report artifact, including when execution fails after checkout. The fields are repository, run ID, attempt, controller SHA, source SHA, source branch and PR number (zero for integrated jobs). Live storage reads this local record; exact recovery reads the same record from the retained report. The source record is bound to the native attempt and checked against job evidence and the current source. No extra artifact group or runner is needed. Earlier controller attempts without this record remain readable using their original `CI source ...` title format; current titles are not parsed. The owner-authorized combined job checks out the source once and stores its local output after the execution step. It records that step's outcome, not the later storage outcome. Exact recovery reads the retained native step or the completed build job for earlier two-job runs. No polling, completion trigger or scheduled reconciliation.
