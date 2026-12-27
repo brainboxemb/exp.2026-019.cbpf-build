@@ -94,9 +94,7 @@ def apply_context(
         raise ValueError("Context producer mismatch")
     inventory = manifest["context_files"]
     names = (
-        CURRENT_LAYOUT
-        if f"context/{CURRENT_LAYOUT.manifest_name}" in inventory
-        else LEGACY_LAYOUT
+        CURRENT_LAYOUT if f"context/{CURRENT_LAYOUT.manifest_name}" in inventory else LEGACY_LAYOUT
     )
     manifest_name = names.manifest_name
     catalog_name = names.catalog_name
