@@ -4,7 +4,7 @@ component: summary
 purpose: Render saved job and command results through separate report objects.
 id: CR-106
 title: Job, command and run reports
-status: in-progress
+status: done
 requirements: [summary-01, summary-02, summary-03, summary-04]
 ---
 
@@ -18,4 +18,4 @@ requirements: [summary-01, summary-02, summary-03, summary-04]
 
 ## Report
 
-- Verification pending.
+- [Run 52072728611](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52072728611), source `25697069`: 650 tests, Ruff, context and build/output checks passed on the first attempt. [PR #135](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/135) merged DEV `3f417a05`. Independent output directories verified; existing report assertions retained.

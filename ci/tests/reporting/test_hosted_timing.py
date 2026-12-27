@@ -13,7 +13,7 @@ from unittest.mock import patch
 
 import pytest
 
-from ci.ci_tools.reporting.hosted import collect, elapsed
+from ci.ci_tools.reporting.hosted import RunTiming, collect, elapsed
 
 
 def test_collect_exact_attempt_and_job_step_intervals():
@@ -74,3 +74,75 @@ def test_elapsed_rejects_reversed_timestamps():
     """Reject reversed timestamps rather than reporting a negative duration."""
     with pytest.raises(ValueError, match="order"):
         elapsed("2026-12-20T20:00:01Z", "2026-12-20T20:00:00Z")
+
+
+def test_timing_instances_keep_attempts_separate():
+    """hosted-01: Resolve the latest attempt anew and keep explicit attempts fixed."""
+    run = {
+        "status": "completed",
+        "head_sha": "rev",
+        "event": "push",
+        "conclusion": "success",
+        "html_url": "https://github.com/owner/repo/actions/runs/42",
+    }
+    empty = {"total_count": 0, "jobs": []}
+    latest = RunTiming("owner/repo", 42)
+    exact = RunTiming("other/repo", 43, 1)
+    with patch(
+        "ci.ci_tools.reporting.hosted.gh_json",
+        side_effect=[
+            {"run_attempt": 2},
+            run,
+            empty,
+            run,
+            empty,
+            {"run_attempt": 3},
+            run,
+            empty,
+        ],
+    ) as api:
+        first = latest.read()
+        second = exact.read()
+        third = latest.read()
+    assert (first["repository"], first["run_id"], first["attempt"]) == ("owner/repo", 42, 2)
+    assert (second["repository"], second["run_id"], second["attempt"]) == ("other/repo", 43, 1)
+    assert third["attempt"] == 3
+    assert api.call_args_list[3].args == ("api", "repos/other/repo/actions/runs/43/attempts/1")
+    assert api.call_args_list[6].args == ("api", "repos/owner/repo/actions/runs/42/attempts/3")
+
+
+def test_timing_multiple_pages_and_overlapping_jobs():
+    """hosted-01, sys05-08: Read all pages and measure wall time without adding overlapping jobs."""
+    run = {
+        "status": "completed",
+        "head_sha": "rev",
+        "event": "push",
+        "conclusion": "success",
+        "html_url": "https://github.com/owner/repo/actions/runs/42",
+        "run_started_at": "2026-12-20T20:00:00Z",
+    }
+    first = {
+        "id": 1,
+        "name": "A",
+        "started_at": "2026-12-20T20:00:05Z",
+        "completed_at": "2026-12-20T20:00:15Z",
+    }
+    second = {
+        "id": 2,
+        "name": "B",
+        "started_at": "2026-12-20T20:00:08Z",
+        "completed_at": "2026-12-20T20:00:20Z",
+    }
+    with patch(
+        "ci.ci_tools.reporting.hosted.gh_json",
+        side_effect=[
+            run,
+            {"total_count": 2, "jobs": [first]},
+            {"total_count": 2, "jobs": [second]},
+        ],
+    ) as api:
+        result = RunTiming("owner/repo", 42, 1).read()
+    assert api.call_args_list[-1].args[1].endswith("/jobs?per_page=100&page=2")
+    assert result["attempt_to_first_job_s"] == 5
+    assert result["attempt_to_last_job_s"] == 20
+    assert [job["duration_s"] for job in result["jobs"]] == [10, 12]
