@@ -196,23 +196,14 @@ def test_change_request_template_matches_header_api():
 
 
 @pytest.mark.parametrize(
-    "command,module",
+    "command,description,option",
     [
-        ("context", "documentation/context.py"),
-        ("hosted-publication", "publication/hosted_publication.py"),
-        ("release", "publication/release/operation.py"),
-        ("stage", "publication/release/stage.py"),
-        ("timing", "reporting/hosted.py"),
-        ("report", "reporting/summary.py"),
-        ("cleanup", "repository/cleanup/operation.py"),
-        ("merge", "repository/merge/operation.py"),
-        ("partition", "storage/partition.py"),
+        ("context", "Generate the source navigation index", "--root"),
+        ("hosted-publication", "Store build output or prepare Pages", "--local-source"),
     ],
 )
-def test_cli_help_uses_header_purpose(command, module):
-    """context-06: CLI help uses the YAML purpose, not the metadata block."""
-    source = (CI / "ci_tools" / module).read_text(encoding="utf-8")
-    purpose = module_purpose(ast.get_docstring(ast.parse(source)))
+def test_cli_help_describes_operation(command, description, option):
+    """Help explains the requested operation and its options, not internal module metadata."""
     result = subprocess.run(
         ["python", "-m", "ci", command, "--help"],
         cwd=ROOT,
@@ -220,7 +211,8 @@ def test_cli_help_uses_header_purpose(command, module):
         capture_output=True,
         text=True,
     )
-    assert " ".join(purpose.split()) in " ".join(result.stdout.split())
+    assert description in " ".join(result.stdout.split())
+    assert option in result.stdout
     assert "kind:" not in result.stdout and "component:" not in result.stdout
 
 

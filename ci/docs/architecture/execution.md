@@ -14,7 +14,7 @@ Run only the work requested by the user. Use the same build definitions locally 
 
 ### Local development
 
-Run Python source directly from the checkout. `cli.py` defines one argparse subparser tree for all local commands. Each handler calls a named method on CIApplication and displays its result. The application creates local run directories, saves cleanup and merge evidence, stores timing, and chooses default output paths. The reporting package writes hosted publication outputs and summaries. The functional packages do not parse arguments. YAML-dependent job and context modules load only when needed. Help reads the module purpose from its existing header. `remote` and `check-route` read environment data and accept no positional arguments. Their help must not execute an operation. Select individual tests with pytest or Behave. No package build is needed for source tests. See [Operations](../operations.md#test-a-change).
+Run Python source directly from the checkout. `cli.py` defines one argparse subparser tree for all local commands. Each handler calls a named method on CIApplication and displays its result. The application creates local run directories, saves cleanup and merge evidence, stores timing, and chooses default output paths. The reporting package writes hosted publication outputs and summaries. The functional packages do not parse arguments. YAML-dependent job and context modules load only when needed. Command help describes the application operation and its arguments. It does not import implementation modules or read documentation headers. `remote` and `check-route` read environment data and accept no positional arguments. Their help must not execute an operation. Select individual tests with pytest or Behave. No package build is needed for source tests. See [Operations](../operations.md#test-a-change).
 
 ### Job execution
 
@@ -167,3 +167,4 @@ classDiagram
 
 - Woodpecker executes build steps; Python handles requests and evidence.
 - Keep source tests, packaging and documentation independent.
+- Define command help in argparse, not in the implementation modules' YAML headers. This keeps local help independent of the internal package layout and the YAML reader.

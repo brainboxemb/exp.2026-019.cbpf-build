@@ -4,7 +4,7 @@ component: ci-tools
 purpose: Separate application models and dispatch from interface parsing and presentation.
 id: CR-119
 title: Application package and thin CLI
-status: in-progress
+status: done
 requirements: [cli-01, commands-03, commands-04, commands-06, commands-09, hosted-01, hosted-publication-03, cleanup-04, merge-01]
 ---
 
@@ -19,4 +19,4 @@ requirements: [cli-01, commands-03, commands-04, commands-06, commands-09, hoste
 
 ## Report
 
-- Verification pending.
+- [Final candidate run 52095953922](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52095953922) and [integrated DEV run 52096154018](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52096154018) passed 661 tests, Ruff, context and stored output checks. [PR #149](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/149) merged DEV `0dad9cbc`, active commands `6601e57d`. Initial run needed one unused import removal and two formatting corrections.

@@ -43,7 +43,7 @@ flowchart TD
     App --> Docs[documentation/]
 ```
 
-- cli.py owns the local argparse definitions, terminal output and exit-code conversion. It does not create run directories, save reports, select output paths or write GitHub outputs.
+- cli.py uses standard argparse subparsers and calls the public application interface. It owns command help, terminal output and exit-code conversion. It does not reference implementation module paths, import modules for help, create run directories, save reports, select output paths or write GitHub outputs.
 - `application/application.py` owns the operation sequence and local run evidence; `application/model.py` contains typed requests without parsing; `application/dispatch.py` contains JobDispatch and WorkflowDispatch. The application does not import the command parser or interface.
 - commands/ owns remote argument parsing, owner authorization and command reports. CommandHandler passes the checked request to CIApplication.
 - Functional packages contain Python operations, not CLI parsers or command registrations. They do not import the interfaces or the application.
