@@ -65,7 +65,9 @@ def test_permanent_storage_uses_one_report_download(mock_ci, enabled):
     assert downloaded() == expected + expected
     assert set(result["snapshots"]) == {"gh-pages"}
     assert mock_ci.git(remote, "rev-parse", "build/dev") == before
-    assert "dev/documentation/index.html" in mock_ci.git(remote, "ls-tree", "-r", "--name-only", "gh-pages")
+    assert "dev/documentation/index.html" in mock_ci.git(
+        remote, "ls-tree", "-r", "--name-only", "gh-pages"
+    )
     assert result["pages_state"] == ("ready" if enabled else "disabled")
     assert (output / "site/index.html").exists() is enabled
     assert not (output / "site/.git").exists()

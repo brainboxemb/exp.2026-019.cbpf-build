@@ -21,4 +21,5 @@ requirements: [sys02-04, sys02-06]
 ## Report
 
 - Baseline DEV `db3c49c8`: [run 52131318987](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52131318987), 432 unit, 216 pytest integration and four Behave cases passed.
-- Verification pending.
+- [Run 52132235118](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52132235118): all 648 pytest cases and four Behave scenarios passed; context and lint rules passed. Applied the two reported Ruff formatting changes without changing assertions.
+- Final candidate verification pending.

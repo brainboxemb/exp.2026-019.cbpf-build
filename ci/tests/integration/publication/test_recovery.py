@@ -157,7 +157,9 @@ def test_workflow_storage_and_exact_recovery(mock_ci):
     expect_current_dev(mock_ci)
     for branch in ("doc/dev", "gh-pages"):
         update_snapshot(str(remote), branch, lambda root: (root / "keep").write_text("existing"))
-    published = {branch: mock_ci.git(remote, "rev-parse", branch) for branch in ("doc/dev", "gh-pages")}
+    published = {
+        branch: mock_ci.git(remote, "rev-parse", branch) for branch in ("doc/dev", "gh-pages")
+    }
 
     for run, number in ((42, 12), (44, 14)):
         expect_controller_run(mock_ci, run, number=number, running=True)
