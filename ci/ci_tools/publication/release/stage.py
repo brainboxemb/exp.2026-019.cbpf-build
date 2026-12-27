@@ -19,7 +19,7 @@ from time import perf_counter
 
 from ...documentation.header import module_purpose
 from ...storage.artifacts import wheel_manifest
-from ...storage.evidence import MAIN_REQUEST_FILES, read_evidence, verify_manifest
+from ...storage.evidence import RetainedReport
 from ...storage.run_record import LEGACY_TASKS, compact_job
 
 
@@ -30,17 +30,18 @@ def stage(source: Path, destination: Path, revision: str) -> dict:
     files but cannot protect against someone replacing both files and their hashes.
     """
     start = perf_counter()
-    evidence_name, report, metadata = read_evidence(source)
-    native = evidence_name == "job.json"
+    retained = RetainedReport.read(source)
+    evidence_name = retained.name
+    report, metadata = retained.data, retained.metadata
+    native = retained.native
     if metadata["revision"] != revision or metadata.get("source_state") != "clean":
         raise ValueError("Source revision differs or build did not start from a clean checkout")
     files = wheel_manifest(source)
     if native:
         compact_job(report)
-        manifest = verify_manifest(source, evidence_name, report, metadata, successful=True)
+        manifest = retained.manifest(successful=True)
         if (
-            report["exit_code"] != 0
-            or report.get("request_file") not in MAIN_REQUEST_FILES
+            not retained.is_main_job
             or files
             != {
                 key: value

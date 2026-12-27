@@ -4,7 +4,7 @@ component: release
 purpose: Keep a release request and verified staged assets in objects.
 id: CR-102
 title: Release operation and prepared assets
-status: in-progress
+status: done
 requirements: [hosted-publication-04, hosted-publication-08]
 ---
 
@@ -18,4 +18,4 @@ requirements: [hosted-publication-04, hosted-publication-08]
 
 ## Report
 
-- Verification pending.
+- [Final run 52070905516](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52070905516), source `3c0e72c9`: 638 tests, Ruff, context and build/output checks passed. [PR #131](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/131) merged DEV `ba77e19a`. Initial run passed the tests and required one formatting correction. No actual release or tag created.

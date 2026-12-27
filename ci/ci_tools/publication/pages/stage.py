@@ -20,12 +20,10 @@ from tempfile import TemporaryDirectory
 
 from ...storage.artifacts import fingerprint
 from ...storage.evidence import (
-    MAIN_REQUEST_FILES,
-    read_evidence,
+    RetainedReport,
     read_json,
     relative_path,
     safe_file,
-    verify_manifest,
 )
 from ...storage.manifest import GROUPS
 from ...storage.run_record import LEGACY_TASKS, compact_build, compact_job
@@ -56,9 +54,11 @@ def stage_publication(
         raise ValueError("Expected verified source revision")
     if destination.exists() or destination.is_symlink():
         raise FileExistsError(destination)
-    evidence_name, evidence, metadata = read_evidence(source)
-    manifest = verify_manifest(source, evidence_name, evidence, metadata, successful=True)
-    native = evidence_name == "job.json"
+    retained = RetainedReport.read(source)
+    manifest = retained.manifest(successful=True)
+    evidence_name = retained.name
+    evidence, metadata = retained.data, retained.metadata
+    native = retained.native
     expected = {
         "repository": repository,
         "run_id": str(run),
@@ -89,8 +89,7 @@ def stage_publication(
         if (
             request.profile != "full"
             or request.environment != "main"
-            or evidence.get("request_file") not in MAIN_REQUEST_FILES
-            or evidence["exit_code"] != 0
+            or not retained.is_main_job
         ):
             raise ValueError("Expected complete MAIN verification job")
         planned = evidence["workflows"]

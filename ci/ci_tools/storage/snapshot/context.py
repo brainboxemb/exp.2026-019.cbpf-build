@@ -14,7 +14,7 @@ import shutil
 from pathlib import Path, PurePosixPath
 
 from ..artifacts import fingerprint
-from ..evidence import read_evidence, safe_file, verify_manifest
+from ..evidence import RetainedReport, safe_file
 from .metadata import producer_order
 
 
@@ -59,9 +59,10 @@ def apply_context(
         or source_branch == "commands"
     ):
         raise ValueError("Invalid PR documentation identity")
-    name, evidence, metadata = read_evidence(source)
-    manifest = verify_manifest(source, name, evidence, metadata, successful=True)
-    native = name == "job.json"
+    retained = RetainedReport.read(source)
+    manifest = retained.manifest(successful=True)
+    metadata = retained.metadata
+    native = retained.native
     expected = {
         "repository": repository,
         "revision": revision,

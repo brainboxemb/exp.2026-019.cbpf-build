@@ -250,7 +250,7 @@ def test_incomplete_build_cannot_publish(monkeypatch, jobs):
 @pytest.mark.parametrize("change", ["none", "schema", "producer", "outcome", "checksum"])
 def test_shared_manifest_validation(tmp_path, native, change):
     """hosted-publication-04: Reject inconsistent manifest or report evidence for either schema."""
-    from ci.ci_tools.storage.evidence import read_evidence, verify_manifest
+    from ci.ci_tools.storage.evidence import RetainedReport
     from ci.ci_tools.storage.manifest import write_manifest
 
     name = "job.json" if native else "run.json"
@@ -267,25 +267,25 @@ def test_shared_manifest_validation(tmp_path, native, change):
     elif change == "checksum":
         manifest["files"][name]["sha256"] = "0" * 64
     (tmp_path / "manifest.json").write_text(json.dumps(manifest))
-    args = read_evidence(tmp_path)
+    retained = RetainedReport.read(tmp_path)
     if change == "none":
-        assert verify_manifest(tmp_path, *args, successful=True) == manifest
+        assert retained.manifest(successful=True) == manifest
     else:
         with pytest.raises(ValueError):
-            verify_manifest(tmp_path, *args, successful=True)
+            retained.manifest(successful=True)
 
 
 def test_failed_evidence_is_valid_for_storage_not_publication(tmp_path):
     """hosted-publication-04: Preserve verified failure without authorizing publication."""
-    from ci.ci_tools.storage.evidence import read_evidence, verify_manifest
+    from ci.ci_tools.storage.evidence import RetainedReport
     from ci.ci_tools.storage.manifest import write_manifest
 
     (tmp_path / "job.json").write_text(json.dumps({"passed": False}))
     manifest = write_manifest(tmp_path)
-    args = read_evidence(tmp_path)
-    assert verify_manifest(tmp_path, *args) == manifest
+    retained = RetainedReport.read(tmp_path)
+    assert retained.manifest() == manifest
     with pytest.raises(ValueError):
-        verify_manifest(tmp_path, *args, successful=True)
+        retained.manifest(successful=True)
 
 
 @pytest.mark.parametrize("outcome", ["success", "failure", "skipped"])
@@ -557,3 +557,25 @@ def test_invalid_recorded_job_path(tmp_path, recorded_path):
     write_manifest(tmp_path)
     with pytest.raises(ValueError, match="Invalid recorded request file"):
         run_history.build_record(tmp_path, producer(), REPO)
+
+
+@pytest.mark.parametrize(
+    "path,code,expected",
+    [
+        (".ci/main.yml", 0, True),
+        ("ci/main-job.yml", 0, True),
+        ("ci/jobs/main.yml", 0, True),
+        (".ci/main.yml", 1, False),
+        (".ci/pr.yml", 0, False),
+        ("job.dev.yml", 0, False),
+        ("unknown/main.yml", 0, False),
+        (None, 0, False),
+        ([], 0, False),
+    ],
+)
+def test_retained_main_job_qualification(tmp_path, path, code, expected):
+    """hosted-publication-04: Only a successful recorded MAIN job qualifies as full native evidence."""
+    from ci.ci_tools.storage.evidence import RetainedReport
+
+    (tmp_path / "job.json").write_text(json.dumps({"request_file": path, "exit_code": code}))
+    assert RetainedReport.read(tmp_path).is_main_job is expected

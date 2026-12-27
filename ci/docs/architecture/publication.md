@@ -51,7 +51,7 @@ Legacy attempts without workflow markers remain readable. The first independent 
 
 ## Artifact groups
 
-The retain-results action partitions output into report (job/run JSON, manifest, summaries), products, documentation, context and diagnostics (logs, tests and timings). Names are build-GROUP-RUN-ATTEMPT. Normal CI storage reads the local output directly and verifies its manifest. Recovery, Pages and releases read the required retained artifact groups. Storage, context, Pages and native release staging share the evidence reader and manifest validation in storage/evidence.py. Each consumer checks its own expected source and destination, while the shared validation checks schema, producer, outcome and original report checksum. Failed build storage remains distinct from successful publication. Missing or invalid output is disclosed in record.json; unverified files are not treated as verified evidence.
+The retain-results action partitions output into report (job/run JSON, manifest, summaries), products, documentation, context and diagnostics (logs, tests and timings). Names are build-GROUP-RUN-ATTEMPT. Normal CI storage reads the local output directly and verifies its manifest. Recovery, Pages and releases read the required retained artifact groups. Storage, context, Pages and native release staging read a RetainedReport from storage/evidence.py. Its manifest() method checks the original report's hash and run details. Its is_main_job property gives Pages and release staging the same full MAIN qualification check. The current MAIN filename comes from JobDefinition; two historical filenames are recognized only in retained evidence, never executed. Remove those compatibility entries only when the corresponding retained reports no longer need to be read. Each consumer checks its own expected source and destination, while the shared validation checks schema, producer, outcome and original report checksum. Failed build storage remains distinct from successful publication. Missing or invalid output is disclosed in record.json; unverified files are not treated as verified evidence.
 
 ## Execution
 
@@ -70,6 +70,15 @@ flowchart TD
 
 ```mermaid
 classDiagram
+    class RetainedReport {
+        root
+        name
+        data
+        metadata
+        native
+        is_main_job
+        manifest()
+    }
     class BuildAttempt {
         repository
         source
@@ -93,6 +102,7 @@ classDiagram
         CURRENT
         RECOVERY
     }
+    BuildAttempt ..> RetainedReport : validates report
     BuildStorage ..> BuildAttempt : reads and checks
     BuildStorage --> StorageMode
 ```

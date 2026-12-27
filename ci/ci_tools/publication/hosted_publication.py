@@ -22,7 +22,7 @@ from time import perf_counter
 
 from ..documentation.header import module_purpose
 from ..repository.github import gh_json
-from ..storage.evidence import read_evidence
+from ..storage.evidence import RetainedReport
 from ..storage.hosted import (
     BuildAttempt,
     attempt_report,
@@ -73,7 +73,7 @@ def publish_run(repository: str, run: int, attempt: int, output: Path) -> dict:
         source = Path(directory) / "source"
         build = BuildAttempt.read(repository, run, attempt, source, report["artifacts"])
         build.require_complete()
-        metadata = read_evidence(source)[2] if build.record["build"] is not None else {}
+        metadata = RetainedReport.read(source).metadata if build.record["build"] is not None else {}
         request = select_publication(build.producer, metadata, explicit=True)
         if request is None:
             raise ValueError("Run has no eligible recorded Pages publication target")
