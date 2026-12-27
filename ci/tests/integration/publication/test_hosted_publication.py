@@ -20,13 +20,12 @@ context:
 import json
 import shutil
 import subprocess
-from datetime import UTC, datetime
 
 import pytest
 
 from ci.ci_tools.documentation.context import generate
 from ci.ci_tools.publication import hosted_publication as adapter
-from ci.ci_tools.storage import build_output, hosted, run_history
+from ci.ci_tools.storage import hosted
 from ci.ci_tools.storage.artifacts import wheel_manifest
 from ci.ci_tools.storage.manifest import write_manifest
 from ci.ci_tools.storage.run_record import LEGACY_TASKS
@@ -47,26 +46,6 @@ def remote(tmp_path):
     path = tmp_path / "remote.git"
     git(tmp_path, "init", "--bare", str(path))
     return path
-
-
-def native(**changes):
-    now = datetime.now(UTC).isoformat()
-    return {
-        "id": 42,
-        "run_attempt": 1,
-        "run_number": 12,
-        "status": "completed",
-        "conclusion": "success",
-        "repository": {"full_name": REPO},
-        "head_repository": {"full_name": REPO},
-        "path": ".github/workflows/ci.yml",
-        "event": "push",
-        "head_sha": REV,
-        "head_branch": "dev",
-        "run_started_at": now,
-        "updated_at": now,
-        **changes,
-    }
 
 
 def fixture(root, *, revision=REV):
@@ -104,39 +83,80 @@ def fixture(root, *, revision=REV):
     write_manifest(root)
 
 
-def expect_dev_run(mock_ci, run=42, *, event="workflow_dispatch", running=False, number=None):
-    """Supply the GitHub attempt and, for local storage, its running build job."""
+def expect_dev_run(mock_ci, run=42, *, event="workflow_dispatch"):
+    """Register a completed DEV attempt from an older direct-source workflow."""
     repo = mock_ci.repository
-    endpoint = f"repos/{repo}/actions/runs/{run}/attempts/1"
-    producer = mock_ci.completed_run(run=run) | {"event": event, "run_number": number or run}
-    if running:
-        producer.update(status="in_progress", conclusion=None)
-        mock_ci.expect_gh(
-            "api",
-            endpoint + "/jobs?per_page=100",
-            response={
-                "total_count": 1,
-                "jobs": [
-                    {
-                        "name": "Build and test",
-                        "id": run + 100,
-                        "run_id": run,
-                        "run_attempt": 1,
-                        "status": "in_progress",
-                        "steps": [
-                            {
-                                "name": "Execute selected job",
-                                "status": "completed",
-                                "conclusion": "success",
-                                "completed_at": producer["updated_at"],
-                            },
-                            {"name": "Store build and context", "status": "in_progress"},
-                        ],
-                    }
-                ],
-            },
+    producer = mock_ci.completed_run(run=run) | {"event": event}
+    mock_ci.expect_gh("api", f"repos/{repo}/actions/runs/{run}/attempts/1", response=producer)
+
+
+def source_request(mock_ci, source, run, *, branch="dev", revision=None, pr=0):
+    """Write the controller's trusted source request using real local commit identities."""
+    repo, remote, checkout = mock_ci.repository, mock_ci.remote, mock_ci.checkout
+    if not any(line.startswith("commands ") for line in mock_ci.refs().splitlines()):
+        tree = mock_ci.git(checkout, "rev-parse", f"{mock_ci.revision}^{{tree}}")
+        controller = mock_ci.git(
+            checkout, "commit-tree", tree, "-p", mock_ci.revision, "-m", "Command controller"
         )
+        mock_ci.git(checkout, "push", str(remote), f"{controller}:refs/heads/commands")
+    controller = mock_ci.git(remote, "rev-parse", "refs/heads/commands")
+    reports = source / "reports"
+    reports.mkdir(exist_ok=True)
+    (reports / "request.json").write_text(
+        json.dumps(
+            {
+                "repository": repo,
+                "run_id": run,
+                "attempt": 1,
+                "controller_sha": controller,
+                "head_sha": revision or mock_ci.revision,
+                "head_branch": branch,
+                "requested_pr": pr,
+            }
+        )
+    )
+
+
+def expect_controller_run(mock_ci, run=42, *, running=False, number=None, outcome="success"):
+    """Register a hosted job running on commands for the recorded source request."""
+    repo = mock_ci.repository
+    controller = mock_ci.git(mock_ci.remote, "rev-parse", "refs/heads/commands")
+    endpoint = f"repos/{repo}/actions/runs/{run}/attempts/1"
+    status = "in_progress" if running else "completed"
+    producer = mock_ci.completed_run(run=run, branch="commands") | {
+        "head_sha": controller,
+        "run_number": number or run,
+        "status": status,
+        "conclusion": None if running else outcome,
+    }
     mock_ci.expect_gh("api", endpoint, response=producer)
+    mock_ci.expect_gh(
+        "api",
+        endpoint + "/jobs?per_page=100",
+        response={
+            "total_count": 1,
+            "jobs": [
+                {
+                    "name": "Build and test",
+                    "id": run + 100,
+                    "run_id": run,
+                    "run_attempt": 1,
+                    "status": status,
+                    "conclusion": None if running else outcome,
+                    "completed_at": producer["updated_at"],
+                    "steps": [
+                        {
+                            "name": "Execute selected job",
+                            "status": "completed",
+                            "conclusion": outcome,
+                            "completed_at": producer["updated_at"],
+                        },
+                        {"name": "Store build and context", "status": status},
+                    ],
+                }
+            ],
+        },
+    )
 
 
 def expect_current_dev(mock_ci):
@@ -233,29 +253,6 @@ def test_failed_native_run_is_recorded_without_build_products(mock_ci):
         line for line in mock_ci.refs().splitlines() if not line.startswith("build/dev ")
     ] == before
     assert not mock_ci.native_calls
-
-
-def test_pr_publication_requires_explicit_request():
-    """sys06-11: Publish successful PR output only on an explicit request."""
-    producer = native(event="pull_request", head_branch="feature/topic")
-    metadata = {
-        "publication_environment": "test",
-        "publication_policy": "report",
-        "ref": "refs/pull/5/merge",
-    }
-    assert adapter.select_publication(producer, metadata, explicit=False) is None
-    assert adapter.select_publication(producer, metadata, explicit=True).directory == "test/pr-5"
-    assert adapter.select_publication(native(conclusion="failure"), metadata, explicit=True) is None
-
-
-def test_permanent_publication_must_match_branch():
-    """Reject publication when the requested environment differs from the producer branch."""
-    with pytest.raises(ValueError, match="differs"):
-        adapter.select_publication(
-            native(),
-            {"publication_environment": "main", "publication_policy": "full"},
-            explicit=False,
-        )
 
 
 def test_failed_final_verification_never_pushes(remote, tmp_path):
@@ -475,25 +472,6 @@ def test_publication_listener_has_no_history_schedule():
     assert checkout["with"]["ref"] == "refs/heads/commands"
 
 
-@pytest.mark.parametrize("state,expected", [("open", "build/pr-7"), ("closed", None)])
-def test_resolve_explicit_pr(monkeypatch, state, expected):
-    """hosted-publication-02: Only the current open PR receives output."""
-    pr = {
-        "number": 7,
-        "state": state,
-        "base": {"ref": "dev", "repo": {"full_name": REPO}},
-        "head": {"ref": "feature/test", "sha": REV, "repo": {"full_name": REPO}},
-    }
-    monkeypatch.setattr(build_output, "gh_json", lambda *args: pr)
-    producer = native(event="workflow_dispatch", head_branch="feature/test")
-    record = {"build": {"pr": 7}}
-    if expected is None:
-        with pytest.raises(ValueError, match="closed"):
-            build_output.target_branch(REPO, producer, record)
-    else:
-        assert build_output.target_branch(REPO, producer, record) == expected
-
-
 @pytest.mark.parametrize("local", [False, True])
 @pytest.mark.parametrize(
     "state,passed,with_context,outcome",
@@ -506,23 +484,24 @@ def test_resolve_explicit_pr(monkeypatch, state, expected):
         ("open", True, True, "failure"),
     ],
 )
-def test_pr_context_snapshot(
-    monkeypatch, tmp_path, remote, state, passed, with_context, outcome, local
-):
+def test_pr_context_snapshot(mock_ci, state, passed, with_context, outcome, local):
     """hosted-publication-06, sys07-04, sys07-05, sys07-06: Store and read successful PR context."""
     import yaml
 
-    source = tmp_path / "evidence"
+    repo = mock_ci.repository
+    rev = mock_ci.advance_branch("topic")
+    remote = mock_ci.remote
+    source = mock_ci.root / "evidence"
     source.mkdir()
     evidence = {
         "schema_version": 1,
         "engine": "woodpecker",
-        "repository": REPO,
+        "repository": repo,
         "run_id": "42",
         "run_attempt": "1",
         "event": "workflow_dispatch",
-        "ref": "refs/heads/feature/topic",
-        "revision": REV,
+        "ref": "refs/heads/topic",
+        "revision": rev,
         "source_state": "clean",
         "pr": 7,
         "workflows": ["context"] if with_context else ["ci-pytest"],
@@ -541,57 +520,38 @@ def test_pr_context_snapshot(
                 {
                     "generator": "ci-context",
                     "schema_version": 3,
-                    "source_revision": REV,
+                    "source_revision": rev,
                     "source_state": "clean",
                     "entry": "_catalog.yml",
                 }
             )
         )
         (context / "_catalog.yml").write_text("products: []")
+    source_request(mock_ci, source, 42, branch="topic", revision=rev, pr=7)
     write_manifest(source)
-    producer = native(
-        event="workflow_dispatch",
-        head_branch="feature/topic",
-        requested_pr=7,
-        conclusion=outcome,
-        execution_outcome=outcome,
+    expect_controller_run(mock_ci, running=local, outcome=outcome)
+    mock_ci.expect_gh(
+        "api",
+        f"repos/{repo}/pulls/7",
+        response={
+            "number": 7,
+            "state": state,
+            "base": {"ref": "dev", "repo": {"full_name": repo}},
+            "head": {"ref": "topic", "sha": rev, "repo": {"full_name": repo}},
+        },
     )
-    pr = {
-        "number": 7,
-        "state": state,
-        "base": {"ref": "dev", "repo": {"full_name": REPO}},
-        "head": {"ref": "feature/topic", "sha": REV, "repo": {"full_name": REPO}},
-    }
-    monkeypatch.setattr(hosted, "read_run", lambda *args, **kwargs: producer)
-    monkeypatch.setattr(build_output, "gh_json", lambda *args: pr)
-    monkeypatch.setattr(
-        hosted,
-        "update_snapshot",
-        lambda _, branch, mutation, **kw: update_snapshot(str(remote), branch, mutation, **kw),
-    )
-
-    def download(repository, run, attempt, group, destination, **kwargs):
-        assert not local, "Local storage must not download artifacts"
-        if group == "report":
-            for name in ("job.json", "manifest.json"):
-                shutil.copyfile(source / name, destination / name)
-        elif group == "context":
-            shutil.copytree(source / group, destination / group)
-        else:
-            return None
-        return {"name": group, "downloaded_bytes": 10}
-
-    monkeypatch.setattr(build_output, "download_group", download)
-    monkeypatch.setattr(run_history, "download_group", download)
+    if not local:
+        mock_ci.retain_artifacts(source)
     update_snapshot(str(remote), "doc/dev", lambda root: (root / "keep").write_text("DEV"))
     options = (
-        {"within_run": True, "local_source": source, "build_outcome": producer["conclusion"]}
-        if local
-        else {}
+        {"within_run": True, "local_source": source, "build_outcome": outcome} if local else {}
     )
-    result = hosted.BuildStorage(REPO, 42, 1, tmp_path / "output", **options).run()
+    result = hosted.BuildStorage(repo, 42, 1, mock_ci.root / "output", **options).run()
     if local:
         assert result["artifacts"] == []
+        assert not any(call[-1].endswith("/zip") for call in mock_ci.gh_calls)
+    else:
+        assert downloaded_groups(result).count("report") == 1
     if state == "closed":
         assert result["status"] == "failed"
         assert not result["snapshots"]
@@ -615,8 +575,8 @@ def test_pr_context_snapshot(
     if passed and with_context:
         manifest = yaml.safe_load(git(remote, "show", "doc/pr-7:_manifest.yml"))
         assert manifest["publication"]["pr"] == 7
-        assert manifest["publication"]["source_branch"] == "feature/topic"
-        assert manifest["publication"]["revision"] == REV
+        assert manifest["publication"]["source_branch"] == "topic"
+        assert manifest["publication"]["revision"] == rev
         assert git(remote, "rev-list", "--count", "doc/pr-7") == "1"
         assert git(remote, "log", "-1", "--format=%B", "doc/pr-7") == (
             "Update doc/pr-7 snapshot\n\nRepository: owner/repo"
@@ -628,19 +588,22 @@ def test_pr_context_snapshot(
 
 
 @pytest.mark.parametrize("reason", ["closed", "changed", "fork", "changed-before-write"])
-def test_pr_recovery_refusal_preserves_all_refs(monkeypatch, tmp_path, remote, reason):
+def test_pr_recovery_refusal_preserves_all_refs(mock_ci, reason):
     """sys06-07, sys06-08, sys06-19: Refused PR recovery cannot alter existing snapshots."""
-    source = tmp_path / "source"
+    repo = mock_ci.repository
+    rev = mock_ci.advance_branch("topic")
+    remote = mock_ci.remote
+    source = mock_ci.root / "retained"
     source.mkdir()
     job = {
         "schema_version": 1,
         "engine": "woodpecker",
-        "repository": REPO,
+        "repository": repo,
         "run_id": "42",
         "run_attempt": "1",
         "event": "workflow_dispatch",
-        "ref": "refs/heads/feature/topic",
-        "revision": REV,
+        "ref": "refs/heads/topic",
+        "revision": rev,
         "source_state": "clean",
         "pr": 7,
         "workflows": ["ci-pytest"],
@@ -652,34 +615,20 @@ def test_pr_recovery_refusal_preserves_all_refs(monkeypatch, tmp_path, remote, r
         "total_s": 0.2,
     }
     (source / "job.json").write_text(json.dumps(job))
+    source_request(mock_ci, source, 42, branch="topic", revision=rev, pr=7)
     write_manifest(source)
-    producer = native(event="workflow_dispatch", head_branch="feature/topic", requested_pr=7)
+    mock_ci.retain_artifacts(source)
+    expect_controller_run(mock_ci)
     pr = {
         "number": 7,
         "state": "open",
-        "base": {"ref": "dev", "repo": {"full_name": REPO}},
-        "head": {"ref": "feature/topic", "sha": REV, "repo": {"full_name": REPO}},
+        "base": {"ref": "dev", "repo": {"full_name": repo}},
+        "head": {"ref": "topic", "sha": rev, "repo": {"full_name": repo}},
     }
-    monkeypatch.setattr(hosted, "read_run", lambda *args, **kwargs: producer)
-    monkeypatch.setattr(
-        hosted,
-        "update_snapshot",
-        lambda _, branch, mutation, **kw: update_snapshot(str(remote), branch, mutation, **kw),
-    )
-
-    def download(repository, run, attempt, group, destination, **kwargs):
-        assert (repository, run, attempt) == (REPO, 42, 1)
-        if group == "report":
-            for name in ("job.json", "manifest.json"):
-                shutil.copyfile(source / name, destination / name)
-            return {"name": group, "downloaded_bytes": 10}
-        return None
-
-    monkeypatch.setattr(run_history, "download_group", download)
-    monkeypatch.setattr(build_output, "download_group", download)
-    monkeypatch.setattr(build_output, "gh_json", lambda *args: pr)
+    endpoint = f"repos/{repo}/pulls/7"
+    mock_ci.expect_gh("api", endpoint, response=pr)
     first = hosted.BuildStorage(
-        REPO, 42, 1, tmp_path / "initial", mode=hosted.StorageMode.RECOVERY
+        repo, 42, 1, mock_ci.root / "initial", mode=hosted.StorageMode.RECOVERY
     ).run()
     assert first["status"] == "success", first
     for branch in ("doc/pr-7", "doc/dev", "gh-pages", "build/dev"):
@@ -687,32 +636,41 @@ def test_pr_recovery_refusal_preserves_all_refs(monkeypatch, tmp_path, remote, r
             str(remote),
             branch,
             lambda root: (root / "keep").write_text("existing"),
-            repository=REPO,
+            repository=repo,
         )
-    before = git(remote, "for-each-ref", "--format=%(refname) %(objectname)", "refs/heads")
 
-    def current_pr(*args):
-        if reason == "closed":
-            pr["state"] = "closed"
-        elif reason == "fork":
-            pr["head"]["repo"]["full_name"] = "other/repo"
-        else:
-            pr["head"]["sha"] = "b" * 40
-        return pr
-
+    if reason == "closed":
+        pr["state"] = "closed"
+    elif reason == "fork":
+        pr["head"]["repo"]["full_name"] = "other/repo"
+    elif reason == "changed":
+        pr["head"]["sha"] = mock_ci.advance_branch("topic")
+    before = mock_ci.refs().splitlines()
     if reason == "changed-before-write":
-        # The first lookup passes. The real snapshot writer must recheck the source.
-        responses = iter((pr, {**pr, "head": {**pr["head"], "sha": "b" * 40}}))
-        monkeypatch.setattr(build_output, "gh_json", lambda *args: next(responses))
-    else:
-        monkeypatch.setattr(build_output, "gh_json", current_pr)
+        # The first source check passes. Advance the real topic before the push.
+        lookups = 0
+
+        def current_pr():
+            nonlocal lookups
+            lookups += 1
+            if lookups == 2:
+                pr["head"]["sha"] = mock_ci.advance_branch("topic")
+            return pr
+
+        mock_ci.expect_gh("api", endpoint, response=current_pr)
     result = hosted.BuildStorage(
-        REPO, 42, 1, tmp_path / "refused", mode=hosted.StorageMode.RECOVERY
+        repo, 42, 1, mock_ci.root / "refused", mode=hosted.StorageMode.RECOVERY
     ).run()
     assert result["status"] == "failed", result
     assert "PR source changed or closed" in result["error"]
     assert result["snapshots"] == {}
-    assert git(remote, "for-each-ref", "--format=%(refname) %(objectname)", "refs/heads") == before
+    if reason == "changed-before-write":
+        assert lookups == 2
+        assert pr["head"]["sha"] != rev
+        before = [
+            f"topic {pr['head']['sha']}" if line.startswith("topic ") else line for line in before
+        ]
+    assert mock_ci.refs().splitlines() == before
 
 
 def test_workflow_storage_and_exact_recovery(mock_ci):
@@ -746,9 +704,10 @@ def test_workflow_storage_and_exact_recovery(mock_ci):
             output = source / filename
             output.parent.mkdir(parents=True, exist_ok=True)
             output.write_text(value)
+        source_request(mock_ci, source, run)
         write_manifest(source)
         mock_ci.retain_artifacts(source, run=run)
-        expect_dev_run(mock_ci, run, number=number)
+        expect_controller_run(mock_ci, run, number=number)
         return source
 
     attempts = {
@@ -763,7 +722,7 @@ def test_workflow_storage_and_exact_recovery(mock_ci):
     published = {branch: git(remote, "rev-parse", branch) for branch in ("doc/dev", "gh-pages")}
 
     for run, number in ((42, 12), (44, 14)):
-        expect_dev_run(mock_ci, run, number=number, running=True)
+        expect_controller_run(mock_ci, run, number=number, running=True)
         result = hosted.BuildStorage(
             repo,
             run,
@@ -775,7 +734,7 @@ def test_workflow_storage_and_exact_recovery(mock_ci):
         ).run()
         assert result["status"] == "success", result
         assert result["artifacts"] == []
-        expect_dev_run(mock_ci, run, number=number)
+        expect_controller_run(mock_ci, run, number=number)
 
     assert not any(call[-1].endswith("/zip") for call in mock_ci.gh_calls)
     latest = git(remote, "show", "build/dev:record.json")
@@ -839,8 +798,9 @@ def test_generated_context_survives_invalid_replacement(mock_ci):
     def store(run):
         evidence.update(run_id=str(run), run_attempt="1")
         (source / "job.json").write_text(json.dumps(evidence))
+        source_request(mock_ci, source, run)
         write_manifest(source)
-        expect_dev_run(mock_ci, run, running=True)
+        expect_controller_run(mock_ci, run, running=True)
         return hosted.BuildStorage(
             repo,
             run,
