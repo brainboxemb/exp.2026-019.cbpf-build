@@ -295,7 +295,9 @@ class JobExecution:
             self.result.update(publication_environment="main", publication_policy="full")
         if os.getenv("PR_HEAD_SHA"):
             self.result["pr_head"] = os.environ["PR_HEAD_SHA"]
-        (self.output / "job.json").write_text(json.dumps(self.result, indent=2) + "\n", encoding="utf-8")
+        (self.output / "job.json").write_text(
+            json.dumps(self.result, indent=2) + "\n", encoding="utf-8"
+        )
         summary = "\n\n".join(job_summary(self.result)) + "\n"
         (reports / "summary.md").write_text(summary, encoding="utf-8")
         write_manifest(self.output)
