@@ -136,7 +136,8 @@ def test_target_request_is_independent(job_checkout, tmp_path, monkeypatch, requ
     import hashlib
 
     assert (
-        record["job_sha256"] == hashlib.sha256((job_checkout / request_file).read_bytes()).hexdigest()
+        record["job_sha256"]
+        == hashlib.sha256((job_checkout / request_file).read_bytes()).hexdigest()
     )
 
 
@@ -157,7 +158,9 @@ def test_missing_custom_does_not_fall_back(job_checkout, tmp_path, monkeypatch):
         ("ci-pytest context", {"PYTEST_SELECTION": "ci/tests"}),
         (
             "ci-pytest PYTEST_SELECTION=ci/tests/integration/execution/test_job.py::test_changed_checkout",
-            {"PYTEST_SELECTION": "ci/tests/integration/execution/test_job.py::test_changed_checkout"},
+            {
+                "PYTEST_SELECTION": "ci/tests/integration/execution/test_job.py::test_changed_checkout"
+            },
         ),
         (
             "library-pytest LIBRARY_SELECTION=tests/test_example.py::test_example[case-1]",
@@ -178,7 +181,15 @@ def test_explicit_selection(job_checkout, tmp_path, monkeypatch, selection, expe
         patch("ci.ci_tools.execution.job.subprocess.check_output", side_effect=[REV, ""]),
         patch("ci.ci_tools.execution.job.run_process", return_value=0) as run,
     ):
-        argv = ["job", "--root", str(job_checkout), "--output", str(output), "--selection", selection]
+        argv = [
+            "job",
+            "--root",
+            str(job_checkout),
+            "--output",
+            str(output),
+            "--selection",
+            selection,
+        ]
         assert main(argv) == 0
     evidence = json.loads((output / "job.json").read_text())
     assert evidence["request_file"] is None

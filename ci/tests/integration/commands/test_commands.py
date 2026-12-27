@@ -22,7 +22,7 @@ from ci.ci_tools.cli import main
 
 
 @pytest.mark.parametrize(
-    "target,branch,pr,mode,request,selection,workflow",
+    "target,branch,pr,mode,request_file,selection,workflow",
     [
         ("pr 1", "topic", 1, "job", ".ci/pr.yml", None, "ci-pytest"),
         ("dev", "dev", None, "job", ".ci/dev.yml", None, "ci-pytest"),
@@ -31,7 +31,9 @@ from ci.ci_tools.cli import main
         ("dev ci-pytest", "dev", None, "selection", None, "ci-pytest", "ci-pytest"),
     ],
 )
-def test_job_command_to_retained_result(mock_ci, target, branch, pr, mode, request, selection, workflow):
+def test_job_command_to_retained_result(
+    mock_ci, target, branch, pr, mode, request_file, selection, workflow
+):
     """uc03-01, commands-06: Submit a job and execute the selected source through the CLI.
 
     Scenario:
@@ -45,21 +47,26 @@ def test_job_command_to_retained_result(mock_ci, target, branch, pr, mode, reque
     command = f"/ci job {target}"
     if pr is not None:
         mock_ci.expect_gh(
-            "api", f"repos/{repo}/pulls/{pr}",
+            "api",
+            f"repos/{repo}/pulls/{pr}",
             response={
-                "number": pr, "state": "open",
+                "number": pr,
+                "state": "open",
                 "head": {"ref": branch, "sha": rev, "repo": {"full_name": repo}},
                 "base": {"ref": "dev", "repo": {"full_name": repo}},
             },
         )
     else:
-        mock_ci.expect_gh("api", f"repos/{repo}/git/ref/heads/{branch}", response={"object": {"sha": rev}})
+        mock_ci.expect_gh(
+            "api", f"repos/{repo}/git/ref/heads/{branch}", response={"object": {"sha": rev}}
+        )
     inputs = {"target": mode, "expected_revision": rev}
     if branch != "main":
         inputs.update(source_branch=branch, pr=str(pr or ""))
     else:
         mock_ci.expect_gh(
-            "api", f"repos/{repo}/contents/.github/workflows/ci.yml?ref={rev}",
+            "api",
+            f"repos/{repo}/contents/.github/workflows/ci.yml?ref={rev}",
             response={"content": base64.b64encode(b"\n      build_origin:\n").decode()},
         )
     if selection:
@@ -89,7 +96,7 @@ def test_job_command_to_retained_result(mock_ci, target, branch, pr, mode, reque
     )
     job = json.loads((output / "job.json").read_text())
     assert job["revision"] == actual["expected_revision"]
-    assert job["request_file"] == request
+    assert job["request_file"] == request_file
     assert job["pr"] == pr
     expected = [workflow, "packages"] if branch == "main" else [workflow]
     assert job["workflows"] == expected
@@ -111,23 +118,39 @@ def test_merge_command(mock_ci, stale):
     """
     repo, rev = mock_ci.repository, mock_ci.revision
     pr = {
-        "number": 1, "state": "OPEN", "headRefOid": rev, "headRefName": "topic",
-        "baseRefName": "dev", "isCrossRepository": False, "isDraft": False,
-        "mergeable": "MERGEABLE", "statusCheckRollup": [],
+        "number": 1,
+        "state": "OPEN",
+        "headRefOid": rev,
+        "headRefName": "topic",
+        "baseRefName": "dev",
+        "isCrossRepository": False,
+        "isDraft": False,
+        "mergeable": "MERGEABLE",
+        "statusCheckRollup": [],
     }
     mock_ci.expect_gh(
-        "pr", "view", "1", "--repo", repo, "--json",
+        "pr",
+        "view",
+        "1",
+        "--repo",
+        repo,
+        "--json",
         "number,headRefName,baseRefName,headRefOid,isCrossRepository,state,isDraft,mergeable,statusCheckRollup",
         response=pr,
     )
     record = {
-        "repository": repo, "target": "build/pr-1", "requested_pr": 1,
-        "head_sha": "b" * 40 if stale else rev, "conclusion": "success",
-        "build_evidence": "verified", "output_evidence": "verified",
+        "repository": repo,
+        "target": "build/pr-1",
+        "requested_pr": 1,
+        "head_sha": "b" * 40 if stale else rev,
+        "conclusion": "success",
+        "build_evidence": "verified",
+        "output_evidence": "verified",
         "build": {"revision": rev, "exit_code": 0},
     }
     mock_ci.expect_gh(
-        "api", f"repos/{repo}/contents/record.json?ref=build%2Fpr-1",
+        "api",
+        f"repos/{repo}/contents/record.json?ref=build%2Fpr-1",
         response={"content": base64.b64encode(json.dumps(record).encode()).decode()},
     )
     status = "failed" if stale else "success"
@@ -136,8 +159,14 @@ def test_merge_command(mock_ci, stale):
         assert checked["result"]["method"] == "squash"
         assert "merge_sha" not in checked["result"]
         mock_ci.expect_gh(
-            "api", "--method", "PUT", f"repos/{repo}/pulls/1/merge",
-            "-f", f"sha={rev}", "-f", "merge_method=squash",
+            "api",
+            "--method",
+            "PUT",
+            f"repos/{repo}/pulls/1/merge",
+            "-f",
+            f"sha={rev}",
+            "-f",
+            "merge_method=squash",
             response={"merged": True, "sha": "c" * 40},
         )
     applied = mock_ci.submit("/ci merge 1", status=status)
@@ -159,27 +188,42 @@ def test_cleanup_command(mock_ci):
       and the retained command report to identify the deleted branch.
     """
     repo, rev = mock_ci.repository, mock_ci.revision
-    mock_ci.expect_gh("api", f"repos/{repo}", response={"full_name": repo, "default_branch": "main"})
     mock_ci.expect_gh(
-        "api", f"repos/{repo}/branches?per_page=100&page=1",
-        response=[{"name": name, "commit": {"sha": rev}, "protected": False} for name in ("main", "dev", "topic")],
+        "api", f"repos/{repo}", response={"full_name": repo, "default_branch": "main"}
     )
     mock_ci.expect_gh(
-        "api", f"repos/{repo}/pulls?state=all&per_page=100&page=1",
-        response=[{
-            "number": 1, "state": "closed", "merged_at": "2026-01-01T10:00:00Z",
-            "head": {"ref": "topic", "sha": rev, "repo": {"full_name": repo}},
-            "base": {"ref": "dev", "repo": {"full_name": repo}},
-        }],
+        "api",
+        f"repos/{repo}/branches?per_page=100&page=1",
+        response=[
+            {"name": name, "commit": {"sha": rev}, "protected": False}
+            for name in ("main", "dev", "topic")
+        ],
+    )
+    mock_ci.expect_gh(
+        "api",
+        f"repos/{repo}/pulls?state=all&per_page=100&page=1",
+        response=[
+            {
+                "number": 1,
+                "state": "closed",
+                "merged_at": "2026-01-01T10:00:00Z",
+                "head": {"ref": "topic", "sha": rev, "repo": {"full_name": repo}},
+                "base": {"ref": "dev", "repo": {"full_name": repo}},
+            }
+        ],
     )
     before = mock_ci.refs()
     preview = mock_ci.submit("/ci cleanup preview")
     assert mock_ci.refs() == before
-    assert {item["name"]: item["status"] for item in preview["result"]["branches"]}["topic"] == "eligible"
+    assert {item["name"]: item["status"] for item in preview["result"]["branches"]}[
+        "topic"
+    ] == "eligible"
     mock_ci.expect_gh("auth", "setup-git")
     result = mock_ci.submit("/ci cleanup apply")
     assert mock_ci.refs().splitlines() == [f"dev {rev}", f"main {rev}"]
-    assert {item["name"]: item["status"] for item in result["result"]["branches"]}["topic"] == "deleted"
+    assert {item["name"]: item["status"] for item in result["result"]["branches"]}[
+        "topic"
+    ] == "deleted"
 
 
 def test_unauthorized_command_cannot_change_repository(mock_ci):
@@ -209,12 +253,21 @@ def test_timing_command(mock_ci):
     base = f"repos/{mock_ci.repository}/actions/runs/42/attempts/1"
     mock_ci.expect_gh("api", base, response=mock_ci.completed_run())
     mock_ci.expect_gh(
-        "api", base + "/jobs?per_page=100&page=1",
-        response={"total_count": 1, "jobs": [{
-            "id": 7, "name": "Build", "conclusion": "success",
-            "started_at": "2026-01-01T10:00:05Z",
-            "completed_at": "2026-01-01T10:00:20Z", "steps": [],
-        }]},
+        "api",
+        base + "/jobs?per_page=100&page=1",
+        response={
+            "total_count": 1,
+            "jobs": [
+                {
+                    "id": 7,
+                    "name": "Build",
+                    "conclusion": "success",
+                    "started_at": "2026-01-01T10:00:05Z",
+                    "completed_at": "2026-01-01T10:00:20Z",
+                    "steps": [],
+                }
+            ],
+        },
     )
     before = mock_ci.refs()
     result = mock_ci.submit("/ci timing 42 1")["result"]
@@ -254,7 +307,9 @@ def test_store_and_publish_are_independent_commands(mock_ci):
     assert "example" in mock_ci.git(
         mock_ci.remote, "show", "build/dev:output/ci-pytest/tests/result.xml"
     )
-    assert [line for line in mock_ci.refs().splitlines() if not line.startswith("build/dev ")] == before
+    assert [
+        line for line in mock_ci.refs().splitlines() if not line.startswith("build/dev ")
+    ] == before
     before_publish = mock_ci.refs()
     dispatch = mock_ci.expect_dispatch(
         "publication.yml", "main", {"operation": "publish", "run": "42", "attempt": "1"}
@@ -297,9 +352,7 @@ def test_prepare_release_from_retained_main_output(mock_ci):
     repo, rev = mock_ci.repository, mock_ci.revision
     output = mock_ci.build(branch="main", request=".ci/main.yml")
     staged = mock_ci.root / "staged"
-    assert main(
-        ["stage", "--source", str(output), "--output", str(staged), "--revision", rev]
-    ) == 0
+    assert main(["stage", "--source", str(output), "--output", str(staged), "--revision", rev]) == 0
     mock_ci.retain_artifacts(output)
     base = f"repos/{repo}/actions/runs/42/attempts/1"
     mock_ci.expect_gh("api", base, response=mock_ci.completed_run(branch="main"))

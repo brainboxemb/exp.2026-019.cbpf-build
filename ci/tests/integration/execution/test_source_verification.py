@@ -45,7 +45,10 @@ def test_source_entry_point_without_installed_package(monkeypatch):
         ("ci/tests/unit/repository/merge", 1),
         ("ci/tests/unit/repository/merge/test_merge_routes.py", 1),
         ("ci/tests/unit/repository/merge/test_merge_routes.py::test_merge_routes", 1),
-        ("ci/tests/unit/commands/test_request.py::test_optional_reason_does_not_change_selection[dev]", 1),
+        (
+            "ci/tests/unit/commands/test_request.py::test_optional_reason_does_not_change_selection[dev]",
+            1,
+        ),
     ],
 )
 def test_source_pytest_selection(tmp_path, selection, count):

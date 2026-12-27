@@ -60,7 +60,7 @@ class MockCI:
         config = root / "gitconfig"
         config.write_text(
             f'[url "{self.remote.as_uri()}"]\n'
-            f'    insteadOf = https://github.com/{self.repository}.git\n'
+            f"    insteadOf = https://github.com/{self.repository}.git\n"
         )
         monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(config))
         monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
@@ -124,7 +124,9 @@ class MockCI:
         assert args[:2] == ["woodpecker-cli", "exec"]
         assert label == "woodpecker"
         self.native_calls.append(args)
-        output = Path(next(arg.removeprefix("JOB_OUTPUT=") for arg in args if arg.startswith("JOB_OUTPUT=")))
+        output = Path(
+            next(arg.removeprefix("JOB_OUTPUT=") for arg in args if arg.startswith("JOB_OUTPUT="))
+        )
         definition = Path(args[-1])
         files = sorted(definition.glob("*.yml")) if definition.is_dir() else [definition]
         markers = output / "reports/workflows"
@@ -201,8 +203,12 @@ class MockCI:
             url = f"https://github.com/{self.repository}/actions/runs/{run}"
             body = f"CI command {status}. [Run and command evidence]({url})."
             self.expect_gh(
-                "api", "--method", "POST",
-                f"repos/{self.repository}/issues/1/comments", "-f", f"body={body}",
+                "api",
+                "--method",
+                "POST",
+                f"repos/{self.repository}/issues/1/comments",
+                "-f",
+                f"body={body}",
             )
         assert main(["remote"]) == int(status != "success")
         report = json.loads((self.root / f"build/commands/{run}-1/command.json").read_text())
@@ -240,8 +246,13 @@ class MockCI:
             self.env.setenv(key, value)
         output = self.root / f"job-{run}"
         args = [
-            "job", "--root", str(self.checkout), "--output", str(output),
-            "--expected-revision", self.revision,
+            "job",
+            "--root",
+            str(self.checkout),
+            "--output",
+            str(output),
+            "--expected-revision",
+            self.revision,
         ]
         if pr is not None:
             args.extend(("--pr", str(pr)))
@@ -261,11 +272,16 @@ class MockCI:
                         stream.write(file, file.relative_to(folder).as_posix())
             name = f"build-{folder.name}-{run}-1"
             self.expect_gh(
-                "api", f"repos/{self.repository}/actions/runs/{run}/artifacts?name={name}&per_page=100",
-                response={"total_count": 1, "artifacts": [{"id": identity, "name": name, "expired": False}]},
+                "api",
+                f"repos/{self.repository}/actions/runs/{run}/artifacts?name={name}&per_page=100",
+                response={
+                    "total_count": 1,
+                    "artifacts": [{"id": identity, "name": name, "expired": False}],
+                },
             )
             self.expect_gh(
-                "api", f"repos/{self.repository}/actions/artifacts/{identity}/zip",
+                "api",
+                f"repos/{self.repository}/actions/artifacts/{identity}/zip",
                 response=archive.read_bytes(),
             )
 
