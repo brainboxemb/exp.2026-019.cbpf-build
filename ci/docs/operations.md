@@ -99,7 +99,7 @@ python -m pytest tests
 
 Tests live with their product. The CI tool has two pytest layers:
 - `ci/tests/unit/<package>/`: call a package's functions or classes directly, using small input files and substitute external dependencies.
-- `ci/tests/integration/<topic>/`: exercise the real CLI, application and interacting packages, or use local Git/processes and the actual workflow configuration. Start with `integration/commands/test_commands.py` for the public command flows. Its `mock_ci` fixture creates a temporary checkout and bare Git remote, simulates GitHub CLI responses and native workflow output, and refuses unregistered external calls. Git transport is file-only.
+- `ci/tests/integration/<topic>/`: exercise the real CLI, application and interacting packages, or use local Git/processes and the actual workflow configuration. Start with `integration/commands/test_commands.py` for the public command flows. Its `mock_ci` fixture uses `ci/tests/support/mock_ci.py`, shared with Behave, to create a temporary checkout and bare Git remote, simulate GitHub CLI responses and native workflow output, and refuse unregistered external calls. Git transport is file-only.
 - `ci/features/`: Gherkin scenarios for direct job execution and refused PR job requests. The pytest command suite covers successful owner dispatch and merge; those scenarios are not repeated in Behave.
 
 Read the test docstrings and assertions for inputs and expected results. Select either pytest layer in a hosted job using `PYTEST_SELECTION=ci/tests/unit` or `PYTEST_SELECTION=ci/tests/integration`. The standard job still runs all pytest tests and Behave; neither selection builds wheels or HTML.

@@ -47,7 +47,7 @@ def test_job_command_to_retained_result(
     """uc03-01, commands-05, commands-06, job-01, job-02, job-03, job-04, sys01-10: Execute the requested job through the CLI.
 
     Scenario:
-    - Create a committed checkout with standard PR/DEV/MAIN and custom PR jobs.
+    - Create a committed checkout with standard PR/DEV/MAIN and custom PR/DEV jobs.
     - Submit an owner job command and simulate the GitHub response for its current head.
     - Expect the exact workflow request, source SHA, target and original command data.
     - Execute the selected job locally with simulated Woodpecker and inspect job.json,
@@ -119,7 +119,9 @@ def test_job_command_to_retained_result(
     if selection:
         assert job["selection"] == selection
         selector = (
-            selection.split("PYTEST_SELECTION=", 1)[1] if "PYTEST_SELECTION=" in selection else "ci/tests"
+            selection.split("PYTEST_SELECTION=", 1)[1]
+            if "PYTEST_SELECTION=" in selection
+            else "ci/tests"
         )
         assert job["parameters"] == {"PYTEST_SELECTION": selector}
         assert f"PYTEST_SELECTION={selector}" in mock_ci.native_calls[0]
@@ -191,7 +193,10 @@ def test_merge_command(mock_ci, stale):
     assert mock_ci.refs() == before
     if not stale:
         assert checked["result"] == {
-            "number": 1, "method": "squash", "head_sha": rev, "target": "dev"
+            "number": 1,
+            "method": "squash",
+            "head_sha": rev,
+            "target": "dev",
         }
 
         def squash_merge():

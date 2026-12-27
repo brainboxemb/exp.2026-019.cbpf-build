@@ -2,7 +2,7 @@ Feature: Explicit CI jobs
   @verifies.job-01
   @verifies.job-02
   Scenario: Execute only the requested workflow and retain its result
-    Given a checkout with a job selecting the workflow tests
+    Given a checkout with a job selecting the workflow ci-pytest
     When the job is executed through the native adapter
     Then only the workflow tests is invoked and reported
 
