@@ -236,7 +236,9 @@ def test_native_main_release(mock_ci, artifact, request_file):
     report = release(mock_ci.repository, 42, 1, mock_ci.revision, "v0.1.0", output)
     assert report["status"] == "prepared", report
     assert (output / "staged/job.json").read_bytes() == (artifact / "job.json").read_bytes()
-    assert (output / "staged/manifest.json").read_bytes() == (artifact / "manifest.json").read_bytes()
+    assert (output / "staged/manifest.json").read_bytes() == (
+        artifact / "manifest.json"
+    ).read_bytes()
     assert len(report["wheels"]) == 2
     assert zip_downloads(mock_ci) == [
         f"repos/{mock_ci.repository}/actions/artifacts/{ids[group]}/zip"

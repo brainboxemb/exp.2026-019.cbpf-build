@@ -137,9 +137,7 @@ class MockCI:
     def expect_legacy_download(self, source, *, run=42, attempt=1):
         """Supply a retained combined artifact to the old gh run download command."""
         name = f"build-evidence-{run}-{attempt}"
-        prefix = (
-            "run", "download", str(run), "--repo", self.repository, "--name", name, "--dir"
-        )
+        prefix = ("run", "download", str(run), "--repo", self.repository, "--name", name, "--dir")
         self.legacy_downloads[prefix] = source
         self.expect_missing_artifact("report", run=run, attempt=attempt)
 

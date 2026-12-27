@@ -26,7 +26,6 @@ import pytest
 
 from ci.ci_tools.documentation.context import generate
 from ci.ci_tools.publication import hosted_publication as adapter
-from ci.ci_tools.publication.pages import source as pages_source
 from ci.ci_tools.storage import build_output, hosted, run_history
 from ci.ci_tools.storage.artifacts import wheel_manifest
 from ci.ci_tools.storage.manifest import write_manifest
@@ -105,6 +104,57 @@ def fixture(root, *, revision=REV):
     write_manifest(root)
 
 
+def expect_dev_run(mock_ci, run=42, *, event="workflow_dispatch", running=False, number=None):
+    """Supply the GitHub attempt and, for local storage, its running build job."""
+    repo = mock_ci.repository
+    endpoint = f"repos/{repo}/actions/runs/{run}/attempts/1"
+    producer = mock_ci.completed_run(run=run) | {"event": event, "run_number": number or run}
+    if running:
+        producer.update(status="in_progress", conclusion=None)
+        mock_ci.expect_gh(
+            "api",
+            endpoint + "/jobs?per_page=100",
+            response={
+                "total_count": 1,
+                "jobs": [
+                    {
+                        "name": "Build and test",
+                        "id": run + 100,
+                        "run_id": run,
+                        "run_attempt": 1,
+                        "status": "in_progress",
+                        "steps": [
+                            {
+                                "name": "Execute selected job",
+                                "status": "completed",
+                                "conclusion": "success",
+                                "completed_at": producer["updated_at"],
+                            },
+                            {"name": "Store build and context", "status": "in_progress"},
+                        ],
+                    }
+                ],
+            },
+        )
+    mock_ci.expect_gh("api", endpoint, response=producer)
+
+
+def expect_current_dev(mock_ci):
+    """Read the actual simulated remote DEV ref for every GitHub source check."""
+    mock_ci.expect_gh(
+        "api",
+        f"repos/{mock_ci.repository}/git/ref/heads/dev",
+        response=lambda: {
+            "object": {"sha": mock_ci.git(mock_ci.remote, "rev-parse", "refs/heads/dev")}
+        },
+    )
+
+
+def downloaded_groups(report):
+    """Return the groups transferred from the recorded artifact names."""
+    return [item["name"].split("-")[1] for item in report["artifacts"]]
+
+
 @pytest.mark.parametrize("enabled", [True, False])
 def test_permanent_storage_uses_one_report_download(mock_ci, enabled):
     """sys06-11, sys06-12: Store build output once and publish Pages separately without rewriting the build ref."""
@@ -118,12 +168,8 @@ def test_permanent_storage_uses_one_report_download(mock_ci, enabled):
         f"repos/{repo}/actions/runs/42/attempts/1",
         response=mock_ci.completed_run() | {"event": "push"},
     )
-    mock_ci.expect_gh(
-        "api", f"repos/{repo}/git/ref/heads/dev", response={"object": {"sha": rev}}
-    )
-    mock_ci.expect_gh(
-        "api", f"repos/{repo}", response={"full_name": repo, "has_pages": enabled}
-    )
+    mock_ci.expect_gh("api", f"repos/{repo}/git/ref/heads/dev", response={"object": {"sha": rev}})
+    mock_ci.expect_gh("api", f"repos/{repo}", response={"full_name": repo, "has_pages": enabled})
 
     def downloaded():
         return [call[1] for call in mock_ci.gh_calls if call[-1].endswith("/zip")]
@@ -138,7 +184,9 @@ def test_permanent_storage_uses_one_report_download(mock_ci, enabled):
     assert downloaded() == expected
     assert set(result["snapshots"]) == {"build/dev"}
     assert result["pages_state"] == "not requested"
-    assert [line for line in mock_ci.refs().splitlines() if not line.startswith("build/dev ")] == before
+    assert [
+        line for line in mock_ci.refs().splitlines() if not line.startswith("build/dev ")
+    ] == before
     assert git(remote, "rev-list", "--count", "build/dev") == "1"
     assert git(remote, "show", "build/dev:products/ci/ci.whl") == "products/ci/ci.whl"
     record = json.loads(git(remote, "show", "build/dev:record.json"))
@@ -170,9 +218,7 @@ def test_failed_native_run_is_recorded_without_build_products(mock_ci):
         f"repos/{repo}/actions/runs/42/attempts/1",
         response=mock_ci.completed_run() | {"conclusion": "failure"},
     )
-    mock_ci.expect_gh(
-        "api", f"repos/{repo}/git/ref/heads/dev", response={"object": {"sha": rev}}
-    )
+    mock_ci.expect_gh("api", f"repos/{repo}/git/ref/heads/dev", response={"object": {"sha": rev}})
     for group in ("report", "documentation", "products", "context", "diagnostics"):
         mock_ci.expect_missing_artifact(group)
     before = mock_ci.refs().splitlines()
@@ -183,7 +229,9 @@ def test_failed_native_run_is_recorded_without_build_products(mock_ci):
     record = json.loads(mock_ci.git(mock_ci.remote, "show", "build/dev:record.json"))
     assert record["conclusion"] == "failure"
     assert record["build"] is None
-    assert [line for line in mock_ci.refs().splitlines() if not line.startswith("build/dev ")] == before
+    assert [
+        line for line in mock_ci.refs().splitlines() if not line.startswith("build/dev ")
+    ] == before
     assert not mock_ci.native_calls
 
 
@@ -226,19 +274,20 @@ def test_failed_final_verification_never_pushes(remote, tmp_path):
     assert git(remote, "for-each-ref", "refs/heads") == ""
 
 
-def test_documentation_only_updates_independent_ref(monkeypatch, tmp_path, remote):
-    """sys07-04, sys07-05: Retain documentation without downloading wheels or rendered HTML."""
+def test_documentation_only_updates_independent_ref(mock_ci):
+    """sys07-04, sys07-05: Store and replace DEV context independently of existing MAIN docs."""
     import yaml
 
-    source = tmp_path / "evidence"
-    fixture(source)
+    repo, rev = mock_ci.repository, mock_ci.revision
+    remote = mock_ci.remote
+    source = mock_ci.root / "evidence"
+    fixture(source, revision=rev)
     evidence = json.loads((source / "run.json").read_text())
     evidence["metadata"].update(
         event="workflow_dispatch", publication_policy="none", publication_environment=""
     )
     evidence["plan"]["tasks"] = ["docs-build"]
     evidence["results"] = [r for r in evidence["results"] if r["task"] == "docs-build"]
-    (source / "run.json").write_text(json.dumps(evidence))
     context = source / "context"
     (context / "docs").mkdir(parents=True)
     (context / "manifest.yml").write_text(
@@ -246,7 +295,7 @@ def test_documentation_only_updates_independent_ref(monkeypatch, tmp_path, remot
             {
                 "schema_version": 1,
                 "generator": "ci-context",
-                "source_revision": REV,
+                "source_revision": rev,
                 "source_state": "clean",
                 "entry": "catalog.yml",
             }
@@ -254,71 +303,57 @@ def test_documentation_only_updates_independent_ref(monkeypatch, tmp_path, remot
     )
     (context / "catalog.yml").write_text("entries: []\n")
     (context / "docs/README.md").write_text("# Documentation\n")
-    write_manifest(source)
-
-    monkeypatch.setattr(
-        hosted, "read_run", lambda *args, **kwargs: native(event="workflow_dispatch")
-    )
-    monkeypatch.setattr(pages_source, "verify_source", lambda *args, **kwargs: (REV, 12))
-    monkeypatch.setattr(adapter, "gh_json", lambda *args: {"object": {"sha": REV}})
-    monkeypatch.setattr(build_output, "gh_json", adapter.gh_json)
-    monkeypatch.setattr(
-        hosted,
-        "update_snapshot",
-        lambda _, branch, mutation, **kw: update_snapshot(str(remote), branch, mutation, **kw),
-    )
-    downloads = []
-
-    def download(repository, run, attempt, group, destination, **kwargs):
-        downloads.append(group)
-        if group == "report":
-            for name in ("manifest.json", "run.json"):
-                shutil.copyfile(source / name, destination / name)
-        else:
-            shutil.copytree(source / group, destination / group)
-        return {"name": group, "downloaded_bytes": 10}
-
-    monkeypatch.setattr(build_output, "download_group", download)
-    monkeypatch.setattr(run_history, "download_group", download)
+    expect_current_dev(mock_ci)
     update_snapshot(str(remote), "doc/main", lambda root: (root / "keep").write_text("MAIN"))
-    first = hosted.BuildStorage(REPO, 42, 1, tmp_path / "publication").run()
+
+    def store(run, *, corrupt=False):
+        evidence["metadata"]["run_id"] = str(run)
+        (source / "run.json").write_text(json.dumps(evidence))
+        write_manifest(source)
+        if corrupt:
+            (context / "catalog.yml").write_text("tampered")
+        mock_ci.retain_artifacts(source, run=run)
+        expect_dev_run(mock_ci, run)
+        return hosted.BuildStorage(repo, run, 1, mock_ci.root / f"report-{run}").run()
+
+    first = store(42)
     assert first["status"] == "success", first
-    assert downloads == ["report", "documentation", "products", "context"]
+    assert downloaded_groups(first) == ["report", "documentation", "products", "context"]
     assert set(first["snapshots"]) == {"build/dev", "doc/dev"}
     assert git(remote, "show", "doc/main:keep") == "MAIN"
     assert git(remote, "show", "doc/dev:docs/README.md") == "# Documentation"
     manifest = yaml.safe_load(git(remote, "show", "doc/dev:manifest.yml"))
-    assert manifest["publication"]["revision"] == REV
+    assert manifest["publication"]["revision"] == rev
     assert manifest["publication"]["branch"] == "dev"
     assert git(remote, "rev-list", "--count", "doc/dev") == "1"
     (context / "docs/README.md").unlink()
-    write_manifest(source)
-    second = hosted.BuildStorage(REPO, 42, 1, tmp_path / "second").run()
+    second = store(43)
     assert second["status"] == "success", second
     assert "docs/README.md" not in git(remote, "ls-tree", "-r", "--name-only", "doc/dev")
     assert git(remote, "rev-list", "--count", "doc/dev") == "1"
-    (context / "catalog.yml").write_text("tampered")
-    failed = hosted.BuildStorage(REPO, 42, 1, tmp_path / "failed").run()
+    failed = store(44, corrupt=True)
     assert failed["status"] == "failed"
     assert "checksum" in failed["error"]
     assert git(remote, "rev-parse", "doc/dev") == second["snapshots"]["doc/dev"]["sha"]
 
 
-def test_native_job_context_without_products(monkeypatch, tmp_path, remote):
+def test_native_job_context_without_products(mock_ci):
     """sys07-02, sys07-04: Publish an explicit context job without downloading or replacing build products."""
     import yaml
 
-    source = tmp_path / "evidence"
+    repo, rev = mock_ci.repository, mock_ci.revision
+    remote = mock_ci.remote
+    source = mock_ci.root / "evidence"
     source.mkdir()
     evidence = {
         "schema_version": 1,
         "engine": "woodpecker",
-        "repository": REPO,
+        "repository": repo,
         "run_id": "42",
         "run_attempt": "1",
         "event": "workflow_dispatch",
         "ref": "refs/heads/dev",
-        "revision": REV,
+        "revision": rev,
         "source_state": "clean",
         "workflows": ["context"],
         "request_file": "job.yml",
@@ -336,7 +371,7 @@ def test_native_job_context_without_products(monkeypatch, tmp_path, remote):
             {
                 "generator": "ci-context",
                 "schema_version": 1,
-                "source_revision": REV,
+                "source_revision": rev,
                 "source_state": "clean",
                 "entry": "catalog.yml",
             }
@@ -344,61 +379,47 @@ def test_native_job_context_without_products(monkeypatch, tmp_path, remote):
     )
     (context / "catalog.yml").write_text("entries: []")
     write_manifest(source)
-    monkeypatch.setattr(
-        hosted, "read_run", lambda *args, **kwargs: native(event="workflow_dispatch")
-    )
-    monkeypatch.setattr(pages_source, "verify_source", lambda *args, **kwargs: (REV, 12))
-    monkeypatch.setattr(adapter, "gh_json", lambda *args: {"object": {"sha": REV}})
-    monkeypatch.setattr(build_output, "gh_json", adapter.gh_json)
-    monkeypatch.setattr(
-        hosted,
-        "update_snapshot",
-        lambda _, branch, mutation, **kw: update_snapshot(str(remote), branch, mutation, **kw),
-    )
-    downloads = []
-
-    def download(repository, run, attempt, group, destination, **kwargs):
-        downloads.append(group)
-        if group == "report":
-            for name in ("job.json", "manifest.json"):
-                shutil.copyfile(source / name, destination / name)
-        else:
-            shutil.copytree(source / group, destination / group)
-        return {"name": group, "downloaded_bytes": 10}
-
-    monkeypatch.setattr(build_output, "download_group", download)
-    monkeypatch.setattr(run_history, "download_group", download)
-    result = hosted.BuildStorage(REPO, 42, 1, tmp_path / "output").run()
+    mock_ci.retain_artifacts(source)
+    expect_dev_run(mock_ci)
+    expect_current_dev(mock_ci)
+    result = hosted.BuildStorage(repo, 42, 1, mock_ci.root / "output").run()
     assert result["status"] == "success", result
-    assert downloads == ["report", "context"]
+    assert downloaded_groups(result) == ["report", "context"]
     assert set(result["snapshots"]) == {"build/dev", "doc/dev"}
     record = json.loads(git(remote, "show", "build/dev:record.json"))
     assert record["build"]["workflows"] == ["context"]
 
 
-def test_invalid_report_still_records_native_failure(monkeypatch, tmp_path, remote):
-    """hosted-publication-04: Corrupt evidence must not hide a completed attempt."""
-    monkeypatch.setattr(hosted, "read_run", lambda *args, **kwargs: native(conclusion="failure"))
-
-    def invalid(*args, **kw):
-        raise ValueError("corrupt report")
-
-    monkeypatch.setattr(run_history, "download_group", invalid)
-    monkeypatch.setattr(build_output, "download_group", lambda *args, **kw: None)
-    monkeypatch.setattr(build_output, "gh_json", lambda *args: {"object": {"sha": REV}})
-    monkeypatch.setattr(
-        hosted,
-        "update_snapshot",
-        lambda _, branch, mutation, **kw: update_snapshot(str(remote), branch, mutation, **kw),
+def test_invalid_report_still_records_native_failure(mock_ci):
+    """hosted-publication-04: A corrupt downloaded ZIP must not hide a completed attempt."""
+    repo, rev = mock_ci.repository, mock_ci.revision
+    mock_ci.expect_gh(
+        "api",
+        f"repos/{repo}/actions/runs/42/attempts/1",
+        response=mock_ci.completed_run() | {"conclusion": "failure"},
     )
-    result = hosted.BuildStorage(REPO, 42, 1, tmp_path / "output").run()
+    expect_current_dev(mock_ci)
+    name = "build-report-42-1"
+    mock_ci.expect_gh(
+        "api",
+        f"repos/{repo}/actions/runs/42/artifacts?name={name}&per_page=100",
+        response={"total_count": 1, "artifacts": [{"id": 1, "name": name, "expired": False}]},
+    )
+    mock_ci.expect_gh("api", f"repos/{repo}/actions/artifacts/1/zip", response=b"corrupt report")
+    for group in ("documentation", "products", "context", "diagnostics"):
+        mock_ci.expect_missing_artifact(group)
+    before = mock_ci.refs().splitlines()
+    result = hosted.BuildStorage(repo, 42, 1, mock_ci.root / "output").run()
     assert result["status"] == "failed"
-    assert result["error"] == "corrupt report"
+    assert result["error"] == "File is not a zip file"
     assert set(result["snapshots"]) == {"build/dev"}
-    record = json.loads(git(remote, "show", "build/dev:record.json"))
+    record = json.loads(git(mock_ci.remote, "show", "build/dev:record.json"))
+    assert record["head_sha"] == rev
     assert record["conclusion"] == "failure"
     assert record["build_evidence"] == "invalid" and record["build"] is None
-    assert git(remote, "for-each-ref", "--format=%(refname:short)", "refs/heads") == "build/dev"
+    assert [
+        line for line in mock_ci.refs().splitlines() if not line.startswith("build/dev ")
+    ] == before
 
 
 def test_publication_listener_has_no_history_schedule():
@@ -694,8 +715,10 @@ def test_pr_recovery_refusal_preserves_all_refs(monkeypatch, tmp_path, remote, r
     assert git(remote, "for-each-ref", "--format=%(refname) %(objectname)", "refs/heads") == before
 
 
-def test_workflow_storage_and_exact_recovery(monkeypatch, tmp_path, remote):
+def test_workflow_storage_and_exact_recovery(mock_ci):
     """sys06-06, hosted-publication-02, sys06-05, sys06-09, sys06-19: Recover only affected workflows without changing published output."""
+    repo, rev = mock_ci.repository, mock_ci.revision
+    remote, tmp_path = mock_ci.remote, mock_ci.root
 
     def evidence(run, number, name, paths, files):
         source = tmp_path / f"run-{run}"
@@ -703,12 +726,12 @@ def test_workflow_storage_and_exact_recovery(monkeypatch, tmp_path, remote):
         job = {
             "schema_version": 1,
             "engine": "woodpecker",
-            "repository": REPO,
+            "repository": repo,
             "run_id": str(run),
             "run_attempt": "1",
             "event": "workflow_dispatch",
             "ref": "refs/heads/dev",
-            "revision": REV,
+            "revision": rev,
             "source_state": "clean",
             "workflows": [name],
             "workflow_results": {name: {"exit_code": 0, "paths": paths}},
@@ -724,7 +747,9 @@ def test_workflow_storage_and_exact_recovery(monkeypatch, tmp_path, remote):
             output.parent.mkdir(parents=True, exist_ok=True)
             output.write_text(value)
         write_manifest(source)
-        return source, native(id=run, run_number=number, event="workflow_dispatch")
+        mock_ci.retain_artifacts(source, run=run)
+        expect_dev_run(mock_ci, run, number=number)
+        return source
 
     attempts = {
         42: evidence(42, 12, "packages", ["products"], {"products/ci/ci.whl": "package"}),
@@ -732,69 +757,53 @@ def test_workflow_storage_and_exact_recovery(monkeypatch, tmp_path, remote):
         44: evidence(44, 14, "ci-pytest", ["tests/ci-unit.xml"], {"tests/ci-unit.xml": "report"}),
         41: evidence(41, 11, "packages", ["products"], {"products/ci/ci.whl": "old"}),
     }
-    monkeypatch.setattr(hosted, "read_run", lambda repository, run, attempt, **kw: attempts[run][1])
-    monkeypatch.setattr(build_output, "gh_json", lambda *args: {"object": {"sha": REV}})
-    monkeypatch.setattr(
-        hosted,
-        "update_snapshot",
-        lambda _, branch, mutation, **kw: update_snapshot(str(remote), branch, mutation, **kw),
-    )
-
-    def download(repository, run, attempt, group, destination, **kwargs):
-        source = attempts[run][0]
-        if group == "report":
-            for name in ("job.json", "manifest.json"):
-                shutil.copyfile(source / name, destination / name)
-        elif group == "diagnostics":
-            shutil.copytree(source / "tests", destination / "tests")
-        else:
-            shutil.copytree(source / group, destination / group)
-        return {"name": group, "downloaded_bytes": 10}
-
-    monkeypatch.setattr(build_output, "download_group", download)
-    monkeypatch.setattr(run_history, "download_group", download)
-
+    expect_current_dev(mock_ci)
     for branch in ("doc/dev", "gh-pages"):
         update_snapshot(str(remote), branch, lambda root: (root / "keep").write_text("existing"))
     published = {branch: git(remote, "rev-parse", branch) for branch in ("doc/dev", "gh-pages")}
 
-    for run in (42, 44):
+    for run, number in ((42, 12), (44, 14)):
+        expect_dev_run(mock_ci, run, number=number, running=True)
         result = hosted.BuildStorage(
-            REPO,
+            repo,
             run,
             1,
             tmp_path / f"store-{run}",
             within_run=True,
-            local_source=attempts[run][0],
+            local_source=attempts[run],
             build_outcome="success",
         ).run()
         assert result["status"] == "success", result
+        assert result["artifacts"] == []
+        expect_dev_run(mock_ci, run, number=number)
 
+    assert not any(call[-1].endswith("/zip") for call in mock_ci.gh_calls)
     latest = git(remote, "show", "build/dev:record.json")
     assert json.loads(latest)["run_id"] == 44
     assert git(remote, "show", "build/dev:output/packages/products/ci/ci.whl") == "package"
     result = hosted.BuildStorage(
-        REPO, 43, 1, tmp_path / "recover-docs", mode=hosted.StorageMode.RECOVERY
+        repo, 43, 1, tmp_path / "recover-docs", mode=hosted.StorageMode.RECOVERY
     ).run()
     assert result["status"] == "success", result
+    assert downloaded_groups(result) == ["report", "documentation"]
     assert set(result["snapshots"]) == {"build/dev"}
     assert git(remote, "show", "build/dev:output/docs/documentation/index.html") == "site"
     assert git(remote, "show", "build/dev:record.json") == latest
     before = git(remote, "rev-parse", "build/dev")
     result = hosted.BuildStorage(
-        REPO, 43, 1, tmp_path / "recover-docs-again", mode=hosted.StorageMode.RECOVERY
+        repo, 43, 1, tmp_path / "recover-docs-again", mode=hosted.StorageMode.RECOVERY
     ).run()
     assert result["status"] == "success", result
     assert git(remote, "rev-parse", "build/dev") == before
     result = hosted.BuildStorage(
-        REPO, 41, 1, tmp_path / "recover-old", mode=hosted.StorageMode.RECOVERY
+        repo, 41, 1, tmp_path / "recover-old", mode=hosted.StorageMode.RECOVERY
     ).run()
     assert result["status"] == "failed", result
     assert git(remote, "rev-parse", "build/dev") == before
     assert {branch: git(remote, "rev-parse", branch) for branch in published} == published
-    monkeypatch.setattr(build_output, "gh_json", lambda *args: {"object": {"sha": "b" * 40}})
+    mock_ci.advance_branch("dev")
     result = hosted.BuildStorage(
-        REPO, 44, 1, tmp_path / "recover-changed", mode=hosted.StorageMode.RECOVERY
+        repo, 44, 1, tmp_path / "recover-changed", mode=hosted.StorageMode.RECOVERY
     ).run()
     assert result["status"] == "failed", result
     assert "Integrated source changed" in result["error"]
@@ -803,18 +812,10 @@ def test_workflow_storage_and_exact_recovery(monkeypatch, tmp_path, remote):
     assert {branch: git(remote, "rev-parse", branch) for branch in published} == published
 
 
-def test_generated_context_survives_invalid_replacement(monkeypatch, tmp_path, remote):
+def test_generated_context_survives_invalid_replacement(mock_ci):
     """uc03-07, sys07-04, sys07-05, sys07-06: Store and preserve an actual generated index."""
-    checkout = tmp_path / "source"
-    checkout.mkdir()
-    git(checkout, "init", "-b", "dev")
-    git(checkout, "config", "user.name", "Context test")
-    git(checkout, "config", "user.email", "test@example.invalid")
-    (checkout / "example.py").write_text('"""Example source."""\n')
-    (checkout / ".gitignore").write_text("build/\n")
-    git(checkout, "add", ".")
-    git(checkout, "commit", "-m", "Example source")
-    revision = git(checkout, "rev-parse", "HEAD")
+    repo, revision = mock_ci.repository, mock_ci.revision
+    checkout, remote, tmp_path = mock_ci.checkout, mock_ci.remote, mock_ci.root
     source = tmp_path / "output"
     source.mkdir()
     measured = generate(checkout)
@@ -822,7 +823,7 @@ def test_generated_context_survives_invalid_replacement(monkeypatch, tmp_path, r
     evidence = {
         "schema_version": 1,
         "engine": "woodpecker",
-        "repository": REPO,
+        "repository": repo,
         "event": "workflow_dispatch",
         "ref": "refs/heads/dev",
         "revision": revision,
@@ -833,27 +834,15 @@ def test_generated_context_survives_invalid_replacement(monkeypatch, tmp_path, r
         "exit_code": 0,
         "passed": True,
     }
-    monkeypatch.setattr(build_output, "gh_json", lambda *args: {"object": {"sha": revision}})
-    monkeypatch.setattr(
-        hosted,
-        "update_snapshot",
-        lambda _, branch, mutation, **kw: update_snapshot(str(remote), branch, mutation, **kw),
-    )
+    expect_current_dev(mock_ci)
 
     def store(run):
         evidence.update(run_id=str(run), run_attempt="1")
         (source / "job.json").write_text(json.dumps(evidence))
         write_manifest(source)
-        producer = native(
-            id=run,
-            run_number=run,
-            head_sha=revision,
-            event="workflow_dispatch",
-            execution_outcome="success",
-        )
-        monkeypatch.setattr(hosted, "read_run", lambda *args, **kwargs: producer)
+        expect_dev_run(mock_ci, run, running=True)
         return hosted.BuildStorage(
-            REPO,
+            repo,
             run,
             1,
             tmp_path / f"report-{run}",
@@ -883,37 +872,37 @@ def test_generated_context_survives_invalid_replacement(monkeypatch, tmp_path, r
         assert json.loads(report.read_text()) == result
 
 
-def test_build_attempt_objects_keep_exact_sources(monkeypatch, tmp_path):
+def test_build_attempt_objects_keep_exact_sources(mock_ci):
     """hosted-publication-02, hosted-publication-04: Keep and recheck each attempt's own SHA."""
-    first_source = tmp_path / "first"
-    second_source = tmp_path / "second"
-    fixture(first_source)
-    fixture(second_source)
-    newer = "b" * 40
-    path = second_source / "run.json"
-    evidence = json.loads(path.read_text())
-    evidence["metadata"].update(run_id="43", revision=newer)
-    path.write_text(json.dumps(evidence))
-    write_manifest(second_source)
-    revisions = {42: REV, 43: newer}
-    monkeypatch.setattr(
-        hosted,
-        "read_run",
-        lambda repository, run, attempt, **kw: native(id=run, head_sha=revisions[run]),
-    )
-    current = REV
-    monkeypatch.setattr(build_output, "gh_json", lambda *args: {"object": {"sha": current}})
+    repo, rev = mock_ci.repository, mock_ci.revision
+    first_source = mock_ci.root / "first"
+    second_source = mock_ci.root / "second"
+    fixture(first_source, revision=rev)
+    expect_dev_run(mock_ci, event="push")
+    expect_current_dev(mock_ci)
     first_transfers = []
-    first = hosted.BuildAttempt.read(REPO, 42, 1, first_source, first_transfers, local=True)
+    first = hosted.BuildAttempt.read(repo, 42, 1, first_source, first_transfers, local=True)
     first.require_complete()
     first.verify_target()
-    current = newer
+
+    newer = mock_ci.advance_branch("dev")
+    fixture(second_source, revision=newer)
+    path = second_source / "run.json"
+    evidence = json.loads(path.read_text())
+    evidence["metadata"]["run_id"] = "43"
+    path.write_text(json.dumps(evidence))
+    write_manifest(second_source)
+    mock_ci.expect_gh(
+        "api",
+        f"repos/{repo}/actions/runs/43/attempts/1",
+        response=mock_ci.completed_run(run=43) | {"event": "push", "head_sha": newer},
+    )
     second_transfers = []
-    second = hosted.BuildAttempt.read(REPO, 43, 1, second_source, second_transfers, local=True)
+    second = hosted.BuildAttempt.read(repo, 43, 1, second_source, second_transfers, local=True)
     second.require_complete()
     second.verify_target()
     assert first.record["run_id"] == 42
-    assert first.record["head_sha"] == REV
+    assert first.record["head_sha"] == rev
     assert second.record["run_id"] == 43
     assert second.record["head_sha"] == newer
     assert first.source == first_source

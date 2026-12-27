@@ -21,4 +21,6 @@ requirements: [sys02-04, sys02-06, sys06-01, sys06-11, sys06-12, hosted-publicat
 ## Report
 
 - Baseline DEV `d87dedde`: [run 52129359607](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52129359607), 648 pytest and four Behave cases passed.
+- [Initial run 52130547740](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52130547740): all 648 pytest and four Behave cases passed, context passed. Ruff identified formatting in three files; applied the reported formatting.
+- Extend the same shared environment to six existing context, failed report, exact recovery and build-attempt cases. Exercise actual artifact ZIP extraction and corruption, current-run job status, distinct retained attempts and real DEV changes. Preserve the existing case coverage and verify the combined candidate.
 - Verification pending.
