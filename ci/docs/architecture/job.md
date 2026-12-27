@@ -20,7 +20,7 @@ Repository-owned standard job definitions live in `.ci/`, alongside `.woodpecker
 | DEV | .ci/dev.yml | job.dev.yml |
 | MAIN | .ci/main.yml | Not allowed |
 
-- An explicit workflow selection is independent of every job file. Supply one or more names from .woodpecker/ and optional test selectors. The same selection parser is used by the command handler and job execution module. Resolve files only in the requested checkout. No generated job file, implicit workflows or additional scheduler.
+- An explicit workflow selection is independent of every job file. Supply one or more names from .woodpecker/ and optional test selectors. The same selection parser is used by the command handler and job execution module. Workflow selection is job data, not a second CLI: split names and `KEY=VALUE` pairs with Python string methods, then check workflow uniqueness, permitted selectors and test paths. Do not convert the data into artificial CLI options merely to use argparse. Resolve files only in the requested checkout. No generated job file, implicit workflows or additional scheduler.
 - Test selectors are single directory, file or pytest node ID arguments. The known parameter names and defaults are:
 
 | Workflow | Selector | Default |

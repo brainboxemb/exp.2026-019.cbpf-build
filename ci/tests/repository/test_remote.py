@@ -552,6 +552,15 @@ def test_optional_reason_does_not_change_selection(target):
     assert original.reason is None
 
 
+
+def test_reason_option_preserves_literal_option_text():
+    """commands-08: A quoted reason is data, even when it looks like an option."""
+    request = parse('/ci job dev ci-pytest --reason "--help"')
+    assert request.reason == "--help"
+    assert request.args == ("dev", "ci-pytest")
+    assert request.arguments.selection == "ci-pytest"
+
+
 @pytest.mark.parametrize(
     "suffix",
     [
@@ -561,6 +570,7 @@ def test_optional_reason_does_not_change_selection(target):
         '--reason "one" --reason "two"',
         "--reason more than one word",
         '--reason "unterminated',
+        '--reason "one" --help',
         '--reason "line\nbreak"',
     ],
 )
