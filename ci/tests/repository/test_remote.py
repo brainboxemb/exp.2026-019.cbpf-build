@@ -392,9 +392,7 @@ def test_build_recovery_dispatches_only_storage(tmp_path):
         )
     assert result["status"] == "success"
     dispatch.assert_not_called()
-    store.assert_called_once_with(
-        REPO, 42, 1, tmp_path / "run/storage", mode=StorageMode.RECOVERY
-    )
+    store.assert_called_once_with(REPO, 42, 1, tmp_path / "run/storage", mode=StorageMode.RECOVERY)
     store.return_value.run.assert_called_once_with()
     run.assert_called_once_with(["gh", "auth", "setup-git"], check=True, capture_output=True)
 
