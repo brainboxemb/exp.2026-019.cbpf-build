@@ -1,0 +1,16 @@
+schema_version: 5
+generator: ci-context
+source_revision: 2679f579e0dfb049aaab0a50cb2e666291ce5eb8
+source_state: clean
+entry: _catalog.yml
+source_files: 133
+contract_ids: 143
+publication:
+  repository: brainboxemb/exp.2026-019.cbpf-build
+  branch: pr-155
+  revision: 2679f579e0dfb049aaab0a50cb2e666291ce5eb8
+  run_id: 52104960491
+  attempt: 1
+  run_number: 389
+  pr: 155
+  source_branch: review-engineering-skills
