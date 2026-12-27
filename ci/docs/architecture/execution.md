@@ -59,7 +59,7 @@ flowchart TD
 - Retain the requested workflows, parameters, actual revision, exit code and elapsed time in job.json.
 - Keep native logs and JUnit reports in the per-run output directory.
 - The source job writes its Markdown report to reports/summary.md. The CI controller (`.github/workflows/ci.yml`, Publish build summary step) publishes that exact file, including after a failed job. This is the workflow-side implementation of summary-03; inspect the workflow rather than inferring it from a Python report renderer. If no report exists, the step displays its unavailability and the observed execution status. Artifact retention and storage remain independent.
-- Count tests from native reports. Missing or invalid reports are unavailable, not zero tests.
+- Count tests from native reports. Missing or invalid counts are unavailable, not zero tests. Rendering and retained-record validation use the same test count fields and nonnegative integer check. A missing or contradictory success status is unavailable; an explicitly failed job retains its failure even when its native exit code is zero.
 - Do not infer individual step results from an aggregate exit code.
 - Record failed runs as well as successful runs.
 - A dispatch request is not a passed job.

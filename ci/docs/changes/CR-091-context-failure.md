@@ -4,7 +4,7 @@ component: context
 purpose: Report malformed navigation manifests as validation failures and preserve prior navigation.
 id: CR-091
 title: Context manifest validation
-status: in-progress
+status: done
 requirements: [context-03, sys07-04, sys07-05, sys07-06]
 ---
 
@@ -19,4 +19,4 @@ requirements: [context-03, sys07-04, sys07-05, sys07-06]
 
 ## Report
 
-- Verification pending.
+- [Run 52062208939](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52062208939), source `d81f4131`: 575 native cases, Ruff, context and build/output evidence passed. [PR #117](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/117) merged DEV `ed140ac0`. Verified actual schema-5 context generation and preservation of the previous Git doc ref on invalid replacements. The generated index directly links uc03-07 to the new integration test.
