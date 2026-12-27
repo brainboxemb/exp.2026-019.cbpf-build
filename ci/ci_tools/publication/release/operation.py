@@ -172,9 +172,8 @@ class ReleaseOperation:
                 or metadata.get("ref") != "refs/heads/main"
             ):
                 raise ValueError("Job evidence does not identify MAIN")
-            if (
-                metadata["run_id"] != str(self.run_id)
-                or metadata["run_attempt"] != str(self.attempt)
+            if metadata["run_id"] != str(self.run_id) or metadata["run_attempt"] != str(
+                self.attempt
             ):
                 raise ValueError("Downloaded build evidence does not match run/attempt")
             staged = self.output / "staged"
