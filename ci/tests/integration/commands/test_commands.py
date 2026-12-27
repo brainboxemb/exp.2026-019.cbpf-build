@@ -310,9 +310,7 @@ def test_targeted_cleanup_command(mock_ci, case):
             for name in ("main", "dev", "topic")
         ],
     )
-    mock_ci.expect_gh(
-        "api", f"repos/{repo}/pulls?state=all&per_page=100&page=1", response=[]
-    )
+    mock_ci.expect_gh("api", f"repos/{repo}/pulls?state=all&per_page=100&page=1", response=[])
     before = mock_ci.refs()
     command = f"/ci cleanup branch {target} {requested}"
     status = "success" if case == "current" else "failed"
@@ -507,9 +505,10 @@ def test_release_command_from_retained_main_output(mock_ci, mode):
 
         def create_draft():
             assert f"Verified MAIN commit: {rev}" in notes.read_text()
-            assert all((release / "staged" / name).is_file() for name in (
-                "job.json", "stage.json", "manifest.json"
-            ))
+            assert all(
+                (release / "staged" / name).is_file()
+                for name in ("job.json", "stage.json", "manifest.json")
+            )
             return b"https://github.com/owner/repo/releases/tag/v0.1.0\n"
 
         mock_ci.expect_gh(

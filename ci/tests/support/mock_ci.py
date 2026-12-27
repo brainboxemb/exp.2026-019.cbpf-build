@@ -255,7 +255,7 @@ class MockCI:
         pr=None,
         request=".ci/dev.yml",
         selection=None,
-        expected_exit=None
+        expected_exit=None,
     ):
         """Run the actual local job command and return the generated output directory."""
         for key, value in {
