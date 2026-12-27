@@ -296,11 +296,13 @@ def generate(root: Path) -> dict:
         manifest = output / "_manifest.yml"
         if not manifest.exists():
             manifest = output / "manifest.yml"
-        if (
-            manifest.is_symlink()
-            or not manifest.is_file()
-            or yaml.safe_load(manifest.read_text(encoding="utf-8")).get("generator") != _GENERATOR
-        ):
+        if manifest.is_symlink() or not manifest.is_file():
+            raise ValueError("Refusing to overwrite an unrelated context directory")
+        try:
+            previous = yaml.safe_load(manifest.read_text(encoding="utf-8"))
+        except yaml.YAMLError as exc:
+            raise ValueError("Refusing to overwrite an unrelated context directory") from exc
+        if not isinstance(previous, dict) or previous.get("generator") != _GENERATOR:
             raise ValueError("Refusing to overwrite an unrelated context directory")
     with tempfile.TemporaryDirectory(prefix="context-", dir=build) as temp:
         staging = Path(temp) / "generated"
