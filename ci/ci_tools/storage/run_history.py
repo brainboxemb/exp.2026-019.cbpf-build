@@ -296,7 +296,9 @@ class AttemptEvidence:
                     required=False,
                 )
             build = (
-                build_record(source, producer, repository) if local or transfer is not None else None
+                build_record(source, producer, repository)
+                if local or transfer is not None
+                else None
             )
             return cls(transfer, native_record(producer, repository, build))
         except (
