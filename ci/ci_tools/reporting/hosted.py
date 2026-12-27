@@ -38,73 +38,97 @@ def interval(record: dict) -> dict:
     return {"started_at": start, "completed_at": end, "duration_s": elapsed(start, end)}
 
 
+class RunTiming:
+    """Read the elapsed time of one GitHub Actions run attempt."""
+
+    def __init__(self, repository: str, run_id: int, attempt: int | None = None) -> None:
+        self.repository = repository
+        self.run_id = run_id
+        self.attempt = attempt
+
+    def _jobs(self, base: str) -> list[dict]:
+        jobs = []
+        page = 1
+        while True:
+            response = gh_json("api", f"{base}/jobs?per_page=100&page={page}")
+            batch = response["jobs"]
+            jobs.extend(batch)
+            if len(jobs) >= response["total_count"]:
+                return jobs
+            if not batch:
+                raise ValueError("Incomplete job response")
+            page += 1
+
+    def read(self) -> dict:
+        """Read completed job and step timestamps without starting any workflow.
+
+        Implements hosted-01.
+
+        The time until the first job starts includes more than runner queue
+        time. Jobs can overlap.
+        """
+        base = f"repos/{self.repository}/actions/runs/{self.run_id}"
+        attempt = self.attempt
+        if attempt is None:
+            attempt = gh_json("api", base)["run_attempt"]
+        base += f"/attempts/{attempt}"
+        run = gh_json("api", base)
+        if run["status"] != "completed":
+            raise ValueError("Timing collection requires a completed attempt")
+        jobs = self._jobs(base)
+        return self._report(attempt, run, jobs)
+
+    def _report(self, attempt: int, run: dict, jobs: list[dict]) -> dict:
+        source = requested_source(run, self.repository)
+        starts = [job["started_at"] for job in jobs if job.get("started_at")]
+        ends = [job["completed_at"] for job in jobs if job.get("completed_at")]
+        first = min(starts, default=None)
+        last = max(ends, default=None)
+        started = run.get("run_started_at")
+        return {
+            "repository": self.repository,
+            "run_id": self.run_id,
+            "attempt": attempt,
+            "revision": source["head_sha"],
+            "event": run["event"],
+            **(
+                {"controller_revision": source["controller_sha"]}
+                if "controller_sha" in source
+                else {}
+            ),
+            "conclusion": run["conclusion"],
+            "url": run["html_url"],
+            "created_at": run.get("created_at"),
+            "run_started_at": started,
+            "first_job_started_at": first,
+            "last_job_completed_at": last,
+            "attempt_to_first_job_s": elapsed(started, first),
+            "attempt_to_last_job_s": elapsed(started, last) if len(ends) == len(jobs) else None,
+            "jobs": [self._job_report(job) for job in jobs],
+        }
+
+    @staticmethod
+    def _job_report(job: dict) -> dict:
+        return {
+            "id": job["id"],
+            "name": job["name"],
+            "conclusion": job.get("conclusion"),
+            **interval(job),
+            "steps": [
+                {
+                    "name": step["name"],
+                    "number": step["number"],
+                    "conclusion": step.get("conclusion"),
+                    **interval(step),
+                }
+                for step in job.get("steps", [])
+            ],
+        }
+
+
 def collect(repository: str, run_id: int, attempt: int | None = None) -> dict:
-    """Read job and step timings for a completed run attempt.
-
-    Implements hosted-01.
-
-    This only reads GitHub data. The time until the first job starts includes
-    more than runner queue time. Jobs can overlap.
-    """
-    base = f"repos/{repository}/actions/runs/{run_id}"
-    if attempt is None:
-        attempt = gh_json("api", base)["run_attempt"]
-    base += f"/attempts/{attempt}"
-    run = gh_json("api", base)
-    if run["status"] != "completed":
-        raise ValueError("Timing collection requires a completed attempt")
-    jobs = []
-    page = 1
-    while True:
-        response = gh_json("api", f"{base}/jobs?per_page=100&page={page}")
-        batch = response["jobs"]
-        jobs.extend(batch)
-        if len(jobs) >= response["total_count"]:
-            break
-        if not batch:
-            raise ValueError("Incomplete job response")
-        page += 1
-
-    source = requested_source(run, repository)
-    starts = [job["started_at"] for job in jobs if job.get("started_at")]
-    ends = [job["completed_at"] for job in jobs if job.get("completed_at")]
-    first = min(starts, default=None)
-    last = max(ends, default=None)
-    started = run.get("run_started_at")
-    return {
-        "repository": repository,
-        "run_id": run_id,
-        "attempt": attempt,
-        "revision": source["head_sha"],
-        "event": run["event"],
-        **({"controller_revision": source["controller_sha"]} if "controller_sha" in source else {}),
-        "conclusion": run["conclusion"],
-        "url": run["html_url"],
-        "created_at": run.get("created_at"),
-        "run_started_at": started,
-        "first_job_started_at": first,
-        "last_job_completed_at": last,
-        "attempt_to_first_job_s": elapsed(started, first),
-        "attempt_to_last_job_s": elapsed(started, last) if len(ends) == len(jobs) else None,
-        "jobs": [
-            {
-                "id": job["id"],
-                "name": job["name"],
-                "conclusion": job.get("conclusion"),
-                **interval(job),
-                "steps": [
-                    {
-                        "name": step["name"],
-                        "number": step["number"],
-                        "conclusion": step.get("conclusion"),
-                        **interval(step),
-                    }
-                    for step in job.get("steps", [])
-                ],
-            }
-            for job in jobs
-        ],
-    }
+    """Read timing for the requested completed run attempt."""
+    return RunTiming(repository, run_id, attempt).read()
 
 
 def timing_cli(argv: list[str]) -> int:

@@ -161,7 +161,7 @@ classDiagram
 
 ## Performance measurement
 
-Read actual job and step timestamps through reporting.hosted. Do not add overlapping job durations to obtain wall-clock time.
+`RunTiming` in `reporting/hosted.py` reads one completed run and attempt, fetches every job page, and calculates intervals from the returned timestamps. An omitted attempt is resolved on each read. Missing times stay unavailable. Do not add overlapping job durations to obtain wall-clock time.
 
 ## Decisions
 
