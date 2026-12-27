@@ -18,7 +18,7 @@ from unittest.mock import patch
 import pytest
 
 from ci.ci_tools.reporting.recorder import RunRecorder
-from ci.ci_tools.repository.merge.operation import merge_cli, merge_pr
+from ci.ci_tools.repository.merge.operation import MergeOperation, merge_cli, merge_pr
 
 
 def ready_pr(**overrides):
@@ -213,3 +213,47 @@ def test_local_cli_refuses_missing_dev_evidence(tmp_path, monkeypatch, dry_run):
     ) as gh:
         assert merge_cli(args) == 1
     assert all("PUT" not in call.args for call in gh.call_args_list)
+
+
+def test_merge_operation_rechecks_after_preview(tmp_path):
+    """merge-01: A preview must not authorize a later merge of a changed head."""
+    operation = MergeOperation(
+        "owner/repo", 1, RunRecorder(tmp_path / "run"), expected_head="a" * 40
+    )
+    with patch(
+        "ci.ci_tools.repository.merge.operation.gh_json",
+        side_effect=[ready_pr(), verified_build(), ready_pr(headRefOid="b" * 40)],
+    ) as gh:
+        preview = operation.run(dry_run=True)
+        assert preview["head_sha"] == "a" * 40
+        with pytest.raises(ValueError, match="head changed"):
+            operation.run(dry_run=False)
+    assert gh.call_count == 3
+    assert all("PUT" not in call.args for call in gh.call_args_list)
+
+
+def test_merge_operations_keep_separate_requests(tmp_path):
+    """merge-01: Each operation checks its own repository, PR number and head."""
+    first = MergeOperation("owner/repo", 1, RunRecorder(tmp_path / "first"))
+    second = MergeOperation("other/repo", 2, RunRecorder(tmp_path / "second"))
+    with patch(
+        "ci.ci_tools.repository.merge.operation.gh_json",
+        side_effect=[
+            ready_pr(),
+            verified_build(),
+            ready_pr(number=2, headRefOid="b" * 40),
+            verified_build(
+                repository="other/repo",
+                target="build/pr-2",
+                requested_pr=2,
+                head_sha="b" * 40,
+                build={"revision": "b" * 40, "exit_code": 0},
+            ),
+        ],
+    ) as gh:
+        a = first.check()
+        b = second.check()
+    assert (a.number, a.head_sha) == (1, "a" * 40)
+    assert (b.number, b.head_sha) == (2, "b" * 40)
+    assert gh.call_args_list[0].args[4] == "owner/repo"
+    assert gh.call_args_list[2].args[4] == "other/repo"
