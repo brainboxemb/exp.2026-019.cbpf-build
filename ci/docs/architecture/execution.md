@@ -14,7 +14,7 @@ Run only the work requested by the user. Use the same build definitions locally 
 
 ### Local development
 
-Run Python source directly from the checkout. Select individual tests with pytest or Behave. No package build is needed for source tests. See [Operations](../operations.md#test-a-change).
+Run Python source directly from the checkout. The top-level CLI uses argparse to select a registered command and imports only that command's module. Each command's existing argparse parser receives the remaining arguments unchanged. `remote` and `check-route` read environment data and accept no positional arguments. Their help must not execute an operation. Select individual tests with pytest or Behave. No package build is needed for source tests. See [Operations](../operations.md#test-a-change).
 
 ### Job execution
 

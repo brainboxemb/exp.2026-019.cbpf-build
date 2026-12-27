@@ -80,7 +80,7 @@ classDiagram
 
 - `request.py` checks the command line and keeps its original tokens and reason.
 - `arguments.py` defines the remote command grammar once with Python's standard `argparse` subparsers, positional arguments, types and choices. It returns the existing typed argument objects. The argument classes only hold values; they do not parse token positions.
-- The parser raises ValueError instead of printing help or exiting. Remote arguments do not accept option markers; the final job reason is read separately using `shlex` to preserve the existing quoted-reason syntax and original report tokens. Only CI-specific rules such as the optional SHA before workflow names and the two merge forms require additional checks.
+- The parser raises ValueError instead of printing help or exiting. The job parser declares `--reason` as an argparse option. It consumes the final argument as literal text, including text beginning with a hyphen. `request.py` uses standard `shlex` tokenization for the quoted reason and retains the original positional tokens for the report. Other option markers are rejected. Only CI-specific rules such as the optional SHA before workflow names and the two merge forms require additional checks.
 - `Request.to_report()` keeps the original action, args and reason fields in command.json. The argument objects are not serialized into the report.
 - Authorization and checks against current GitHub data are still required before executing a command.
 

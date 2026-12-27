@@ -18,6 +18,7 @@ from enum import StrEnum
 from functools import cache
 
 from ..execution.job_selection import parse_selection
+from ..reporting.build_trigger import validate_reason
 
 
 class CommandAction(StrEnum):
@@ -194,6 +195,7 @@ def _parser() -> CommandParser:
     job.set_defaults(factory=_job, pr=None, revision=None, tail=())
     for target in JobTarget:
         source = targets.add_parser(target.value)
+        source.add_argument("--reason", nargs=argparse.REMAINDER)
         if target is JobTarget.PR:
             source.add_argument("pr", type=_positive_id)
         if target is JobTarget.MAIN:
@@ -231,13 +233,17 @@ def _parser() -> CommandParser:
     return parser
 
 
-def parse_arguments(action: CommandAction, tokens: tuple[str, ...]) -> CommandArguments:
-    """Parse the declared command grammar and return typed operation arguments.
-
-    The remote syntax has no options here; request.py handles the final job reason.
-    Reject option markers, including argparse's special -- delimiter.
-    """
-    if any(token.startswith("-") for token in tokens):
-        raise ValueError("Options are not supported in these command arguments")
+def parse_arguments(
+    action: CommandAction, tokens: tuple[str, ...]
+) -> tuple[CommandArguments, str | None]:
+    """Read typed command arguments and the optional final job reason."""
     parsed = _parser().parse_args([action.value, *tokens])
-    return parsed.factory(parsed)
+    values = getattr(parsed, "reason", None)
+    reason = None
+    if values is not None:
+        if len(values) != 1 or values[0] == "--reason":
+            raise ValueError("Supply one final --reason argument")
+        reason = validate_reason(values[0])
+        if reason is None:
+            raise ValueError("Reason must not be empty")
+    return parsed.factory(parsed), reason

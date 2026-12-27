@@ -4,7 +4,7 @@ component: request
 purpose: Use the standard Python argument parser for remote CI commands.
 id: CR-116
 title: Standard remote command parser
-status: in-progress
+status: done
 requirements: [commands-03, commands-04, commands-05, commands-06, commands-07, commands-08]
 ---
 
@@ -19,4 +19,4 @@ requirements: [commands-03, commands-04, commands-05, commands-06, commands-07, 
 
 ## Report
 
-- Verification pending.
+- [Final run 52087866764](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52087866764) passed 652 tests, Ruff, context and stored output checks. First run needed one import-spacing correction. [PR #146](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/146) merged DEV `ff0c83a8`; [integrated DEV run 52088099895](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52088099895) verified 652 tests and all checks with active commands `a303f46a`.

@@ -222,3 +222,18 @@ def test_cli_help_uses_header_purpose(command, module):
     )
     assert " ".join(purpose.split()) in " ".join(result.stdout.split())
     assert "kind:" not in result.stdout and "component:" not in result.stdout
+
+
+@pytest.mark.parametrize("command", [[], ["remote"], ["check-route"]])
+def test_cli_help_does_not_execute_operation(command):
+    """Show command help without reading native event data or performing a repository operation."""
+    result = subprocess.run(
+        ["python", "-m", "ci", *command, "--help"],
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assert "usage:" in result.stdout.lower()
+    if not command:
+        assert all(name in result.stdout for name in ("job", "remote", "check-route"))
