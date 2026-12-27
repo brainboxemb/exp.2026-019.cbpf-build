@@ -381,7 +381,7 @@ def test_prepare_release_from_retained_main_output(mock_ci):
     result = mock_ci.submit(f"/ci release prepare 42 1 {rev} v0.1.0")["result"]
     assert result["status"] == "prepared"
     assert result["revision"] == rev and len(result["wheels"]) == 2
-    release = mock_ci.root / "build/commands/100-1/release"
+    release = mock_ci.checkout / "build/commands/100-1/release"
     for name in result["wheels"]:
         assert (release / "staged" / name).read_bytes() == (staged / name).read_bytes()
     assert json.loads((release / "release.json").read_text()) == result

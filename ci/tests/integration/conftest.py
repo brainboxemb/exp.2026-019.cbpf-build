@@ -83,6 +83,8 @@ class MockCI:
         self.revision = self.git(self.checkout, "rev-parse", "HEAD")
         for name in ("main", "dev", "topic"):
             self.git(self.checkout, "push", str(self.remote), f"HEAD:refs/heads/{name}")
+        # The hosted command handler runs in a checked-out Git repository.
+        monkeypatch.chdir(self.checkout)
         monkeypatch.setattr(subprocess, "run", self.run_external)
         monkeypatch.setattr(job, "run_process", self.run_native)
 
@@ -211,7 +213,7 @@ class MockCI:
                 f"body={body}",
             )
         assert main(["remote"]) == int(status != "success")
-        report = json.loads((self.root / f"build/commands/{run}-1/command.json").read_text())
+        report = json.loads((self.checkout / f"build/commands/{run}-1/command.json").read_text())
         assert report["status"] == status
         assert report["handler_revision"] == "c" * 40
         return report
