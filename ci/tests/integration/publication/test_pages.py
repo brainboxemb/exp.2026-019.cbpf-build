@@ -20,6 +20,7 @@ from ci.ci_tools.storage.snapshot.git import export_pages, update_snapshot
 from ci.tests.support.hosted_runs import legacy_publication_files
 
 
+@pytest.mark.parametrize("enabled", [True, False])
 def test_permanent_storage_uses_one_report_download(mock_ci, enabled):
     """sys06-11, sys06-12: Store build output once and publish Pages separately without rewriting the build ref."""
     repo, rev = mock_ci.repository, mock_ci.revision
