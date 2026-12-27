@@ -49,7 +49,7 @@ def _add_log(source: Path, history: Path, record: dict) -> str | None:
         f"Run number: {record['run_number']}\nSource: {record['head_sha']}\n\n"
     ).encode()
     if destination.exists():
-        # A recovered attempt is not a new log and cannot silently rewrite its bytes.
+        # Restoring the same attempt must not change the saved log.
         with destination.open("rb") as previous, log.open("rb") as incoming:
             if previous.read(len(header)) != header:
                 raise ValueError("Build log identity mismatch")
@@ -69,7 +69,7 @@ def _add_log(source: Path, history: Path, record: dict) -> str | None:
 def retain_build_logs(
     root: Path, source: Path, history: Path, old: dict | None, record: dict
 ) -> str | None:
-    """Stage at most ten distinct available logs, ordered by original producer.
+    """Copy up to ten available logs, keeping the newest run and attempt numbers.
 
     Implements hosted-publication-07.
 

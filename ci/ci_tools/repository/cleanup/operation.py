@@ -3,9 +3,8 @@
 kind: implementation
 component: cleanup
 purpose: >-
-  Inspect GitHub branch and PR evidence for automatic or explicitly requested cleanup. Verify
-  generated targets and delete eligible branches only on apply, guarded by their exact Git
-  leases.
+  List branches and pull requests, then decide which branches can be deleted.
+  Delete only on apply, using the checked branch SHA to prevent deleting newer commits.
 context:
   architecture: ci/docs/architecture/execution.md
   requirements: ci/docs/design/cleanup.yml
@@ -30,7 +29,7 @@ from .policy import BranchDecision, cleanup_plan
 
 
 def pages(endpoint: str) -> list[dict]:
-    """Return the complete paginated list, or raise without returning partial results."""
+    """Fetch every API results page or raise an error if the list is incomplete."""
     results = []
     separator = "&" if "?" in endpoint else "?"
     page = 1
@@ -47,7 +46,7 @@ def pages(endpoint: str) -> list[dict]:
 def inspect(
     repository: str, *, target: tuple[str, str] | None = None
 ) -> tuple[BranchDecision, ...]:
-    """Inspect branch and PR evidence without deleting refs.
+    """Read the current branches and PRs without deleting anything.
 
     Implements cleanup-01.
 
@@ -86,8 +85,8 @@ def inspect(
 
 
 def _verify_generated(repository: str, decision: BranchDecision) -> BranchDecision:
-    # Read only this immutable observed revision; malformed or unavailable
-    # evidence must never authorize deletion.
+    # Read the file at the checked commit SHA. If it is missing or invalid,
+    # do not delete the branch.
     try:
         base = f"repos/{repository}"
         commit = gh_json("api", f"{base}/commits/{decision.sha}")
@@ -98,9 +97,9 @@ def _verify_generated(repository: str, decision: BranchDecision) -> BranchDecisi
         ):
             return decision
         if decision.reason == "closed PR doc; verify snapshot":
-            # The parentless commit includes the exact repository and PR target.
-            # Check its generated root manifest without loading a YAML dependency
-            # in the authenticated command handler.
+            # The generated commit message names the repository and PR.
+            # The command handler runs without PyYAML. Check the generated manifest
+            # without importing the YAML loader.
             payload = gh_json("api", f"{base}/contents/_manifest.yml?ref={decision.sha}")
             if payload.get("type") == "file" and payload.get("encoding") == "base64":
                 return BranchDecision(
@@ -131,7 +130,7 @@ def _verify_generated(repository: str, decision: BranchDecision) -> BranchDecisi
 
 
 def delete_branch(remote: str, decision: BranchDecision) -> None:
-    """Delete an eligible ref using its inspected SHA as a Git lease.
+    """Delete the branch only if its SHA still matches the checked SHA.
 
     Implements cleanup-04.
 
@@ -167,7 +166,7 @@ def cleanup(
     target: tuple[str, str] | None = None,
     setup_git: bool = False,
 ) -> dict:
-    """Preview or apply the same inspected cleanup decisions for either entry point.
+    """Use the same branch deletion checks for the CLI and /ci cleanup.
 
     Implements cleanup-04.
 
@@ -202,7 +201,7 @@ def cleanup(
 
 
 def cleanup_cli(argv: list[str]) -> int:
-    """Preview by default. Apply explicitly, with a fresh inventory and logs."""
+    """List branches to delete by default; delete only with --apply."""
     parser = argparse.ArgumentParser(
         description=module_purpose(__doc__), prog="python -m ci cleanup"
     )

@@ -3,8 +3,8 @@
 kind: implementation
 component: merge
 purpose: >-
-  Execute or preview an explicitly requested PR merge. Own the route, current head and
-  candidate evidence checks for both local and remote callers; retain the actual merge result.
+  Check whether a pull request can be merged, then merge it if requested.
+  The local CLI and /ci merge use the same checks.
 context:
   architecture: ci/docs/architecture/execution.md
   requirements: ci/docs/design/merge.yml
@@ -26,11 +26,11 @@ from .policy import merge_method
 
 
 def verify_dev_evidence(repository: str, number: int, head: str) -> None:
-    """Require one successful verified build for the current DEV candidate.
+    """Check record.json on build/pr-N for a successful build of the current PR head.
 
     Implements merge-01.
 
-    Successful selected work is not proof that the standard job ran.
+    This checks the selected job; it does not require the standard PR job.
     """
     response = gh_json("api", f"repos/{repository}/contents/record.json?ref=build%2Fpr-{number}")
     record = json.loads(base64.b64decode(response["content"]))
@@ -57,15 +57,16 @@ def merge_pr(
     dry_run: bool,
     expected_head: str | None = None,
 ) -> dict:
-    """Preview or apply a merge guarded by the inspected head SHA.
+    """Check the PR and optionally merge the exact commit that passed the checks.
 
     Implements merge-01.
 
-    Both local and remote callers use the same candidate checks. MAIN requires
-    the successful CI / Build and test check. This function does not dispatch CI.
+    A PR to DEV needs a successful stored build for its current head.
+    A PR to MAIN needs the successful CI / Build and test check in GitHub.
+    This function does not start a build.
 
     Returns:
-        Decision including the merge SHA on successful apply.
+        PR number, target, merge method and checked head SHA. Also the new merge SHA if merged.
     """
     pr = gh_json(
         "pr",
@@ -125,7 +126,7 @@ def merge_pr(
 
 
 def merge_cli(argv: list[str]) -> int:
-    """Merge a named PR only when explicitly requested; retain local evidence."""
+    """Handle the local merge command and write its result to merge.json."""
     parser = argparse.ArgumentParser(description=module_purpose(__doc__), prog="python -m ci merge")
     parser.add_argument("number", type=int)
     parser.add_argument("--repo", required=True, metavar="OWNER/REPO")

@@ -3,8 +3,8 @@
 kind: implementation
 component: build-output
 purpose: >-
-  Resolve the build target and validate available retained output against its producer and
-  revision. Assemble only evidence available for that target.
+  Find the build/* branch for the run and check the saved files against manifest.json.
+  Read local files or download the matching GitHub Actions artifacts.
 context:
   architecture: ci/docs/architecture/publication.md
   requirements: ci/docs/design/hosted-publication.yml
@@ -22,7 +22,7 @@ from .evidence import read_json, safe_file
 
 
 def target_branch(repository: str, producer: dict, record: dict) -> str:
-    """Resolve the current source identity; never resurrect a closed PR.
+    """Find the build branch for the current source commit or open PR.
 
     Implements hosted-publication-02.
     """
@@ -41,8 +41,8 @@ def target_branch(repository: str, producer: dict, record: dict) -> str:
     if pr is None:
         candidates = producer.get("pull_requests") or []
         if not candidates and producer["event"] == "workflow_dispatch":
-            # Early failures can occur before job.json exists. Match the exact
-            # same-repository head; ambiguity must not create another target.
+            # A failed checkout may leave no job.json. Look for an open PR with the
+            # same repository and head SHA; do not guess if more than one matches.
             from urllib.parse import quote
 
             owner = repository.split("/")[0]
@@ -78,7 +78,7 @@ def collect_output(
     *,
     local: bool = False,
 ) -> None:
-    """Verify local output or download each required retained artifact group once.
+    """Check output file hashes, downloading each needed artifact at most once.
 
     Implements hosted-publication-04.
     """

@@ -3,9 +3,8 @@
 kind: implementation
 component: run-record
 purpose: >-
-  Validate and reduce native CI evidence to the allowlisted run record used in generated history
-  and reports. Preserve observed durations, test counts, workflow selection and requested source
-  identity.
+  Check the job report and GitHub run data, then select the fields written to record.json.
+  Include the commit SHA, workflows, timings and test counts when available.
 context:
   architecture: ci/docs/architecture/publication.md
 ---
@@ -23,12 +22,12 @@ from .artifact_download import download_group
 from .evidence import read_json
 from .workflow_evidence import validate_workflow_results
 
-# Names in retained schema-1 build records; not an execution model.
+# Task names used in older run.json reports.
 LEGACY_TASKS = ("ci-build", "ci-unit", "ci-bdd", "library-build", "library-test", "docs-build")
 
 
 def timestamp(value: str) -> datetime:
-    """Parse an observed timestamp with an explicit time zone."""
+    """Parse an ISO timestamp and reject it if the time zone is missing."""
     result = datetime.fromisoformat(value)
     if result.tzinfo is None:
         raise ValueError("Timestamp must include a time zone")
@@ -36,7 +35,7 @@ def timestamp(value: str) -> datetime:
 
 
 def durations(values: dict) -> dict:
-    """Keep only recognized finite, nonnegative build timings."""
+    """Keep known timing fields and reject negative or nonfinite values."""
     result = {}
     for key in ("planning", "setup", "execution", "total"):
         value = values.get(key)
@@ -48,7 +47,7 @@ def durations(values: dict) -> dict:
 
 
 def test_counts(value: dict) -> list[dict]:
-    """Accept only the known test suites, counts and evidence states."""
+    """Check the test suite names, result labels and counts in an older report."""
     allowed = {"ci-unit", "ci-bdd", "library-test"}
     states = {"passed", "failed", "blocked", "not selected", "report unavailable", "missing result"}
     records = []
@@ -67,7 +66,7 @@ def test_counts(value: dict) -> list[dict]:
 
 
 def compact_build(evidence: dict, counts: dict | None) -> dict:
-    """Summarize observed build results without logs or arbitrary metadata."""
+    """Extract task results, timings and test counts from the older report."""
     known = set(LEGACY_TASKS)
     tasks = []
     for row in evidence["results"]:
@@ -85,7 +84,7 @@ def compact_build(evidence: dict, counts: dict | None) -> dict:
 
 
 def compact_job(evidence: dict) -> dict:
-    """Summarize observed native invocation and declared workflow evidence."""
+    """Check job.json and extract workflow results, timings and test counts."""
     names = evidence["workflows"]
     code = evidence["exit_code"]
     if (
@@ -134,10 +133,10 @@ def compact_job(evidence: dict) -> dict:
 def native_record(
     producer: dict, repository: str, build: dict | None = None, *, evidence_invalid: bool = False
 ) -> dict:
-    """Record a completed attempt independently of whether it passed.
+    """Create record.json data for a completed run, whether it passed or failed.
 
-    Native status remains authoritative. Missing build data is represented by
-    null rather than zero tests or an assumed success.
+    Keep the GitHub result. Use null when the job report is missing instead of
+    reporting zero tests or assuming the build passed.
     """
     if (
         producer["status"] != "completed"
@@ -209,11 +208,11 @@ def requested_source(
     source: Path | None = None,
     transfers: list[dict] | None = None,
 ) -> dict:
-    """Resolve the structured request of the native attempt, not its display title.
+    """Read the requested source SHA and branch from the saved CI request.
 
-    Normal storage passes the local source and never downloads. Historical
-    readers may reuse the report directory and transfer list, or read the
-    exact retained report independently. Only older title formats are decoded.
+    During the build, read reports/request.json from the local output.
+    When restoring a run, reuse or download its report artifact. Read the run
+    title only for older workflows that predate request.json.
     """
     if (
         producer.get("head_branch") != "commands"

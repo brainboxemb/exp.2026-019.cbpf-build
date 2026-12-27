@@ -3,8 +3,8 @@
 kind: implementation
 component: cleanup
 purpose: >-
-  Determine which branches may be removed from supplied branch and PR evidence. Protect active
-  source and publication branches; keep deletion and remote API calls outside the policy.
+  Decide which branches may be deleted using the supplied branch and PR lists.
+  Protect active and permanent branches. Do not call GitHub or delete branches here.
 context:
   architecture: ci/docs/architecture/execution.md
   requirements: ci/docs/design/cleanup.yml
@@ -19,7 +19,7 @@ from ...storage.refs import is_generated_branch
 
 @dataclass(frozen=True)
 class BranchDecision:
-    """An immutable eligibility decision for an observed SHA, not proof of deletion."""
+    """A decision to keep or delete a branch at a specific commit SHA."""
 
     name: str
     sha: str
@@ -36,7 +36,7 @@ def cleanup_plan(
     *,
     target: tuple[str, str] | None = None,
 ) -> tuple[BranchDecision, ...]:
-    """Select eligible refs from a complete inventory without side effects.
+    """Return which branches can be deleted and why, without changing Git.
 
     Implements commands-02.
     Implements cleanup-02.

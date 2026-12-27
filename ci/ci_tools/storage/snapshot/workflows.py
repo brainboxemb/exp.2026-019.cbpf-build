@@ -2,7 +2,9 @@
 ---
 kind: implementation
 component: snapshot-content
-purpose: "Stage independently owned workflow outputs with exact attempt identity, ordering and file evidence."
+purpose: >-
+  Save each workflow under output/<workflow>/, with its run ID, attempt, commit and file hashes.
+  Keep output from workflows that did not run.
 context:
   architecture: ci/docs/architecture/publication.md
   requirements: ci/docs/design/hosted-publication.yml
@@ -21,7 +23,7 @@ from .metadata import producer_order, read_snapshot_json
 
 _WORKFLOW = re.compile(r"[a-z][a-z0-9-]*")
 
-# Only migration of the old, flat snapshot uses these historical paths.
+# Paths used to find workflow files when reading an older build branch.
 _LEGACY_PATHS = {
     "ci-pytest": ["tests/ci-unit.xml"],
     "ci-behave": ["tests/behave"],
@@ -129,21 +131,21 @@ def _migrate_flat(root: Path, destination: Path, old: dict | None) -> None:
             continue
         files = _owned(inventory, _LEGACY_PATHS[name])
         if files:
-            # Old job-wide evidence cannot establish an individual exit status.
+            # Older job reports have no exit code for each workflow.
             _write_workflow(destination, root, old, name, {"exit_code": None}, files)
 
 
 def stage_workflow_output(
     root: Path, source: Path, destination: Path, old: dict | None, record: dict
 ) -> set[str]:
-    """Stage retained workflow directories and return files owned by this attempt.
+    """Copy workflow output into a temporary directory and return the paths just stored.
 
     Implements hosted-publication-01.
     Implements hosted-publication-02.
 
-    Refuse older affected workflow records before changing the destination ref.
-    A failed workflow with verified available evidence still replaces its own
-    output. Invalid or incomplete evidence cannot replace independent output.
+    Do not replace a workflow's output with an older run.
+    A failed workflow may replace its files if their checksums are valid.
+    Keep the previous files if the new output is missing or invalid.
     """
     if (root / "output").exists() or (root / "output").is_symlink():
         _copy_existing(root, destination, record)

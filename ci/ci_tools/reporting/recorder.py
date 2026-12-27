@@ -2,7 +2,7 @@
 ---
 kind: implementation
 component: recorder
-purpose: "Create a fresh run directory and retain timestamped structured events."
+purpose: "Create a new run directory and append timestamped events to logs/events.jsonl."
 context:
   architecture: ci/docs/architecture/execution.md
   requirements: ci/docs/design/recorder.yml
@@ -19,7 +19,7 @@ LOGGER = logging.getLogger("ci")
 
 
 class RunRecorder:
-    """Own the filesystem location and event stream of one CI invocation.
+    """Create the output directory and JSON event log for one CI run.
 
     Implements recorder-01.
 
@@ -33,7 +33,7 @@ class RunRecorder:
     """
 
     def __init__(self, output: Path) -> None:
-        """Create the evidence directory and its logs subdirectory.
+        """Create the new output directory and its logs subdirectory.
 
         Args:
             output: Path that must not already exist.
@@ -48,7 +48,7 @@ class RunRecorder:
         (self.output / "logs").mkdir()
 
     def event(self, event_name: str, **fields: object) -> None:
-        """Append one structured event and emit a corresponding log message.
+        """Append one JSON event to logs/events.jsonl and log the same event.
 
         Args:
             event_name: Event identifier.

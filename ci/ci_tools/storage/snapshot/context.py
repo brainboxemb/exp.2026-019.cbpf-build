@@ -2,7 +2,9 @@
 ---
 kind: implementation
 component: snapshot-content
-purpose: "Replace a documentation snapshot with verified retained context."
+purpose: >-
+  Check a saved navigation index against the source commit and file hashes,
+  then replace the files on its doc/* branch.
 context:
   architecture: ci/docs/architecture/publication.md
 ---
@@ -17,7 +19,7 @@ from .metadata import producer_order
 
 
 def _read_manifest(path: Path) -> dict:
-    """Reject malformed context metadata as a normal storage validation error."""
+    """Read the index manifest and raise ValueError for invalid YAML or a non-dictionary."""
     import yaml
 
     try:
@@ -42,7 +44,7 @@ def apply_context(
     source_branch: str | None = None,
     pr: int | None = None,
 ) -> None:
-    """Replace one documentation ref using verified context bytes, without HTML."""
+    """Copy a checked navigation index into the doc branch checkout without building HTML."""
     import yaml
 
     if pr is None:

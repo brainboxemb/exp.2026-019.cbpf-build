@@ -3,10 +3,8 @@
 kind: implementation
 component: dispatcher
 purpose: >-
-  Coordinate authenticated CI commands. Authorize and parse GitHub events, verify requested
-  repository revisions, dispatch exact-source workflow jobs, and delegate repository mutations and
-  publication to their owning modules. Retain the command outcome even on failure. A successful
-  dispatch is a request, not proof of a successful build; command text is never executed as shell code.
+  Read /ci commands from GitHub events, check who sent them, and call the matching Python
+  function or GitHub workflow. Write the result to command.json, including errors.
 context:
   architecture: ci/docs/architecture/commands.md
   requirements: ci/docs/design/commands.yml
@@ -44,23 +42,22 @@ def dispatch_job(
     selection: str | None = None,
     origin: dict | None = None,
 ) -> dict:
-    """Submit a native CI workflow request for an authorized source.
+    """Start ci.yml for the requested branch and commit.
 
     Implements commands-06.
     Implements commands-09.
 
     Args:
         repository: GitHub owner/repository identifier.
-        branch: Source branch; MAIN uses its own controller, other targets use
-            the reviewed commands ref.
-        revision: Exact source commit expected by the receiving workflow.
-        pr: PR number for a topic candidate, otherwise None.
-        custom: Select the target's explicit custom job file.
-        selection: Explicit native workflow names and optional test selectors.
-        origin: Original authorized request metadata, independent of job selection.
+        branch: Branch to build. Run ci.yml from main for MAIN, or commands for PR and DEV.
+        revision: Commit SHA that ci.yml must check out.
+        pr: Pull request number, or None for a branch build.
+        custom: Use job.pr.yml or job.dev.yml instead of the standard job.
+        selection: Workflow names and optional test selectors from the command.
+        origin: Original command, requester and request link, if available.
 
     Returns:
-        Request evidence with branch, revision, PR, mode and state "requested".
+        Dictionary with branch, revision, PR, mode and state "requested".
         This is not a workflow run ID or proof that any tests passed.
 
     Raises:
@@ -68,7 +65,7 @@ def dispatch_job(
         OSError: GitHub CLI cannot be started.
         subprocess.CalledProcessError: Workflow dispatch fails.
 
-    The caller checks source identity; the receiving workflow checks it again.
+    The caller checks the branch or PR head; ci.yml checks the SHA again before building.
     """
     if (branch == "main" and (custom or selection is not None)) or (
         custom and selection is not None
@@ -85,8 +82,8 @@ def dispatch_job(
         if custom
         else "job"
     )
-    # MAIN is independently promoted. Keep older MAIN controllers callable
-    # without pretending that they retained metadata they cannot accept.
+    # Older ci.yml files on MAIN lack the build_origin input.
+    # GitHub rejects unknown inputs, so send it only if the file supports it.
     forward = origin is not None
     if forward and branch == "main":
         workflow = gh_json(
@@ -138,30 +135,30 @@ def dispatch_job(
 def execute_request(
     repository: str, request: Request, recorder: RunRecorder, *, origin: dict | None = None
 ) -> dict:
-    """Route one authorized, parsed command to its owning operation.
+    """Run the requested /ci command after it has been checked and parsed.
 
     Implements commands-04.
 
     Args:
-        repository: Repository from the authenticated GitHub event.
-        request: Validated action and argument tokens from parse().
-        recorder: Current invocation's output directory and event recorder.
-        origin: Original authorized request metadata, when available.
+        repository: Repository named in the authorized GitHub event.
+        request: Command name and arguments returned by parse().
+        recorder: Logger and output directory for this command.
+        origin: Original command, requester and request link, if available.
 
     Returns:
-        Operation-specific evidence. Dispatch-only operations report state
-        "requested"; synchronous operations return their actual result.
+        The result of the command. Commands that start a workflow return
+        state "requested"; commands that finish here return their result.
         A MAIN merge can succeed while its subsequent verification dispatch
         fails; that result includes an errors list.
 
     Raises:
-        ValueError: Unsupported operation or invalid/stale source identity.
+        ValueError: Unknown command or a branch or PR head that no longer matches.
         KeyError: Required GitHub response fields are absent.
         OSError: Filesystem or process startup fails.
-        subprocess.CalledProcessError: A delegated CLI invocation fails.
+        subprocess.CalledProcessError: An external command fails.
 
-    Side effects depend on the command and its explicit mode. Preview must not
-    apply a merge or deletion. Never interpret command tokens as shell text.
+    A preview never merges a PR or deletes a branch. Pass command arguments
+    directly to subprocess.run(), not through a shell.
     """
     action, args = request.action, request.args
     if action == "build":
@@ -235,8 +232,8 @@ def execute_request(
         check = args[-1] in ("check", "preview")
         decision = merge_pr(repository, number, recorder, dry_run=check, expected_head=expected)
         if not check and decision["target"] == "main":
-            # GITHUB_TOKEN merges do not reliably create push-triggered runs.
-            # Explicitly dispatch the normal CI workflow for the resulting SHA.
+            # A merge made with GITHUB_TOKEN may not trigger a push build.
+            # Start ci.yml for the new MAIN commit ourselves.
             try:
                 promotion = (
                     {"origin": {**origin, "trigger": "promotion_verification"}}
@@ -272,24 +269,23 @@ def execute_request(
 
 
 def handle(event: dict, event_name: str, attempt: str, recorder: RunRecorder) -> dict:
-    """Process an event and retain a command report for the current attempt.
+    """Check a GitHub event, run its command and write command.json.
 
     Implements commands-02.
 
     Args:
-        event: Native GitHub event, not a synthetic command string.
-        event_name: Native event type used by authorize().
-        attempt: Native run-attempt string.
-        recorder: Fresh invocation output and event recorder.
+        event: GitHub event payload, including the sender and request.
+        event_name: GitHub event type, such as issue_comment.
+        attempt: GitHub Actions run-attempt number as a string.
+        recorder: Logger and new output directory for this command.
 
     Returns:
         Report containing event, attempt, handler revision, duration and status.
         After authorization and parsing, include actor and request; on execution,
         include result or error. Successful dispatch means requested, not built.
 
-    Authorization, parsing and expected operation failures produce a failed
-    report. Write command.json and emit command_finished even for those failures.
-    Failure to write the report itself can still propagate to the caller.
+    Write command.json and log command_finished even if a command is refused
+    or fails. If writing the report fails, raise that error.
     """
     start = perf_counter()
     report = {
@@ -325,12 +321,11 @@ def handle(event: dict, event_name: str, attempt: str, recorder: RunRecorder) ->
 
 
 def main() -> int:
-    """Run the command handler using the native GitHub Actions environment.
+    """Run the command handler from GitHub Actions.
 
-    Read the event file and invocation identity from environment variables,
-    create the output directory, and print the retained report. For a parsed
-    issue-comment request, post a fixed status and evidence link to that issue;
-    never echo arbitrary command text or process output.
+    Read GITHUB_EVENT_PATH and the run variables, create the output directory,
+    and print command.json. For a valid issue-comment command, post its status
+    and run link back to the issue. Do not copy command text or subprocess output.
 
     Returns:
         0 for a successful command result, 1 for a failed command result.
@@ -343,7 +338,7 @@ def main() -> int:
     )
     print(json.dumps(report, indent=2))
     if os.environ["GITHUB_EVENT_NAME"] == "issue_comment" and "actor" in report:
-        # Fixed format; do not copy request strings or arbitrary process output.
+        # Reply with status and a run link only, not the command or its output.
         repository = event["repository"]["full_name"]
         url = f"{os.environ['GITHUB_SERVER_URL']}/{repository}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
         body = f"CI command {report['status']}. [Run and command evidence]({url})."
