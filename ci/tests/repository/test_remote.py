@@ -24,7 +24,7 @@ from ci.ci_tools.commands.arguments import (
     MergeArguments,
     ReleaseArguments,
 )
-from ci.ci_tools.commands.dispatcher import execute_request, handle
+from ci.ci_tools.commands.dispatcher import CommandHandler, JobDispatch, execute_request, handle
 from ci.ci_tools.commands.request import parse
 from ci.ci_tools.reporting.recorder import RunRecorder
 
@@ -693,3 +693,76 @@ def test_typed_command_arguments_and_report(command, expected):
         "args": tuple(command.split()[2:]),
         "reason": None,
     }
+
+
+def test_command_handlers_keep_reports_separate(tmp_path):
+    """commands-02: An unauthorized event cannot reuse another handler's authorization."""
+    allowed = CommandHandler(
+        event("/ci cleanup preview"), "issue_comment", "1", RunRecorder(tmp_path / "allowed")
+    )
+    refused = CommandHandler(
+        event("/ci cleanup apply", user_id=7),
+        "issue_comment",
+        "1",
+        RunRecorder(tmp_path / "refused"),
+    )
+    with patch(
+        "ci.ci_tools.commands.dispatcher.execute_request", return_value={"branches": []}
+    ) as execute:
+        first = allowed.run()
+        second = refused.run()
+    assert first["status"] == "success"
+    assert second["status"] == "failed"
+    assert "request" not in second
+    execute.assert_called_once_with(REPO, parse("/ci cleanup preview"), allowed.recorder)
+    assert json.loads((allowed.recorder.output / "command.json").read_text())["status"] == "success"
+    assert json.loads((refused.recorder.output / "command.json").read_text()) == second
+
+
+def test_job_dispatch_objects_keep_inputs_separate():
+    """commands-06, commands-09: Each dispatch uses only its own source and inputs."""
+    first = JobDispatch(REPO, "dev", REV, None, selection="ci-pytest context")
+    second = JobDispatch("other/repo", "feature/topic", "b" * 40, 7, custom=True)
+    with patch("ci.ci_tools.commands.dispatcher.subprocess.run") as run:
+        result_a = first.run()
+        result_b = second.run()
+    assert result_a["mode"] == "selection"
+    assert result_b["mode"] == "custom"
+    assert run.call_args_list[0].args[0] == [
+        "gh",
+        "workflow",
+        "run",
+        "ci.yml",
+        "--repo",
+        REPO,
+        "--ref",
+        "commands",
+        "-f",
+        "target=selection",
+        "-f",
+        f"expected_revision={REV}",
+        "-f",
+        "source_branch=dev",
+        "-f",
+        "pr=",
+        "-f",
+        "selection=ci-pytest context",
+    ]
+    assert run.call_args_list[1].args[0] == [
+        "gh",
+        "workflow",
+        "run",
+        "ci.yml",
+        "--repo",
+        "other/repo",
+        "--ref",
+        "commands",
+        "-f",
+        "target=custom",
+        "-f",
+        "expected_revision=" + "b" * 40,
+        "-f",
+        "source_branch=feature/topic",
+        "-f",
+        "pr=7",
+    ]
