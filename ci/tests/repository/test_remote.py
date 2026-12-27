@@ -154,9 +154,7 @@ def test_merge_preview_does_not_dispatch(tmp_path):
     """Check merge eligibility without dispatching a verification job."""
     recorder = RunRecorder(tmp_path / "run")
     with (
-        patch(
-            "ci.ci_tools.application.merge_pr", return_value={"method": "squash"}
-        ) as merge,
+        patch("ci.ci_tools.application.merge_pr", return_value={"method": "squash"}) as merge,
         patch("ci.ci_tools.application.JobDispatch") as dispatch,
     ):
         result = CIApplication().execute_remote(REPO, recorder, parse(f"/ci merge 1 {REV} preview"))
@@ -194,9 +192,7 @@ def test_merge_dispatch_failure_retains_merge_sha(tmp_path):
             "ci.ci_tools.application.merge_pr",
             return_value={"target": "main", "merge_sha": REV},
         ),
-        patch(
-            "ci.ci_tools.application.JobDispatch", side_effect=CalledProcessError(1, "gh")
-        ),
+        patch("ci.ci_tools.application.JobDispatch", side_effect=CalledProcessError(1, "gh")),
     ):
         result = CIApplication().execute_remote(
             REPO, RunRecorder(tmp_path / "run"), parse(f"/ci merge 1 {REV} apply")
@@ -227,9 +223,7 @@ def test_cleanup_preview_has_no_mutation(tmp_path):
 
 def test_release_prepare_never_creates_draft(tmp_path):
     """Prepare a release without requesting draft creation."""
-    with patch(
-        "ci.ci_tools.application.release", return_value={"status": "prepared"}
-    ) as release:
+    with patch("ci.ci_tools.application.release", return_value={"status": "prepared"}) as release:
         result = CIApplication().execute_remote(
             REPO, RunRecorder(tmp_path / "run"), parse(f"/ci release prepare 42 1 {REV} v0.1.0")
         )
@@ -276,9 +270,7 @@ def test_pr_job_dispatches_only_requested_revision(tmp_path):
 def test_stale_dev_job_never_dispatches(tmp_path):
     """sys04-03: Refuse a changed integrated revision."""
     with (
-        patch(
-            "ci.ci_tools.application.gh_json", return_value={"object": {"sha": "b" * 40}}
-        ),
+        patch("ci.ci_tools.application.gh_json", return_value={"object": {"sha": "b" * 40}}),
         patch("ci.ci_tools.application.subprocess.run") as run,
         pytest.raises(ValueError, match="revision changed"),
     ):

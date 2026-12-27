@@ -12,7 +12,6 @@ import shutil
 from pathlib import Path
 
 
-
 def partition(source: Path, destination: Path) -> None:
     """Copy files into each artifact directory without changing their relative paths.
 

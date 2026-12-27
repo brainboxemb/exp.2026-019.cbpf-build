@@ -3,7 +3,8 @@
 kind: implementation
 component: dispatcher
 purpose: >-
-  Read /ci commands from GitHub events, check who sent them, and pass the checked request to CIApplication. Write the result to command.json, including errors.
+  Read /ci commands from GitHub events, check who sent them and pass the request to CIApplication.
+  Write the result to command.json, including errors.
 context:
   architecture: ci/docs/architecture/commands.md
   requirements: ci/docs/design/commands.yml
@@ -27,11 +28,19 @@ from .request import authorize, parse
 class CommandHandler:
     """Handle one GitHub event and write its command report."""
 
-    def __init__(self, event: dict, event_name: str, attempt: str, recorder: RunRecorder) -> None:
+    def __init__(
+        self,
+        event: dict,
+        event_name: str,
+        attempt: str,
+        recorder: RunRecorder,
+        application: CIApplication | None = None,
+    ) -> None:
         self.event = event
         self.event_name = event_name
         self.attempt = attempt
         self.recorder = recorder
+        self.application = application if application is not None else CIApplication()
 
     def run(self) -> dict:
         """Authorize and execute the command; retain the result even on failure.
@@ -70,7 +79,7 @@ class CommandHandler:
         if request.action in (CommandAction.JOB, CommandAction.MERGE):
             origin = command_origin(self.event, self.event_name, text, request.reason, os.environ)
             report["build_origin"] = origin
-        result = CIApplication().execute_remote(
+        result = self.application.execute_remote(
             self.event["repository"]["full_name"], self.recorder, request, origin=origin
         )
         report["result"] = result
@@ -79,7 +88,7 @@ class CommandHandler:
         )
 
 
-def main() -> int:
+def main(application: CIApplication | None = None) -> int:
     """Run the command handler from GitHub Actions.
 
     Read GITHUB_EVENT_PATH and the run variables, create the output directory,
@@ -93,7 +102,11 @@ def main() -> int:
     event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
     recorder = RunRecorder(output_directory("commands"))
     report = CommandHandler(
-        event, os.environ["GITHUB_EVENT_NAME"], os.environ["GITHUB_RUN_ATTEMPT"], recorder
+        event,
+        os.environ["GITHUB_EVENT_NAME"],
+        os.environ["GITHUB_RUN_ATTEMPT"],
+        recorder,
+        application,
     ).run()
     print(json.dumps(report, indent=2))
     if os.environ["GITHUB_EVENT_NAME"] == "issue_comment" and "actor" in report:

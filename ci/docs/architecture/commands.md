@@ -115,6 +115,7 @@ classDiagram
         run()
     }
     CommandHandler --> RunRecorder
+    CommandHandler --> CIApplication : shared application instance
     CommandHandler ..> Request : authorizes and parses
     CommandHandler ..> CIApplication : executes
     CIApplication ..> JobDispatch : resolves source

@@ -19,7 +19,7 @@ from ci.ci_tools.reporting.recorder import RunRecorder
 
 
 def test_local_and_remote_cleanup_use_the_same_application_method(tmp_path, monkeypatch):
-    """cleanup-04: Both interfaces delegate preview to the same operation."""
+    """Both interfaces delegate preview to the same application instance."""
     monkeypatch.chdir(tmp_path)
     repository = "owner/repo"
     owner = {"id": 42, "type": "User", "login": "owner"}
@@ -31,13 +31,15 @@ def test_local_and_remote_cleanup_use_the_same_application_method(tmp_path, monk
         "issue": {"number": 63},
     }
     recorder = RunRecorder(tmp_path / "remote")
+    application = CIApplication()
     with patch.object(
         CIApplication, "cleanup", autospec=True, return_value={"branches": [], "errors": []}
     ) as cleanup:
-        assert CLI(CIApplication()).run(["cleanup", "--repo", repository]) == 0
-        result = CommandHandler(event, "issue_comment", "1", recorder).run()
+        assert CLI(application).run(["cleanup", "--repo", repository]) == 0
+        result = CommandHandler(event, "issue_comment", "1", recorder, application).run()
     assert result["status"] == "success"
     local, remote = cleanup.call_args_list
+    assert local.args[0] is remote.args[0] is application
     assert local.args[1] == remote.args[1] == repository
     assert local.kwargs == {"apply": False, "target": None}
     assert remote.args[2] is recorder
@@ -45,7 +47,7 @@ def test_local_and_remote_cleanup_use_the_same_application_method(tmp_path, monk
 
 
 def test_listener_imports_without_yaml():
-    """commands-02: Command execution and report imports do not need PyYAML."""
+    """Command execution and report imports do not need PyYAML."""
     result = subprocess.run(
         [
             sys.executable,

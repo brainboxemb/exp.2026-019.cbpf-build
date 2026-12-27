@@ -245,7 +245,8 @@ class CLI:
         try:
             report = self.application.read_timing(args.repo, args.run_id, args.attempt)
             output = (
-                args.output or Path("build/timing") / f"hosted-{args.run_id}-{report['attempt']}.json"
+                args.output
+                or Path("build/timing") / f"hosted-{args.run_id}-{report['attempt']}.json"
             )
             output.parent.mkdir(parents=True, exist_ok=True)
             output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
@@ -280,7 +281,7 @@ class CLI:
     def _remote(self, args: argparse.Namespace) -> int:
         from .commands.dispatcher import main as remote_main
 
-        return remote_main()
+        return remote_main(self.application)
 
     def _check_route(self, args: argparse.Namespace) -> int:
         try:
