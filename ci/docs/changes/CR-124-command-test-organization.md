@@ -28,4 +28,5 @@ requirements: [sys02-04, sys02-06, sys03-02, sys03-03, sys03-04, sys03-05, sys03
 
 - [Initial run 52125594144](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52125594144): all 643 pytest cases and four Behave scenarios passed; context passed. Corrected four formatting/import findings.
 - Improve the simulated dispatch handoff: check out the requested remote branch, pass the exact requested SHA and event metadata, and verify provenance in job.json. Test native failure and a changed checkout.
+- Add successful MAIN promotion, a rejected candidate, and verification-dispatch failure after merge. The simulated GitHub merge API creates an actual two-parent commit in the local remote; the real application selects the method and dispatches verification.
 - Final verification pending.

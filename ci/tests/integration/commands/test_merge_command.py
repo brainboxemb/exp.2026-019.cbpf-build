@@ -14,6 +14,7 @@ context:
 
 import base64
 import json
+import subprocess
 
 import pytest
 
@@ -124,3 +125,130 @@ def test_merge_command(mock_ci, stale):
         assert mock_ci.refs().splitlines() == [f"dev {merged}", f"main {base}", f"topic {rev}"]
     assert not any(call[:2] == ("workflow", "run") for call in mock_ci.gh_calls)
     assert not mock_ci.native_calls
+
+
+
+@pytest.mark.parametrize("outcome", ["success", "failed-check", "dispatch-failed"])
+def test_main_promotion_command(mock_ci, outcome):
+    """uc03-05, sys03-03, sys03-05, sys05-17: Promote DEV only after a passed check.
+
+    Scenario:
+    - Create a new DEV commit that is not on MAIN.
+    - Simulate the GitHub candidate check and submit merge check and apply.
+    - A successful check permits a two-parent merge and dispatches MAIN
+      verification at the resulting SHA. A failed check leaves all refs alone.
+    - If dispatch fails after merge, the report still identifies the actual merge.
+    """
+    repo, base = mock_ci.repository, mock_ci.revision
+    checkout, remote = mock_ci.checkout, mock_ci.remote
+    dev = mock_ci.advance_branch("dev")
+    mock_ci.git(checkout, "switch", "dev")
+    before = mock_ci.refs()
+    pr = {
+        "number": 2,
+        "state": "OPEN",
+        "headRefOid": dev,
+        "headRefName": "dev",
+        "baseRefName": "main",
+        "isCrossRepository": False,
+        "isDraft": False,
+        "mergeable": "MERGEABLE",
+        "statusCheckRollup": [
+            {
+                "name": "Build and test",
+                "workflowName": "CI",
+                "status": "COMPLETED",
+                "conclusion": "FAILURE" if outcome == "failed-check" else "SUCCESS",
+            }
+        ],
+    }
+    mock_ci.expect_gh(
+        "pr",
+        "view",
+        "2",
+        "--repo",
+        repo,
+        "--json",
+        "number,headRefName,baseRefName,headRefOid,isCrossRepository,state,isDraft,mergeable,statusCheckRollup",
+        response=pr,
+    )
+    status = "failed" if outcome == "failed-check" else "success"
+    checked = mock_ci.submit("/ci merge 2 check", status=status)
+    assert mock_ci.refs() == before
+    assert not any(call[:2] == ("workflow", "run") for call in mock_ci.gh_calls)
+    command = f"/ci merge 2 {dev} apply"
+    if outcome == "failed-check":
+        applied = mock_ci.submit(command, status="failed")
+        assert "must be successful" in checked["error"]
+        assert "must be successful" in applied["error"]
+        assert mock_ci.refs() == before
+        assert not any("PUT" in call for call in mock_ci.gh_calls)
+        assert not mock_ci.native_calls
+        return
+
+    assert checked["result"]["method"] == "merge"
+    assert checked["result"]["head_sha"] == dev
+
+    def fail_dispatch():
+        raise subprocess.CalledProcessError(1, ["gh", "workflow", "run", "ci.yml"])
+
+    def merge_main():
+        # Simulate GitHub's merge API with a real local two-parent Git commit.
+        mock_ci.git(checkout, "switch", "-c", "main", base)
+        mock_ci.git(checkout, "merge", "--no-ff", dev, "-m", "Promote DEV")
+        merged = mock_ci.git(checkout, "rev-parse", "HEAD")
+        mock_ci.git(checkout, "push", str(remote), "HEAD:refs/heads/main")
+        mock_ci.expect_gh(
+            "api",
+            f"repos/{repo}/contents/.github/workflows/ci.yml?ref={merged}",
+            response={"content": base64.b64encode(b"\n      build_origin:\n").decode()},
+        )
+        origin = {**mock_ci.origin(command), "trigger": "promotion_verification"}
+        dispatch = mock_ci.expect_dispatch(
+            "ci.yml",
+            "main",
+            {
+                "target": "main",
+                "expected_revision": merged,
+                "build_origin": json.dumps(origin, separators=(",", ":")),
+            },
+        )
+        if outcome == "dispatch-failed":
+            mock_ci.expect_gh(*dispatch, response=fail_dispatch)
+        return {"merged": True, "sha": merged}
+
+    mock_ci.expect_gh(
+        "api",
+        "--method",
+        "PUT",
+        f"repos/{repo}/pulls/2/merge",
+        "-f",
+        f"sha={dev}",
+        "-f",
+        "merge_method=merge",
+        response=merge_main,
+    )
+    status = "failed" if outcome == "dispatch-failed" else "success"
+    applied = mock_ci.submit(command, status=status)["result"]
+    merged = mock_ci.git(remote, "rev-parse", "refs/heads/main")
+    assert applied["merge_sha"] == merged
+    assert mock_ci.git(remote, "rev-list", "--parents", "-n", "1", merged) == (
+        f"{merged} {base} {dev}"
+    )
+    assert mock_ci.refs().splitlines() == [f"dev {dev}", f"main {merged}", f"topic {base}"]
+    assert mock_ci.git(remote, "show", "main:source-revision.txt") == mock_ci.git(
+        remote, "show", "dev:source-revision.txt"
+    )
+    dispatches = [call for call in mock_ci.gh_calls if call[:2] == ("workflow", "run")]
+    assert len(dispatches) == 1
+    if outcome == "dispatch-failed":
+        assert "Merge succeeded; CI dispatch failed" in applied["errors"][0]
+        assert "verification" not in applied
+        assert not mock_ci.native_calls
+    else:
+        assert applied["verification"]["revision"] == merged
+        output = mock_ci.build_dispatched(dispatches[0])
+        job = json.loads((output / "job.json").read_text())
+        assert job["revision"] == merged and job["passed"] is True
+        assert job["build_trigger"]["trigger"] == "promotion_verification"
+        assert job["build_trigger"]["command"] == command
