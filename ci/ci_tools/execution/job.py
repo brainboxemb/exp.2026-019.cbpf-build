@@ -55,9 +55,7 @@ class JobDefinition(StrEnum):
             raise ValueError("Unknown job request file") from exc
 
 
-def load_job(
-    root: Path, request_file: str = JobDefinition.PR
-) -> tuple[list[Path], dict[str, str]]:
+def load_job(root: Path, request_file: str = JobDefinition.PR) -> tuple[list[Path], dict[str, str]]:
     """Read a job YAML file and find the selected files in .woodpecker/.
 
     Implements job-01.
