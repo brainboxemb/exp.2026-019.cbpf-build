@@ -41,6 +41,33 @@ Exact recovery checks the ordering of every affected workflow. An older run may 
 
 Legacy attempts without workflow markers remain readable. The first independent update migrates available files from known historical output paths with their original producer and an unavailable individual result; already overwritten results cannot be recovered from Git. An uninstrumented older attempt cannot replace newer independent output.
 
+### Workflow output
+
+`WorkflowStorage` stages the files for one build branch update. It copies previous workflow directories, or reads the known older flat layout if no independent directories exist. Each `WorkflowOutput` contains one workflow name, its original run record, exit code and file hashes. It checks the stored record before replacement and writes its own files and record.json. An older run cannot replace a newer workflow, and a repeated attempt cannot change its original files or parameters.
+
+```mermaid
+classDiagram
+    class WorkflowStorage {
+        root
+        source
+        destination
+        old
+        record
+        stage()
+    }
+    class WorkflowOutput {
+        source
+        name
+        record
+        exit_code
+        files
+        metadata() dict
+        check_replacement()
+        write()
+    }
+    WorkflowStorage ..> WorkflowOutput : checks and stages each workflow
+```
+
 ## Write rules
 
 - Resolve integrated MAIN or DEV from the native source; resolve PR N from native or validated explicit PR identity and the current same-repository PR head. Reject closed, changed or ambiguous targets. Check source again before pushing.
