@@ -18,10 +18,10 @@ from pathlib import Path
 from time import perf_counter
 
 from ..application import CIApplication
+from ..application.model import CommandAction
 from ..reporting.build_trigger import command_origin
 from ..reporting.layout import output_directory
 from ..reporting.recorder import RunRecorder
-from .arguments import CommandAction
 from .request import authorize, parse
 
 

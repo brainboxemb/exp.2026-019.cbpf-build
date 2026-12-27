@@ -8,15 +8,30 @@ context:
 ---
 """
 
-import base64
 import json
 import os
 import subprocess
 from collections.abc import Mapping
-from dataclasses import dataclass
 from pathlib import Path
+from time import perf_counter
+from uuid import uuid4
 
-from .commands.arguments import (
+rom ..publication.hosted_publication import PagesPublication, redeploy
+from ..publication.release.operation import release
+from ..publication.release.stage import stage
+from ..reporting.hosted import collect
+from ..reporting.layout import output_directory
+from ..reporting.publication import PublicationReport
+from ..reporting.recorder import RunRecorder
+from ..reporting.summary import RunReport
+from ..repository.cleanup.operation import cleanup
+from ..repository.github import gh_json
+from ..repository.merge.operation import merge_pr
+from ..repository.merge.policy import merge_method
+from ..storage.hosted import BuildStorage, StorageMode
+from ..storage.partition import partition
+from .dispatch import JobDispatch, WorkflowDispatch
+from .model import (
     AttemptArguments,
     CleanupArguments,
     CommandAction,
@@ -25,21 +40,9 @@ from .commands.arguments import (
     JobTarget,
     MergeArguments,
     ReleaseArguments,
+    Request,
 )
-from .commands.request import Request
-from .execution.job_selection import parse_selection
-from .publication.hosted_publication import PagesPublication, redeploy
-from .publication.release.operation import release
-from .publication.release.stage import stage
-from .reporting.hosted import collect
-from .reporting.recorder import RunRecorder
-from .reporting.summary import RunReport
-from .repository.cleanup.operation import cleanup
-from .repository.github import gh_json
-from .repository.merge.operation import merge_pr
-from .repository.merge.policy import merge_method
-from .storage.hosted import BuildStorage, StorageMode
-from .storage.partition import partition
+
 
 
 class CIApplication:
@@ -51,7 +54,7 @@ class CIApplication:
     def run_job(
         self,
         root: Path,
-        output: Path,
+        output: Path | None = None,
         *,
         expected_revision: str | None = None,
         pr: int | None = None,
@@ -59,11 +62,11 @@ class CIApplication:
         selection: str | None = None,
     ) -> int:
         """Run the selected native workflows in the source checkout."""
-        from .execution.job import execute_job
+        from ..execution.job import execute_job
 
         return execute_job(
             root,
-            output,
+            output or output_directory(root=root),
             expected_revision=expected_revision,
             pr=pr,
             request_file=request_file,
@@ -75,7 +78,7 @@ class CIApplication:
 
         Implements cli-01.
         """
-        from .documentation.context import ContextGenerator
+        from ..documentation.context import ContextGenerator
 
         return ContextGenerator(root).run()
 
@@ -84,10 +87,11 @@ class CIApplication:
         partition(source, output)
 
     def render_report(
-        self, output: Path, kind: str, *, job_status: str, github_summary: Path | None
+        self, output: Path, kind: str, *, job_status: str
     ) -> str:
         """Write and return a report from saved output."""
-        return RunReport(output, kind, job_status=job_status).write(github_summary)
+        summary = self.environment.get("GITHUB_STEP_SUMMARY")
+        return RunReport(output, kind, job_status=job_status).write(Path(summary) if summary else None)
 
     def read_timing(self, repository: str, run: int, attempt: int | None = None) -> dict:
         """Read timing for a completed run."""
@@ -123,6 +127,59 @@ class CIApplication:
     ) -> dict:
         """Preview or apply the checked branch cleanup."""
         return cleanup(repository, recorder, apply=apply, target=target, setup_git=setup_git)
+
+    def run_cleanup(
+        self, repository: str, *, apply: bool, target: tuple[str, str] | None = None
+    ) -> dict:
+        """Run local cleanup and retain its report, including errors."""
+        recorder = RunRecorder(Path("build/commands") / ("cleanup-" + uuid4().hex))
+        start = perf_counter()
+        report = {"repository": repository, "apply": apply, "branches": [], "errors": []}
+        recorder.event("cleanup_started", repository=repository, apply=apply)
+        try:
+            report.update(self.cleanup(repository, recorder, apply=apply, target=target))
+        except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as exc:
+            report["errors"].append(str(exc))
+        report["duration_s"] = perf_counter() - start
+        (recorder.output / "cleanup.json").write_text(
+            json.dumps(report, indent=2) + "\n", encoding="utf-8"
+        )
+        recorder.event(
+            "cleanup_finished", errors=len(report["errors"]), duration_s=report["duration_s"]
+        )
+        return report
+
+    def run_merge(self, repository: str, number: int, *, dry_run: bool) -> dict:
+        """Run a local merge check or merge and retain its report."""
+        if number < 1:
+            raise ValueError("PR number must be positive.")
+        recorder = RunRecorder(Path("build/commands") / ("merge-" + uuid4().hex))
+        start = perf_counter()
+        evidence = {"repository": repository, "number": number, "dry_run": dry_run}
+        recorder.event("merge_requested", **evidence)
+        try:
+            evidence.update(self.merge(repository, number, recorder, dry_run=dry_run))
+            evidence["status"] = "planned" if dry_run else "merged"
+        except (ValueError, KeyError, OSError, subprocess.CalledProcessError) as exc:
+            evidence.update(status="failed", error=str(exc))
+        evidence["duration_s"] = perf_counter() - start
+        (recorder.output / "merge.json").write_text(
+            json.dumps(evidence, indent=2) + "\n", encoding="utf-8"
+        )
+        recorder.event("merge_finished", **evidence)
+        return evidence
+
+    def save_timing(
+        self, repository: str, run_id: int, attempt: int | None, output: Path | None
+    ) -> Path:
+        """Read timing and save it at the requested or default output path."""
+        if run_id < 1 or (attempt is not None and attempt < 1):
+            raise ValueError("Run and attempt numbers must be positive.")
+        report = self.read_timing(repository, run_id, attempt)
+        destination = output or Path("build/timing") / f"hosted-{run_id}-{report['attempt']}.json"
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        return destination
 
     def store_build(
         self,
@@ -212,6 +269,7 @@ class CIApplication:
                 )
             else:
                 raise ValueError("Unknown publication operation")
+        PublicationReport(report).write(self.environment)
         return report
 
     def execute_remote(
@@ -362,93 +420,3 @@ class CIApplication:
             draft=args.draft,
             notes=notes,
         )
-
-
-@dataclass(frozen=True)
-class WorkflowDispatch:
-    """One GitHub workflow request and its named inputs."""
-
-    repository: str
-    workflow: str
-    ref: str
-    inputs: dict[str, str]
-
-    def run(self) -> None:
-        """Pass each input to gh as a separate argument, without a shell."""
-        command = [
-            "gh",
-            "workflow",
-            "run",
-            self.workflow,
-            "--repo",
-            self.repository,
-            "--ref",
-            self.ref,
-        ]
-        for name, value in self.inputs.items():
-            command.extend(("-f", f"{name}={value}"))
-        subprocess.run(command, check=True, capture_output=True, text=True)
-
-
-@dataclass(frozen=True)
-class JobDispatch:
-    """Start a CI job at an already resolved source commit."""
-
-    repository: str
-    branch: str
-    revision: str
-    pr: int | None
-    mode: JobMode = JobMode.STANDARD
-    selection: str | None = None
-    origin: dict | None = None
-
-    def __post_init__(self) -> None:
-        main_mode_invalid = self.branch == "main" and self.mode is not JobMode.STANDARD
-        selected = self.mode is JobMode.SELECTION
-        if main_mode_invalid or selected != (self.selection is not None):
-            raise ValueError("Incompatible job selection")
-        if self.selection is not None:
-            parse_selection(self.selection)
-
-    def _can_forward_origin(self) -> bool:
-        if self.origin is None:
-            return False
-        if self.branch != "main":
-            return True
-        # MAIN may still use the workflow from before build_origin was added.
-        workflow = gh_json(
-            "api",
-            f"repos/{self.repository}/contents/.github/workflows/ci.yml?ref={self.revision}",
-        )
-        source = base64.b64decode(workflow["content"]).decode("utf-8")
-        return "\n      build_origin:" in source
-
-    def run(self) -> dict:
-        """Dispatch the requested job and report the inputs, not a build result.
-
-        Implements commands-06.
-        Implements commands-09.
-        """
-        main = self.branch == "main"
-        target = "job" if self.mode is JobMode.STANDARD else self.mode.value
-        inputs = {"target": "main" if main else target, "expected_revision": self.revision}
-        if not main:
-            inputs.update(source_branch=self.branch, pr=str(self.pr or ""))
-        if self.selection is not None:
-            inputs["selection"] = self.selection
-        forward = self._can_forward_origin()
-        if forward:
-            inputs["build_origin"] = json.dumps(self.origin, separators=(",", ":"))
-        WorkflowDispatch(self.repository, "ci.yml", "main" if main else "commands", inputs).run()
-        report = {
-            "branch": self.branch,
-            "revision": self.revision,
-            "pr": self.pr,
-            "mode": self.mode.value,
-            "state": "requested",
-        }
-        if self.selection is not None:
-            report["selection"] = self.selection
-        if self.origin is not None:
-            report["origin_forwarded"] = forward
-        return report

@@ -12,27 +12,8 @@ context:
 """
 
 import shlex
-from dataclasses import dataclass
-
-from .arguments import CommandAction, CommandArguments, parse_arguments
-
-
-@dataclass(frozen=True)
-class Request:
-    """Keep the original command tokens and their checked, typed arguments.
-
-    The report keeps action, args and reason in their original format.
-    Authorization and current source identity still need separate checks.
-    """
-
-    action: CommandAction
-    args: tuple[str, ...]
-    reason: str | None
-    arguments: CommandArguments
-
-    def to_report(self) -> dict:
-        """Return the original command fields, without the internal argument objects."""
-        return {"action": self.action.value, "args": self.args, "reason": self.reason}
+from ..application.model import CommandAction, Request
+from .arguments import parse_arguments
 
 
 def parse(text: str) -> Request:

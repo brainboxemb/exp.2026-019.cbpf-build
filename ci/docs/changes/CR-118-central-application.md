@@ -4,7 +4,7 @@ component: ci-tools
 purpose: Give the CI tool one application API and one local command-line parser.
 id: CR-118
 title: Central CI application
-status: in-progress
+status: done
 requirements: [cli-01, commands-02, commands-03, commands-04, commands-05, commands-06, commands-07, commands-08, commands-09, hosted-publication-03]
 ---
 
@@ -19,4 +19,4 @@ requirements: [cli-01, commands-02, commands-03, commands-04, commands-05, comma
 
 ## Report
 
-- Verification pending.
+- [Final candidate run 52093836261](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52093836261) and [integrated DEV run 52094087384](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52094087384) passed 659 tests, Ruff, context and stored output checks. [PR #148](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/148) merged DEV `dca3c167` with active commands `c51170a6`. First run needed formatting. CR-119 separates the application package and moves remaining local operation handling out of the CLI.

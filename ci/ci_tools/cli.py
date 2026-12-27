@@ -11,19 +11,14 @@ context:
 
 import argparse
 import json
-import os
 import subprocess
 import sys
 from importlib import import_module
 from pathlib import Path
-from time import perf_counter
-from uuid import uuid4
 
 from .application import CIApplication
 from .documentation.header import module_purpose
 from .execution.definition import JobDefinition
-from .reporting.layout import output_directory
-from .reporting.recorder import RunRecorder
 
 
 class CLI:
@@ -125,7 +120,7 @@ class CLI:
     def _job(self, args: argparse.Namespace) -> int:
         return self.application.run_job(
             args.root,
-            args.output or output_directory(root=args.root),
+            args.output,
             expected_revision=args.expected_revision,
             pr=args.pr,
             request_file=args.request,
@@ -144,33 +139,6 @@ class CLI:
             args.output, basic=args.basic, local_source=args.local_source
         )
         print(json.dumps(report, indent=2))
-        if os.getenv("GITHUB_OUTPUT"):
-            with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as file:
-                file.write(
-                    "pages_ready="
-                    + (
-                        "true"
-                        if report["status"] == "success" and report["pages_state"] == "ready"
-                        else "false"
-                    )
-                    + "\n"
-                )
-        if os.getenv("GITHUB_STEP_SUMMARY"):
-            with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as file:
-                file.write("## Publication storage result\n\n")
-                file.write(f"Status: {report['status']} — Pages: {report['pages_state']}\n\n")
-                file.write(
-                    f"Publisher revision: {os.getenv('PUBLICATION_REVISION', 'unavailable')}\n\n"
-                )
-                for name, result in report["snapshots"].items():
-                    file.write(f"- {name}: `{result['sha']}`\n")
-                for artifact in report["artifacts"]:
-                    file.write(f"- {artifact['name']}: {artifact['downloaded_bytes']} bytes\n")
-                if report["pages_state"] == "disabled":
-                    file.write(
-                        "\nEnable Pages in repository Settings → Pages → Source: GitHub Actions. "
-                        "Then request redeploy. No rebuild is needed.\n"
-                    )
         return int(report["status"] != "success")
 
     def _partition(self, args: argparse.Namespace) -> int:
@@ -178,15 +146,7 @@ class CLI:
         return 0
 
     def _report(self, args: argparse.Namespace) -> int:
-        summary = os.getenv("GITHUB_STEP_SUMMARY")
-        print(
-            self.application.render_report(
-                args.output,
-                args.kind,
-                job_status=args.job_status,
-                github_summary=Path(summary) if summary else None,
-            )
-        )
+        print(self.application.render_report(args.output, args.kind, job_status=args.job_status))
         return 0
 
     def _release(self, args: argparse.Namespace) -> int:
@@ -217,24 +177,8 @@ class CLI:
         return 0
 
     def _cleanup(self, args: argparse.Namespace) -> int:
-        recorder = RunRecorder(Path("build/commands") / ("cleanup-" + uuid4().hex))
-        start = perf_counter()
-        report = {"repository": args.repo, "apply": args.apply, "branches": [], "errors": []}
-        recorder.event("cleanup_started", repository=args.repo, apply=args.apply)
-        try:
-            target = tuple(args.branch) if args.branch else None
-            report.update(
-                self.application.cleanup(args.repo, recorder, apply=args.apply, target=target)
-            )
-        except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as exc:
-            report["errors"].append(str(exc))
-        report["duration_s"] = perf_counter() - start
-        (recorder.output / "cleanup.json").write_text(
-            json.dumps(report, indent=2) + "\n", encoding="utf-8"
-        )
-        recorder.event(
-            "cleanup_finished", errors=len(report["errors"]), duration_s=report["duration_s"]
-        )
+        target = tuple(args.branch) if args.branch else None
+        report = self.application.run_cleanup(args.repo, apply=args.apply, target=target)
         print(json.dumps(report, indent=2))
         return int(bool(report["errors"]))
 
@@ -243,38 +187,16 @@ class CLI:
         if args.run_id < 1 or (args.attempt is not None and args.attempt < 1):
             parser.error("Run and attempt numbers must be positive.")
         try:
-            report = self.application.read_timing(args.repo, args.run_id, args.attempt)
-            output = (
-                args.output
-                or Path("build/timing") / f"hosted-{args.run_id}-{report['attempt']}.json"
-            )
-            output.parent.mkdir(parents=True, exist_ok=True)
-            output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+            output = self.application.save_timing(args.repo, args.run_id, args.attempt, args.output)
         except (ValueError, KeyError, OSError, subprocess.CalledProcessError) as exc:
             parser.exit(1, f"Timing collection failed: {exc}\n")
         print(output)
         return 0
 
     def _merge(self, args: argparse.Namespace) -> int:
-        parser = args.parser
         if args.number < 1:
-            parser.error("PR number must be positive.")
-        recorder = RunRecorder(Path("build/commands") / ("merge-" + uuid4().hex))
-        start = perf_counter()
-        evidence = {"repository": args.repo, "number": args.number, "dry_run": args.dry_run}
-        recorder.event("merge_requested", **evidence)
-        try:
-            evidence.update(
-                self.application.merge(args.repo, args.number, recorder, dry_run=args.dry_run)
-            )
-            evidence["status"] = "planned" if args.dry_run else "merged"
-        except (ValueError, KeyError, OSError, subprocess.CalledProcessError) as exc:
-            evidence.update(status="failed", error=str(exc))
-        evidence["duration_s"] = perf_counter() - start
-        (recorder.output / "merge.json").write_text(
-            json.dumps(evidence, indent=2) + "\n", encoding="utf-8"
-        )
-        recorder.event("merge_finished", **evidence)
+            args.parser.error("PR number must be positive.")
+        evidence = self.application.run_merge(args.repo, args.number, dry_run=args.dry_run)
         print(json.dumps(evidence, indent=2))
         return int(evidence["status"] == "failed")
 

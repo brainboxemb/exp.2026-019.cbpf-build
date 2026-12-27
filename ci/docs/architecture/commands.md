@@ -13,7 +13,7 @@ purpose: "Stable remote command listener, independently activated implementation
 | `.github/workflows/commands.yml` on MAIN | Receive owner comments/manual requests, enforce authorization, check out the active command implementation and retain evidence. |
 | `commands` branch | Active reviewed Python repository operations and publication implementation. |
 | `ci/ci_tools/commands/` | Parse and authorize remote requests and record their results. |
-| `ci/ci_tools/application.py` | Select and execute the checked operation. |
+| `ci/ci_tools/application/application.py` | Select and execute the checked operation. |
 | `.github/workflows/ci.yml` | Trusted controller for execution and local output storage on one runner. |
 | `.github/workflows/publication.yml` on MAIN | Explicit Pages publication of retained evidence using the fixed commands ref. |
 
@@ -79,7 +79,7 @@ classDiagram
     ReleaseArguments --> AttemptArguments
 ```
 
-- `request.py` checks the command line and keeps its original tokens and reason.
+- `request.py` checks the command line and keeps its original tokens and reason in the Request from `application/model.py`.
 - `arguments.py` defines the remote command grammar once with Python's standard `argparse` subparsers, positional arguments, types and choices. It returns the existing typed argument objects. The argument classes only hold values; they do not parse token positions.
 - The parser raises ValueError instead of printing help or exiting. The job parser declares `--reason` as an argparse option. It consumes the final argument as literal text, including text beginning with a hyphen. `request.py` uses standard `shlex` tokenization for the quoted reason and retains the original positional tokens for the report. Other option markers are rejected. Only CI-specific rules such as the optional SHA before workflow names and the two merge forms require additional checks.
 - `Request.to_report()` keeps the original action, args and reason fields in command.json. The argument objects are not serialized into the report.
@@ -125,7 +125,7 @@ classDiagram
 
 - `CommandHandler` handles one event. It checks the sender and attempt before creating the request, then writes command.json even if execution fails.
 - `CIApplication` selects the operation using the parsed arguments. It checks the current PR or branch before starting a job. Merge, cleanup and release checks stay in their own packages.
-- `JobDispatch` builds the inputs for ci.yml. `WorkflowDispatch` passes named inputs to gh without using a shell. Pages uses the same workflow request class.
+- `JobDispatch` in `application/dispatch.py` builds the inputs for ci.yml. `WorkflowDispatch` passes named inputs to gh without using a shell. Pages uses the same workflow request class.
 - `main()` creates a CommandHandler. After authorization, the handler calls CIApplication.execute_remote() directly. The application passes the existing JobMode and selection to JobDispatch rather than rebuilding a dictionary of optional arguments. The command line and report formats stay unchanged.
 
 ## Execution

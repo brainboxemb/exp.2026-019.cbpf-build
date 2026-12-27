@@ -8,6 +8,7 @@ context:
 ---
 """
 
+import json
 import subprocess
 import sys
 from unittest.mock import patch
@@ -44,6 +45,10 @@ def test_local_and_remote_cleanup_use_the_same_application_method(tmp_path, monk
     assert local.kwargs == {"apply": False, "target": None}
     assert remote.args[2] is recorder
     assert remote.kwargs == {"apply": False, "target": None, "setup_git": True}
+    evidence = json.loads((local.args[2].output / "cleanup.json").read_text())
+    assert evidence["repository"] == repository
+    assert evidence["apply"] is False
+    assert evidence["errors"] == []
 
 
 def test_listener_imports_without_yaml():
