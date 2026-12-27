@@ -42,7 +42,7 @@ def test_source_entry_point_without_installed_package(monkeypatch):
 @pytest.mark.parametrize(
     "selection,count",
     [
-        ("ci/tests/unit/repository/merge", 1),
+        ("ci/tests/unit/repository/merge", None),
         ("ci/tests/unit/repository/merge/test_merge_routes.py", 1),
         ("ci/tests/unit/repository/merge/test_merge_routes.py::test_merge_routes", 1),
         (
@@ -62,7 +62,18 @@ def test_source_pytest_selection(tmp_path, selection, count):
         text=True,
     )
     cases = ET.parse(report).findall(".//testcase")
-    assert len(cases) == count
+    selected = ROOT / selection.split("::", 1)[0]
+    actual_files = {case.attrib["file"] for case in cases}
+    if count is None:
+        # A directory can grow as new tests are added. Check its complete file set.
+        expected_files = {
+            path.relative_to(ROOT / "ci").as_posix() for path in selected.rglob("test_*.py")
+        }
+        assert expected_files
+        assert actual_files == expected_files
+    else:
+        assert len(cases) == count
+        assert actual_files == {selected.relative_to(ROOT / "ci").as_posix()}
     assert all(case.find("failure") is None and case.find("error") is None for case in cases)
     assert all(case.find("skipped") is None for case in cases)
     if "::" in selection:

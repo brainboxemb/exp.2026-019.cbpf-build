@@ -9,11 +9,12 @@ context:
 ---
 """
 
-# These tests run the job adapter with selected workflow definitions and inspect its reports.
-# Most replace the Woodpecker process with a controlled result; shell-marker tests execute
-# the real shell helper. They check selection, revision guards, exit status and output evidence.
+# Run the job adapter against a committed local Git checkout from MockCI.
+# Substitute only Woodpecker's process result or marker files to exercise error cases.
+# The shell-marker tests run the real shell helper without MockCI.
 
 import json
+import subprocess
 from pathlib import Path
 from unittest.mock import patch
 
@@ -22,7 +23,26 @@ import pytest
 from ci.ci_tools.cli import main
 from ci.ci_tools.execution.job import JobExecution, execute_job
 
-REV = "a" * 40
+
+@pytest.fixture
+def job_checkout(mock_ci):
+    """Provide the adapter tests with committed workflow files and a real Git HEAD."""
+    for name in ("selected", "other"):
+        mock_ci.write(f".woodpecker/{name}.yml", "skip_clone: true\nsteps: []\n")
+    mock_ci.write(
+        ".ci/pr.yml",
+        "workflows: [selected]\nparameters: {SELECTION: 'tests/test_one.py::test_a'}\n",
+    )
+    (mock_ci.checkout / "job.pr.yml").unlink()
+    (mock_ci.checkout / "job.dev.yml").unlink()
+    mock_ci.git(mock_ci.checkout, "add", "-A")
+    mock_ci.git(mock_ci.checkout, "commit", "-m", "Adapter test configuration")
+    return mock_ci.checkout
+
+
+def head(root):
+    """Read the real revision that the adapter is expected to execute."""
+    return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
 
 
 @pytest.mark.parametrize("exit_code", [0, 7])
@@ -33,11 +53,11 @@ def test_one_native_invocation(job_checkout, tmp_path, exit_code, monkeypatch):
     monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(github_summary))
     monkeypatch.setenv("GITHUB_EVENT_NAME", "workflow_dispatch")
     output = tmp_path / "run"
-    with (
-        patch("ci.ci_tools.execution.job.subprocess.check_output", side_effect=[REV, ""]),
-        patch("ci.ci_tools.execution.job.run_process", return_value=exit_code) as run,
-    ):
-        assert execute_job(job_checkout, output, expected_revision=REV, pr=1) == exit_code
+    with patch("ci.ci_tools.execution.job.run_process", return_value=exit_code) as run:
+        assert (
+            execute_job(job_checkout, output, expected_revision=head(job_checkout), pr=1)
+            == exit_code
+        )
     run.assert_called_once()
     argv = run.call_args.args[1]
     assert argv[-1] == str(job_checkout / ".woodpecker/selected.yml")
@@ -45,7 +65,7 @@ def test_one_native_invocation(job_checkout, tmp_path, exit_code, monkeypatch):
     assert "JOB_OUTPUT=" + output.as_posix() in argv
     result = json.loads((output / "job.json").read_text())
     assert result["passed"] == (exit_code == 0)
-    assert result["exit_code"] == exit_code and result["revision"] == REV
+    assert result["exit_code"] == exit_code and result["revision"] == head(job_checkout)
     assert result["workflows"] == ["selected"]
     assert result["pr"] == 1
     assert result["event"] == "workflow_dispatch"
@@ -77,23 +97,30 @@ def test_multiple_native_files(job_checkout, tmp_path, monkeypatch):
         assert all(p.read_bytes() == (root / ".woodpecker" / p.name).read_bytes() for p in files)
         return 0
 
-    with (
-        patch("ci.ci_tools.execution.job.subprocess.check_output", side_effect=[REV, ""]),
-        patch("ci.ci_tools.execution.job.run_process", side_effect=native) as run,
-    ):
+    with patch("ci.ci_tools.execution.job.run_process", side_effect=native) as run:
         assert execute_job(job_checkout, tmp_path / "run") == 0
     run.assert_called_once()
 
 
-def test_changed_checkout(job_checkout, tmp_path, monkeypatch):
-    """sys01-03: Do not run any native workflow when the checkout differs."""
-    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
-    with (
-        patch("ci.ci_tools.execution.job.subprocess.check_output", side_effect=[REV, ""]),
-        patch("ci.ci_tools.execution.job.run_process") as run,
-    ):
-        assert execute_job(job_checkout, tmp_path / "run", expected_revision="b" * 40) == 1
-    run.assert_not_called()
+def test_changed_checkout(job_checkout, tmp_path, mock_ci):
+    """sys01-03: Do not run any native workflow when the checkout differs.
+
+    Scenario:
+    - Read the committed checkout SHA and create a new local commit.
+    - Run the job against the earlier requested SHA.
+    - The adapter reads the new HEAD, reports the mismatch and never starts Woodpecker.
+    """
+    requested = head(job_checkout)
+    mock_ci.write("new-source.txt", "Changed source\n")
+    mock_ci.git(job_checkout, "add", "new-source.txt")
+    mock_ci.git(job_checkout, "commit", "-m", "Change after request")
+    output = tmp_path / "run"
+    assert execute_job(job_checkout, output, expected_revision=requested) == 1
+    assert not mock_ci.native_calls
+    result = json.loads((output / "job.json").read_text())
+    assert result["revision"] == head(job_checkout) != requested
+    assert result["error"] == "Checkout revision does not match request"
+    assert result["passed"] is False
 
 
 @pytest.mark.parametrize(
@@ -116,10 +143,7 @@ def test_target_request_is_independent(job_checkout, tmp_path, monkeypatch, requ
         ("job.dev.yml", "selected"),
     ):
         (job_checkout / name).write_text(f"workflows: [{selected}]\nparameters: {{}}\n")
-    with (
-        patch("ci.ci_tools.execution.job.subprocess.check_output", side_effect=[REV, ""]),
-        patch("ci.ci_tools.execution.job.run_process", return_value=0) as run,
-    ):
+    with patch("ci.ci_tools.execution.job.run_process", return_value=0) as run:
         argv = [
             "job",
             "--root",
@@ -144,10 +168,7 @@ def test_target_request_is_independent(job_checkout, tmp_path, monkeypatch, requ
 def test_missing_custom_does_not_fall_back(job_checkout, tmp_path, monkeypatch):
     """job-03: A missing explicit custom request fails without executing the standard job."""
     monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
-    with (
-        patch("ci.ci_tools.execution.job.subprocess.check_output", side_effect=[REV, ""]),
-        patch("ci.ci_tools.execution.job.run_process") as run,
-    ):
+    with patch("ci.ci_tools.execution.job.run_process") as run:
         assert execute_job(job_checkout, tmp_path / "run", request_file="job.pr.yml") == 1
     run.assert_not_called()
 
@@ -177,10 +198,7 @@ def test_explicit_selection(job_checkout, tmp_path, monkeypatch, selection, expe
     # Selection never reads or rewrites any job file.
     (job_checkout / ".ci/pr.yml").write_text("invalid job file")
     output = tmp_path / "run"
-    with (
-        patch("ci.ci_tools.execution.job.subprocess.check_output", side_effect=[REV, ""]),
-        patch("ci.ci_tools.execution.job.run_process", return_value=0) as run,
-    ):
+    with patch("ci.ci_tools.execution.job.run_process", return_value=0) as run:
         argv = [
             "job",
             "--root",
@@ -218,10 +236,7 @@ def test_invalid_explicit_selection(job_checkout, tmp_path, monkeypatch, selecti
     """job-04: Invalid selections never invoke Woodpecker."""
     monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
     (job_checkout / ".woodpecker/ci-pytest.yml").write_text("skip_clone: true\nsteps: []\n")
-    with (
-        patch("ci.ci_tools.execution.job.subprocess.check_output", side_effect=[REV, ""]),
-        patch("ci.ci_tools.execution.job.run_process") as run,
-    ):
+    with patch("ci.ci_tools.execution.job.run_process") as run:
         assert execute_job(job_checkout, tmp_path / "run", selection=selection) == 1
     run.assert_not_called()
 
@@ -236,8 +251,6 @@ def test_cli_refuses_conflicting_job_modes():
 @pytest.mark.parametrize("code", [0, 7])
 def test_native_workflow_marker_uses_actual_shell_exit(tmp_path, code, monkeypatch):
     """job-05: Record actual workflow exit status independently of the aggregate job."""
-    import subprocess
-
     from ci.ci_tools.storage.workflow_evidence import read_workflow_results
 
     script = Path(__file__).resolve().parents[3] / "ci_tools/execution/workflow_result.sh"
@@ -261,8 +274,6 @@ def test_native_workflow_marker_uses_actual_shell_exit(tmp_path, code, monkeypat
 
 def test_native_workflow_marker_records_command_failure(tmp_path, monkeypatch):
     """job-05: A failing command stops the workflow and records failure."""
-    import subprocess
-
     from ci.ci_tools.storage.workflow_evidence import read_workflow_results
 
     script = Path(__file__).resolve().parents[3] / "ci_tools/execution/workflow_result.sh"
@@ -297,10 +308,7 @@ def test_job_retains_native_workflow_results(job_checkout, tmp_path, monkeypatch
         (reports / "selected.txt").write_text("started\ntests/unit.xml\nexit=7\n")
         return 7
 
-    with (
-        patch("ci.ci_tools.execution.job.subprocess.check_output", side_effect=[REV, ""]),
-        patch("ci.ci_tools.execution.job.run_process", side_effect=native),
-    ):
+    with patch("ci.ci_tools.execution.job.run_process", side_effect=native):
         assert execute_job(job_checkout, output) == 7
     record = json.loads((output / "job.json").read_text())
     assert record["workflow_results"] == {"selected": {"exit_code": 7, "paths": ["tests/unit.xml"]}}
@@ -344,10 +352,7 @@ def test_retained_trigger_is_part_of_build_evidence(job_checkout, tmp_path, monk
     monkeypatch.setenv("GITHUB_RUN_ID", "42")
     monkeypatch.setenv("GITHUB_RUN_ATTEMPT", "1")
     output = tmp_path / "run"
-    with (
-        patch("ci.ci_tools.execution.job.subprocess.check_output", side_effect=[REV, ""]),
-        patch("ci.ci_tools.execution.job.run_process", return_value=exit_code),
-    ):
+    with patch("ci.ci_tools.execution.job.run_process", return_value=exit_code):
         assert execute_job(job_checkout, output) == exit_code
     evidence = json.loads((output / "job.json").read_text())
     manifest = json.loads((output / "manifest.json").read_text())
@@ -375,10 +380,7 @@ def test_successful_process_with_invalid_workflow_evidence(job_checkout, tmp_pat
         (reports / "selected.txt").write_text(marker)
         return 0
 
-    with (
-        patch("ci.ci_tools.execution.job.subprocess.check_output", side_effect=[REV, ""]),
-        patch("ci.ci_tools.execution.job.run_process", side_effect=native),
-    ):
+    with patch("ci.ci_tools.execution.job.run_process", side_effect=native):
         assert execute_job(job_checkout, output) == 1
     result = json.loads((output / "job.json").read_text())
     assert result["exit_code"] == 0
@@ -396,14 +398,11 @@ def test_successful_process_with_invalid_workflow_evidence(job_checkout, tmp_pat
 def test_independent_job_objects(job_checkout, tmp_path):
     """job-02, job-03: Two jobs keep separate requests and results."""
     (job_checkout / ".ci/dev.yml").write_text("workflows: [other]\nparameters: {}\n")
-    first = JobExecution(job_checkout, tmp_path / "pr", expected_revision=REV, pr=42)
+    first = JobExecution(job_checkout, tmp_path / "pr", expected_revision=head(job_checkout), pr=42)
     second = JobExecution(job_checkout, tmp_path / "dev", request_file=".ci/dev.yml")
     assert not first.output.exists()
     assert not second.output.exists()
-    with (
-        patch("ci.ci_tools.execution.job.subprocess.check_output", side_effect=[REV, ""] * 2),
-        patch("ci.ci_tools.execution.job.run_process", side_effect=[0, 7]),
-    ):
+    with patch("ci.ci_tools.execution.job.run_process", side_effect=[0, 7]):
         assert first.run() == 0
         assert second.run() == 7
     assert first.result["workflows"] == ["selected"]
