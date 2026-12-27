@@ -217,47 +217,41 @@ def test_cleanup_reports_actual_deletion_outcomes(tmp_path):
     assert [call.args[1] for call in delete.call_args_list] == list(decisions[:2])
 
 
-def test_cleanup_use_case(tmp_path, monkeypatch, capsys):
-    """uc03-04, cleanup-04: Preview and apply actual eligible Git ref changes."""
-    remote = tmp_path / "remote.git"
-    work = tmp_path / "work"
-    work.mkdir()
-    git(tmp_path, "init", "--bare", str(remote))
-    git(work, "init", "-b", "main")
-    git(work, "config", "user.name", "Test")
-    git(work, "config", "user.email", "test@example.invalid")
-    git(work, "commit", "--allow-empty", "-m", "source")
-    sha = git(work, "rev-parse", "HEAD")
+def test_cleanup_use_case(mock_ci, capsys):
+    """uc03-04, cleanup-04: Preview and apply actual eligible Git ref changes.
+
+    Scenario:
+    - Create local branches for merged, unmerged, open-PR and protected work.
+    - Run local cleanup preview and apply, using simulated GitHub inventories.
+    - Only the merged branch is removed. Protected branches are refused even
+      when targeted explicitly. The exact unmerged topic may be discarded.
+    - Check the actual remote refs and the saved cleanup report for each command.
+    """
+    repo, sha = mock_ci.repository, mock_ci.revision
+    work, remote = mock_ci.checkout, mock_ci.remote
     initial = {"main", "dev", "merged", "unmerged", "active", "protected"}
-    git(work, "push", str(remote), *(f"HEAD:refs/heads/{name}" for name in sorted(initial)))
+    mock_ci.git(work, "push", str(remote), ":refs/heads/topic")
+    mock_ci.git(work, "push", str(remote), *(f"HEAD:refs/heads/{name}" for name in sorted(initial)))
     pulls = [pull("merged", sha), pull("active", sha, state="open", merged=False)]
 
     def refs():
-        return set(
-            git(remote, "for-each-ref", "--format=%(refname:short)", "refs/heads").splitlines()
-        )
+        return {line.split()[0] for line in mock_ci.refs().splitlines()}
 
-    def api(command, endpoint):
-        assert command == "api"
-        if endpoint == f"repos/{REPO}":
-            return {"full_name": REPO, "default_branch": "main"}
-        if endpoint == f"repos/{REPO}/branches?per_page=100&page=1":
-            return [branch(name, sha, protected=name == "protected") for name in sorted(refs())]
-        if endpoint == f"repos/{REPO}/pulls?state=all&per_page=100&page=1":
-            return pulls
-        pytest.fail(f"Unexpected API request: {endpoint}")
-
-    def delete(url, decision):
-        assert url == f"https://github.com/{REPO}.git"
-        delete_branch(str(remote), decision)
-
-    monkeypatch.chdir(work)
-    monkeypatch.setattr("ci.ci_tools.repository.cleanup.operation.gh_json", api)
-    monkeypatch.setattr("ci.ci_tools.repository.cleanup.operation.delete_branch", delete)
+    mock_ci.expect_gh(
+        "api", f"repos/{repo}", response={"full_name": repo, "default_branch": "main"}
+    )
+    mock_ci.expect_gh(
+        "api",
+        f"repos/{repo}/branches?per_page=100&page=1",
+        response=lambda: [
+            branch(name, sha, protected=name == "protected") for name in sorted(refs())
+        ],
+    )
+    mock_ci.expect_gh("api", f"repos/{repo}/pulls?state=all&per_page=100&page=1", response=pulls)
 
     def invoke(*args, expected=0):
         before = set(work.glob("build/commands/*/cleanup.json"))
-        code = main(["cleanup", "--repo", REPO, *args])
+        code = main(["cleanup", "--repo", repo, *args])
         report = json.loads(capsys.readouterr().out)
         assert code == expected, report
         (saved,) = set(work.glob("build/commands/*/cleanup.json")) - before

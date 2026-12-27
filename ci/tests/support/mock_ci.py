@@ -100,6 +100,21 @@ class MockCI:
             ["git", *args], cwd=root, check=True, capture_output=True, text=True
         ).stdout.strip()
 
+    def checkout_ref(self, branch):
+        """Check out the current commit of a simulated remote branch."""
+        self.git(self.checkout, "fetch", str(self.remote), f"refs/heads/{branch}")
+        self.git(self.checkout, "checkout", "--detach", "FETCH_HEAD")
+
+    def advance_branch(self, branch):
+        """Create a distinct commit on one local remote branch."""
+        self.checkout_ref(branch)
+        previous = self.git(self.checkout, "rev-parse", "HEAD")
+        self.write("source-revision.txt", f"{branch} after {previous}\n")
+        self.git(self.checkout, "add", "source-revision.txt")
+        self.git(self.checkout, "commit", "-m", f"Advance {branch}")
+        self.git(self.checkout, "push", str(self.remote), f"HEAD:refs/heads/{branch}")
+        return self.git(self.checkout, "rev-parse", "HEAD")
+
     def refs(self):
         return self.git(self.remote, "for-each-ref", "--format=%(refname:short) %(objectname)")
 
@@ -170,17 +185,17 @@ class MockCI:
         self.expect_gh(*args)
         return tuple(args)
 
-    def origin(self, command):
+    def origin(self, command, *, reason=None, application=None):
         return {
             "trigger": "issue_comment",
             "requested_by": "owner",
-            "application": None,
+            "application": application,
             "command": command,
-            "reason": None,
+            "reason": reason,
             "source": f"https://github.com/{self.repository}/issues/1#issuecomment-42",
         }
 
-    def submit(self, command, *, status="success", authorized=True, reply=True):
+    def submit(self, command, *, status="success", authorized=True, reply=True, application=None):
         """Invoke python -m ci's main function with a simulated owner comment."""
         actor = {"id": 42 if authorized else 7, "type": "User", "login": "owner"}
         event = {
@@ -190,6 +205,8 @@ class MockCI:
             "comment": {"body": command, "user": actor, "html_url": self.origin(command)["source"]},
             "issue": {"number": 1},
         }
+        if application is not None:
+            event["comment"]["performed_via_github_app"] = {"name": application}
         run = self.next_run
         self.next_run += 1
         path = self.root / "event.json"
@@ -256,9 +273,15 @@ class MockCI:
         request=".ci/dev.yml",
         selection=None,
         expected_exit=None,
+        expected_revision=None,
+        dispatch_inputs=None,
     ):
-        """Run the actual local job command and return the generated output directory."""
+        """Run the local job CLI using the simulated workflow event and checkout."""
+        event_path = self.root / f"workflow-{run}.json"
+        event_path.write_text(json.dumps({"inputs": dispatch_inputs or {}}))
         for key, value in {
+            "GITHUB_EVENT_PATH": str(event_path),
+            "GITHUB_ACTOR": "github-actions[bot]",
             "GITHUB_REPOSITORY": self.repository,
             "GITHUB_RUN_ID": str(run),
             "GITHUB_RUN_ATTEMPT": "1",
@@ -274,7 +297,7 @@ class MockCI:
             "--output",
             str(output),
             "--expected-revision",
-            self.revision,
+            expected_revision or self.revision,
         ]
         if pr is not None:
             args.extend(("--pr", str(pr)))
@@ -283,6 +306,37 @@ class MockCI:
         expected = self.native_exit if expected_exit is None else expected_exit
         assert exit_code == expected, (output / "job.json").read_text()
         return output
+
+    def build_dispatched(self, dispatch, *, run=42, expected_exit=None):
+        """Simulate a hosted checkout and run using the actual dispatched inputs.
+
+        The branch may have advanced since the request. Pass its requested SHA
+        to the real CLI so the job can refuse a changed checkout.
+        """
+        assert dispatch[:3] == ("workflow", "run", "ci.yml")
+        inputs = dict(
+            dispatch[i + 1].split("=", 1) for i, arg in enumerate(dispatch) if arg == "-f"
+        )
+        branch = inputs.get("source_branch", "main")
+        pr = int(inputs["pr"]) if inputs.get("pr") else None
+        mode = inputs["target"]
+        request = {
+            "job": ".ci/pr.yml" if pr else ".ci/dev.yml",
+            "main": ".ci/main.yml",
+            "custom": "job.pr.yml" if pr else "job.dev.yml",
+            "selection": None,
+        }[mode]
+        self.checkout_ref(branch)
+        return self.build(
+            run=run,
+            branch=branch,
+            pr=pr,
+            request=request,
+            selection=inputs.get("selection"),
+            expected_exit=expected_exit,
+            expected_revision=inputs["expected_revision"],
+            dispatch_inputs=inputs,
+        )
 
     def retain_artifacts(self, output, run=42):
         """Partition real job output and register simulated GitHub ZIP downloads."""

@@ -2,15 +2,15 @@
 ---
 kind: tests
 component: remote
-purpose: "Exercise the actual remote request boundary without GitHub writes."
+purpose: Verify application and dispatch behavior using simulated GitHub responses.
 context:
   architecture: ci/docs/architecture/execution.md
 ---
 """
 
-# Feed example owner commands and GitHub events to the remote request interface.
-# Check accepted arguments, authorization, exact workflow inputs and reported results.
-# Simulate external GitHub calls so no remote job, merge or deletion is performed.
+# Exercise the real application and dispatch components directly. The public CLI
+# scenarios are under integration/commands; these cases check component-level inputs
+# and error boundaries with GitHub I/O simulated.
 
 import base64
 import json
@@ -49,26 +49,6 @@ def test_main_job_dispatches_exact_revision(tmp_path):
         "-f",
         "expected_revision=" + REV,
     ]
-
-
-def test_cleanup_preview_has_no_mutation(tmp_path):
-    """sys03-06: Report eligible cleanup branches without deleting them."""
-    from ci.ci_tools.repository.cleanup.policy import BranchDecision
-
-    with (
-        patch(
-            "ci.ci_tools.repository.cleanup.operation.inspect",
-            return_value=(BranchDecision("feature/a", REV, True, "merged", 1),),
-        ),
-        patch("ci.ci_tools.repository.cleanup.operation.delete_branch") as delete,
-        patch("ci.ci_tools.repository.cleanup.operation.subprocess.run") as run,
-    ):
-        result = CIApplication().execute_remote(
-            REPO, RunRecorder(tmp_path / "run"), parse("/ci cleanup preview")
-        )
-    assert result["branches"][0]["status"] == "eligible"
-    delete.assert_not_called()
-    run.assert_not_called()
 
 
 def test_pr_job_dispatches_only_requested_revision(tmp_path):
@@ -121,45 +101,6 @@ def test_stale_dev_job_never_dispatches(tmp_path):
             REPO, RunRecorder(tmp_path / "run"), parse(f"/ci job dev {REV}")
         )
     run.assert_not_called()
-
-
-@pytest.mark.parametrize("mode", ["preview", "apply"])
-def test_targeted_cleanup_dispatch(tmp_path, mode):
-    """commands-03: Dispatch a validated named ref; preview never mutates."""
-    from ci.ci_tools.repository.cleanup.policy import BranchDecision
-
-    decision = BranchDecision("feature/a", REV, True, "explicit discard")
-    with (
-        patch(
-            "ci.ci_tools.repository.cleanup.operation.inspect", return_value=(decision,)
-        ) as inspect,
-        patch("ci.ci_tools.repository.cleanup.operation.delete_branch") as delete,
-        patch("ci.ci_tools.repository.cleanup.operation.subprocess.run") as run,
-    ):
-        result = CIApplication().execute_remote(
-            REPO, RunRecorder(tmp_path / "run"), parse(f"/ci cleanup branch feature/a {REV} {mode}")
-        )
-    inspect.assert_called_once_with(REPO, target=("feature/a", REV))
-    assert result["branches"][0]["status"] == ("deleted" if mode == "apply" else "eligible")
-    assert delete.call_count == run.call_count == int(mode == "apply")
-
-
-def test_targeted_cleanup_refusal_is_failure(tmp_path):
-    """sys03-10: A stale or unsafe target cannot trigger any deletion."""
-    with (
-        patch(
-            "ci.ci_tools.repository.cleanup.operation.inspect", side_effect=ValueError("refused")
-        ),
-        patch("ci.ci_tools.repository.cleanup.operation.delete_branch") as delete,
-    ):
-        result = CommandHandler(
-            event(f"/ci cleanup branch feature/a {REV} apply"),
-            "issue_comment",
-            "1",
-            RunRecorder(tmp_path / "run"),
-        ).run()
-    assert result["status"] == "failed"
-    delete.assert_not_called()
 
 
 @pytest.mark.parametrize(
@@ -376,24 +317,3 @@ def test_main_origin_respects_independent_controller(tmp_path, supported):
     assert result["result"]["origin_forwarded"] is supported
     assert any(arg.startswith("build_origin=") for arg in run.call_args.args[0]) is supported
     assert result["build_origin"]["reason"] == "Verify MAIN"
-
-
-def test_post_promotion_dispatch_preserves_source(tmp_path):
-    """sys05-17, commands-09: Identify a verification caused by a completed MAIN promotion."""
-    command = "/ci merge 1"
-    with (
-        patch(
-            "ci.ci_tools.application.application.merge_pr",
-            return_value={"target": "main", "merge_sha": REV},
-        ),
-        patch("ci.ci_tools.application.application.JobDispatch") as dispatch,
-    ):
-        dispatch.return_value.run.return_value = {"state": "requested"}
-        result = CommandHandler(
-            event(command), "issue_comment", "1", RunRecorder(tmp_path / "run")
-        ).run()
-    assert result["status"] == "success"
-    origin = dispatch.call_args.kwargs["origin"]
-    assert origin["trigger"] == "promotion_verification"
-    assert origin["requested_by"] == "owner"
-    assert origin["command"] == command

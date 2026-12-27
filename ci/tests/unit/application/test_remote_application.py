@@ -18,10 +18,11 @@ import pytest
 
 from ci.ci_tools.application import CIApplication
 from ci.ci_tools.application.model import JobMode
+from ci.ci_tools.commands.dispatcher import CommandHandler
 from ci.ci_tools.commands.request import parse
 from ci.ci_tools.reporting.recorder import RunRecorder
 from ci.ci_tools.storage.hosted import StorageMode
-from ci.tests.support.commands import REPO, REV
+from ci.tests.support.commands import REPO, REV, event
 
 
 def test_merge_preview_does_not_dispatch(tmp_path):
@@ -137,3 +138,83 @@ def test_short_branch_job_resolves_revision(tmp_path, command):
         REPO, command.split()[-1], REV, None, mode=JobMode.STANDARD, selection=None, origin=None
     )
     dispatch.return_value.run.assert_called_once_with()
+
+
+def test_cleanup_preview_has_no_mutation(tmp_path):
+    """sys03-06: Report eligible cleanup branches without deleting them."""
+    from ci.ci_tools.repository.cleanup.policy import BranchDecision
+
+    with (
+        patch(
+            "ci.ci_tools.repository.cleanup.operation.inspect",
+            return_value=(BranchDecision("feature/a", REV, True, "merged", 1),),
+        ),
+        patch("ci.ci_tools.repository.cleanup.operation.delete_branch") as delete,
+        patch("ci.ci_tools.repository.cleanup.operation.subprocess.run") as run,
+    ):
+        result = CIApplication().execute_remote(
+            REPO, RunRecorder(tmp_path / "run"), parse("/ci cleanup preview")
+        )
+    assert result["branches"][0]["status"] == "eligible"
+    delete.assert_not_called()
+    run.assert_not_called()
+
+
+@pytest.mark.parametrize("mode", ["preview", "apply"])
+def test_targeted_cleanup_dispatch(tmp_path, mode):
+    """commands-03: Dispatch a validated named ref; preview never mutates."""
+    from ci.ci_tools.repository.cleanup.policy import BranchDecision
+
+    decision = BranchDecision("feature/a", REV, True, "explicit discard")
+    with (
+        patch(
+            "ci.ci_tools.repository.cleanup.operation.inspect", return_value=(decision,)
+        ) as inspect,
+        patch("ci.ci_tools.repository.cleanup.operation.delete_branch") as delete,
+        patch("ci.ci_tools.repository.cleanup.operation.subprocess.run") as run,
+    ):
+        result = CIApplication().execute_remote(
+            REPO, RunRecorder(tmp_path / "run"), parse(f"/ci cleanup branch feature/a {REV} {mode}")
+        )
+    inspect.assert_called_once_with(REPO, target=("feature/a", REV))
+    assert result["branches"][0]["status"] == ("deleted" if mode == "apply" else "eligible")
+    assert delete.call_count == run.call_count == int(mode == "apply")
+
+
+def test_targeted_cleanup_refusal_is_failure(tmp_path):
+    """sys03-10: A stale or unsafe target cannot trigger any deletion."""
+    with (
+        patch(
+            "ci.ci_tools.repository.cleanup.operation.inspect", side_effect=ValueError("refused")
+        ),
+        patch("ci.ci_tools.repository.cleanup.operation.delete_branch") as delete,
+    ):
+        result = CommandHandler(
+            event(f"/ci cleanup branch feature/a {REV} apply"),
+            "issue_comment",
+            "1",
+            RunRecorder(tmp_path / "run"),
+        ).run()
+    assert result["status"] == "failed"
+    delete.assert_not_called()
+
+
+def test_post_promotion_dispatch_preserves_source(tmp_path):
+    """sys05-17, commands-09: Identify a verification caused by a completed MAIN promotion."""
+    command = "/ci merge 1"
+    with (
+        patch(
+            "ci.ci_tools.application.application.merge_pr",
+            return_value={"target": "main", "merge_sha": REV},
+        ),
+        patch("ci.ci_tools.application.application.JobDispatch") as dispatch,
+    ):
+        dispatch.return_value.run.return_value = {"state": "requested"}
+        result = CommandHandler(
+            event(command), "issue_comment", "1", RunRecorder(tmp_path / "run")
+        ).run()
+    assert result["status"] == "success"
+    origin = dispatch.call_args.kwargs["origin"]
+    assert origin["trigger"] == "promotion_verification"
+    assert origin["requested_by"] == "owner"
+    assert origin["command"] == command

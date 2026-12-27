@@ -40,7 +40,7 @@ python -m ruff check --config ci/pyproject.toml ci
 python -m ruff format --check --config ci/pyproject.toml ci
 python -m ci --help
 python -m pytest -c ci/pyproject.toml ci/tests/unit/repository/merge/test_merge_routes.py::test_merge_routes -q
-python -m pytest -c ci/pyproject.toml ci/tests/integration/commands/test_commands.py -q
+python -m pytest -c ci/pyproject.toml ci/tests/integration/commands -q
 python -m pytest -c ci/pyproject.toml ci/tests/unit
 python -m pytest -c ci/pyproject.toml ci/tests/integration
 python -m pytest -c ci/pyproject.toml ci/tests/integration/publication/test_hosted_publication.py::test_generated_context_survives_invalid_replacement -q
