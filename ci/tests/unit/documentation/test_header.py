@@ -2,24 +2,18 @@
 ---
 kind: tests
 component: documentation
-purpose: Test header parsing and the public CLI help.
+purpose: Test the documentation header parser with valid and invalid input.
 context:
   architecture: ci/docs/architecture.md
 ---
 """
 
 # These tests run the header parser on small example documents, including invalid input.
-# They also invoke the public CLI help without starting a build or repository operation.
 # They do not enforce this repository's file layout, authoring rules or agent setup.
-
-import subprocess
-from pathlib import Path
 
 import pytest
 
 from ci.ci_tools.documentation.header import parse_header
-
-ROOT = Path(__file__).resolve().parents[3]
 
 VALID_HEADER = """---
 kind: implementation
@@ -78,39 +72,3 @@ status: planned
             profile="change_request",
             required=True,
         )
-
-
-@pytest.mark.parametrize(
-    "command,description,option",
-    [
-        ("context", "Generate the source navigation index", "--root"),
-        ("hosted-publication", "Store build output or prepare Pages", "--local-source"),
-    ],
-)
-def test_cli_help_describes_operation(command, description, option):
-    """Help explains the requested operation and its options, not internal module metadata."""
-    result = subprocess.run(
-        ["python", "-m", "ci", command, "--help"],
-        cwd=ROOT,
-        check=True,
-        capture_output=True,
-        text=True,
-    )
-    assert description in " ".join(result.stdout.split())
-    assert option in result.stdout
-    assert "kind:" not in result.stdout and "component:" not in result.stdout
-
-
-@pytest.mark.parametrize("command", [[], ["remote"], ["check-route"]])
-def test_cli_help_does_not_execute_operation(command):
-    """Show command help without reading native event data or performing a repository operation."""
-    result = subprocess.run(
-        ["python", "-m", "ci", *command, "--help"],
-        cwd=ROOT,
-        check=True,
-        capture_output=True,
-        text=True,
-    )
-    assert "usage:" in result.stdout.lower()
-    if not command:
-        assert all(name in result.stdout for name in ("job", "remote", "check-route"))

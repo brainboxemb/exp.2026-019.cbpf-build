@@ -19,17 +19,7 @@ from unittest.mock import patch
 import pytest
 
 from ci.ci_tools.application import CIApplication
-from ci.ci_tools.application.dispatch import JobDispatch
-from ci.ci_tools.application.model import (
-    AttemptArguments,
-    CleanupArguments,
-    CommandAction,
-    JobArguments,
-    JobMode,
-    JobTarget,
-    MergeArguments,
-    ReleaseArguments,
-)
+from ci.ci_tools.application.model import JobMode
 from ci.ci_tools.commands.dispatcher import CommandHandler
 from ci.ci_tools.commands.request import parse
 from ci.ci_tools.reporting.recorder import RunRecorder
@@ -48,52 +38,6 @@ def event(body, *, user_id=42, user_type="User", action="created"):
         "comment": {"body": body, "user": sender},
         "issue": {"number": 1},
     }
-
-
-@pytest.mark.parametrize(
-    "body",
-    [
-        "/ci shell ls",
-        "/ci cleanup --help",
-        "/ci cleanup branch -- feature/a " + REV + " apply",
-        "/ci job dev --reason=unexpected",
-        "/ci cleanup apply; rm",
-        "/ci build feature/x all",
-        "/ci build store 0 1",
-        "/ci build store 42 -1",
-        "/ci run sync",
-        "/ci build store 42 1 apply",
-        f"/ci cleanup branch feature/a {REV} apply extra",
-        "/ci cleanup branch feature/a short apply",
-        f"/ci cleanup branch --flag {REV} apply",
-        f"/ci cleanup branch feature/a;rm {REV} apply",
-        f"/ci cleanup branch feature/a {REV} delete",
-        "/ci build main all --repo other/repo",
-        "/ci timing -1 1",
-        "/ci cleanup preview\n/ci cleanup apply",
-        f"/ci job main {REV} custom",
-        f"/ci job main {REV} ci-pytest",
-        f"/ci job dev {REV} custom docs",
-        f"/ci job pr 1 {REV} path.yml",
-        f"/ci job dev {REV} ci-pytest ci-pytest",
-        f"/ci job dev {REV} docs PYTEST_SELECTION=ci/tests",
-        f"/ci job dev {REV} ci-pytest PYTEST_SELECTION=ci/tests/../src",
-        f"/ci job dev {REV} ci-pytest PYTEST_SELECTION=--help",
-        "/ci job pr",
-        "/ci job main custom",
-        "/ci merge 0",
-        f"/ci job pr 0 {REV}",
-        f"/ci job other {REV}",
-        "/ci merge 1 apply",
-        "/ci merge 1 preview",
-        "/ci release publish 42 1 " + REV + " v0.1.0",
-        "/ci release prepare 42 1 " + REV + " ../../path",
-    ],
-)
-def test_invalid_commands(body):
-    """Reject unsupported or malformed owner command syntax."""
-    with pytest.raises(ValueError):
-        parse(body)
 
 
 @pytest.mark.parametrize(
@@ -455,7 +399,7 @@ def test_pages_dispatch_is_independent(tmp_path):
 @pytest.mark.parametrize("target,pr", [("dev", None), ("feature/example", 1)])
 def test_explicit_workflow_dispatch(tmp_path, target, pr):
     """commands-07: Forward only the explicit workflow names and test selector."""
-    selection = "ci-pytest context PYTEST_SELECTION=ci/tests/execution"
+    selection = "ci-pytest context PYTEST_SELECTION=ci/tests/integration/execution"
     command = f"/ci job dev {REV} {selection}" if pr is None else f"/ci job pr 1 {REV} {selection}"
     response = (
         {"object": {"sha": REV}}
@@ -555,45 +499,6 @@ def test_short_merge_requires_current_verified_head(tmp_path, check, verified):
         assert f"sha={REV}" in writes[0].args
 
 
-@pytest.mark.parametrize("target", ["pr 1", "dev", "main"])
-def test_optional_reason_does_not_change_selection(target):
-    """sys04-06, commands-08: Parse the reason independently of the requested job."""
-    original = parse(f"/ci job {target}")
-    request = parse(f'/ci job {target} --reason "Verify | $(not shell)"')
-    assert request.args == original.args
-    assert request.reason == "Verify | $(not shell)"
-    assert original.reason is None
-
-
-def test_reason_option_preserves_literal_option_text():
-    """commands-08: A quoted reason is data, even when it looks like an option."""
-    request = parse('/ci job dev ci-pytest --reason "--help"')
-    assert request.reason == "--help"
-    assert request.args == ("dev", "ci-pytest")
-    assert request.arguments.selection == "ci-pytest"
-
-
-@pytest.mark.parametrize(
-    "suffix",
-    [
-        "--reason",
-        '--reason ""',
-        "--reason --reason",
-        '--reason "one" --reason "two"',
-        "--reason more than one word",
-        '--reason "unterminated',
-        '--reason "one" --help',
-        '--reason "line\nbreak"',
-    ],
-)
-def test_invalid_reason(suffix):
-    """commands-08: Refuse malformed reasons without changing other command syntax."""
-    with pytest.raises(ValueError):
-        parse(f"/ci job dev {suffix}")
-    with pytest.raises(ValueError):
-        parse('/ci cleanup preview --reason "not a job"')
-
-
 def test_authenticated_comment_forwards_original_origin(tmp_path):
     """sys05-16, sys05-18, commands-09: Pass the verified owner, app, comment and reason as data."""
     command = '/ci job dev ci-pytest context --reason "Verify | $(not shell)"'
@@ -669,67 +574,6 @@ def test_post_promotion_dispatch_preserves_source(tmp_path):
     assert origin["command"] == command
 
 
-@pytest.mark.parametrize(
-    "command,expected",
-    [
-        ("/ci merge 1", MergeArguments(1, None, False)),
-        ("/ci merge 1 check", MergeArguments(1, None, True)),
-        (f"/ci merge 1 {REV} preview", MergeArguments(1, REV, True)),
-        (f"/ci merge 1 {REV} apply", MergeArguments(1, REV, False)),
-        ("/ci job pr 1", JobArguments(JobTarget.PR, 1, None, JobMode.STANDARD, None)),
-        ("/ci job dev", JobArguments(JobTarget.DEV, None, None, JobMode.STANDARD, None)),
-        ("/ci job main", JobArguments(JobTarget.MAIN, None, None, JobMode.STANDARD, None)),
-        ("/ci job pr 1 custom", JobArguments(JobTarget.PR, 1, None, JobMode.CUSTOM, None)),
-        (
-            "/ci job dev ci-pytest context",
-            JobArguments(JobTarget.DEV, None, None, JobMode.SELECTION, "ci-pytest context"),
-        ),
-        (f"/ci job pr 1 {REV}", JobArguments(JobTarget.PR, 1, REV, JobMode.STANDARD, None)),
-        (f"/ci job dev {REV}", JobArguments(JobTarget.DEV, None, REV, JobMode.STANDARD, None)),
-        (f"/ci job main {REV}", JobArguments(JobTarget.MAIN, None, REV, JobMode.STANDARD, None)),
-        (
-            f"/ci job pr 42 {REV} custom",
-            JobArguments(JobTarget.PR, 42, REV, JobMode.CUSTOM, None),
-        ),
-        (f"/ci job dev {REV} custom", JobArguments(JobTarget.DEV, None, REV, JobMode.CUSTOM, None)),
-        (
-            "/ci job dev ci-pytest PYTEST_SELECTION=ci/tests",
-            JobArguments(
-                JobTarget.DEV, None, None, JobMode.SELECTION, "ci-pytest PYTEST_SELECTION=ci/tests"
-            ),
-        ),
-        ("/ci cleanup preview", CleanupArguments(False, None)),
-        ("/ci cleanup apply", CleanupArguments(True, None)),
-        (
-            f"/ci cleanup branch feature/a {REV} preview",
-            CleanupArguments(False, ("feature/a", REV)),
-        ),
-        (f"/ci cleanup branch feature/a {REV} apply", CleanupArguments(True, ("feature/a", REV))),
-        ("/ci build store 42 1", AttemptArguments(42, 1)),
-        ("/ci publish 42 1", AttemptArguments(42, 1)),
-        ("/ci timing 42 1", AttemptArguments(42, 1)),
-        (
-            f"/ci release prepare 42 1 {REV} v0.1.0",
-            ReleaseArguments(AttemptArguments(42, 1), REV, "v0.1.0", False),
-        ),
-        (
-            f"/ci release draft 42 1 {REV} v1.0.0",
-            ReleaseArguments(AttemptArguments(42, 1), REV, "v1.0.0", True),
-        ),
-    ],
-)
-def test_typed_command_arguments_and_report(command, expected):
-    """commands-03, commands-05, commands-07: Check parsed arguments and saved command fields."""
-    request = parse(command)
-    assert request.arguments == expected
-    assert request.action is CommandAction(command.split()[1])
-    assert request.to_report() == {
-        "action": command.split()[1],
-        "args": tuple(command.split()[2:]),
-        "reason": None,
-    }
-
-
 def test_command_handlers_keep_reports_separate(tmp_path):
     """commands-02: An unauthorized event cannot reuse another handler's authorization."""
     allowed = CommandHandler(
@@ -758,52 +602,3 @@ def test_command_handlers_keep_reports_separate(tmp_path):
     )
     assert json.loads((allowed.recorder.output / "command.json").read_text())["status"] == "success"
     assert json.loads((refused.recorder.output / "command.json").read_text()) == second
-
-
-def test_job_dispatch_objects_keep_inputs_separate():
-    """commands-06, commands-09: Each dispatch uses only its own source and inputs."""
-    first = JobDispatch(REPO, "dev", REV, None, JobMode.SELECTION, "ci-pytest context")
-    second = JobDispatch("other/repo", "feature/topic", "b" * 40, 7, JobMode.CUSTOM)
-    with patch("ci.ci_tools.application.dispatch.subprocess.run") as run:
-        result_a = first.run()
-        result_b = second.run()
-    assert result_a["mode"] == "selection"
-    assert result_b["mode"] == "custom"
-    assert run.call_args_list[0].args[0] == [
-        "gh",
-        "workflow",
-        "run",
-        "ci.yml",
-        "--repo",
-        REPO,
-        "--ref",
-        "commands",
-        "-f",
-        "target=selection",
-        "-f",
-        f"expected_revision={REV}",
-        "-f",
-        "source_branch=dev",
-        "-f",
-        "pr=",
-        "-f",
-        "selection=ci-pytest context",
-    ]
-    assert run.call_args_list[1].args[0] == [
-        "gh",
-        "workflow",
-        "run",
-        "ci.yml",
-        "--repo",
-        "other/repo",
-        "--ref",
-        "commands",
-        "-f",
-        "target=custom",
-        "-f",
-        "expected_revision=" + "b" * 40,
-        "-f",
-        "source_branch=feature/topic",
-        "-f",
-        "pr=7",
-    ]

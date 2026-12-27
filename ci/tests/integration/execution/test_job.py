@@ -190,8 +190,8 @@ def test_missing_custom_does_not_fall_back(checkout, tmp_path, monkeypatch):
     [
         ("ci-pytest context", {"PYTEST_SELECTION": "ci/tests"}),
         (
-            "ci-pytest PYTEST_SELECTION=ci/tests/execution/test_job.py::test_changed_checkout",
-            {"PYTEST_SELECTION": "ci/tests/execution/test_job.py::test_changed_checkout"},
+            "ci-pytest PYTEST_SELECTION=ci/tests/integration/execution/test_job.py::test_changed_checkout",
+            {"PYTEST_SELECTION": "ci/tests/integration/execution/test_job.py::test_changed_checkout"},
         ),
         (
             "library-pytest LIBRARY_SELECTION=tests/test_example.py::test_example[case-1]",
@@ -263,7 +263,7 @@ def test_native_workflow_marker_uses_actual_shell_exit(tmp_path, code, monkeypat
 
     from ci.ci_tools.storage.workflow_evidence import read_workflow_results
 
-    script = Path(__file__).resolve().parents[2] / "ci_tools/execution/workflow_result.sh"
+    script = Path(__file__).resolve().parents[3] / "ci_tools/execution/workflow_result.sh"
     monkeypatch.setenv("JOB_OUTPUT", str(tmp_path))
     result = subprocess.run(
         [
@@ -288,7 +288,7 @@ def test_native_workflow_marker_records_command_failure(tmp_path, monkeypatch):
 
     from ci.ci_tools.storage.workflow_evidence import read_workflow_results
 
-    script = Path(__file__).resolve().parents[2] / "ci_tools/execution/workflow_result.sh"
+    script = Path(__file__).resolve().parents[3] / "ci_tools/execution/workflow_result.sh"
     monkeypatch.setenv("JOB_OUTPUT", str(tmp_path))
     result = subprocess.run(
         [
@@ -349,7 +349,7 @@ def test_repository_workflows_declare_output_and_result():
     """job-05: Each native repository workflow records its own execution and output paths."""
     import yaml
 
-    root = Path(__file__).resolve().parents[3]
+    root = Path(__file__).resolve().parents[4]
     for path in (root / ".woodpecker").glob("*.yml"):
         definition = yaml.safe_load(path.read_text())
         commands = definition["steps"][0]["commands"]

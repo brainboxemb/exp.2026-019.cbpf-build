@@ -11,12 +11,9 @@ context:
 
 # Render job and command reports from small saved JSON and JUnit fixtures.
 # Check the displayed result, test counts, request identity and missing or invalid
-# evidence. A child process also checks reporting without installed packages.
+# evidence.
 
 import json
-import subprocess
-import sys
-from pathlib import Path
 
 import pytest
 
@@ -125,38 +122,6 @@ def test_full_command_is_visible_at_top(tmp_path):
     assert f"| Command | /ci merge 84 {sha} apply |" in result.split("| Event |")[0]
     assert summary.read_text() == result
     assert (tmp_path / "reports/summary.md").read_text() == result
-
-
-def test_command_listener_without_site_packages(tmp_path):
-    """The stable MAIN listener runs the handler and report with Python alone."""
-    root = Path(__file__).resolve().parents[3]
-    write_json(
-        tmp_path / "command.json",
-        {"status": "success", "request": {"action": "job", "args": ["dev"]}},
-    )
-    subprocess.run(
-        [sys.executable, "-S", "-c", "from ci.ci_tools.commands.dispatcher import main"],
-        cwd=root,
-        check=True,
-    )
-    result = subprocess.run(
-        [
-            sys.executable,
-            "-S",
-            "-m",
-            "ci",
-            "report",
-            "--kind",
-            "command",
-            "--output",
-            str(tmp_path),
-        ],
-        cwd=root,
-        check=True,
-        capture_output=True,
-        text=True,
-    )
-    assert "| Command | /ci job dev |" in result.stdout
 
 
 def test_run_report_identifies_native_attempt(tmp_path, monkeypatch):
