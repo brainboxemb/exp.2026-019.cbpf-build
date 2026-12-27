@@ -2,7 +2,9 @@
 ---
 kind: implementation
 component: job
-purpose: "Parse explicit workflow names and test selectors as data without I/O. Reject duplicate workflows, unknown selectors and paths outside their test roots."
+purpose: >-
+  Parse workflow names and test selectors from the command line.
+  Reject duplicate names, unknown selectors and paths outside the test directories.
 context:
   architecture: ci/docs/architecture/job.md
   requirements: ci/docs/design/job.yml
@@ -19,7 +21,7 @@ TEST_SELECTORS = {
 
 
 def parse_selection(selection: str) -> tuple[list[str], dict[str, str]]:
-    """Parse explicit workflow selection without filesystem or process access.
+    """Parse workflow names and test arguments without reading files or running commands.
 
     Implements job-04.
 
@@ -53,7 +55,7 @@ def parse_selection(selection: str) -> tuple[list[str], dict[str, str]]:
         if key not in TEST_SELECTORS or key in supplied:
             raise ValueError("Unknown or duplicate test selector")
         root = TEST_SELECTORS[key][1]
-        # One native test argument, not an option string or shell fragment.
+        # Pass the selector as one test argument, not as options or shell code.
         if not re.fullmatch(r"[A-Za-z0-9_./:\[\],=+-]+", value):
             raise ValueError("Invalid test selector")
         path = value.split(":", 1)[0]

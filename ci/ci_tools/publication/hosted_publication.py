@@ -3,8 +3,8 @@
 kind: implementation
 component: hosted-publication
 purpose: >-
-  Coordinate explicit Pages publication and redeployment using verified retained outputs.
-  Route the hosted CLI to storage or Pages without performing storage operations here.
+  Publish or redeploy the website from saved build files on explicit request.
+  Send build storage commands to storage/hosted.py.
 context:
   architecture: ci/docs/architecture/publication.md
   requirements: ci/docs/design/hosted-publication.yml
@@ -38,7 +38,7 @@ from .pages.stage import stage_publication
 
 
 def select_publication(producer: dict, metadata: dict, *, explicit: bool) -> Publication | None:
-    """Normal PRs never publish; explicit requests may select recorded TEST intent."""
+    """Choose the website environment; PRs need an explicit TEST publication request."""
     if producer["conclusion"] != "success":
         return None
     profile = metadata.get("publication_policy")
@@ -66,7 +66,7 @@ def _pages_enabled(repository: str) -> bool:
 
 
 def publish_run(repository: str, run: int, attempt: int, output: Path) -> dict:
-    """Publish verified Pages output from one retained run, never build or doc refs."""
+    """Publish checked website files from one saved run without updating build/* or doc/*."""
     with (
         attempt_report(repository, run, attempt, output) as report,
         TemporaryDirectory() as directory,
@@ -121,7 +121,7 @@ def process_run(
     local_source: Path | None = None,
     build_outcome: str | None = None,
 ) -> dict:
-    """Route the existing hosted operation interface to storage or Pages."""
+    """Run the requested build storage or website publication command."""
     if operation == "publish":
         if within_run:
             raise ValueError("Invalid publication operation")
@@ -141,7 +141,7 @@ def process_run(
 
 
 def redeploy(repository: str, output: Path) -> dict:
-    """Export the latest already committed Pages snapshot, without a build."""
+    """Copy the website files from gh-pages without starting a build."""
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository):
         raise ValueError("Expected OWNER/REPO")
     output.mkdir(parents=True, exist_ok=False)
@@ -170,7 +170,7 @@ def redeploy(repository: str, output: Path) -> dict:
 
 
 def hosted_cli(argv: list[str]) -> int:
-    """Consume only trusted native event identities; no shell or build input.
+    """Read and check the GitHub event before accepting the publication request.
 
     Implements hosted-publication-03.
     """

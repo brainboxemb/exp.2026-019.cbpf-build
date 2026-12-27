@@ -2,7 +2,7 @@
 ---
 kind: implementation
 component: artifact-download
-purpose: "Download exact retained Actions artifacts into an isolated canonical tree."
+purpose: "Download artifacts from a specified GitHub Actions run and extract their files safely."
 context:
   architecture: ci/docs/architecture/publication.md
 ---
@@ -20,7 +20,7 @@ from ..repository.github import gh_json
 
 
 def find_artifact(repository: str, run: int, name: str) -> dict | None:
-    """Query one exact artifact name; reject ambiguous or expired evidence."""
+    """Find an artifact by exact name and reject duplicates or expired artifacts."""
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository):
         raise ValueError("Expected OWNER/REPO")
     if type(run) is not int or run < 1:
@@ -61,7 +61,7 @@ def _allowed(path: PurePosixPath, group: str) -> bool:
 
 
 def unpack(archive: Path, destination: Path, group: str) -> None:
-    """Extract regular files only; refuse traversal, symlinks and collisions."""
+    """Extract regular files without following symlinks or overwriting other files."""
     if group not in ("report", "products", "documentation", "context", "diagnostics"):
         raise ValueError("Invalid artifact group")
     with ZipFile(archive) as source:
@@ -96,7 +96,7 @@ def unpack(archive: Path, destination: Path, group: str) -> None:
 def download_group(
     repository: str, run: int, attempt: int, group: str, destination: Path, *, required: bool = True
 ) -> dict | None:
-    """Fetch one exact artifact by native ID and return observed transfer size.
+    """Download the artifact by its GitHub ID and report the downloaded size.
 
     A missing optional report is distinct from an invalid or expired artifact.
     """

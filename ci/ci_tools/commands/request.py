@@ -2,7 +2,9 @@
 ---
 kind: implementation
 component: request
-purpose: "Validate the supported command vocabulary and authorize requests before dispatch. Treat user input as data rather than shell text."
+purpose: >-
+  Check that a /ci command comes from the repository owner, then parse its name and arguments.
+  Do not execute shell commands here.
 context:
   architecture: ci/docs/architecture/commands.md
   requirements: ci/docs/design/commands.yml
@@ -19,7 +21,7 @@ from ..reporting.build_trigger import validate_reason
 
 @dataclass(frozen=True)
 class Request:
-    """Immutable parsed command, independent of the GitHub event that supplied it.
+    """Parsed /ci command and arguments, with the optional reason.
 
     Attributes:
         action: Operation name from the supported command vocabulary.
@@ -36,7 +38,7 @@ class Request:
 
 
 def parse(text: str) -> Request:
-    """Parse a /ci command without performing repository operations.
+    """Parse and check the /ci command without changing the repository.
 
     Implements commands-03.
     Implements commands-05.
@@ -137,7 +139,7 @@ def parse(text: str) -> Request:
 
 
 def job_options(args: tuple[str, ...]) -> tuple[str | None, tuple[str, ...]]:
-    """Extract optional explicit revision and remaining workflow selectors."""
+    """Split an optional commit SHA from the remaining job arguments."""
     tail = args[2:] if args[0] == "pr" else args[1:]
     if tail and re.fullmatch(r"[0-9a-f]{40}", tail[0]):
         return tail[0], tail[1:]
@@ -145,7 +147,7 @@ def job_options(args: tuple[str, ...]) -> tuple[str | None, tuple[str, ...]]:
 
 
 def authorize(event: dict, event_name: str, attempt: str) -> str:
-    """Extract command text only from an authenticated first-attempt owner event.
+    """Read the command only from the repository owner's first run attempt.
 
     Args:
         event: Native GitHub event containing repository and sender identities,

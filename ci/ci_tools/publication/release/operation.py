@@ -3,9 +3,8 @@
 kind: implementation
 component: release
 purpose: >-
-  Prepare or draft a release from an exact successful MAIN build artifact. Verify the producer
-  run, revision, wheel version and tag before staging retained outputs; create a draft only when
-  explicitly requested.
+  Prepare release files from a specified successful MAIN run. Check its commit SHA,
+  wheel version and Git tag. Create a draft GitHub release only on explicit request.
 context:
   architecture: ci/docs/architecture/publication.md
 ---
@@ -32,7 +31,7 @@ from .stage import stage
 
 
 def verify_run(repository: str, run_id: int, attempt: int, revision: str) -> dict:
-    """Require the native CI workflow's successful MAIN build for this revision."""
+    """Check that CI successfully built the specified MAIN commit."""
     run = gh_json("api", f"repos/{repository}/actions/runs/{run_id}/attempts/{attempt}")
     if run["id"] != run_id or run["run_attempt"] != attempt:
         raise ValueError("Release requires the exact successful permanent MAIN CI run")
@@ -54,7 +53,7 @@ def verify_run(repository: str, run_id: int, attempt: int, revision: str) -> dic
 
 
 def library_version(staged: Path) -> str:
-    """Read the actual library wheel's distribution metadata."""
+    """Read the package name and version from the wheel's metadata."""
     (wheel,) = [
         staged / name for name in wheel_manifest(staged) if Path(name).parent.name == "library"
     ]
@@ -67,7 +66,7 @@ def library_version(staged: Path) -> str:
 
 
 def verify_tag(repository: str, tag: str, revision: str) -> None:
-    """Resolve an existing lightweight or annotated tag to the verified commit."""
+    """Find the commit SHA for an existing Git tag, including annotated tags."""
     obj = gh_json("api", f"repos/{repository}/git/ref/tags/{tag}")["object"]
     visited = set()
     while obj["type"] == "tag":
@@ -90,7 +89,7 @@ def release(
     draft: bool = False,
     notes: Path | None = None,
 ) -> dict:
-    """Download and verify the retained wheels; optionally create a draft release.
+    """Download and check the wheel files, then create a draft release if requested.
 
     No build, test, tag creation or public release is performed. A draft
     requires an existing verified tag and explicitly supplied release notes.
@@ -119,7 +118,7 @@ def release(
         report["artifact"] = artifact
         with TemporaryDirectory() as directory:
             download = Path(directory)
-            # Read new disjoint artifacts, retaining compatibility with older runs.
+            # Current runs store separate artifact groups. Older runs used a combined archive.
             if find_artifact(repository, run_id, f"build-report-{run_id}-{attempt}") is not None:
                 report["artifacts"] = [
                     download_group(repository, run_id, attempt, group, download)
@@ -194,7 +193,7 @@ def release(
 
 
 def release_cli(argv: list[str]) -> int:
-    """Prepare a named version from retained MAIN evidence; draft only on request."""
+    """Prepare release files for the requested version; draft only when requested."""
     parser = argparse.ArgumentParser(
         description=module_purpose(__doc__), prog="python -m ci release"
     )
