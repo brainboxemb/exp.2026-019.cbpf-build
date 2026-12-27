@@ -18,6 +18,30 @@ from ci.ci_tools.repository.cleanup.policy import cleanup_plan
 from ci.tests.support.repository import REPO, REV, branch, pull
 
 
+@pytest.mark.parametrize(
+    "name,sha,protected,prs,eligible",
+    [
+        ("topic", "a", False, [pull("topic")], True),
+        ("topic", "b", False, [pull("topic")], False),
+        ("topic", "a", False, [pull("topic", merged=False)], False),
+        ("topic", "a", False, [pull("topic", repo="fork/repo")], False),
+        ("topic", "a", False, [pull("topic", target="main")], False),
+        ("topic", "a", False, [pull("topic"), pull("topic", state="open", merged=False)], False),
+        ("topic", "a", False, [pull("topic"), pull("other", state="open", target="topic")], False),
+        ("topic", "a", True, [pull("topic")], False),
+        ("dev", "a", False, [pull("dev")], False),
+        ("main", "a", False, [pull("main")], False),
+        ("commands", "a", False, [pull("commands")], False),
+        ("build", "a", False, [pull("build")], False),
+        ("run", "a", False, [pull("run")], False),
+        ("runs/42-1", "a", False, [pull("runs/42-1")], False),
+        ("gh-pages", "a", False, [pull("gh-pages")], False),
+        ("doc/main", "a", False, [pull("doc/main")], False),
+        ("doc/dev", "a", False, [pull("doc/dev")], False),
+        ("default", "a", False, [pull("default")], False),
+        ("unmerged", "a", False, [], False),
+    ],
+)
 def test_policy(name, sha, protected, prs, eligible):
     """cleanup-02: Keep unsafe automatic candidates even if a PR exists."""
     (decision,) = cleanup_plan(REPO, "default", [branch(name, sha, protected)], prs)
