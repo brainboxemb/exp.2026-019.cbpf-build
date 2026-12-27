@@ -10,6 +10,10 @@ context:
 ---
 """
 
+# Create real temporary Git repositories and update generated snapshot refs.
+# Read the resulting commits and files to check history replacement, preservation
+# of other paths and refusal of stale writes or changes to source branches.
+
 import subprocess
 
 import pytest

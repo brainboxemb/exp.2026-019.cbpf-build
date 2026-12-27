@@ -8,6 +8,10 @@ context:
 ---
 """
 
+# Simulate GitHub artifact API responses and downloads using small ZIP files.
+# Check exact run/attempt selection, extraction paths and refusal of missing,
+# ambiguous, expired or unsafe archives. No network download takes place.
+
 import stat
 from zipfile import ZipFile, ZipInfo
 

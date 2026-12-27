@@ -10,6 +10,10 @@ context:
 ---
 """
 
+# Simulate native run, branch and PR information returned by GitHub.
+# Check that publication uses the selected current producer and downloads only
+# the required artifact groups. Refuse stale or changed sources before staging.
+
 import pytest
 
 from ci.ci_tools.publication.pages import source as adapter

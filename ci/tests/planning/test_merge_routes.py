@@ -10,6 +10,9 @@ context:
 ---
 """
 
+# Call the merge policy directly with source and target branch names.
+# Check the allowed merge methods and refusal of wrong routes or cross-repo PRs.
+
 import pytest
 
 from ci.ci_tools.repository.merge.policy import merge_method

@@ -8,6 +8,11 @@ context:
 ---
 """
 
+# Check the actual GitHub Actions configuration, not the Python implementation.
+# Verify which events may run jobs, which source is trusted, and how long artifacts
+# are retained. Run the summary shell step with temporary files for successful,
+# failed and skipped jobs. No GitHub service is contacted.
+
 import subprocess
 from pathlib import Path
 

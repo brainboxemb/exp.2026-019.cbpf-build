@@ -2,11 +2,16 @@
 ---
 kind: tests
 component: cli
-purpose: Check the common application entry point and the Python-only listener.
+purpose: Check application reports and the Python-only listener.
 context:
   architecture: ci/docs/architecture.md
 ---
 """
+
+# Call CIApplication directly with temporary files and simulated GitHub events.
+# Check that a failed cleanup leaves an error report and that storage writes the
+# runner outputs and summary without needing the command-line interface.
+# A separate process checks that CLI help and listener imports need no YAML reader.
 
 import json
 import subprocess
@@ -14,41 +19,6 @@ import sys
 from unittest.mock import patch
 
 from ci.ci_tools.application import CIApplication
-from ci.ci_tools.cli import CLI
-from ci.ci_tools.commands.dispatcher import CommandHandler
-from ci.ci_tools.reporting.recorder import RunRecorder
-
-
-def test_local_and_remote_cleanup_use_the_same_application_method(tmp_path, monkeypatch):
-    """Both interfaces delegate preview to the same application instance."""
-    monkeypatch.chdir(tmp_path)
-    repository = "owner/repo"
-    owner = {"id": 42, "type": "User", "login": "owner"}
-    event = {
-        "repository": {"full_name": repository, "owner": owner},
-        "sender": owner,
-        "action": "created",
-        "comment": {"body": "/ci cleanup preview", "user": owner},
-        "issue": {"number": 63},
-    }
-    recorder = RunRecorder(tmp_path / "remote")
-    application = CIApplication()
-    with patch.object(
-        CIApplication, "cleanup", autospec=True, return_value={"branches": [], "errors": []}
-    ) as cleanup:
-        assert CLI(application).run(["cleanup", "--repo", repository]) == 0
-        result = CommandHandler(event, "issue_comment", "1", recorder, application).run()
-    assert result["status"] == "success"
-    local, remote = cleanup.call_args_list
-    assert local.args[0] is remote.args[0] is application
-    assert local.args[1] == remote.args[1] == repository
-    assert local.kwargs == {"apply": False, "target": None}
-    assert remote.args[2] is recorder
-    assert remote.kwargs == {"apply": False, "target": None, "setup_git": True}
-    evidence = json.loads((local.args[2].output / "cleanup.json").read_text())
-    assert evidence["repository"] == repository
-    assert evidence["apply"] is False
-    assert evidence["errors"] == []
 
 
 def test_listener_and_help_work_without_yaml():

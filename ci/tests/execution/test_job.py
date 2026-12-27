@@ -19,6 +19,7 @@ from unittest.mock import patch
 
 import pytest
 
+from ci.ci_tools.cli import main
 from ci.ci_tools.execution.job import JobExecution, execute_job, load_job
 
 REV = "a" * 40
@@ -129,18 +130,6 @@ def test_changed_checkout(checkout, tmp_path, monkeypatch):
     run.assert_not_called()
 
 
-def test_main_request_uses_separate_native_selection(checkout, tmp_path, monkeypatch):
-    """job-01, sys01-09: MAIN verification uses the fixed independent request."""
-    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
-    (checkout / ".ci/main.yml").write_text("workflows: [other]\nparameters: {}\n")
-    with (
-        patch("ci.ci_tools.execution.job.subprocess.check_output", side_effect=[REV, ""]),
-        patch("ci.ci_tools.execution.job.run_process", return_value=0) as run,
-    ):
-        assert execute_job(checkout, tmp_path / "run", request_file=".ci/main.yml") == 0
-    assert run.call_args.args[1][-1] == str(checkout / ".woodpecker/other.yml")
-
-
 @pytest.mark.parametrize(
     "request_file,workflow",
     [
@@ -152,7 +141,7 @@ def test_main_request_uses_separate_native_selection(checkout, tmp_path, monkeyp
     ],
 )
 def test_target_request_is_independent(checkout, tmp_path, monkeypatch, request_file, workflow):
-    """job-03, sys01-06, sys01-07: Execute exactly the selected independent request, not another target."""
+    """job-03, sys01-06, sys01-07: Run the requested job through the public CLI and retain its identity."""
     monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
     for name, selected in (
         (".ci/dev.yml", "other"),
@@ -165,7 +154,17 @@ def test_target_request_is_independent(checkout, tmp_path, monkeypatch, request_
         patch("ci.ci_tools.execution.job.subprocess.check_output", side_effect=[REV, ""]),
         patch("ci.ci_tools.execution.job.run_process", return_value=0) as run,
     ):
-        assert execute_job(checkout, tmp_path / "run", request_file=request_file) == 0
+        assert main(
+            [
+                "job",
+                "--root",
+                str(checkout),
+                "--output",
+                str(tmp_path / "run"),
+                "--request",
+                request_file,
+            ]
+        ) == 0
     assert run.call_args.args[1][-1] == str(checkout / f".woodpecker/{workflow}.yml")
     record = json.loads((tmp_path / "run/job.json").read_text())
     assert record["request_file"] == request_file
@@ -185,31 +184,6 @@ def test_missing_custom_does_not_fall_back(checkout, tmp_path, monkeypatch):
     ):
         assert execute_job(checkout, tmp_path / "run", request_file="job.pr.yml") == 1
     run.assert_not_called()
-
-
-@pytest.mark.parametrize(
-    "request_file", [".ci/pr.yml", ".ci/dev.yml", ".ci/main.yml", "job.pr.yml", "job.dev.yml"]
-)
-def test_cli_accepts_fixed_request_paths(tmp_path, request_file):
-    """job-03: CLI exposes the same five request files as the hosted workflow."""
-    from ci.ci_tools.cli import main
-
-    with patch("ci.ci_tools.execution.job.execute_job", return_value=0) as execute:
-        assert (
-            main(
-                [
-                    "job",
-                    "--root",
-                    str(tmp_path),
-                    "--output",
-                    str(tmp_path / "out"),
-                    "--request",
-                    request_file,
-                ]
-            )
-            == 0
-        )
-    assert execute.call_args.kwargs["request_file"] == request_file
 
 
 @pytest.mark.parametrize(
@@ -239,7 +213,9 @@ def test_explicit_selection(checkout, tmp_path, monkeypatch, selection, expected
         patch("ci.ci_tools.execution.job.subprocess.check_output", side_effect=[REV, ""]),
         patch("ci.ci_tools.execution.job.run_process", return_value=0) as run,
     ):
-        assert execute_job(checkout, output, selection=selection) == 0
+        assert main(
+            ["job", "--root", str(checkout), "--output", str(output), "--selection", selection]
+        ) == 0
     evidence = json.loads((output / "job.json").read_text())
     assert evidence["request_file"] is None
     assert evidence["selection"] == selection
@@ -275,16 +251,11 @@ def test_invalid_explicit_selection(checkout, tmp_path, monkeypatch, selection):
     run.assert_not_called()
 
 
-def test_explicit_cli(tmp_path):
-    """job-04: The local CLI selects the same workflows without a job file."""
-    from ci.ci_tools.cli import main
-
-    with patch("ci.ci_tools.execution.job.execute_job", return_value=0) as execute:
-        assert main(["job", "--root", str(tmp_path), "--selection", "context"]) == 0
-    assert execute.call_args.kwargs["selection"] == "context"
-    assert execute.call_args.kwargs["request_file"] is None
-    with pytest.raises(SystemExit):
+def test_cli_refuses_conflicting_job_modes():
+    """job-04: The local CLI rejects explicit selection combined with a job file."""
+    with pytest.raises(SystemExit) as exc:
         main(["job", "--selection", "context", "--request", ".ci/main.yml"])
+    assert exc.value.code == 2
 
 
 @pytest.mark.parametrize("code", [0, 7])

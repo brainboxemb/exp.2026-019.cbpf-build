@@ -4,7 +4,7 @@ component: verification
 purpose: Remove repository housekeeping assertions from software tests.
 id: CR-121
 title: Tests must verify software behavior
-status: in-progress
+status: done
 requirements: [context-05, context-06, context-07, job-03, sys07-01]
 ---
 
@@ -23,4 +23,4 @@ requirements: [context-05, context-06, context-07, job-03, sys07-01]
 
 ## Report
 
-- Verification pending.
+- [Final candidate run 52100129849](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52100129849): 644 passed (633 pytest, 11 Behave); Ruff, context and stored output checks passed. First run passed all 644 tests but required one unused import removal. [PR #152](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/152) merged DEV `24b95ba8`. No production code changes. Static authoring conventions are no longer checked by software tests; actual workflow configuration and generator behavior remain covered.
