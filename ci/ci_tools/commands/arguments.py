@@ -103,6 +103,7 @@ class MergeArguments:
 
     @classmethod
     def from_tokens(cls, tokens: tuple[str, ...]) -> Self:
+        """Read the PR number and optional reviewed head and preview mode."""
         if not tokens or not _positive(tokens[0]):
             raise ValueError(INVALID_ARGUMENTS)
         number = int(tokens[0])
@@ -124,6 +125,7 @@ class CleanupArguments:
 
     @classmethod
     def from_tokens(cls, tokens: tuple[str, ...]) -> Self:
+        """Read automatic or targeted cleanup mode and check the branch name and SHA."""
         if tokens in (("preview",), ("apply",)):
             return cls(tokens[0] == "apply", None)
         if (
@@ -146,6 +148,7 @@ class AttemptArguments:
 
     @classmethod
     def from_tokens(cls, tokens: tuple[str, ...]) -> Self:
+        """Read two positive numbers identifying a run and attempt."""
         if len(tokens) != 2 or not all(map(_positive, tokens)):
             raise ValueError(INVALID_ARGUMENTS)
         return cls(int(tokens[0]), int(tokens[1]))
@@ -162,6 +165,7 @@ class ReleaseArguments:
 
     @classmethod
     def from_tokens(cls, tokens: tuple[str, ...]) -> Self:
+        """Check the mode, run and attempt, MAIN SHA and release tag."""
         if (
             len(tokens) != 5
             or tokens[0] not in ("prepare", "draft")

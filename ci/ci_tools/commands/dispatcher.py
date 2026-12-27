@@ -201,9 +201,7 @@ def execute_request(
     if isinstance(args, AttemptArguments) and request.action is CommandAction.TIMING:
         return collect(repository, args.run, args.attempt)
     if isinstance(args, CleanupArguments):
-        return cleanup(
-            repository, recorder, apply=args.apply, target=args.target, setup_git=True
-        )
+        return cleanup(repository, recorder, apply=args.apply, target=args.target, setup_git=True)
     if isinstance(args, JobArguments):
         expected = args.expected_revision
         options = {}
@@ -233,7 +231,11 @@ def execute_request(
         return dispatch_job(repository, branch, current, None, **options)
     if isinstance(args, MergeArguments):
         decision = merge_pr(
-            repository, args.number, recorder, dry_run=args.dry_run, expected_head=args.expected_head
+            repository,
+            args.number,
+            recorder,
+            dry_run=args.dry_run,
+            expected_head=args.expected_head,
         )
         if not args.dry_run and decision["target"] == "main":
             # A merge made with GITHUB_TOKEN may not trigger a push build.
@@ -300,7 +302,9 @@ def handle(event: dict, event_name: str, attempt: str, recorder: RunRecorder) ->
     try:
         text = authorize(event, event_name, attempt)
         request = parse(text)
-        report.update(request=request.to_report(), actor=event["sender"]["login"], command_text=text)
+        report.update(
+            request=request.to_report(), actor=event["sender"]["login"], command_text=text
+        )
         recorder.event("command_requested", **report["request"])
         options = {}
         if request.action in (CommandAction.JOB, CommandAction.MERGE):
