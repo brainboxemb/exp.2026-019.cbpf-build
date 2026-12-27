@@ -23,7 +23,6 @@ from .build_trigger import escape_cell as cell
 from .build_trigger import render_trigger
 from .layout import evidence_root
 
-
 COUNT_FIELDS = ("passed", "failed", "errors", "skipped")
 
 
@@ -129,7 +128,11 @@ def job_summary(evidence: dict) -> list[str]:
         "## Native test reports",
         table(
             ("Passed", "Failed", "Errors", "Skipped"),
-            [tuple(counts[key] for key in COUNT_FIELDS) if valid_test_counts(counts) else (None,) * 4],
+            [
+                tuple(counts[key] for key in COUNT_FIELDS)
+                if valid_test_counts(counts)
+                else (None,) * 4
+            ],
         ),
     ]
 
