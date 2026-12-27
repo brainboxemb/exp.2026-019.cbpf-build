@@ -13,9 +13,11 @@ context:
 
 import re
 import subprocess
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import Self
 from zipfile import BadZipFile
 
 from ..repository.github import gh_json
@@ -251,39 +253,64 @@ def prepare_run(
         source = Path(directory)
         transfers = []
         producer = read_run(repository, run, attempt, source=source, transfers=transfers)
-        _, record, error = read_attempt_evidence(
+        evidence = AttemptEvidence.read(
             source, producer, repository, transfer=transfers[0] if transfers else None
         )
-    if error is not None:
-        raise ValueError(error)
-    return record
+    if evidence.error is not None:
+        raise ValueError(evidence.error)
+    return evidence.record
 
 
-def read_attempt_evidence(
-    source: Path, producer: dict, repository: str, *, transfer: dict | None = None
-) -> tuple[dict | None, dict, str | None]:
-    """Download the report artifact only and keep the GitHub result if validation fails.
+@dataclass(frozen=True)
+class AttemptEvidence:
+    """The checked build record and report download, including any validation error."""
 
-    Implements hosted-publication-04.
-    """
-    try:
-        if transfer is None:
-            transfer = download_group(
-                repository,
-                producer["id"],
-                producer["run_attempt"],
-                "report",
-                source,
-                required=False,
+    transfer: dict | None
+    record: dict
+    error: str | None = None
+
+    @classmethod
+    def read(
+        cls,
+        source: Path,
+        producer: dict,
+        repository: str,
+        *,
+        local: bool = False,
+        transfer: dict | None = None,
+    ) -> Self:
+        """Check the local or retained report without changing the native build result.
+
+        Implements hosted-publication-04.
+
+        Reuse an existing report download. Never download when reading local output.
+        """
+        try:
+            if not local and transfer is None:
+                transfer = download_group(
+                    repository,
+                    producer["id"],
+                    producer["run_attempt"],
+                    "report",
+                    source,
+                    required=False,
+                )
+            build = (
+                build_record(source, producer, repository)
+                if local or transfer is not None
+                else None
             )
-        build = build_record(source, producer, repository) if transfer is not None else None
-        return transfer, native_record(producer, repository, build), None
-    except (
-        OSError,
-        ValueError,
-        KeyError,
-        TypeError,
-        BadZipFile,
-        subprocess.CalledProcessError,
-    ) as exc:
-        return transfer, native_record(producer, repository, evidence_invalid=True), str(exc)
+            return cls(transfer, native_record(producer, repository, build))
+        except (
+            OSError,
+            ValueError,
+            KeyError,
+            TypeError,
+            BadZipFile,
+            subprocess.CalledProcessError,
+        ) as exc:
+            return cls(
+                transfer,
+                native_record(producer, repository, evidence_invalid=True),
+                str(exc),
+            )

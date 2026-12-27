@@ -103,7 +103,7 @@ The retain-results action partitions output into report (job/run JSON, manifest,
 
 ## Execution
 
-`storage/hosted.py` contains BuildStorage for normal storage and exact recovery. BuildAttempt.read() reads the GitHub attempt and validates the available files without writing refs; both BuildStorage and explicit Pages publication use it. BuildAttempt keeps its source path, checked run, record and target together. Its verify_target() checks the same source again before storage updates Git. Storage writes only build and, for normal successful jobs, navigation refs. Pages writes only its website ref. The hosted CLI creates BuildStorage or PagesPublication directly after checking the event. The remote recovery command creates BuildStorage in RECOVERY mode. All operations keep the existing `publication.json` report. The shared `build_record` validation checks reported native job exit against the observed execution-step outcome, whether reading local output or recovering an artifact. If an older failed run lacks a separate execution outcome, its successful job report may still be verified without changing the failed native conclusion. A successful native run cannot have a failed job report.
+`storage/hosted.py` contains BuildStorage for normal storage and exact recovery. BuildAttempt.read() reads the GitHub attempt and validates the available files without writing refs; both BuildStorage and explicit Pages publication use it. BuildAttempt keeps its source path, checked run, record and target together. Its verify_target() checks the same source again before storage updates Git. Storage writes only build and, for normal successful jobs, navigation refs. Pages writes only its website ref. The hosted CLI creates BuildStorage or PagesPublication directly after checking the event. The remote recovery command creates BuildStorage in RECOVERY mode. All operations keep the existing `publication.json` report. `AttemptEvidence.read()` in `storage/run_history.py` checks local output and downloaded reports through the same build_record() call. It returns the checked record, download details and any validation error together. It never downloads local output, and reuses a report already downloaded to resolve the requested source. The build_record() check compares the reported job exit with the observed execution-step outcome. If an older failed run lacks a separate execution outcome, its successful job report may still be verified without changing the failed native conclusion. A successful native run cannot have a failed job report.
 
 
 ```mermaid
@@ -150,7 +150,14 @@ classDiagram
         CURRENT
         RECOVERY
     }
-    BuildAttempt ..> RetainedReport : validates report
+    class AttemptEvidence {
+        transfer
+        record
+        error
+        read() AttemptEvidence
+    }
+    BuildAttempt ..> AttemptEvidence : reads local or saved report
+    AttemptEvidence ..> RetainedReport : validates report
     BuildStorage ..> BuildAttempt : reads and checks
     BuildStorage --> StorageMode
 ```

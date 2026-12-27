@@ -4,7 +4,7 @@ component: hosted-publication
 purpose: Call the storage and Pages objects directly from their CLI and command handlers.
 id: CR-113
 title: Direct storage and Pages calls
-status: in-progress
+status: done
 requirements: [commands-04, hosted-publication-01, hosted-publication-02, hosted-publication-03, hosted-publication-06]
 ---
 
@@ -18,4 +18,4 @@ requirements: [commands-04, hosted-publication-01, hosted-publication-02, hosted
 
 ## Report
 
-- Verification pending.
+- [Final run 52077396449](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52077396449) passed 652 tests, Ruff, context and build/output checks. [PR #142](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/142) merged DEV `d34c9537`. Initial run needed one formatting correction. All real Git recovery and Pages isolation assertions retained.
