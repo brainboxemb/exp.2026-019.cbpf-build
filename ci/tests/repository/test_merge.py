@@ -10,6 +10,10 @@ context:
 ---
 """
 
+# Call the actual merge operation and CLI with simulated GitHub responses.
+# Check eligible routes, exact candidate evidence, the requested merge method and
+# source SHA, and refusal to write when evidence is stale or checks fail.
+
 import base64
 import json
 from subprocess import CalledProcessError

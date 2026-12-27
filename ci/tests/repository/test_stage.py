@@ -10,6 +10,10 @@ context:
 ---
 """
 
+# Create small retained build fixtures and copy verified wheels to a new directory.
+# Compare actual bytes and producer metadata, reject changed or invalid files,
+# and ensure staging never rebuilds or overwrites an existing destination.
+
 import json
 from unittest.mock import patch
 

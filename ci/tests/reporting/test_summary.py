@@ -9,6 +9,10 @@ context:
 ---
 """
 
+# Render job and command reports from small saved JSON and JUnit fixtures.
+# Check the displayed result, test counts, request identity and missing or invalid
+# evidence. A child process also checks reporting without installed packages.
+
 import json
 import subprocess
 import sys

@@ -10,6 +10,10 @@ context:
 ---
 """
 
+# Prepare releases using simulated GitHub run/tag responses and retained wheel files.
+# Check the staged files, exact MAIN revision, version and tag; verify that prepare
+# never creates a draft and that invalid evidence cannot request a release.
+
 import json
 import shutil
 from pathlib import Path

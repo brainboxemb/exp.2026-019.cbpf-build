@@ -8,6 +8,9 @@ context:
 ---
 """
 
+# Partition real temporary output files into independent artifact groups.
+# Compare file contents and paths; retain early-failure diagnostics and reject symlinks.
+
 import pytest
 
 from ci.ci_tools.storage.partition import partition

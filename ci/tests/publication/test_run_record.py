@@ -12,6 +12,11 @@ context:
 ---
 """
 
+# Supply native run metadata and retained reports with known hashes and outcomes.
+# Check the saved run record, including failed or unavailable results, and reject
+# inconsistent identity, invalid test counts or changed retained files.
+# Simulated GitHub responses avoid remote calls.
+
 import json
 from pathlib import Path
 

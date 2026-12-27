@@ -9,6 +9,10 @@ context:
 ---
 """
 
+# Run the real source entry point and selected pytest commands in child processes.
+# Check their JUnit results and confirm CI tests are separate from consumer tests.
+# One selected integration test uses a local Git remote; no wheel is built.
+
 import subprocess
 import sys
 import xml.etree.ElementTree as ET

@@ -12,6 +12,11 @@ context:
 ---
 """
 
+# Prepare retained run files and simulated GitHub API responses, then store them
+# in real temporary Git repositories. Check independent build, context and Pages
+# updates, refusal of stale or incomplete output, and preservation of previous refs.
+# Also check the native workflow's trusted source and explicit publication settings.
+
 import json
 import shutil
 import subprocess

@@ -12,6 +12,10 @@ context:
 ---
 """
 
+# Store successive build, context and Pages fixtures in temporary Git repositories.
+# Compare actual retained paths, refs, logs and per-workflow records after each update.
+# Check that failed or older attempts cannot erase newer verified output.
+
 import json
 import subprocess
 

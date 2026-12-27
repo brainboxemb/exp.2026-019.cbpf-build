@@ -8,6 +8,10 @@ context:
 ---
 """
 
+# Feed example owner commands and GitHub events to the remote request interface.
+# Check accepted arguments, authorization, exact workflow inputs and reported results.
+# Simulate external GitHub calls so no remote job, merge or deletion is performed.
+
 import base64
 import json
 from unittest.mock import patch

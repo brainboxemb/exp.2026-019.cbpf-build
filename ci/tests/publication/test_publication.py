@@ -11,6 +11,10 @@ context:
 ---
 """
 
+# Build small retained output fixtures and stage them to temporary directories.
+# Verify which artifact groups are selected, which files become public, and that
+# invalid or incomplete producer evidence cannot create a publication.
+
 import json
 
 import pytest
