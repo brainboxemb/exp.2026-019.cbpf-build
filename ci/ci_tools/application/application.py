@@ -36,7 +36,6 @@ from .model import (
     CleanupArguments,
     CommandAction,
     JobArguments,
-    JobMode,
     JobTarget,
     MergeArguments,
     ReleaseArguments,

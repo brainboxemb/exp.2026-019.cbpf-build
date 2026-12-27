@@ -196,7 +196,8 @@ def test_merge_dispatch_failure_retains_merge_sha(tmp_path):
             return_value={"target": "main", "merge_sha": REV},
         ),
         patch(
-            "ci.ci_tools.application.application.JobDispatch", side_effect=CalledProcessError(1, "gh")
+            "ci.ci_tools.application.application.JobDispatch",
+            side_effect=CalledProcessError(1, "gh"),
         ),
     ):
         result = CIApplication().execute_remote(
@@ -278,7 +279,8 @@ def test_stale_dev_job_never_dispatches(tmp_path):
     """sys04-03: Refuse a changed integrated revision."""
     with (
         patch(
-            "ci.ci_tools.application.application.gh_json", return_value={"object": {"sha": "b" * 40}}
+            "ci.ci_tools.application.application.gh_json",
+            return_value={"object": {"sha": "b" * 40}},
         ),
         patch("ci.ci_tools.application.dispatch.subprocess.run") as run,
         pytest.raises(ValueError, match="revision changed"),
