@@ -4,7 +4,7 @@ component: dispatcher
 purpose: Separate command authorization, execution and workflow requests.
 id: CR-101
 title: Command handler and workflow objects
-status: in-progress
+status: done
 requirements: [commands-02, commands-04, commands-05, commands-06, commands-07, commands-09]
 ---
 
@@ -18,4 +18,4 @@ requirements: [commands-02, commands-04, commands-05, commands-06, commands-07, 
 
 ## Report
 
-- Verification pending.
+- [Run 52070393001](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52070393001), source `546f6d2c`: 637 tests, Ruff, context and build/output checks passed on the first attempt. [PR #130](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/130) merged DEV `b13639a1`. Independent handlers and job inputs verified; original command assertions retained.
