@@ -11,11 +11,15 @@ context:
 """
 
 import json
+from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
+from typing import Self
 
+from ..execution.definition import JobDefinition
 from .artifacts import fingerprint
 
-MAIN_REQUEST_FILES = ("ci/main-job.yml", "ci/jobs/main.yml", ".ci/main.yml")
+# Older successful MAIN jobs used these two names. They are never executable now.
+_LEGACY_MAIN_JOB_FILES = frozenset({"ci/main-job.yml", "ci/jobs/main.yml"})
 
 
 def relative_path(name: str) -> PurePosixPath:
@@ -54,30 +58,60 @@ def read_json(root: Path, name: str) -> dict:
     return value
 
 
-def read_evidence(root: Path) -> tuple[str, dict, dict]:
-    """Read job.json or the older run.json, including its run details."""
-    name = "job.json" if (root / "job.json").exists() else "run.json"
-    evidence = read_json(root, name)
-    return name, evidence, evidence if name == "job.json" else evidence["metadata"]
+@dataclass(frozen=True)
+class RetainedReport:
+    """One saved build report and the directory containing its original files."""
 
+    root: Path
+    name: str
+    data: dict
 
-def verify_manifest(
-    root: Path, name: str, evidence: dict, metadata: dict, *, successful: bool = False
-) -> dict:
-    """Check that manifest.json matches the report's run details, result and file hash.
+    @classmethod
+    def read(cls, root: Path) -> Self:
+        """Read job.json or the older run.json without modifying it."""
+        name = "job.json" if (root / "job.json").exists() else "run.json"
+        return cls(root, name, read_json(root, name))
 
-    Implements hosted-publication-04.
+    @property
+    def native(self) -> bool:
+        """Return whether this is a Woodpecker job report."""
+        return self.name == "job.json"
 
-    The caller must also check the source commit, target branch and other file hashes.
-    """
-    manifest = read_json(root, "manifest.json")
-    if (
-        manifest["schema_version"] != (2 if name == "job.json" else 1)
-        or manifest["producer"] != metadata
-        or manifest["passed"] != evidence["passed"]
-        or (successful and (manifest["passed"] is not True or evidence["passed"] is not True))
-    ):
-        raise ValueError("Manifest provenance or result mismatch")
-    if fingerprint(safe_file(root, name)) != manifest["files"].get(name):
-        raise ValueError("Retained report checksum mismatch")
-    return manifest
+    @property
+    def metadata(self) -> dict:
+        """Return the original run and source fields."""
+        return self.data if self.native else self.data["metadata"]
+
+    @property
+    def is_main_job(self) -> bool:
+        """Check the recorded MAIN job name and successful native exit code.
+
+        Callers must also verify the producer, report and required product files.
+        The older names are accepted only for retained reports.
+        """
+        if not self.native or self.data["exit_code"] != 0:
+            return False
+        path = self.data.get("request_file")
+        return isinstance(path, str) and (
+            path == JobDefinition.MAIN or path in _LEGACY_MAIN_JOB_FILES
+        )
+
+    def manifest(self, *, successful: bool = False) -> dict:
+        """Check the saved manifest against this report's identity, result and hash.
+
+        Implements hosted-publication-04.
+
+        The caller checks the source commit, target branch and other file hashes.
+        """
+        manifest = read_json(self.root, "manifest.json")
+        passed = self.data["passed"]
+        if (
+            manifest["schema_version"] != (2 if self.native else 1)
+            or manifest["producer"] != self.metadata
+            or manifest["passed"] != passed
+            or (successful and (manifest["passed"] is not True or passed is not True))
+        ):
+            raise ValueError("Manifest provenance or result mismatch")
+        if fingerprint(safe_file(self.root, self.name)) != manifest["files"].get(self.name):
+            raise ValueError("Retained report checksum mismatch")
+        return manifest

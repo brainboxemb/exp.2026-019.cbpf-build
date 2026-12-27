@@ -26,7 +26,7 @@ from ...reporting.layout import evidence_root
 from ...repository.github import gh_json
 from ...storage.artifact_download import download_group, find_artifact
 from ...storage.artifacts import wheel_manifest
-from ...storage.evidence import read_evidence
+from ...storage.evidence import RetainedReport
 from ...storage.run_history import completed_build
 from .stage import stage
 
@@ -166,8 +166,9 @@ class ReleaseOperation:
             download = Path(directory)
             self._download(download, report)
             source = evidence_root(download, "build")
-            evidence_name, _, metadata = read_evidence(source)
-            if evidence_name == "job.json" and (
+            retained = RetainedReport.read(source)
+            metadata = retained.metadata
+            if retained.native and (
                 metadata.get("repository") != self.repository
                 or metadata.get("ref") != "refs/heads/main"
             ):
@@ -180,7 +181,7 @@ class ReleaseOperation:
             evidence = stage(source, staged, self.revision)
         if self.tag != "v" + library_version(staged):
             raise ValueError("Release tag must match the built library version")
-        return PreparedRelease(staged, evidence_name, evidence["wheels"])
+        return PreparedRelease(staged, retained.name, evidence["wheels"])
 
     def _create_draft(self, prepared: PreparedRelease) -> str:
         """Check the existing tag before creating a draft with the staged files."""
