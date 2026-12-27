@@ -243,11 +243,11 @@ def test_cleanup_use_case(mock_ci, capsys):
     mock_ci.expect_gh(
         "api",
         f"repos/{repo}/branches?per_page=100&page=1",
-        response=lambda: [branch(name, sha, protected=name == "protected") for name in sorted(refs())],
+        response=lambda: [
+            branch(name, sha, protected=name == "protected") for name in sorted(refs())
+        ],
     )
-    mock_ci.expect_gh(
-        "api", f"repos/{repo}/pulls?state=all&per_page=100&page=1", response=pulls
-    )
+    mock_ci.expect_gh("api", f"repos/{repo}/pulls?state=all&per_page=100&page=1", response=pulls)
 
     def invoke(*args, expected=0):
         before = set(work.glob("build/commands/*/cleanup.json"))

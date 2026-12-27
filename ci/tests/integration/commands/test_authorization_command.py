@@ -12,6 +12,7 @@ context:
 # Run the real CLI and application with the shared mock CI environment.
 # Git operations use a temporary local repository; GitHub and Woodpecker are simulated.
 
+
 def test_unauthorized_command_cannot_change_repository(mock_ci):
     """Reject an owner-only command before any external request.
 

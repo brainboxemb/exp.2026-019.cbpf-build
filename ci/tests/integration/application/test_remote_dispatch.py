@@ -24,6 +24,7 @@ from ci.ci_tools.commands.request import parse
 from ci.ci_tools.reporting.recorder import RunRecorder
 from ci.tests.support.commands import REPO, REV, event
 
+
 def test_main_job_dispatches_exact_revision(tmp_path):
     """sys01-01: Dispatch MAIN verification at the specified source revision."""
     with (
