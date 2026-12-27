@@ -13,28 +13,33 @@ context:
 
 import re
 import shlex
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
-from ..execution.job_selection import parse_selection
 from ..reporting.build_trigger import validate_reason
+from .arguments import CommandAction, CommandArguments, parse_arguments
 
 
 @dataclass(frozen=True)
 class Request:
-    """Parsed /ci command and arguments, with the optional reason.
+    """Keep the original command tokens and their checked, typed arguments.
 
-    Attributes:
-        action: Operation name from the supported command vocabulary.
-        args: Positional tokens in that operation's validated argument order.
-        reason: Optional literal explanation for a job request.
-
-    Construct through parse() for untrusted text. A Request alone does not prove
-    that the sender was authorized or that a referenced revision still exists.
+    The report keeps action, args and reason in their original format.
+    Authorization and current source identity still need separate checks.
     """
 
-    action: str
+    action: CommandAction
     args: tuple[str, ...]
     reason: str | None = None
+    arguments: CommandArguments = field(init=False)
+
+    def __post_init__(self) -> None:
+        action = CommandAction(self.action)
+        object.__setattr__(self, "action", action)
+        object.__setattr__(self, "arguments", parse_arguments(action, self.args))
+
+    def to_report(self) -> dict:
+        """Return the original command fields, without the internal argument objects."""
+        return {"action": self.action.value, "args": self.args, "reason": self.reason}
 
 
 def parse(text: str) -> Request:
@@ -50,8 +55,7 @@ def parse(text: str) -> Request:
             breaks after stripping outer whitespace.
 
     Returns:
-        An immutable Request with the operation and its validated tokens.
-        Numeric IDs and revisions remain strings until execution.
+        A Request with the original tokens and typed command arguments.
 
     Raises:
         ValueError: Invalid syntax, unsupported operation, wrong argument count,
@@ -76,74 +80,7 @@ def parse(text: str) -> Request:
     if len(parts) < 2 or parts[0] != "/ci":
         raise ValueError("Expected /ci COMMAND")
     action, *args = parts[1:]
-
-    def positive(value: str) -> bool:
-        return re.fullmatch(r"[1-9][0-9]{0,18}", value) is not None
-
-    if (
-        action == "cleanup"
-        and args in (["preview"], ["apply"])
-        or (
-            action == "cleanup"
-            and len(args) == 4
-            and args[0] == "branch"
-            and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._/-]{0,199}", args[1])
-            and re.fullmatch(r"[0-9a-f]{40}", args[2])
-            and args[3] in ("preview", "apply")
-        )
-        or action == "merge"
-        and bool(args)
-        and positive(args[0])
-        and (
-            len(args) == 1
-            or (len(args) == 2 and args[1] == "check")
-            or (
-                len(args) == 3
-                and re.fullmatch(r"[0-9a-f]{40}", args[1])
-                and args[2] in ("check", "preview", "apply")
-            )
-        )
-    ):
-        pass
-    elif action == "job" and (
-        (len(args) >= 2 and args[0] == "pr" and positive(args[1]))
-        or (bool(args) and args[0] in ("dev", "main"))
-    ):
-        _, tail = job_options(tuple(args))
-        if args[0] == "main" and tail:
-            raise ValueError("MAIN always uses the standard job")
-        if tail and tail != ("custom",):
-            parse_selection(" ".join(tail))
-    elif (
-        action == "build"
-        and len(args) == 3
-        and args[0] == "store"
-        and all(map(positive, args[1:]))
-        or action == "publish"
-        and len(args) == 2
-        and all(map(positive, args))
-        or action == "timing"
-        and len(args) == 2
-        and all(map(positive, args))
-        or action == "release"
-        and len(args) == 5
-        and args[0] in ("prepare", "draft")
-        and all(map(positive, args[1:3]))
-        and re.fullmatch(r"[0-9a-f]{40}", args[3])
-        and re.fullmatch(r"v[A-Za-z0-9][A-Za-z0-9._+-]{0,63}", args[4])
-    ):
-        pass
-    else:
-        raise ValueError("Unknown command or invalid arguments; see remote command reference")
-    return Request(action, tuple(args), reason)
-
-
-def job_options(args: tuple[str, ...]) -> tuple[str | None, tuple[str, ...]]:
-    """Split an optional commit SHA from the remaining job arguments."""
-    tail = args[2:] if args[0] == "pr" else args[1:]
-    if tail and re.fullmatch(r"[0-9a-f]{40}", tail[0]):
-        return tail[0], tail[1:]
-    return None, tail
+    return Request(CommandAction(action), tuple(args), reason)
 
 
 def authorize(event: dict, event_name: str, attempt: str) -> str:
