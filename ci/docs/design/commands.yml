@@ -1,7 +1,7 @@
 component: commands
 requirements:
   - id: commands-01
-    text: Receive commands on the default branch and execute the reviewed implementation from the fixed commands ref, without selecting the command implementation from the requested PR.
+    text: The stable .github/workflows/commands.yml listener receives commands on the default branch and executes the reviewed implementation from the fixed commands ref, without selecting the command implementation from the requested PR.
     parent: sys04-04
   - id: commands-02
     text: Retain the actual command implementation revision with each command result, and keep the active commands branch during cleanup.

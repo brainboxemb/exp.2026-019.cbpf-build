@@ -4,7 +4,7 @@ component: recorder
 purpose: Preserve the structured event identifier separately from the native source event.
 id: CR-093
 title: Structured event identity
-status: in-progress
+status: done
 requirements: [recorder-01, job-02, sys05-07]
 ---
 
@@ -19,4 +19,4 @@ requirements: [recorder-01, job-02, sys05-07]
 
 ## Report
 
-- Verification pending.
+- [Final run 52063237024](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52063237024), source `fe7f3acb`: 590 native cases, Ruff, context and build/output evidence passed. [PR #119](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/119) merged DEV `227b3c5e`. The actual retained event log contains job_started and job_finished; the latter records source_event=workflow_dispatch. Initial verification passed the tests and required one formatting correction.
