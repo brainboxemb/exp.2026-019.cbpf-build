@@ -23,7 +23,7 @@ from time import perf_counter
 import yaml
 
 from .context_layout import CURRENT_LAYOUT, GENERATOR, existing_manifest
-from .context_sources import contract_section, git_query, load_sources, short_summary
+from .context_sources import SourceCatalog, SourceRecord, contract_section, git_query, short_summary
 from .header import module_purpose
 
 
@@ -33,53 +33,53 @@ def _write(root, path, value):
     target.write_text(yaml.safe_dump(value, allow_unicode=True, sort_keys=False), encoding="utf-8")
 
 
-def _component(path, item):
-    name = item["metadata"].get("component")
+def _component(path, item: SourceRecord):
+    name = item.metadata.get("component")
     if isinstance(name, str) and re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]*", name):
         return name.replace("_", "-").lower()
     stem = PurePosixPath(path).stem
     return re.sub(r"[^a-zA-Z0-9-]", "-", stem.removeprefix("test_")).lower().strip("-") or "module"
 
 
-def _compact_module(item):
+def _compact_module(item: SourceRecord, declared_tests: list[str]):
     """List a module's path, functions, classes and links without copying its full docstrings.
 
     Implements context-04.
     Implements context-05.
     """
-    result = {"source": item["source"], "purpose": short_summary(item["summary"])}
+    result = {"source": item.source, "purpose": short_summary(item.summary)}
     documents = sorted(
         {
             link["target"] + ("#" + link["anchor"] if link["anchor"] else "")
-            for link in item["links"]
+            for link in item.links
             if link["role"] not in ("test_candidate", "depends_on", "tests")
         }
         | {
             link["source"] + ("#" + link["anchor"] if link["anchor"] else "")
-            for link in item["backlinks"]
+            for link in item.backlinks
             if link["role"] == "api_reference"
         }
     )
     requirements = sorted(
-        {contract["id"] for contract in item["contracts"] if contract["role"] == "source_reference"}
+        {contract["id"] for contract in item.contracts if contract["role"] == "source_reference"}
     )
-    direct = {link["source"] for link in item["backlinks"] if link["role"] == "tests"}
-    declared = set(item["declared_tests"]) - direct
+    direct = {link["source"] for link in item.backlinks if link["role"] == "tests"}
+    declared = set(declared_tests) - direct
     candidates = (
-        {link["target"] for link in item["links"] if link["role"] == "test_candidate"}
+        {link["target"] for link in item.links if link["role"] == "test_candidate"}
         - declared
         - direct
     )
     dependencies = sorted(
         {
             link["target"] + ("::" + link["anchor"] if link["anchor"] else "")
-            for link in item["links"]
+            for link in item.links
             if link["role"] == "depends_on"
         }
     )
-    users = sorted({link["source"] for link in item["backlinks"] if link["role"] == "depends_on"})
+    users = sorted({link["source"] for link in item.backlinks if link["role"] == "depends_on"})
     for key, values in (
-        ("symbols", [symbol["name"] for symbol in item["symbols"]]),
+        ("symbols", [symbol["name"] for symbol in item.symbols]),
         ("implements", requirements),
         ("documents", documents),
         ("tested_by", sorted(direct)),
@@ -93,17 +93,17 @@ def _compact_module(item):
     return result
 
 
-def _compact_test(item):
+def _compact_test(item: SourceRecord):
     """List test functions and scenarios, not the results of running them.
 
     Implements context-07.
     """
-    result = {"source": item["source"], "purpose": short_summary(item["summary"])}
-    verifies = sorted({r["id"] for r in item["contracts"] if r["role"] == "declared_test"})
+    result = {"source": item.source, "purpose": short_summary(item.summary)}
+    verifies = sorted({r["id"] for r in item.contracts if r["role"] == "declared_test"})
     subjects = sorted(
         {
             link["target"] + ("::" + link["anchor"] if link["anchor"] else "")
-            for link in item["links"]
+            for link in item.links
             if link["role"] == "tests"
         }
     )
@@ -112,10 +112,10 @@ def _compact_test(item):
     if subjects:
         result["tests"] = subjects
     cases = []
-    for case in item["test_cases"]:
+    for case in item.test_cases:
         references = [
             ref
-            for ref in item["contracts"]
+            for ref in item.contracts
             if ref["role"] == "declared_test" and ref.get("symbol") == case["name"]
         ]
         identities = sorted({ref["id"] for ref in references})
@@ -177,18 +177,18 @@ class ContextIndex:
     """Group validated source and requirement records into the navigation sections."""
 
     def __init__(self, root: Path) -> None:
-        self.records, self.contracts, self.products = load_sources(root)
+        self.sources = SourceCatalog(root)
         self.sections = {section: {} for section in CURRENT_LAYOUT.sections}
 
     def _mapping(self, section: str, product: str) -> dict:
         return self.sections[section].setdefault(product, {})
 
-    def _add_source(self, path: str, item: dict) -> None:
-        product, section = item["product"], item["section"]
+    def _add_source(self, path: str, item: SourceRecord) -> None:
+        product, section = item.product, item.section
         if section == "use-cases":
             cases = []
-            for definition in item["contracts"]:
-                refs = self.contracts[definition["key"]]
+            for definition in item.contracts:
+                refs = self.sources.contracts[definition["key"]]
                 cases.append(
                     {
                         "id": definition["id"],
@@ -201,20 +201,20 @@ class ContextIndex:
                 )
             self._mapping(section, product)[PurePosixPath(path).stem] = {
                 "source": path,
-                "title": item["summary"],
+                "title": item.summary,
                 "use_cases": cases,
             }
         elif section == "modules":
             declared_tests = sorted(
                 {
                     ref["source"]
-                    for contract in item["contracts"]
+                    for contract in item.contracts
                     if contract["role"] == "source_reference"
-                    for ref in self.contracts[contract["key"]]
+                    for ref in self.sources.contracts[contract["key"]]
                     if ref["role"] == "declared_test"
                 }
             )
-            module = _compact_module({**item, "declared_tests": declared_tests})
+            module = _compact_module(item, declared_tests)
             self._mapping(section, product).setdefault(_component(path, item), []).append(module)
         elif section == "tests":
             self._mapping(section, product).setdefault(_component(path, item), []).append(
@@ -224,16 +224,16 @@ class ContextIndex:
             self.sections[section].setdefault(product, []).append(
                 {
                     "source": path,
-                    "purpose": short_summary(item["summary"] or item.get("description", "")),
+                    "purpose": short_summary(item.summary or item.description),
                 }
             )
 
     def write(self, destination: Path, revision: str, state: str) -> int:
         """Write the eight YAML files from this index and return the source count."""
         self.sections = {section: {} for section in CURRENT_LAYOUT.sections}
-        for path, item in self.records.items():
+        for path, item in self.sources.records.items():
             self._add_source(path, item)
-        for (product, identity), refs in sorted(self.contracts.items()):
+        for (product, identity), refs in sorted(self.sources.contracts.items()):
             section = contract_section(identity)
             if section is not None:
                 self._mapping(section, product)[identity] = _compact_requirement(refs)
@@ -245,7 +245,7 @@ class ContextIndex:
             {
                 "products": [
                     {"name": name, "root": prefix or "."}
-                    for prefix, name in sorted(self.products.items())
+                    for prefix, name in sorted(self.sources.products.items())
                 ],
                 "sections": {section: section + ".yml" for section in CURRENT_LAYOUT.sections},
             },
@@ -259,11 +259,11 @@ class ContextIndex:
                 "source_revision": revision,
                 "source_state": state,
                 "entry": CURRENT_LAYOUT.catalog_name,
-                "source_files": len(self.records),
-                "contract_ids": len(self.contracts),
+                "source_files": len(self.sources.records),
+                "contract_ids": len(self.sources.contracts),
             },
         )
-        return len(self.records)
+        return len(self.sources.records)
 
 
 class ContextGenerator:
