@@ -41,6 +41,27 @@ Exact recovery checks the ordering of every affected workflow. An older run may 
 
 Legacy attempts without workflow markers remain readable. The first independent update migrates available files from known historical output paths with their original producer and an unavailable individual result; already overwritten results cannot be recovered from Git. An uninstrumented older attempt cannot replace newer independent output.
 
+### Build snapshots and logs
+
+`BuildSnapshot` holds a run's original files and record. Its apply() method checks the previous job record and updates the temporary Git checkout. It compares run and attempt numbers once, stages retained workflow output and logs before replacing the latest job files, and leaves record.json unchanged for older partial recovery. `BuildLogHistory` copies the retained logs, verifies repeated attempts and keeps the ten newest available logs. Both operations work on local files; the Git writer still controls the exact ref lease.
+
+```mermaid
+classDiagram
+    class BuildSnapshot {
+        source
+        record
+        apply(root)
+    }
+    class BuildLogHistory {
+        root
+        destination
+        stage(source, old, record)
+    }
+    BuildStorage ..> BuildSnapshot : supplies checked run
+    BuildSnapshot ..> BuildLogHistory : stages logs
+    BuildSnapshot ..> WorkflowStorage : stages workflow files
+```
+
 ### Workflow output
 
 `WorkflowStorage` stages the files for one build branch update. It copies previous workflow directories, or reads the known older flat layout if no independent directories exist. Each `WorkflowOutput` contains one workflow name, its original run record, exit code and file hashes. It checks the stored record before replacement and writes its own files and record.json. An older run cannot replace a newer workflow, and a repeated attempt cannot change its original files or parameters.
