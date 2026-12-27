@@ -4,7 +4,7 @@ component: run-history
 purpose: Check local and downloaded build reports through one method.
 id: CR-114
 title: Shared attempt evidence
-status: in-progress
+status: done
 requirements: [hosted-publication-04, hosted-publication-05]
 ---
 
@@ -19,4 +19,4 @@ requirements: [hosted-publication-04, hosted-publication-05]
 
 ## Report
 
-- Verification pending.
+- [Final PR run 52077834400](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52077834400) passed 658 tests, Ruff, context and build/output checks after one formatting correction. [PR #143](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/143) merged DEV `16b00f30`. [Integrated DEV run 52078016997](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52078016997) verified the same 658 tests and activated commands `9a578956`.

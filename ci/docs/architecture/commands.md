@@ -79,7 +79,8 @@ classDiagram
 ```
 
 - `request.py` checks the command line and keeps its original tokens and reason.
-- `arguments.py` converts those tokens into checked objects with integer IDs, named modes and explicit fields. Each argument class checks its own syntax. The dispatcher reads the object fields rather than interpreting the token positions again.
+- `arguments.py` defines the remote command grammar once with Python's standard `argparse` subparsers, positional arguments, types and choices. It returns the existing typed argument objects. The argument classes only hold values; they do not parse token positions.
+- The parser raises ValueError instead of printing help or exiting. Remote arguments do not accept option markers; the final job reason is read separately using `shlex` to preserve the existing quoted-reason syntax and original report tokens. Only CI-specific rules such as the optional SHA before workflow names and the two merge forms require additional checks.
 - `Request.to_report()` keeps the original action, args and reason fields in command.json. The argument objects are not serialized into the report.
 - Authorization and checks against current GitHub data are still required before executing a command.
 
@@ -138,6 +139,8 @@ flowchart TD
 The write token is scoped to the command execution step. Explicit PR and DEV dispatches use the fixed commands ref as the controller and check out only the requested same-repository source. The owner authorizes that code to run with the combined job's contents write permission. Fork PRs are not executed. Storage uses the existing checkout and local output. Its native workflow_dispatch event may be attributed to the GitHub Actions bot; that event is not a new privileged command. The original owner request is checked by the listener and Python. Job commands resolve the current source SHA unless one is supplied explicitly. Merge commands delegate eligibility and mutation to the merge component. Local and remote requests use the same current-head, route and retained DEV evidence checks, followed by GitHub's exact SHA guard. The optional merge check verifies eligibility without applying the merge. No arbitrary shell evaluation or rerun of an old write request. Targeted cleanup accepts a validated branch name, exact SHA and preview/apply mode; repository/cleanup/policy.py decides eligibility and operation.py performs the guarded deletion.
 
 ## Decisions
+
+- Use Python's standard `argparse` for the remote command grammar instead of maintaining custom syntax parsers. Keep the existing command spelling and Python-only listener; do not add a CLI dependency.
 
 - Use a fixed commands branch to activate reviewed handlers without promoting MAIN.
 - Keep command authorization and Pages publication separate; combine build and storage on one runner.
