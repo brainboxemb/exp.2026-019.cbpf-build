@@ -111,7 +111,7 @@ For explicit PR and DEV jobs the controller is the reviewed commands ref; the re
 
 ## Functional navigation index
 
-The context generator derives an index from the exact source checkout, without importing code or rendering HTML. Source paths are classified by product and functional section. The same classification determines input selection, permitted typed relationships and output location. `documentation/context_sources.py` discovers and classifies source files once, extracts records and contract declarations, validates contract and typed software references, and resolves reverse links. PythonSource reads one Python file's AST, keeps qualified class and method names, and uses those names in requirement links. Two classes with a run() method therefore have distinct implementation references. `documentation/context.py` consumes those validated records, writes the compact indexes and replaces the previous generated output. Source parsing does not write output; index generation does not reparse source files. Validation completes before index output replaces the previous snapshot. The root catalog lists projects by the names and roots declared in pyproject.toml and links to six flat section indexes: use-cases.yml, requirements.yml, module_requirements.yml, architecture.yml, modules.yml and tests.yml. An unnamed repository uses a root product. Together with _manifest.yml and _catalog.yml, the generated index has eight files. It contains navigation and traceability, not copies of authored documentation.
+The context generator derives an index from the exact source checkout, without importing code or rendering HTML. Source paths are classified by product and functional section. The same classification determines input selection, permitted typed relationships and output location. `documentation/context_sources.py` discovers and classifies source files once, extracts records and contract declarations, validates contract and typed software references, and resolves reverse links. PythonSource reads one Python file's AST, keeps qualified class and method names, and uses those names in requirement links. Two classes with a run() method therefore have distinct implementation references. `ContextIndex` in `documentation/context.py` reads and groups the validated records. Its write() method writes the eight YAML files without changing the source records. `ContextGenerator` holds the working tree and output directory, reads a fresh index for every run, and replaces the previous generated directory only after all files have been written. Source parsing does not write output; index generation does not reparse source files. Validation completes before index output replaces the previous snapshot. The root catalog lists projects by the names and roots declared in pyproject.toml and links to six flat section indexes: use-cases.yml, requirements.yml, module_requirements.yml, architecture.yml, modules.yml and tests.yml. An unnamed repository uses a root product. Together with _manifest.yml and _catalog.yml, the generated index has eight files. It contains navigation and traceability, not copies of authored documentation.
 
 - Use cases: source group, case IDs and titles, derived requirements and declared tests.
 - Requirements: system requirement IDs, source paths and declared traceability; no copied requirement text.
@@ -122,6 +122,24 @@ The context generator derives an index from the exact source checkout, without i
 - No mirrored source tree, CR index, copied definitions or catalog pages. Project-local IDs stay separate.
 
 Storage verifies the context manifest and file hashes before replacing the target doc branch. Malformed or non-mapping manifest YAML produces a failed storage report; the previous doc ref is kept. The local generator also refuses to overwrite an output directory whose manifest does not establish generator ownership. The versioned layout is validated; an earlier retained context can still be recovered without being treated as the new schema.
+
+```mermaid
+classDiagram
+    class ContextGenerator {
+        root
+        build
+        output
+        run() dict
+    }
+    class ContextIndex {
+        records
+        contracts
+        products
+        sections
+        write(destination, revision, state) int
+    }
+    ContextGenerator ..> ContextIndex : reads fresh records and writes YAML
+```
 
 ## Independent publication
 
