@@ -114,7 +114,14 @@ def artifact(tmp_path):
     ],
 )
 def test_wrong_run_is_refused(changes):
-    """Refuse release evidence that does not identify a valid permanent MAIN run."""
+    """Refuse release evidence that does not identify a valid permanent MAIN run.
+
+    Scenario:
+    - Mock successful MAIN run 42 attempt 1 at REV, varying event, branch, conclusion, attempt,
+      SHA, completion state or head repository to an invalid value.
+    - Verify it as the producer of a release.
+    - Expect ValueError identifying the permanent MAIN requirement.
+    """
     with (
         patch(
             "ci.ci_tools.publication.release.operation.gh_json",
@@ -140,7 +147,15 @@ def download_stub(artifact, calls):
 
 
 def test_prepare_downloads_and_stages_without_writing_github(tmp_path, artifact):
-    """Prepare the exact retained wheels and release report without creating a GitHub release."""
+    """Prepare the exact retained wheels and release report without creating a GitHub release.
+
+    Scenario:
+    - Supply two retained version 0.1.0 wheels and successful MAIN run 42/1 at REV. Mock GitHub
+      reads and artifact download.
+    - Prepare release v0.1.0 without draft mode.
+    - Expect prepared status, exactly the download command, two wheels and release.json equal to
+      the returned report.
+    """
     calls = []
     output = tmp_path / "release"
     with (
@@ -158,7 +173,15 @@ def test_prepare_downloads_and_stages_without_writing_github(tmp_path, artifact)
 
 
 def test_draft_requires_exact_tag_and_notes(tmp_path, artifact):
-    """Create a draft only with the verified tag, version and release notes."""
+    """Create a draft only with the verified tag, version and release notes.
+
+    Scenario:
+    - Supply version 0.1.0 wheels, notes.md and a successful MAIN run. Mock an annotated v0.1.0 tag
+      resolving to REV.
+    - Request a draft release.
+    - Expect draft status, download followed by gh release create v0.1.0 with --draft and
+      --verify-tag, as checked by the subprocess substitute.
+    """
     calls = []
     notes = tmp_path / "notes.md"
     notes.write_text("Test release")
@@ -184,7 +207,13 @@ def test_draft_requires_exact_tag_and_notes(tmp_path, artifact):
 
 
 def test_wrong_version_never_drafts(tmp_path, artifact):
-    """Refuse a mismatched release version before creating a draft."""
+    """Refuse a mismatched release version before creating a draft.
+
+    Scenario:
+    - Supply version 0.1.0 wheels and request a draft tagged v0.2.0 with notes.
+    - Simulate the successful MAIN run and download.
+    - Expect failed status and only the download command, not release creation.
+    """
     calls = []
     notes = tmp_path / "notes.md"
     notes.write_text("Test release")
@@ -201,7 +230,13 @@ def test_wrong_version_never_drafts(tmp_path, artifact):
 
 
 def test_wrong_tag_target_is_refused():
-    """Refuse a release tag that does not identify the expected source commit."""
+    """Refuse a release tag that does not identify the expected source commit.
+
+    Scenario:
+    - Mock v0.1.0 resolving to SHA b repeated 40 times instead of REV.
+    - Verify the tag against the expected MAIN commit.
+    - Expect ValueError about the verified MAIN commit.
+    """
     with (
         patch(
             "ci.ci_tools.publication.release.operation.gh_json",
@@ -213,7 +248,13 @@ def test_wrong_tag_target_is_refused():
 
 
 def test_full_main_dispatch_is_eligible_for_release():
-    """Accept a verified full MAIN workflow dispatch as release input."""
+    """Accept a verified full MAIN workflow dispatch as release input.
+
+    Scenario:
+    - Mock successful MAIN run 42/1 with event workflow_dispatch and the legacy job listing.
+    - Verify it against REV.
+    - Expect the returned producer to retain event workflow_dispatch.
+    """
     with patch(
         "ci.ci_tools.publication.release.operation.gh_json",
         side_effect=api_for_run(event="workflow_dispatch"),
@@ -224,7 +265,13 @@ def test_full_main_dispatch_is_eligible_for_release():
 def test_split_artifact_preparation_only_fetches_report_and_products(
     tmp_path, artifact, monkeypatch
 ):
-    """Download only the exact report and product groups needed for release preparation."""
+    """Download only the exact report and product groups needed for release preparation.
+
+    Scenario:
+    - Provide successful MAIN evidence and a simulated split artifact API for run 42/1.
+    - Prepare v0.1.0 using substitute downloads that copy only report and product groups.
+    - Expect prepared status, groups downloaded in order report/products, and two artifact entries.
+    """
     from ci.ci_tools.publication.release import operation as module
 
     groups = []
@@ -248,7 +295,14 @@ def test_split_artifact_preparation_only_fetches_report_and_products(
 
 @pytest.mark.parametrize("request_file", ["ci/main-job.yml", "ci/jobs/main.yml", ".ci/main.yml"])
 def test_native_main_release(tmp_path, artifact, monkeypatch, request_file):
-    """Read the exact native job record and verify retained wheel hashes."""
+    """Read the exact native job record and verify retained wheel hashes.
+
+    Scenario:
+    - Replace legacy evidence with a successful native Woodpecker MAIN job and manifest, using each
+      recognized current or historical MAIN request filename.
+    - Mock run reads and split report/product downloads; prepare release v0.1.0 at REV.
+    - Expect prepared status, staged/job.json and two wheels.
+    """
     from ci.ci_tools.publication.release import operation as module
     from ci.ci_tools.storage.manifest import write_manifest
 
@@ -291,7 +345,15 @@ def test_native_main_release(tmp_path, artifact, monkeypatch, request_file):
 
 
 def test_release_operations_keep_modes_and_outputs_separate(tmp_path, artifact):
-    """Prepare and draft objects must not share notes, output directories or modes."""
+    """Prepare and draft objects must not share notes, output directories or modes.
+
+    Scenario:
+    - Create a preparation-only operation and a draft operation for the same valid MAIN run/tag,
+      with distinct output directories and notes only on the draft.
+    - Mock downloads, tag verification and release creation, then run each operation.
+    - Expect prepared and draft statuses, two downloads and one draft command referencing notes and
+      the draft's staged/run.json only. Each saved release.json must match its own result.
+    """
     calls = []
     notes = tmp_path / "notes.md"
     notes.write_text("Test release")

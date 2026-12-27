@@ -75,13 +75,27 @@ def pull(name, sha="a", state="closed", merged=True, target="dev", repo=REPO):
     ],
 )
 def test_policy(name, sha, protected, prs, eligible):
-    """cleanup-02: Keep unsafe automatic candidates even if a PR exists."""
+    """cleanup-02: Keep unsafe automatic candidates even if a PR exists.
+
+    Scenario:
+    - Start with a topic whose exact SHA is merged into DEV, then vary the SHA, PR state, source
+      repository, target, active PR relationship, branch protection or permanent/generated branch
+      name.
+    - Ask cleanup_plan for each branch inventory.
+    - Expect eligible only for the exact merged topic, not unsafe or unmerged branches.
+    """
     (decision,) = cleanup_plan(REPO, "default", [branch(name, sha, protected)], prs)
     assert decision.eligible is eligible
 
 
 def test_pagination():
-    """cleanup-01: Read the complete paginated pull request inventory."""
+    """cleanup-01: Read the complete paginated pull request inventory.
+
+    Scenario:
+    - Mock GitHub PR pages containing 100 items then one item.
+    - Read the complete PR inventory.
+    - Expect 101 entries and two API requests.
+    """
     with patch(
         "ci.ci_tools.repository.cleanup.operation.gh_json", side_effect=[[{}] * 100, [{}]]
     ) as api:
@@ -96,7 +110,14 @@ def git(root, *args):
 
 
 def test_git_lease_protects_advanced_branch(tmp_path):
-    """cleanup-04: A real Git lease prevents deletion of a changed head."""
+    """cleanup-04: A real Git lease prevents deletion of a changed head.
+
+    Scenario:
+    - Create a local bare remote with topic at a first commit, then push a second commit.
+    - Attempt delete_branch using the first SHA; expect Git failure and the second SHA still
+      present.
+    - Repeat using the second SHA and expect topic to be removed.
+    """
     remote = tmp_path / "remote.git"
     work = tmp_path / "work"
     work.mkdir()
@@ -129,7 +150,15 @@ def test_git_lease_protects_advanced_branch(tmp_path):
     ],
 )
 def test_explicit_run_retention(old, protected, active, valid, eligible):
-    """cleanup-01: remove verified retired run snapshots using the observed ref SHA."""
+    """cleanup-01: Select verified retired run snapshots without bypassing protection.
+
+    Scenario:
+    - Mock runs/42-1 with a parentless generated commit and matching record, varying age (1 or 31
+      days), protection, active PR and record run ID.
+    - Inspect cleanup eligibility.
+    - Expect valid retired snapshots at either age to be eligible unless protected or active;
+      reject mismatched run ID and retain the inspected SHA.
+    """
     import base64
     from datetime import datetime, timedelta
 
@@ -172,7 +201,15 @@ REV = "a" * 40
     "prs", [[], [pull("obsolete", REV, merged=False)], [pull("obsolete", REV)]]
 )
 def test_targeted_cleanup_selects_only_reviewed_branch(prs):
-    """cleanup-03: Select only the requested branch, including unmerged work."""
+    """cleanup-03: Select only the requested branch, including unmerged work.
+
+    Scenario:
+    - Supply obsolete and other at REV, with obsolete having no PR, a closed unmerged PR or a
+      merged PR.
+    - Request targeted cleanup of obsolete at REV.
+    - Expect only obsolete eligible at that SHA; without a merged PR expect the explicit discard
+      reason.
+    """
     branches = [branch("obsolete", REV), branch("other", REV)]
     pulls = prs + [pull("other", REV)]
     (decision,) = cleanup_plan(REPO, "main", branches, pulls, target=("obsolete", REV))
@@ -207,13 +244,26 @@ def test_targeted_cleanup_selects_only_reviewed_branch(prs):
     ],
 )
 def test_targeted_cleanup_refuses_unsafe_requests(name, sha, protected, prs, expected):
-    """cleanup-03: Refuse permanent, generated, protected, active and stale refs."""
+    """cleanup-03: Refuse permanent, generated, protected, active and stale refs.
+
+    Scenario:
+    - Request targeted cleanup of a permanent, generated, protected or active branch, or a topic
+      with changed or malformed expected SHA.
+    - Pass the branch inventory and requested target to cleanup_plan.
+    - Expect ValueError for every unsafe request.
+    """
     with pytest.raises(ValueError):
         cleanup_plan(REPO, "default", [branch(name, sha, protected)], prs, target=(name, expected))
 
 
 def test_targeted_cleanup_refuses_missing_branch():
-    """cleanup-03: Missing target cannot select a different eligible branch."""
+    """cleanup-03: Missing target cannot select a different eligible branch.
+
+    Scenario:
+    - Provide only an eligible other branch, but request missing at REV.
+    - Call cleanup_plan.
+    - Expect ValueError saying the target does not exist.
+    """
     with pytest.raises(ValueError, match="does not exist"):
         cleanup_plan(
             REPO, "main", [branch("other", REV)], [pull("other", REV)], target=("missing", REV)
@@ -222,7 +272,13 @@ def test_targeted_cleanup_refuses_missing_branch():
 
 @pytest.mark.parametrize("apply", [False, True])
 def test_local_targeted_cleanup(tmp_path, monkeypatch, apply):
-    """sys03-07: The local CLI previews or applies only the explicitly selected ref."""
+    """sys03-07: The local CLI previews or applies only the explicitly selected ref.
+
+    Scenario:
+    - Mock inspection returning eligible obsolete at REV and replace deletion with a recorder.
+    - Run local cleanup --branch obsolete REV with and without --apply.
+    - Expect exit 0, inspection of exactly the supplied target, and a deletion call only for apply.
+    """
     monkeypatch.chdir(tmp_path)
     decision = BranchDecision("obsolete", REV, True, "explicit discard")
     with (
@@ -239,7 +295,14 @@ def test_local_targeted_cleanup(tmp_path, monkeypatch, apply):
 
 @pytest.mark.parametrize("state,eligible", [("open", False), ("closed", True)])
 def test_closed_pr_build_cleanup(state, eligible):
-    """cleanup-01: Build output for closed PRs is removable only after snapshot verification."""
+    """cleanup-01: Build output for closed PRs is removable only after snapshot verification.
+
+    Scenario:
+    - Mock build/pr-1 with a parentless snapshot commit and matching repository/target record, with
+      its PR open or closed.
+    - Inspect cleanup candidates.
+    - Expect eligibility only for the closed PR.
+    """
     import base64
 
     from ci.ci_tools.repository.cleanup.operation import inspect
@@ -267,7 +330,14 @@ def test_closed_pr_build_cleanup(state, eligible):
 
 @pytest.mark.parametrize("name", ["run", "build123"])
 def test_explicit_legacy_retirement(name):
-    """cleanup-01: Retire only the exact reviewed obsolete ref."""
+    """cleanup-01: Retire only the exact reviewed obsolete ref.
+
+    Scenario:
+    - Supply a legacy run or build123 ref at REV.
+    - Request exact targeted cleanup; expect eligible. Preview automatic cleanup; expect
+      ineligible.
+    - Request targeted cleanup at a different SHA; expect ValueError.
+    """
     (decision,) = cleanup_plan(REPO, "main", [branch(name, REV)], [], target=(name, REV))
     assert decision.eligible and decision.sha == REV
     (decision,) = cleanup_plan(REPO, "main", [branch(name, REV)], [])
@@ -286,7 +356,14 @@ def test_explicit_legacy_retirement(name):
     ],
 )
 def test_closed_pr_doc_cleanup(state, protected, valid, eligible):
-    """cleanup-01: Keep open and protected PR docs; delete only generated closed PR docs."""
+    """cleanup-01: Keep open and protected PR docs; delete only generated closed PR docs.
+
+    Scenario:
+    - Mock doc/pr-1 with a generated commit and manifest, varying PR open/closed, protection and
+      repository identity in the commit message.
+    - Inspect eligibility.
+    - Expect removal only for a closed, unprotected snapshot with matching repository.
+    """
     from ci.ci_tools.repository.cleanup.operation import inspect
 
     name, sha = "doc/pr-1", "a" * 40
@@ -308,7 +385,15 @@ def test_closed_pr_doc_cleanup(state, protected, valid, eligible):
 
 
 def test_cleanup_reports_actual_deletion_outcomes(tmp_path):
-    """cleanup-04, sys03-08: Report failed, successful and kept branches without hiding failures."""
+    """cleanup-04, sys03-08: Report failed, successful and kept branches without hiding failures.
+
+    Scenario:
+    - Mock three decisions: eligible failed, eligible removed and protected kept. Simulate a stale
+      lease for the first deletion and success for the second.
+    - Apply cleanup.
+    - Expect statuses failed/deleted/kept, the actual stale lease error, and deletion attempted
+      only for the two eligible branches.
+    """
     decisions = (
         BranchDecision("failed", REV, True, "merged"),
         BranchDecision("removed", REV, True, "merged"),
@@ -329,7 +414,17 @@ def test_cleanup_reports_actual_deletion_outcomes(tmp_path):
 
 
 def test_cleanup_use_case(tmp_path, monkeypatch, capsys):
-    """uc03-04, cleanup-04: Preview and apply actual eligible Git ref changes."""
+    """uc03-04, cleanup-04: Preview and apply actual eligible Git ref changes.
+
+    Scenario:
+    - Create local Git refs main, dev, merged, unmerged, active and protected; mock GitHub
+      inventory from those refs and a merged/active PR.
+    - Run actual CLI preview, apply, refused targeted applies for protected/permanent/active refs,
+      and targeted discard of unmerged at its SHA.
+    - Expect preview changes nothing, automatic apply deletes only merged, refusals leave refs
+      unchanged and explicit discard deletes only unmerged. Each cleanup.json must equal the
+      printed report.
+    """
     remote = tmp_path / "remote.git"
     work = tmp_path / "work"
     work.mkdir()
@@ -399,7 +494,15 @@ def test_cleanup_use_case(tmp_path, monkeypatch, capsys):
 @pytest.mark.parametrize("name", ["build/pr-1", "doc/pr-1", "runs/42-1"])
 @pytest.mark.parametrize("protection", ["default", "protected", "open"])
 def test_protected_snapshot_never_needs_file_checks(name, protection):
-    """cleanup-01: Protection takes precedence over every generated branch check."""
+    """cleanup-01: Protection takes precedence over every generated branch check.
+
+    Scenario:
+    - Mock a generated build/pr-1, doc/pr-1 or runs/42-1 ref that is default, protected or used by
+      an open PR.
+    - Inspect the branch.
+    - Expect ineligible and no additional GitHub file/commit reads beyond the repository identity
+      request.
+    """
     from ci.ci_tools.repository.cleanup.operation import inspect
 
     default = name if protection == "default" else "main"
@@ -420,7 +523,14 @@ def test_protected_snapshot_never_needs_file_checks(name, protection):
 
 
 def test_cleanup_operation_checks_again_after_preview(tmp_path):
-    """cleanup-03, cleanup-04: Apply cannot reuse a preview of a now-changed branch."""
+    """cleanup-03, cleanup-04: Apply cannot reuse a preview of a now-changed branch.
+
+    Scenario:
+    - Create a targeted operation for topic at REV. Mock inspection as eligible first, then changed
+      revision on the next read.
+    - Run preview followed by apply.
+    - Expect eligible preview, ValueError on apply, two inspections and no deletion.
+    """
     operation = CleanupOperation(REPO, RunRecorder(tmp_path / "run"), target=("topic", REV))
     with (
         patch(

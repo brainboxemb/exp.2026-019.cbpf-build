@@ -28,7 +28,15 @@ def read_yaml(path):
 
 
 def test_command_listener_uses_fixed_active_ref():
-    """commands-01: Receive owner commands on MAIN and check out only the active commands ref."""
+    """commands-01: Receive owner commands on MAIN and check out only the active commands ref.
+
+    Scenario:
+    - Read the checked-in commands.yml workflow.
+    - Expect created issue comments and manual dispatch, a MAIN-only guard that checks owner
+      identity, exactly one checkout at refs/heads/commands and python -m ci remote as the
+      authenticated handler.
+    - This is a static configuration check, not a live authorization test.
+    """
     workflow = read_yaml(".github/workflows/commands.yml")
     assert set(workflow["on"]) == {"issue_comment", "workflow_dispatch"}
     assert workflow["on"]["issue_comment"]["types"] == ["created"]
@@ -47,7 +55,13 @@ def test_command_listener_uses_fixed_active_ref():
 
 
 def test_automatic_main_trigger_configuration():
-    """sys01-10, sys01-11, sys01-12: Configure automatic verification only for MAIN and DEV-to-MAIN."""
+    """sys01-10, sys01-11, sys01-12: Configure automatic verification only for MAIN and DEV-to-MAIN.
+
+    Scenario:
+    - Read ci.yml and inspect its automatic push/PR triggers and job conditions.
+    - Expect both automatic targets to be MAIN, a DEV-source and same-repository guard for PRs, and
+      selection of .ci/main.yml for automatic and explicit MAIN jobs.
+    """
     workflow = read_yaml(".github/workflows/ci.yml")
     assert workflow["on"]["push"]["branches"] == ["main"]
     assert workflow["on"]["pull_request"]["branches"] == ["main"]
@@ -62,7 +76,12 @@ def test_automatic_main_trigger_configuration():
 
 
 def test_retention_configuration():
-    """sys06-10: Configure 30-day retention for every independent build artifact group."""
+    """sys06-10: Configure 30-day retention for every independent build artifact group.
+
+    Scenario:
+    - Read the retain-results composite action and find its upload-artifact steps.
+    - Expect five independent uploads, each configured with retention-days=30.
+    """
     action = read_yaml(".github/actions/retain-results/action.yml")
     uploads = [
         step
@@ -74,7 +93,14 @@ def test_retention_configuration():
 
 
 def test_hosted_controller_executes_checkout_source():
-    """sys01-04: Hosted execution checks out the requested revision and invokes the source CLI."""
+    """sys01-04: Hosted execution checks out the requested revision and invokes the source CLI.
+
+    Scenario:
+    - Read the build job in ci.yml.
+    - Expect checkout of EXPECTED_REVISION, installation from requirements-config.txt, then python
+      -m ci job with the supplied arguments and GITHUB_STEP_SUMMARY unset.
+    - Check the checkout, install and execution order; no live runner is started.
+    """
     workflow = read_yaml(".github/workflows/ci.yml")
     steps = workflow["jobs"]["job"]["steps"]
     checkout = next(step for step in steps if step.get("uses", "").startswith("actions/checkout@"))
@@ -87,7 +113,15 @@ def test_hosted_controller_executes_checkout_source():
 
 
 def test_source_verification_workflows_are_independent():
-    """sys02-02, sys02-03, sys02-08, sys02-09, sys02-10: Configure independent CI test workflows."""
+    """sys02-02, sys02-03, sys02-08, sys02-09, sys02-10: Configure independent CI test workflows.
+
+    Scenario:
+    - Read the standard PR and DEV jobs and their pytest/Behave workflows.
+    - Expect lint, CI pytest and CI Behave only, with ci/tests and ci/features as defaults and
+      selectors passed to the test commands.
+    - Expect no consumer selector, wheel installation/build or mkdocs command in either test
+      workflow.
+    """
     for name in ("pr", "dev"):
         job = read_yaml(f".ci/{name}.yml")
         assert set(job["workflows"]) == {"ci-lint", "ci-pytest", "ci-behave"}
@@ -111,7 +145,16 @@ def test_source_verification_workflows_are_independent():
 @pytest.mark.parametrize("outcome", ["success", "failure", "skipped"])
 @pytest.mark.parametrize("has_report", [True, False])
 def test_publish_build_summary(tmp_path, monkeypatch, outcome, has_report):
-    """summary-03, sys05-14: Publish exact retained Markdown or an honest unavailable report."""
+    """summary-03, sys05-14: Publish exact retained Markdown or an honest unavailable report.
+
+    Scenario:
+    - Use the actual Publish build summary shell step with a simulated success, failure or skipped
+      job, with or without a saved summary.md.
+    - Expect the step configured to run always after execution and before retention. Run it with
+      bash and a preexisting GitHub summary.
+    - When present, expect exact appended report bytes and no change to the original. Otherwise
+      expect unavailable trigger/report, run 42/3 and actual status, without creating a report.
+    """
     workflow = read_yaml(".github/workflows/ci.yml")
     steps = workflow["jobs"]["job"]["steps"]
     execute = next(step for step in steps if step.get("name") == "Execute selected job")
@@ -155,7 +198,15 @@ def test_publish_build_summary(tmp_path, monkeypatch, outcome, has_report):
 def test_controller_publishes_prepared_trigger_for_old_or_failed_source(
     tmp_path, monkeypatch, has_report
 ):
-    """summary-05, sys05-15: Show original trigger even when the source has no trigger header."""
+    """summary-05, sys05-15: Show original trigger even when the source has no trigger header.
+
+    Scenario:
+    - Use the actual summary shell step with a prepared trigger file, a failed run and either an
+      old source report without a trigger header or no report.
+    - Expect trigger preparation configured before identity validation and summary publication.
+    - Run the step with bash. Expect the prepared header first; append the old report unchanged if
+      present, or show Build report unavailable.
+    """
     workflow = read_yaml(".github/workflows/ci.yml")
     steps = workflow["jobs"]["job"]["steps"]
     prepare = next(step for step in steps if step.get("name") == "Prepare build trigger")
