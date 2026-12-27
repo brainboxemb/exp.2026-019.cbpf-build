@@ -47,38 +47,6 @@ def event(body, *, user_id=42, user_type="User", action="created"):
 @pytest.mark.parametrize(
     "body",
     [
-        "/ci merge 1",
-        "/ci merge 1 check",
-        "/ci job pr 1",
-        "/ci job dev",
-        "/ci job main",
-        "/ci job pr 1 custom",
-        "/ci job dev ci-pytest context",
-        "/ci cleanup preview",
-        "/ci cleanup apply",
-        f"/ci cleanup branch feature/a {REV} preview",
-        f"/ci cleanup branch feature/a {REV} apply",
-        f"/ci job pr 1 {REV}",
-        f"/ci job dev {REV}",
-        f"/ci job main {REV}",
-        f"/ci job pr 1 {REV} custom",
-        f"/ci job dev {REV} custom",
-        "/ci timing 42 1",
-        "/ci build store 42 1",
-        f"/ci merge 1 {REV} preview",
-        f"/ci merge 1 {REV} apply",
-        f"/ci release prepare 42 1 {REV} v0.1.0",
-        f"/ci release draft 42 1 {REV} v0.1.0",
-    ],
-)
-def test_valid_commands(body):
-    """Accept supported owner command syntax and resolve the requested action."""
-    assert parse(body).action == body.split()[1]
-
-
-@pytest.mark.parametrize(
-    "body",
-    [
         "/ci shell ls",
         "/ci cleanup apply; rm",
         "/ci build feature/x all",
@@ -678,27 +646,43 @@ def test_post_promotion_dispatch_preserves_source(tmp_path):
 @pytest.mark.parametrize(
     "command,expected",
     [
+        ("/ci merge 1", MergeArguments(1, None, False)),
+        ("/ci merge 1 check", MergeArguments(1, None, True)),
+        (f"/ci merge 1 {REV} preview", MergeArguments(1, REV, True)),
+        (f"/ci merge 1 {REV} apply", MergeArguments(1, REV, False)),
+        ("/ci job pr 1", JobArguments(JobTarget.PR, 1, None, JobMode.STANDARD, None)),
+        ("/ci job dev", JobArguments(JobTarget.DEV, None, None, JobMode.STANDARD, None)),
+        ("/ci job main", JobArguments(JobTarget.MAIN, None, None, JobMode.STANDARD, None)),
+        ("/ci job pr 1 custom", JobArguments(JobTarget.PR, 1, None, JobMode.CUSTOM, None)),
+        (
+            "/ci job dev ci-pytest context",
+            JobArguments(JobTarget.DEV, None, None, JobMode.SELECTION, "ci-pytest context"),
+        ),
+        (f"/ci job pr 1 {REV}", JobArguments(JobTarget.PR, 1, REV, JobMode.STANDARD, None)),
+        (f"/ci job dev {REV}", JobArguments(JobTarget.DEV, None, REV, JobMode.STANDARD, None)),
+        (f"/ci job main {REV}", JobArguments(JobTarget.MAIN, None, REV, JobMode.STANDARD, None)),
         (
             f"/ci job pr 42 {REV} custom",
             JobArguments(JobTarget.PR, 42, REV, JobMode.CUSTOM, None),
         ),
+        (f"/ci job dev {REV} custom", JobArguments(JobTarget.DEV, None, REV, JobMode.CUSTOM, None)),
         (
             "/ci job dev ci-pytest PYTEST_SELECTION=ci/tests",
             JobArguments(
                 JobTarget.DEV, None, None, JobMode.SELECTION, "ci-pytest PYTEST_SELECTION=ci/tests"
             ),
         ),
-        (
-            "/ci job main",
-            JobArguments(JobTarget.MAIN, None, None, JobMode.STANDARD, None),
-        ),
-        (f"/ci merge 42 {REV} preview", MergeArguments(42, REV, True)),
-        ("/ci merge 42", MergeArguments(42, None, False)),
-        (f"/ci cleanup branch feature/a {REV} apply", CleanupArguments(True, ("feature/a", REV))),
         ("/ci cleanup preview", CleanupArguments(False, None)),
+        ("/ci cleanup apply", CleanupArguments(True, None)),
+        (f"/ci cleanup branch feature/a {REV} preview", CleanupArguments(False, ("feature/a", REV))),
+        (f"/ci cleanup branch feature/a {REV} apply", CleanupArguments(True, ("feature/a", REV))),
         ("/ci build store 42 1", AttemptArguments(42, 1)),
         ("/ci publish 42 1", AttemptArguments(42, 1)),
         ("/ci timing 42 1", AttemptArguments(42, 1)),
+        (
+            f"/ci release prepare 42 1 {REV} v0.1.0",
+            ReleaseArguments(AttemptArguments(42, 1), REV, "v0.1.0", False),
+        ),
         (
             f"/ci release draft 42 1 {REV} v1.0.0",
             ReleaseArguments(AttemptArguments(42, 1), REV, "v1.0.0", True),
@@ -706,7 +690,7 @@ def test_post_promotion_dispatch_preserves_source(tmp_path):
     ],
 )
 def test_typed_command_arguments_and_report(command, expected):
-    """commands-03, commands-05: Decode once and preserve the original command fields."""
+    """commands-03, commands-05, commands-07: Check parsed arguments and saved command fields."""
     request = parse(command)
     assert request.arguments == expected
     assert request.action is CommandAction(command.split()[1])
