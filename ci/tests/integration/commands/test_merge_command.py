@@ -127,7 +127,6 @@ def test_merge_command(mock_ci, stale):
     assert not mock_ci.native_calls
 
 
-
 @pytest.mark.parametrize("outcome", ["success", "failed-check", "dispatch-failed"])
 def test_main_promotion_command(mock_ci, outcome):
     """uc03-05, sys03-03, sys03-05, sys05-17: Promote DEV only after a passed check.

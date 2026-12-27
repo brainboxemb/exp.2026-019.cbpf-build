@@ -129,7 +129,6 @@ def test_job_command_to_retained_result(
         assert job["parameters"] == {}
 
 
-
 @pytest.mark.parametrize("failure", ["native", "source-changed"])
 def test_failed_dispatched_job(mock_ci, failure):
     """sys01-03, sys05-03, job-02: Retain a failed job without reporting success.
@@ -142,9 +141,7 @@ def test_failed_dispatched_job(mock_ci, failure):
     """
     repo, rev = mock_ci.repository, mock_ci.revision
     command = f"/ci job dev {rev}"
-    mock_ci.expect_gh(
-        "api", f"repos/{repo}/git/ref/heads/dev", response={"object": {"sha": rev}}
-    )
+    mock_ci.expect_gh("api", f"repos/{repo}/git/ref/heads/dev", response={"object": {"sha": rev}})
     dispatch = mock_ci.expect_dispatch(
         "ci.yml",
         "commands",
