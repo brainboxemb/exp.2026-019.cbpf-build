@@ -2,7 +2,8 @@
 ---
 kind: implementation
 component: workflow-evidence
-purpose: "Read native workflow start and exit evidence and validate independent output ownership."
+purpose: >-
+  Read workflow start and exit markers and check which output paths belong to each workflow.
 context:
   architecture: ci/docs/architecture/job.md
   requirements: ci/docs/design/job.yml
@@ -18,7 +19,7 @@ _PAYLOAD_ROOTS = {"tests", "products", "documentation", "context"}
 
 
 def validate_workflow_results(names: list[str], results: dict) -> dict:
-    """Reject ambiguous output ownership and invalid native result fields."""
+    """Check workflow names, exit codes and output paths; reject overlapping paths."""
     if not isinstance(results, dict) or not set(results) <= set(names):
         raise ValueError("Invalid workflow result names")
     owned: list[PurePosixPath] = []
@@ -42,7 +43,7 @@ def validate_workflow_results(names: list[str], results: dict) -> dict:
 
 
 def read_workflow_results(output: Path, names: list[str]) -> dict:
-    """Read only observed starts and exit codes; an absent marker is not a result.
+    """Read workflow marker files. A missing marker does not mean the workflow passed.
 
     Implements job-05.
     """

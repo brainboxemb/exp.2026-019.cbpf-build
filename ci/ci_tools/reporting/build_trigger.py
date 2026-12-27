@@ -3,8 +3,8 @@
 kind: implementation
 component: build-trigger
 purpose: >-
-  Collect build trigger provenance from native GitHub events and authenticated command dispatch
-  metadata. Render it independently of build execution so early failures remain explainable.
+  Record who requested the build, how it started and the original command and reason.
+  Read GitHub event data before building so the report is available even if checkout fails.
 context:
   architecture: ci/docs/architecture/execution.md
   requirements: ci/docs/design/summary.yml
@@ -34,7 +34,7 @@ AUTOMATIC = {"main_update", "promotion_candidate", "promotion_verification"}
 
 
 def literal(value: object, limit: int = 1024, *, allow_tab: bool = False) -> str | None:
-    """Keep only bounded single-line text, without interpreting it."""
+    """Return plain single-line text within the allowed length."""
     if (
         isinstance(value, str)
         and value.strip()
@@ -49,7 +49,7 @@ def literal(value: object, limit: int = 1024, *, allow_tab: bool = False) -> str
 
 
 def validate_reason(value: object) -> str | None:
-    """Accept an optional literal reason, or reject an invalid supplied value."""
+    """Check the optional reason without changing its text."""
     if value is None or value == "":
         return None
     reason = literal(value, 512)
@@ -69,7 +69,7 @@ def escape_cell(value: object) -> str:
 
 
 def object_value(value: object) -> dict:
-    """Treat missing or malformed optional event objects as unavailable."""
+    """Return an empty dictionary when an optional event field is not a dictionary."""
     return value if isinstance(value, dict) else {}
 
 
@@ -86,7 +86,7 @@ def source_link(repository: str, value: object) -> str | None:
 
 
 def application(event: dict) -> str | None:
-    """Identify a recorded requesting application, without guessing from the account."""
+    """Read the requesting application only if GitHub supplied it."""
     app = object_value(
         object_value(event.get("comment")).get("performed_via_github_app")
         or event.get("performed_via_github_app")
@@ -95,7 +95,7 @@ def application(event: dict) -> str | None:
 
 
 def run_link(repository: str, run_id: object) -> str | None:
-    """Link the actual native run if its identity is present."""
+    """Build a link to the GitHub Actions run if its ID is available."""
     if isinstance(run_id, str) and run_id.isdecimal():
         return f"https://github.com/{repository}/actions/runs/{run_id}"
     return None
@@ -104,7 +104,7 @@ def run_link(repository: str, run_id: object) -> str | None:
 def command_origin(
     event: dict, event_name: str, command: str, reason: str | None, env: Mapping[str, str]
 ) -> dict:
-    """Capture provenance only after the owner event and command were validated.
+    """Record the original requester and command after authorization.
 
     Implements commands-09.
     """
@@ -124,7 +124,7 @@ def command_origin(
 
 
 def forwarded_origin(value: object, repository: str) -> dict | None:
-    """Read the fixed data contract; do not treat it as an authorization input."""
+    """Read and check the forwarded request fields; do not use them to grant permission."""
     if not isinstance(value, dict) or set(value) != set(ORIGIN_FIELDS):
         return None
     if value["trigger"] not in ("issue_comment", "manual_command", "promotion_verification"):
@@ -137,7 +137,7 @@ def forwarded_origin(value: object, repository: str) -> dict | None:
 
 
 def event_data(env: Mapping[str, str]) -> dict:
-    """Read the native event file when available."""
+    """Read the JSON file at GITHUB_EVENT_PATH when available."""
     try:
         return object_value(json.loads(Path(env["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8")))
     except (OSError, KeyError, ValueError):
@@ -145,7 +145,7 @@ def event_data(env: Mapping[str, str]) -> dict:
 
 
 def collect_trigger(event: dict, event_name: str, env: Mapping[str, str]) -> dict:
-    """Resolve the actual build trigger and distinguish original and retry actors.
+    """Find how the build started and who requested it or its retry.
 
     Implements summary-05.
     """
@@ -226,7 +226,7 @@ def collect_trigger(event: dict, event_name: str, env: Mapping[str, str]) -> dic
 
 
 def normalize_trigger(value: object) -> dict | None:
-    """Keep only defined trigger fields when reading retained evidence."""
+    """Read only known fields from the saved build-trigger data."""
     if not isinstance(value, dict) or not isinstance(value.get("trigger"), str):
         return None
     if value["trigger"] not in TRIGGERS:
@@ -238,7 +238,7 @@ def normalize_trigger(value: object) -> dict | None:
 
 
 def load_trigger(env: Mapping[str, str]) -> dict | None:
-    """Read controller data or native event metadata for older controllers."""
+    """Read the prepared trigger file, or fall back to GitHub event data."""
     if not env.get("GITHUB_RUN_ID"):
         return None
     if env.get("CI_BUILD_TRIGGER_FILE"):
@@ -258,7 +258,7 @@ def load_trigger(env: Mapping[str, str]) -> dict | None:
 
 
 def render_trigger(trigger: dict) -> str:
-    """Render the first build report section with safe, explicit values.
+    """Write the Build trigger table, escaping text and marking missing fields.
 
     Implements summary-04.
     """
@@ -306,7 +306,7 @@ def render_trigger(trigger: dict) -> str:
 
 
 def main() -> None:
-    """Prepare trigger evidence in the runner temporary directory."""
+    """Write the trigger JSON and Markdown files in the runner's temporary directory."""
     output = Path(sys.argv[1])
     trigger = collect_trigger(
         event_data(os.environ), os.getenv("GITHUB_EVENT_NAME", ""), os.environ

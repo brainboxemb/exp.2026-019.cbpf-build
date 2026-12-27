@@ -3,9 +3,8 @@
 kind: implementation
 component: summary
 purpose: >-
-  Render retained job and command evidence as Markdown and count native JUnit results. Escape
-  external data in tables; distinguish unobserved values from zero and requested work from
-  completed work.
+  Read CI job and command results, write Markdown reports and count JUnit test results.
+  Escape table values and show when results or counts are missing.
 context:
   architecture: ci/docs/architecture/execution.md
   requirements: ci/docs/design/summary.yml
@@ -27,7 +26,7 @@ COUNT_FIELDS = ("passed", "failed", "errors", "skipped")
 
 
 def valid_test_counts(value: object) -> bool:
-    """Check the shared native test count contract without inventing missing counts."""
+    """Check that all four test counts are present and are nonnegative integers."""
     return (
         isinstance(value, dict)
         and set(value) == set(COUNT_FIELDS)
@@ -47,7 +46,7 @@ def table(headers: tuple[str, ...], rows) -> str:
 
 
 def duration(value: float | None) -> str:
-    """Report observed seconds without inventing missing intervals."""
+    """Format seconds, or show a dash when a timing is missing."""
     return "—" if value is None else f"{value:.3f} s"
 
 
@@ -83,7 +82,7 @@ def junit_counts(files: list[Path]) -> tuple[int, int, int, int] | None:
 
 
 def read_json(path: Path) -> dict | None:
-    """Read an existing evidence object, or mark unavailable evidence."""
+    """Read a JSON dictionary, returning None if the file is missing or invalid."""
     try:
         value = json.loads(path.read_text(encoding="utf-8"))
         return value if isinstance(value, dict) else None
@@ -92,7 +91,7 @@ def read_json(path: Path) -> dict | None:
 
 
 def job_summary(evidence: dict) -> list[str]:
-    """Describe the observed job outcome without inventing step results.
+    """Write the job result and test counts from job.json.
 
     Implements summary-01.
     """
@@ -138,7 +137,7 @@ def job_summary(evidence: dict) -> list[str]:
 
 
 def command_summary(report: dict | None) -> list[str]:
-    """Describe actual remote operation results, not an assumed downstream outcome.
+    """Write the command result. Starting a build does not mean that build passed.
 
     Implements summary-02.
     """
@@ -244,12 +243,12 @@ def command_summary(report: dict | None) -> list[str]:
 def report(
     output: Path, kind: str, *, job_status: str = "local", github_summary: Path | None = None
 ) -> str:
-    """Save identical Markdown locally and optionally in the native job summary.
+    """Write the Markdown report and optionally append it to the GitHub Actions summary.
 
     Implements summary-02.
 
-    Job status is a snapshot before report generation and artifact upload.
-    Missing evidence is reported explicitly even after an early step failure.
+    The supplied job status is from before reporting and artifact upload.
+    Show missing result files explicitly, including after an early failure.
     """
     command = (
         read_json(evidence_root(output, "command") / "command.json") if kind == "command" else None
@@ -302,8 +301,8 @@ def report(
 
 
 def report_cli(argv: list[str]) -> int:
-    """Render existing evidence without running any build or external command."""
-    # The stable command listener has only Python, not the documentation loader.
+    """Read saved results and print the report without starting a build."""
+    # The command listener runs without PyYAML. Load YAML help text only for --help.
     description = module_purpose(__doc__) if "-h" in argv or "--help" in argv else None
     parser = argparse.ArgumentParser(description=description, prog="python -m ci report")
     parser.add_argument("--kind", choices=("job", "command"), default="job")
