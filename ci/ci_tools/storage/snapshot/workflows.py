@@ -14,6 +14,7 @@ context:
 import json
 import re
 import shutil
+from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
 from ..artifacts import fingerprint
@@ -50,39 +51,75 @@ def _owned(inventory: dict, paths: list[str]) -> dict:
     }
 
 
-def _identity(record: dict, name: str) -> dict:
-    return {
-        **{
-            key: record[key]
-            for key in ("repository", "target", "run_id", "run_number", "attempt", "head_sha")
-        },
-        "workflow": name,
-    }
+@dataclass(frozen=True)
+class WorkflowOutput:
+    """One workflow's files, original build identity and actual exit code."""
 
+    source: Path
+    name: str
+    record: dict
+    exit_code: int | None
+    files: dict
 
-def _write_workflow(
-    destination: Path, source: Path, record: dict, name: str, result: dict, files: dict
-) -> None:
-    target = destination / name
-    if target.exists():
-        shutil.rmtree(target)
-    target.mkdir()
-    for path, info in sorted(files.items()):
-        original = safe_file(source, path)
-        if fingerprint(original) != info:
-            raise ValueError("Workflow output checksum mismatch")
-        copied = target / path
-        copied.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(original, copied)
-    code = result["exit_code"]
-    value = {
-        **_identity(record, name),
-        "exit_code": code,
-        "result": "unavailable" if code is None else "success" if code == 0 else "failure",
-        "parameters": (record.get("build") or {}).get("parameters"),
-        "files": files,
-    }
-    (target / "record.json").write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8")
+    def metadata(self) -> dict:
+        """Return the record.json contents for this workflow."""
+        code = self.exit_code
+        return {
+            **{
+                key: self.record[key]
+                for key in ("repository", "target", "run_id", "run_number", "attempt", "head_sha")
+            },
+            "workflow": self.name,
+            "exit_code": code,
+            "result": "unavailable" if code is None else "success" if code == 0 else "failure",
+            "parameters": (self.record.get("build") or {}).get("parameters"),
+            "files": self.files,
+        }
+
+    def check_replacement(self, previous: Path) -> None:
+        """Refuse an older result or changed files from an already stored attempt."""
+        if not previous.exists():
+            return
+        existing = read_snapshot_json(previous)
+        old_order = producer_order(existing)
+        new_order = producer_order(self.record)
+        if old_order > new_order:
+            raise ValueError("Cannot replace newer workflow output: " + self.name)
+        if old_order != new_order:
+            return
+        value = self.metadata()
+        if any(
+            existing.get(key) != value[key]
+            for key in (
+                "repository",
+                "target",
+                "run_id",
+                "run_number",
+                "attempt",
+                "head_sha",
+                "workflow",
+            )
+        ):
+            raise ValueError("Workflow attempt identity mismatch")
+        if any(existing.get(key) != value[key] for key in ("exit_code", "files", "parameters")):
+            raise ValueError("Workflow attempt evidence mismatch")
+
+    def write(self, destination: Path) -> None:
+        """Copy checked files and write their record into the temporary snapshot."""
+        target = destination / self.name
+        if target.exists():
+            shutil.rmtree(target)
+        target.mkdir()
+        for path, info in sorted(self.files.items()):
+            original = safe_file(self.source, path)
+            if fingerprint(original) != info:
+                raise ValueError("Workflow output checksum mismatch")
+            copied = target / path
+            copied.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(original, copied)
+        (target / "record.json").write_text(
+            json.dumps(self.metadata(), indent=2) + "\n", encoding="utf-8"
+        )
 
 
 def _copy_existing(root: Path, destination: Path, record: dict) -> None:
@@ -132,55 +169,49 @@ def _migrate_flat(root: Path, destination: Path, old: dict | None) -> None:
         files = _owned(inventory, _LEGACY_PATHS[name])
         if files:
             # Older job reports have no exit code for each workflow.
-            _write_workflow(destination, root, old, name, {"exit_code": None}, files)
+            WorkflowOutput(root, name, old, None, files).write(destination)
 
 
-def stage_workflow_output(
-    root: Path, source: Path, destination: Path, old: dict | None, record: dict
-) -> set[str]:
-    """Copy workflow output into a temporary directory and return the paths just stored.
+class WorkflowStorage:
+    """Stage retained and incoming workflow output for one build branch update."""
 
-    Implements hosted-publication-01.
-    Implements hosted-publication-02.
+    def __init__(
+        self, root: Path, source: Path, destination: Path, old: dict | None, record: dict
+    ) -> None:
+        self.root = root
+        self.source = source
+        self.destination = destination
+        self.old = old
+        self.record = record
 
-    Do not replace a workflow's output with an older run.
-    A failed workflow may replace its files if their checksums are valid.
-    Keep the previous files if the new output is missing or invalid.
-    """
-    if (root / "output").exists() or (root / "output").is_symlink():
-        _copy_existing(root, destination, record)
-    else:
-        _migrate_flat(root, destination, old)
-    build = record.get("build") or {}
-    if "workflow_results" not in build:
-        return set()
-    results = validate_workflow_results(build["workflows"], build["workflow_results"])
-    if record.get("output_evidence") != "verified":
-        return set()
-    if not results:
-        return set()
-    inventory = _inventory(source)
-    claimed = set()
-    for name, result in sorted(results.items()):
-        if not _WORKFLOW.fullmatch(name):
-            raise ValueError("Invalid workflow name")
-        files = _owned(inventory, result["paths"])
-        previous = destination / name / "record.json"
-        if previous.exists():
-            existing = read_snapshot_json(previous)
-            if producer_order(existing) > producer_order(record):
-                raise ValueError("Cannot replace newer workflow output: " + name)
-            if producer_order(existing) == producer_order(record):
-                if any(
-                    existing.get(key) != value for key, value in _identity(record, name).items()
-                ):
-                    raise ValueError("Workflow attempt identity mismatch")
-                if (
-                    existing.get("exit_code") != result["exit_code"]
-                    or existing.get("files") != files
-                    or existing.get("parameters") != build.get("parameters")
-                ):
-                    raise ValueError("Workflow attempt evidence mismatch")
-        _write_workflow(destination, source, record, name, result, files)
-        claimed.update(files)
-    return claimed
+    def stage(self) -> set[str]:
+        """Keep unexecuted workflows and return the paths stored by this attempt.
+
+        Implements hosted-publication-01.
+        Implements hosted-publication-02.
+
+        Work only in a temporary directory. Missing or invalid output must
+        not replace the previous verified files.
+        """
+        existing = self.root / "output"
+        if existing.exists() or existing.is_symlink():
+            _copy_existing(self.root, self.destination, self.record)
+        else:
+            _migrate_flat(self.root, self.destination, self.old)
+        build = self.record.get("build") or {}
+        if "workflow_results" not in build:
+            return set()
+        results = validate_workflow_results(build["workflows"], build["workflow_results"])
+        if self.record.get("output_evidence") != "verified" or not results:
+            return set()
+        inventory = _inventory(self.source)
+        claimed = set()
+        for name, result in sorted(results.items()):
+            if not _WORKFLOW.fullmatch(name):
+                raise ValueError("Invalid workflow name")
+            files = _owned(inventory, result["paths"])
+            output = WorkflowOutput(self.source, name, self.record, result["exit_code"], files)
+            output.check_replacement(self.destination / name / "record.json")
+            output.write(self.destination)
+            claimed.update(files)
+        return claimed

@@ -539,6 +539,26 @@ def test_workflow_output_is_independent(remote, tmp_path):
             revision="b",
         )
     assert git(remote, "rev-parse", "build/dev") == before
+    # A repeated recovery must not change the original files or parameters.
+    for files, parameters in (
+        (
+            {"tests/ci-unit.xml": "different file"},
+            {"PYTEST_SELECTION": "ci/tests/test_one.py::test_case"},
+        ),
+        ({"tests/ci-unit.xml": "one failed test"}, {"PYTEST_SELECTION": "ci/tests"}),
+    ):
+        with pytest.raises(ValueError, match="Workflow attempt evidence mismatch"):
+            store(
+                3,
+                ["ci-pytest", "docs"],
+                {"ci-pytest": {**pytest_result, "exit_code": 1}},
+                files,
+                revision="b",
+                parameters=parameters,
+            )
+        assert git(remote, "rev-parse", "build/dev") == before
+        assert read("output/ci-pytest/tests/ci-unit.xml") == "one failed test"
+        assert workflow("ci-pytest") == result
     # Even if the first workflow can be recovered, a conflict in the second
     # workflow must prevent the entire snapshot from being written.
     with pytest.raises(ValueError, match="newer workflow output"):

@@ -17,7 +17,7 @@ from tempfile import TemporaryDirectory
 from ..refs import is_build_branch
 from .logs import retain_build_logs
 from .metadata import producer_order, read_snapshot_json
-from .workflows import stage_workflow_output
+from .workflows import WorkflowStorage
 
 
 def _write_json(path: Path, value: dict) -> None:
@@ -68,7 +68,7 @@ def apply_build_output(root: Path, source: Path, record: dict) -> None:
         workflows = staged / "output"
         workflows.mkdir()
         claimed = (
-            stage_workflow_output(root, source, workflows, old, record) if independent else set()
+            WorkflowStorage(root, source, workflows, old, record).stage() if independent else set()
         )
         if latest:
             _replace_output(root, source, claimed)

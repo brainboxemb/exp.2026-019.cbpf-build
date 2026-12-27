@@ -4,7 +4,7 @@ component: hosted
 purpose: Read timing for one GitHub run through a separate object.
 id: CR-107
 title: Hosted run timing object
-status: in-progress
+status: done
 requirements: [hosted-01, sys05-07, sys05-08]
 ---
 
@@ -18,4 +18,4 @@ requirements: [hosted-01, sys05-07, sys05-08]
 
 ## Report
 
-- Verification pending.
+- [Run 52074445863](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52074445863), source `8069a344`: 652 tests, Ruff, context and build/output checks passed on the first attempt. [PR #136](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/136) merged DEV `1f2defb3`. Independent attempts, pagination and overlapping job timings verified.
