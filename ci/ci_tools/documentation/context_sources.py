@@ -271,7 +271,9 @@ class PythonSource:
 
     def _index_contracts(self) -> None:
         record = self.record
-        names, calls = _pytest_cases(record, self.tree) if record["section"] == "tests" else ({}, {})
+        names, calls = (
+            _pytest_cases(record, self.tree) if record["section"] == "tests" else ({}, {})
+        )
         # Read requirement IDs from docstrings, including private functions.
         # Ignore ordinary string literals that happen to contain an ID.
         for node in ast.walk(self.tree):

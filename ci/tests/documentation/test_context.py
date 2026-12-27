@@ -903,7 +903,7 @@ def test_class_methods_have_qualified_requirement_links(checkout):
     write(
         checkout,
         "docs/requirements/example.yml",
-        "component: geometry\nrequirements:\n  - id: example-01\n"
+        "component: example\nrequirements:\n  - id: example-01\n"
         "    text: Build shape\n    parent: sys-01\n",
     )
     write(
