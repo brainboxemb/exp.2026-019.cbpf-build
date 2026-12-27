@@ -13,7 +13,7 @@ import subprocess
 
 
 def gh_json(*args: str) -> dict:
-    """Decode the authenticated CLI response; the caller owns authorization.
+    """Run gh and parse its JSON output. The caller must check permissions.
 
     Raises:
         subprocess.CalledProcessError: CLI request failed.

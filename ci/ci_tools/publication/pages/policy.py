@@ -2,7 +2,7 @@
 ---
 kind: implementation
 component: publication
-purpose: "Plan the minimum artifact groups for a requested publication profile."
+purpose: "Choose the destination folder and artifacts needed to publish the website."
 context:
   architecture: ci/docs/architecture/publication.md
 ---
@@ -13,7 +13,7 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class Publication:
-    """Destination and profile selected by the trusted caller."""
+    """Website environment, output profile and optional PR number."""
 
     environment: str
     profile: str
@@ -38,7 +38,7 @@ class Publication:
 
     @property
     def groups(self) -> tuple[str, ...]:
-        """Determine required independent artifact groups before transfer."""
+        """List the artifact groups to download for this profile."""
         if self.profile == "report":
             return ("report",)
         if self.profile == "documentation":
@@ -46,7 +46,7 @@ class Publication:
         return ("report", "documentation", "products")
 
     def artifact_names(self, run: int, attempt: int) -> tuple[str, ...]:
-        """Name exact attempt artifacts, not every artifact of a run."""
+        """Build the artifact names for this run and attempt only."""
         if any(type(n) is not int or n < 1 for n in (run, attempt)):
             raise ValueError("Invalid run or attempt")
         return tuple(f"build-{group}-{run}-{attempt}" for group in self.groups)
