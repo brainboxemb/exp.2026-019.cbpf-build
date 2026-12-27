@@ -22,7 +22,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from ci.ci_tools.documentation.context import generate
+from ci.ci_tools.documentation.context import ContextGenerator, generate
 
 
 def git(root, *args):
@@ -952,3 +952,22 @@ class _Internal:
         "src/pkg/shape.py::Second.run",
         "src/pkg/shape.py::_Internal._check",
     ]
+
+
+def test_context_generators_read_their_own_current_checkout(checkout):
+    """context-01, context-02: Keep separate indexes and reread the source on each run."""
+    first = ContextGenerator(checkout)
+    first.run()
+    second_root = checkout / "build/second"
+    git(checkout, "clone", "--quiet", str(checkout), str(second_root))
+    second = ContextGenerator(second_root)
+    write(second_root, "src/pkg/extra.py", '"""Second checkout module."""\n')
+    assert second.run()["source_files"] == 5
+    assert "extra" in section(second_root, "modules")
+    assert "extra" not in section(checkout, "modules")
+    write(checkout, "src/pkg/new.py", '"""First checkout module."""\n')
+    assert first.run()["source_files"] == 5
+    assert "new" in section(checkout, "modules")
+    assert "new" not in section(second_root, "modules")
+    assert read(checkout, "_manifest.yml")["source_state"] == "dirty"
+    assert read(second_root, "_manifest.yml")["source_state"] == "dirty"

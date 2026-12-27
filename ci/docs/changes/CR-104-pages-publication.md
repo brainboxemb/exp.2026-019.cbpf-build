@@ -4,7 +4,7 @@ component: hosted-publication
 purpose: Keep a Pages request tied to its checked run and source.
 id: CR-104
 title: Pages publication and checked candidate
-status: in-progress
+status: done
 requirements: [hosted-publication-03, sys06-11]
 ---
 
@@ -18,4 +18,4 @@ requirements: [hosted-publication-03, sys06-11]
 
 ## Report
 
-- Verification pending.
+- [Run 52072114975](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52072114975), source `284aa245`: 648 tests, Ruff, context and build/output checks passed on the first attempt. [PR #133](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/133) merged DEV `0bf780c4`. Existing local Git tests and independent source checks passed. No live Pages deployment.
