@@ -25,7 +25,13 @@ PYTEST = [sys.executable, "-m", "pytest", "-c", "ci/pyproject.toml"]
 
 
 def test_source_entry_point_without_installed_package(monkeypatch):
-    """sys01-02: Execute a real CI command from source with site packages disabled."""
+    """sys01-02: Execute a real CI command from source with site packages disabled.
+
+    Scenario:
+    - Set SOURCE=dev, TARGET=main and SAME_REPO=true.
+    - Run python -E -S -m ci check-route from the source checkout.
+    - Expect exit success and exactly merge on stdout, without loading installed site packages.
+    """
     monkeypatch.setenv("SOURCE", "dev")
     monkeypatch.setenv("TARGET", "main")
     monkeypatch.setenv("SAME_REPO", "true")
@@ -49,7 +55,15 @@ def test_source_entry_point_without_installed_package(monkeypatch):
     ],
 )
 def test_source_pytest_selection(tmp_path, selection, count):
-    """sys02-01, sys02-05: Execute only the chosen source test cases without a package build."""
+    """sys02-01, sys02-05: Execute only the chosen source test cases without a package build.
+
+    Scenario:
+    - Select a CI test directory, file, function or a single dev-main-merge parameter case using
+      pytest and ci/pyproject.toml.
+    - Run the subprocess from source and write selected.xml.
+    - Expect exactly one successful, non-skipped testcase in each selection, with the requested
+      node name for function or parameter selection.
+    """
     report = tmp_path / "selected.xml"
     subprocess.run(
         [*PYTEST, selection, "-q", f"--junitxml={report}"],
@@ -67,7 +81,13 @@ def test_source_pytest_selection(tmp_path, selection, count):
 
 
 def test_source_integration_selection_uses_local_git(tmp_path, monkeypatch):
-    """sys02-04, sys02-06: Run one real Git integration case using only local file transport."""
+    """sys02-04, sys02-06: Run one real Git integration case using only local file transport.
+
+    Scenario:
+    - Restrict Git transport to file and select the snapshot failed-mutation integration test.
+    - Run pytest from source and write integration.xml.
+    - Expect exactly that testcase, without failures, errors or skips.
+    """
     monkeypatch.setenv("GIT_ALLOW_PROTOCOL", "file")
     report = tmp_path / "integration.xml"
     subprocess.run(
@@ -90,7 +110,14 @@ def test_source_integration_selection_uses_local_git(tmp_path, monkeypatch):
 
 
 def test_ci_pytest_collection_excludes_consumer():
-    """sys02-07: The full CI source test command collects CI tests, not consumer tests."""
+    """sys02-07: The full CI source test command collects CI tests, not consumer tests.
+
+    Scenario:
+    - Run pytest with ci/pyproject.toml, ci/tests and --collect-only.
+    - Expect a successful collection of CI node IDs under the CI test paths, including
+      test_merge_routes.
+    - Expect no test_library.py node IDs from the consumer tests.
+    """
     result = subprocess.run(
         [*PYTEST, "ci/tests", "--collect-only", "-q"],
         cwd=ROOT,

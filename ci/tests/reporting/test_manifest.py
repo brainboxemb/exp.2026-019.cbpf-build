@@ -39,7 +39,15 @@ def create_run(root):
 
 
 def test_manifest_inventory_and_report(tmp_path):
-    """Record original producer identity and hashes of the available retained files."""
+    """Record original producer identity and hashes of the available retained files.
+
+    Scenario:
+    - Create a successful legacy run for revision rev, run 42/1, with documentation/index.html and
+      a staged duplicate.
+    - Write manifest.json and read it back.
+    - Expect passed=true, revision rev, only run.json and documentation/index.html in the
+      inventory, and the HTML fingerprint to match its bytes.
+    """
     root = tmp_path / "run"
     create_run(root)
     (root / "staged").mkdir()
@@ -55,7 +63,13 @@ def test_manifest_inventory_and_report(tmp_path):
 
 
 def test_manifest_rejects_symlink(tmp_path):
-    """Reject symbolic links when creating the retained file inventory."""
+    """Reject symbolic links when creating the retained file inventory.
+
+    Scenario:
+    - Create a successful run and a documentation/link symbolic link pointing at run.json.
+    - Call write_manifest. Expect ValueError mentioning the symlink.
+    - Skip only when the environment cannot create symbolic links.
+    """
     root = tmp_path / "run"
     create_run(root)
     try:
@@ -67,7 +81,13 @@ def test_manifest_rejects_symlink(tmp_path):
 
 
 def test_legacy_evidence_root(tmp_path):
-    """Resolve the evidence directory of a legacy build."""
+    """Resolve the evidence directory of a legacy build.
+
+    Scenario:
+    - Create a legacy output directory old/run containing run.json and documentation.
+    - Resolve the build evidence directory.
+    - Expect old/run, not its parent.
+    """
     root = tmp_path / "old"
     root.mkdir()
     create_run(root / "run")

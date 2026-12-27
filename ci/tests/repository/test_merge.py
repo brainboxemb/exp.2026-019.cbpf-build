@@ -72,7 +72,15 @@ def verified_build(**overrides):
     ],
 )
 def test_merge_method(tmp_path, source, target, method):
-    """sys03-03, sys03-05: Apply the allowed merge method and return the resulting commit."""
+    """sys03-03, sys03-05: Apply the allowed merge method and return the resulting commit.
+
+    Scenario:
+    - Mock an open same-repository PR at SHA a repeated 40 times, from feature/example to DEV or
+      DEV to MAIN, with the required successful check.
+    - Apply merge_pr; simulate GitHub returning merge SHA b repeated 40 times.
+    - Expect squash or merge respectively, returned merge SHA and PUT to PR 1 with the exact source
+      SHA and method.
+    """
     recorder = RunRecorder(tmp_path / "run")
     with patch(
         "ci.ci_tools.repository.merge.operation.gh_json",
@@ -122,7 +130,14 @@ def test_merge_method(tmp_path, source, target, method):
     ],
 )
 def test_refused_merge_never_writes(tmp_path, changes):
-    """sys03-03, sys03-04: Reject an ineligible pull request without issuing a merge request."""
+    """sys03-03, sys03-04: Reject an ineligible pull request without issuing a merge request.
+
+    Scenario:
+    - Vary an otherwise ready PR: direct topic-to-MAIN, cross-repository, draft, closed, unknown
+      mergeability, missing or failed MAIN check.
+    - Request apply with simulated GitHub responses.
+    - Expect ValueError after the initial PR read, without any further GitHub request.
+    """
     with (
         patch(
             "ci.ci_tools.repository.merge.operation.gh_json", return_value=ready_pr(**changes)
@@ -134,7 +149,13 @@ def test_refused_merge_never_writes(tmp_path, changes):
 
 
 def test_dry_run_never_writes(tmp_path):
-    """sys03-01: Check merge eligibility without changing branches."""
+    """sys03-01: Check merge eligibility without changing branches.
+
+    Scenario:
+    - Mock ready PR 1 and matching successful retained DEV build.
+    - Call merge_pr with dry_run=True.
+    - Expect squash in the result and no PUT request.
+    """
     with patch(
         "ci.ci_tools.repository.merge.operation.gh_json",
         side_effect=[ready_pr(), verified_build()],
@@ -145,7 +166,14 @@ def test_dry_run_never_writes(tmp_path):
 
 
 def test_expected_head_prevents_stale_merge(tmp_path):
-    """sys03-04: Refuse a merge when the expected source commit differs."""
+    """sys03-04: Refuse a merge when the expected source commit differs.
+
+    Scenario:
+    - Mock a ready PR at SHA a repeated 40 times; request merge with expected SHA b repeated 40
+      times.
+    - Attempt apply.
+    - Expect ValueError about the changed head after the PR read only.
+    """
     with (
         patch("ci.ci_tools.repository.merge.operation.gh_json", return_value=ready_pr()) as gh,
         pytest.raises(ValueError, match="head changed"),
@@ -161,7 +189,15 @@ def test_expected_head_prevents_stale_merge(tmp_path):
 
 
 def test_dev_merge_without_automatic_check(tmp_path):
-    """sys03-02: Explicit DEV merge does not require the old automatic build check."""
+    """sys03-02: Explicit DEV merge does not require the old automatic build check.
+
+    Scenario:
+    - Mock ready PR with no automatic check, but verified retained DEV build for the current SHA;
+      simulate successful squash.
+    - Apply merge with expected current SHA.
+    - Expect returned merge SHA b repeated 40 times and the PR read, retained-build read and merge
+      request.
+    """
     with patch(
         "ci.ci_tools.repository.merge.operation.gh_json",
         side_effect=[
@@ -193,7 +229,14 @@ def test_dev_merge_without_automatic_check(tmp_path):
 )
 @pytest.mark.parametrize("dry_run", [True, False])
 def test_dev_merge_refuses_wrong_or_failed_evidence(tmp_path, changes, dry_run):
-    """merge-01, sys03-02: Both preview and apply require matching successful evidence."""
+    """merge-01, sys03-02: Both preview and apply require matching successful evidence.
+
+    Scenario:
+    - Start with a ready DEV PR and matching successful record. Vary head, target, PR number,
+      repository, conclusion, build/output evidence, build revision or exit code.
+    - Run both preview and apply for each invalid record.
+    - Expect ValueError and no PUT request.
+    """
     with (
         patch(
             "ci.ci_tools.repository.merge.operation.gh_json",
@@ -207,7 +250,13 @@ def test_dev_merge_refuses_wrong_or_failed_evidence(tmp_path, changes, dry_run):
 
 @pytest.mark.parametrize("dry_run", [True, False])
 def test_local_cli_refuses_missing_dev_evidence(tmp_path, monkeypatch, dry_run):
-    """merge-01, sys03-02: The local entry point cannot bypass candidate verification."""
+    """merge-01, sys03-02: The local entry point cannot bypass candidate verification.
+
+    Scenario:
+    - Run local merge for PR 1, with and without --dry-run, against a mocked ready PR whose
+      retained-build read fails.
+    - Expect CLI exit code 1 and no PUT request.
+    """
     monkeypatch.chdir(tmp_path)
     args = ["merge", "1", "--repo", "owner/repo"]
     if dry_run:
@@ -221,7 +270,14 @@ def test_local_cli_refuses_missing_dev_evidence(tmp_path, monkeypatch, dry_run):
 
 
 def test_merge_operation_rechecks_after_preview(tmp_path):
-    """merge-01: A preview must not authorize a later merge of a changed head."""
+    """merge-01: A preview must not authorize a later merge of a changed head.
+
+    Scenario:
+    - Create a merge operation pinned to SHA a repeated 40 times. Mock a ready PR and verified
+      record, then a later PR at SHA b repeated 40 times.
+    - Preview successfully at the first SHA, then apply on the same operation.
+    - Expect changed-head ValueError, three reads and no PUT.
+    """
     operation = MergeOperation(
         "owner/repo", 1, RunRecorder(tmp_path / "run"), expected_head="a" * 40
     )
@@ -238,7 +294,15 @@ def test_merge_operation_rechecks_after_preview(tmp_path):
 
 
 def test_merge_operations_keep_separate_requests(tmp_path):
-    """merge-01: Each operation checks its own repository, PR number and head."""
+    """merge-01: Each operation checks its own repository, PR number and head.
+
+    Scenario:
+    - Create independent operations for owner/repo PR 1 at SHA a and other/repo PR 2 at SHA b, each
+      with matching retained evidence.
+    - Call check for both.
+    - Expect each plan to retain its own number and SHA and the PR reads to target their respective
+      repositories.
+    """
     first = MergeOperation("owner/repo", 1, RunRecorder(tmp_path / "first"))
     second = MergeOperation("other/repo", 2, RunRecorder(tmp_path / "second"))
     with patch(

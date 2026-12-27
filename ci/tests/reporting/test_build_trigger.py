@@ -56,7 +56,15 @@ def origin(reason=None, trigger="issue_comment"):
     ],
 )
 def test_delegated_request_and_retry(inputs, target):
-    """summary-04, summary-05, sys05-16, sys05-18: Preserve the requester independently of retry and bot actors."""
+    """summary-04, summary-05, sys05-16, sys05-18: Preserve the requester independently of retry and bot actors.
+
+    Scenario:
+    - Forward an owner-issued /ci job dev request with reason Verify | <example>, application and
+      source URL. Parameterize DEV, PR #5 and MAIN targets.
+    - Read native attempts 1 and 2 as github-actions[bot].
+    - Expect original request fields to match both attempts; only retry attempt 2 names
+      retry-owner. Expect the reason escaped for Markdown and the retry actor displayed.
+    """
     original = origin("Verify | <example>")
     event = {"inputs": {**inputs, "build_origin": json.dumps(original)}}
     first = collect_trigger(event, "workflow_dispatch", environment("github-actions[bot]"))
@@ -73,7 +81,15 @@ def test_delegated_request_and_retry(inputs, target):
 
 
 def test_direct_manual_request_ignores_forged_forwarded_metadata():
-    """sys05-17: Use the native manual actor, not a user-supplied forwarded identity."""
+    """sys05-17: Use the native manual actor, not a user-supplied forwarded identity.
+
+    Scenario:
+    - Supply a manual workflow event from owner with target main and a forwarded
+      requested_by=someone-else.
+    - Read the trigger with native actor owner.
+    - Expect manual_workflow, owner, the manual reason and run 42 URL; the command is Not
+      applicable.
+    """
     event = {
         "sender": {"login": "owner"},
         "inputs": {
@@ -119,7 +135,14 @@ def test_direct_manual_request_ignores_forged_forwarded_metadata():
     ],
 )
 def test_automatic_triggers(event_name, event, kind, target):
-    """sys05-17, sys05-20: Identify automatic events without inventing a reason."""
+    """sys05-17, sys05-20: Identify automatic events without inventing a reason.
+
+    Scenario:
+    - Supply a MAIN push, PR #7 promotion candidate or forwarded promotion_verification request.
+    - Read the native trigger for each case.
+    - Expect the corresponding trigger kind and target, a source link and Reason=Not applicable in
+      the report.
+    """
     actor = "github-actions[bot]" if event_name == "workflow_dispatch" else "owner"
     trigger = collect_trigger(event, event_name, environment(actor))
     assert trigger["trigger"] == kind
@@ -129,7 +152,13 @@ def test_automatic_triggers(event_name, event, kind, target):
 
 
 def test_missing_origin_is_not_attributed_to_bot():
-    """sys05-19: Missing forwarded provenance remains explicitly unavailable."""
+    """sys05-19: Missing forwarded provenance remains explicitly unavailable.
+
+    Scenario:
+    - Supply a DEV workflow dispatch by github-actions[bot] without build_origin.
+    - Collect and render its trigger.
+    - Expect target DEV, requested_by=None, unknown trigger and Requested by/Reason=Unavailable.
+    """
     trigger = collect_trigger(
         {"inputs": {"source_branch": "dev"}},
         "workflow_dispatch",
@@ -143,7 +172,13 @@ def test_missing_origin_is_not_attributed_to_bot():
 
 
 def test_explicit_request_without_reason():
-    """sys05-20: A valid explicit request without a reason is not an automatic event."""
+    """sys05-20: A valid explicit request without a reason is not an automatic event.
+
+    Scenario:
+    - Supply a valid owner issue-comment origin for a DEV dispatch, with reason=None.
+    - Render the collected trigger.
+    - Expect Reason=Not supplied and Trigger=Issue comment, rather than treating it as automatic.
+    """
     trigger = collect_trigger(
         {"inputs": {"source_branch": "dev", "build_origin": json.dumps(origin())}},
         "workflow_dispatch",

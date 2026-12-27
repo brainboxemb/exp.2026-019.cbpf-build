@@ -58,7 +58,13 @@ def responses(monkeypatch, *items):
 
 
 def test_permanent_source(monkeypatch):
-    """Accept current integrated source evidence for the requested environment."""
+    """Accept current integrated source evidence for the requested environment.
+
+    Scenario:
+    - Mock successful DEV run 42 attempt 1 for REV and current DEV ref at the same SHA.
+    - Verify source for a full DEV publication.
+    - Expect revision REV and native run number 12.
+    """
     responses(monkeypatch, producer(), {"object": {"sha": REV}})
     assert adapter.verify_source(REPO, 42, 1, Publication("dev", "full")) == (REV, 12)
 
@@ -75,21 +81,40 @@ def test_permanent_source(monkeypatch):
     ],
 )
 def test_invalid_producer(monkeypatch, changes):
-    """Refuse invalid or mismatched native publication producers."""
+    """Refuse invalid or mismatched native publication producers.
+
+    Scenario:
+    - Mock the DEV producer with wrong attempt, failure, in-progress state, wrong workflow file,
+      foreign head repository or MAIN branch.
+    - Verify source for run 42 attempt 1, DEV full.
+    - Expect ValueError for each mismatch.
+    """
     responses(monkeypatch, producer(**changes), {"jobs": [], "total_count": 0})
     with pytest.raises(ValueError):
         adapter.verify_source(REPO, 42, 1, Publication("dev", "full"))
 
 
 def test_stale_permanent_source(monkeypatch):
-    """Reject publication from an integrated commit that is no longer current."""
+    """Reject publication from an integrated commit that is no longer current.
+
+    Scenario:
+    - Mock a successful DEV run for REV but the current DEV ref at HEAD.
+    - Verify source for full DEV publication.
+    - Expect ValueError identifying stale source.
+    """
     responses(monkeypatch, producer(), {"object": {"sha": HEAD}})
     with pytest.raises(ValueError, match="stale"):
         adapter.verify_source(REPO, 42, 1, Publication("dev", "full"))
 
 
 def test_test_candidate_identity(monkeypatch):
-    """Resolve the exact source identity of the requested PR publication."""
+    """Resolve the exact source identity of the requested PR publication.
+
+    Scenario:
+    - Mock PR run 42 with head HEAD and PR 2, and current open PR with merge commit REV.
+    - Verify a TEST report for PR 2.
+    - Expect the actual merge commit REV and run number 12.
+    """
     responses(
         monkeypatch,
         producer(event="pull_request", head_sha=HEAD, pull_requests=[{"number": 2}]),
@@ -107,7 +132,14 @@ def test_test_candidate_identity(monkeypatch):
     ],
 )
 def test_stale_or_invalid_pr(monkeypatch, changes):
-    """Reject stale or invalid PR publication candidates."""
+    """Reject stale or invalid PR publication candidates.
+
+    Scenario:
+    - Mock successful PR 2 run for HEAD; change current PR to closed, another head SHA or foreign
+      repository.
+    - Verify its TEST report publication.
+    - Expect ValueError.
+    """
     responses(
         monkeypatch,
         producer(event="pull_request", head_sha=HEAD, pull_requests=[{"number": 2}]),
@@ -127,7 +159,16 @@ def test_stale_or_invalid_pr(monkeypatch, changes):
 )
 @pytest.mark.parametrize("stale", [False, True])
 def test_preparation_downloads_only_selected(monkeypatch, tmp_path, profile, expected, stale):
-    """Download only requested publication groups and refuse a source that changes during preparation."""
+    """Download only requested publication groups and refuse a source that changes during preparation.
+
+    Scenario:
+    - Mock source verification twice, with the same revision or a changed revision on the second
+      read. Select report, documentation or full.
+    - Prepare publication with substitute download and staging functions recording requested
+      groups.
+    - Expect only the profile groups downloaded. If unchanged, expect the staged index and artifact
+      count; if changed, expect ValueError and no output directory.
+    """
     revisions = iter([(REV, 12), (HEAD if stale else REV, 12)])
     monkeypatch.setattr(adapter, "verify_source", lambda *args, **kwargs: next(revisions))
     groups = []
@@ -157,7 +198,15 @@ def test_preparation_downloads_only_selected(monkeypatch, tmp_path, profile, exp
 
 
 def test_checked_pages_candidates_keep_separate_sources(monkeypatch, tmp_path):
-    """A checked candidate cannot reuse the source revision of a different run."""
+    """A checked candidate cannot reuse the source revision of a different run.
+
+    Scenario:
+    - Create two checked DEV candidates for run 42/REV/12 and run 43/HEAD/13 with mocked source
+      reads.
+    - Check both stored identities, then reverify against HEAD.
+    - Expect the first candidate to reject the changed revision and the second to verify
+      successfully.
+    """
     request = Publication("dev", "full")
     revisions = iter([(REV, 12), (HEAD, 13), (HEAD, 13), (HEAD, 13)])
     monkeypatch.setattr(adapter, "verify_source", lambda *args, **kwargs: next(revisions))

@@ -34,7 +34,13 @@ context:
 
 
 def test_header_reads_multiline_purpose_and_external_source():
-    """context-06: Read a folded purpose and accept external source without a header."""
+    """context-06: Read a folded purpose and accept external source without a header.
+
+    Scenario:
+    - Supply YAML metadata whose purpose is folded across two lines.
+    - Parse with required=True and expect the complete sentence with a space between the lines.
+    - Parse ordinary external source text without a YAML header and expect an empty mapping.
+    """
     expected = "Validate a request and return its observed result."
     assert parse_header(VALID_HEADER, required=True)["purpose"] == expected
     assert parse_header("External module.") == {}
@@ -53,14 +59,27 @@ def test_header_reads_multiline_purpose_and_external_source():
     ],
 )
 def test_invalid_header_is_rejected(old, new, diagnostic):
-    """context-06: Reject malformed or nonconforming authored metadata."""
+    """context-06: Reject malformed or nonconforming authored metadata.
+
+    Scenario:
+    - Start with a valid implementation header. Replace one part with an unknown or duplicate key,
+      wrong type, missing field, unsupported kind, invalid context or text before the YAML header.
+    - Parse the modified header as required.
+    - Expect ValueError containing the diagnostic corresponding to the changed part.
+    """
     assert old in VALID_HEADER
     with pytest.raises(ValueError, match=diagnostic):
         parse_header(VALID_HEADER.replace(old, new, 1), required=True)
 
 
 def test_change_request_header_validates_status():
-    """context-06: Read valid change request metadata and reject an unsupported status."""
+    """context-06: Read valid change request metadata and reject an unsupported status.
+
+    Scenario:
+    - Supply a sample change request with ID CR-1 and status planned.
+    - Parse using the change_request profile; expect planned.
+    - Replace planned with unknown and expect ValueError identifying the invalid status.
+    """
     document = """---
 kind: change_request
 component: example
@@ -88,7 +107,14 @@ status: planned
     ],
 )
 def test_cli_help_describes_operation(command, description, option):
-    """Help explains the requested operation and its options, not internal module metadata."""
+    """Help explains the requested operation and its options, not internal module metadata.
+
+    Scenario:
+    - Run python -m ci context --help or hosted-publication --help from the checkout.
+    - Expect a successful subprocess, the operation description and --root or --local-source
+      respectively.
+    - Expect no kind: or component: metadata in the displayed help.
+    """
     result = subprocess.run(
         ["python", "-m", "ci", command, "--help"],
         cwd=ROOT,
@@ -103,7 +129,14 @@ def test_cli_help_describes_operation(command, description, option):
 
 @pytest.mark.parametrize("command", [[], ["remote"], ["check-route"]])
 def test_cli_help_does_not_execute_operation(command):
-    """Show command help without reading native event data or performing a repository operation."""
+    """Show command help without reading native event data or performing a repository operation.
+
+    Scenario:
+    - Request top-level, remote or check-route help in a subprocess.
+    - Expect exit success and a usage line; for top-level help expect job, remote and check-route
+      listed.
+    - No event data or operation result is supplied for this help request.
+    """
     result = subprocess.run(
         ["python", "-m", "ci", *command, "--help"],
         cwd=ROOT,

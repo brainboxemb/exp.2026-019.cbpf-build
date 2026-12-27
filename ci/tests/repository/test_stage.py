@@ -52,7 +52,15 @@ def successful_run(tmp_path):
 
 
 def test_reuse_verified_files_without_processes(successful_run, tmp_path):
-    """Reuse verified wheel bytes and original evidence without rebuilding."""
+    """Reuse verified wheel bytes and original evidence without rebuilding.
+
+    Scenario:
+    - Create a successful retained legacy run for revision rev, run 42, containing two wheel files
+      and original run.json.
+    - Call stage for rev with subprocess.run mocked.
+    - Expect no process call, reuse-existing-wheels, producer run 42, identical wheel and run.json
+      bytes, and stage.json equal to the returned result.
+    """
     target = tmp_path / "stage"
     with patch("subprocess.run") as process:
         result = stage(successful_run, target, "rev")
@@ -69,7 +77,14 @@ def test_reuse_verified_files_without_processes(successful_run, tmp_path):
     "change", ["wrong_revision", "dirty", "failed", "partial", "task_failed", "tampered", "missing"]
 )
 def test_invalid_result_never_stages(successful_run, tmp_path, change):
-    """Reject invalid retained results without creating release staging output."""
+    """Reject invalid retained results without creating release staging output.
+
+    Scenario:
+    - Start with a successful retained run; vary the expected revision, dirty checkout flag, failed
+      or partial job, failed task, tampered wheel or missing wheel.
+    - Call stage for the resulting request.
+    - Expect ValueError and no staging destination.
+    """
     path = successful_run / "run.json"
     report = json.loads(path.read_text())
     revision = "rev"
@@ -95,7 +110,13 @@ def test_invalid_result_never_stages(successful_run, tmp_path, change):
 
 
 def test_existing_destination_is_not_overwritten(successful_run, tmp_path):
-    """Refuse to replace an existing release staging destination."""
+    """Refuse to replace an existing release staging destination.
+
+    Scenario:
+    - Create an empty staging directory before calling stage for the valid retained run.
+    - Call stage using that destination.
+    - Expect FileExistsError.
+    """
     target = tmp_path / "stage"
     target.mkdir()
     with pytest.raises(FileExistsError):
@@ -104,7 +125,14 @@ def test_existing_destination_is_not_overwritten(successful_run, tmp_path):
 
 @pytest.mark.parametrize("request_file", ["ci/main-job.yml", "ci/jobs/main.yml", ".ci/main.yml"])
 def test_stage_native_job_and_reject_tampered_wheel(successful_run, tmp_path, request_file):
-    """Reuse a native MAIN job's inventory without the old task model."""
+    """Reuse a native MAIN job's inventory without the old task model.
+
+    Scenario:
+    - Replace legacy run.json with successful native MAIN job.json, selecting packages with a
+      recognized current or historical MAIN request filename.
+    - Write the manifest and stage for rev; expect two wheels.
+    - Alter the CI wheel after manifest creation and attempt staging again. Expect ValueError.
+    """
     from ci.ci_tools.storage.manifest import write_manifest
 
     (successful_run / "run.json").unlink()

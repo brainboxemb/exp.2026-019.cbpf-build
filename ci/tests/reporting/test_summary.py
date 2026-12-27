@@ -29,7 +29,15 @@ def write_json(path, data):
 
 
 def test_junit_leaf_counts_and_errors(tmp_path):
-    """summary-01: Count leaf JUnit results and mark absent or malformed reports unavailable."""
+    """summary-01: Count leaf JUnit results and mark absent or malformed reports unavailable.
+
+    Scenario:
+    - Write nested JUnit suites with five tests, one failure, one error and one skip on the leaf
+      suite.
+    - Read counts and expect two passed, one failed, one error and one skipped, without
+      double-counting parents.
+    - Supply an empty report list or malformed XML and expect None.
+    """
     xml = tmp_path / "test.xml"
     xml.write_text(
         '<testsuites tests="5"><testsuite tests="5">'
@@ -43,7 +51,15 @@ def test_junit_leaf_counts_and_errors(tmp_path):
 
 
 def test_job_summary_preserves_status_and_counts(tmp_path):
-    """summary-01, sys05-01, sys05-02, sys05-03: Report the actual failure, native test counts and escaped diagnostic text."""
+    """summary-01, sys05-01, sys05-02, sys05-03: Report the actual failure, native test counts and escaped diagnostic text.
+
+    Scenario:
+    - Write job.json for revision abc, failed with exit code 7, three passed and one failed test,
+      and diagnostic Native | failure.
+    - Render a failed job report.
+    - Expect revision abc, result failed, native counts 3/1/0/0 and an escaped pipe in the
+      diagnostic.
+    """
     output = tmp_path / "output"
     write_json(
         output / "job.json",
@@ -65,7 +81,13 @@ def test_job_summary_preserves_status_and_counts(tmp_path):
 
 
 def test_missing_job_evidence(tmp_path):
-    """sys05-04, summary-01: Report missing job evidence as unavailable."""
+    """sys05-04, summary-01: Report missing job evidence as unavailable.
+
+    Scenario:
+    - Supply a nonexistent output directory and native failure status.
+    - Render a job report.
+    - Expect text stating evidence unavailable.
+    """
     assert "evidence unavailable" in report(tmp_path / "out", "job", job_status="failure")
 
 
@@ -88,7 +110,14 @@ def test_missing_job_evidence(tmp_path):
     ],
 )
 def test_command_reports(tmp_path, action, result, expected):
-    """summary-02: Render the actual command and operation result in the command report."""
+    """summary-02: Render the actual command and operation result in the command report.
+
+    Scenario:
+    - Write successful command.json for job request, merge with verification requested, branch
+      cleanup, release v0.1.0 or a 3-second timing result.
+    - Render each command report.
+    - Expect its operation-specific text and /ci <action> in the command table above the Event row.
+    """
     write_json(
         tmp_path / "command/command.json",
         {"status": "success", "request": {"action": action, "args": []}, "result": result},
@@ -99,7 +128,13 @@ def test_command_reports(tmp_path, action, result, expected):
 
 
 def test_failed_command_is_not_success(tmp_path):
-    """summary-02: Report rejected command evidence as failure and escape external diagnostic text."""
+    """summary-02: Report rejected command evidence as failure and escape external diagnostic text.
+
+    Scenario:
+    - Write command.json with status failed, no command and error <invalid>|request.
+    - Render the report.
+    - Expect Command failed, command unavailable and escaped angle brackets and pipe in the error.
+    """
     write_json(
         tmp_path / "command/command.json", {"status": "failed", "error": "<invalid>|request"}
     )
@@ -110,7 +145,15 @@ def test_failed_command_is_not_success(tmp_path):
 
 
 def test_full_command_is_visible_at_top(tmp_path):
-    """summary-02: Retain the full validated command, including arguments."""
+    """summary-02: Retain the full validated command, including arguments.
+
+    Scenario:
+    - Save successful merge command evidence for PR 84, SHA a repeated 40 times, apply and squash
+      into DEV.
+    - Render the report with a GitHub summary destination.
+    - Expect the complete command above the Event row and identical contents in github.md and
+      reports/summary.md.
+    """
     sha = "a" * 40
     write_json(
         tmp_path / "command.json",
@@ -128,7 +171,15 @@ def test_full_command_is_visible_at_top(tmp_path):
 
 
 def test_command_listener_without_site_packages(tmp_path):
-    """The stable MAIN listener runs the handler and report with Python alone."""
+    """Import the listener and render a saved command report without site packages.
+
+    Scenario:
+    - Save a command.json describing /ci job dev.
+    - Start Python with -S to import the listener main function, then run python -S -m ci report
+      for that directory.
+    - Expect successful subprocesses and the complete /ci job dev command in stdout. This imports
+      the listener; it does not dispatch a job.
+    """
     root = Path(__file__).resolve().parents[3]
     write_json(
         tmp_path / "command.json",
@@ -160,7 +211,13 @@ def test_command_listener_without_site_packages(tmp_path):
 
 
 def test_run_report_identifies_native_attempt(tmp_path, monkeypatch):
-    """sys05-06: Report the actual GitHub Actions run ID and attempt number."""
+    """sys05-06: Report the actual GitHub Actions run ID and attempt number.
+
+    Scenario:
+    - Set GITHUB_RUN_ID=42 and GITHUB_RUN_ATTEMPT=3.
+    - Render a job report with native failure status.
+    - Expect Run / attempt = 42 / 3.
+    """
     monkeypatch.setenv("GITHUB_RUN_ID", "42")
     monkeypatch.setenv("GITHUB_RUN_ATTEMPT", "3")
     result = report(tmp_path, "job", job_status="failure")
@@ -178,7 +235,14 @@ def test_run_report_identifies_native_attempt(tmp_path, monkeypatch):
     ],
 )
 def test_unavailable_job_result_is_not_success_or_failure(tmp_path, fields):
-    """summary-01, sys05-04: Do not invent a result from absent or contradictory status."""
+    """summary-01, sys05-04: Do not invent a result from absent or contradictory status.
+
+    Scenario:
+    - Write job.json with missing status, a string instead of a boolean, a contradictory exit code,
+      a boolean exit code or no exit code.
+    - Render the job report.
+    - Expect Result=unavailable, not an invented successful or failed result.
+    """
     write_json(tmp_path / "job.json", fields)
     result = report(tmp_path, "job")
     assert "| Result | unavailable |" in result
@@ -195,7 +259,14 @@ def test_unavailable_job_result_is_not_success_or_failure(tmp_path, fields):
     ],
 )
 def test_invalid_counts_are_unavailable(tmp_path, counts):
-    """summary-01, sys05-04: Preserve a known outcome but never render invalid counts."""
+    """summary-01, sys05-04: Preserve a known outcome but never render invalid counts.
+
+    Scenario:
+    - Write a successful job with invalid test_counts: list, missing fields, negative count, string
+      count or boolean count.
+    - Render the job report.
+    - Expect Result=passed to remain, but the four test count cells to be unavailable.
+    """
     write_json(
         tmp_path / "job.json",
         {"passed": True, "exit_code": 0, "test_counts": counts},
@@ -214,7 +285,15 @@ def test_invalid_counts_are_unavailable(tmp_path, counts):
     ],
 )
 def test_invalid_command_status_or_shape_is_unavailable(tmp_path, evidence):
-    """summary-02, sys05-04: Invalid command evidence must not imply completion."""
+    """summary-02, sys05-04: Invalid command evidence must not imply completion.
+
+    Scenario:
+    - Write command.json with status pending or success with a list where result or request must be
+      a mapping.
+    - Render the command report.
+    - Expect Incomplete evidence and Invalid command evidence, with neither Command completed nor
+      Command failed.
+    """
     write_json(tmp_path / "command.json", evidence)
     result = report(tmp_path, "command")
     assert "Incomplete evidence" in result
@@ -224,7 +303,15 @@ def test_invalid_command_status_or_shape_is_unavailable(tmp_path, evidence):
 
 
 def test_run_reports_read_independent_output_directories(tmp_path):
-    """summary-01, summary-02: Keep separate output files and actual result states."""
+    """summary-01, summary-02: Keep separate output files and actual result states.
+
+    Scenario:
+    - Create a failed job for revision first and a separate successful command requesting a DEV
+      job.
+    - Call RunReport.write for both directories.
+    - Expect the job text to report only its failed revision, the command text to show /ci job dev
+      and not yet verified, no generated summary in first and the matching saved summary in second.
+    """
     first = tmp_path / "first"
     second = tmp_path / "second"
     write_json(first / "job.json", {"revision": "first", "passed": False, "exit_code": 7})

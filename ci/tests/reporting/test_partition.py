@@ -17,7 +17,15 @@ from ci.ci_tools.storage.partition import partition
 
 
 def test_partition_disjoint_and_canonical(tmp_path):
-    """Partition retained files into disjoint artifact groups without changing paths or bytes."""
+    """Partition retained files into disjoint artifact groups without changing paths or bytes.
+
+    Scenario:
+    - Create run/report JSON, wheels, HTML/assets, context YAML and diagnostic files in a temporary
+      source tree. Put each filename in its file content.
+    - Partition into report, products, documentation, context and diagnostics.
+    - Expect each group to contain exactly its listed paths and identical bytes. Total destination
+      files must equal the original file count.
+    """
     source, output = tmp_path / "source", tmp_path / "output"
     groups = {
         "report": ["run.json", "job.json", "manifest.json", "reports/summary.md"],
@@ -51,7 +59,13 @@ def test_partition_disjoint_and_canonical(tmp_path):
 
 
 def test_partition_early_failure(tmp_path):
-    """Retain early failure diagnostics without inventing product output."""
+    """Retain early failure diagnostics without inventing product output.
+
+    Scenario:
+    - Create only configuration-error.txt with an invalid-configuration diagnostic.
+    - Partition the incomplete output.
+    - Expect that file under diagnostics and no products directory.
+    """
     source = tmp_path / "source"
     source.mkdir()
     (source / "configuration-error.txt").write_text("invalid configuration")
@@ -62,7 +76,13 @@ def test_partition_early_failure(tmp_path):
 
 
 def test_partition_rejects_symlink(tmp_path):
-    """Reject symbolic links when partitioning retained output."""
+    """Reject symbolic links when partitioning retained output.
+
+    Scenario:
+    - Create a source directory containing a symbolic link to an external path.
+    - Call partition on that directory.
+    - Expect ValueError mentioning the symlink.
+    """
     source = tmp_path / "source"
     source.mkdir()
     (source / "link").symlink_to(tmp_path / "external")

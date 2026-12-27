@@ -94,7 +94,14 @@ def stage(root, output, request, revision=REV):
     ],
 )
 def test_selective_artifact_names(profile, groups):
-    """Select only the artifact groups for the requested publication profile and attempt."""
+    """Select only the artifact groups for the requested publication profile and attempt.
+
+    Scenario:
+    - Choose test publication for PR 2, with report, documentation or full profile.
+    - Ask for artifact names for run 42 attempt 1.
+    - Expect destination test/pr-2 and the exact build-<group>-42-1 names: report, then
+      documentation and products only when selected.
+    """
     request = Publication("test", profile, 2)
     assert request.directory == "test/pr-2"
     assert request.artifact_names(42, 1) == tuple(f"build-{g}-42-1" for g in groups)
@@ -111,7 +118,15 @@ def test_selective_artifact_names(profile, groups):
     ],
 )
 def test_only_selected_files_required(tmp_path, environment, profile, pr):
-    """Stage the requested public files without including private diagnostic output."""
+    """Stage the requested public files without including private diagnostic output.
+
+    Scenario:
+    - Create successful retained output with wheels, HTML and private logs; select TEST PR 2 or
+      full DEV/MAIN.
+    - Remove unselected artifact groups and stage the requested publication.
+    - Expect index.html, documentation and downloads only if requested, no logs or raw run.json,
+      and no private metadata in the public manifest.
+    """
     import shutil
 
     request = Publication(environment, profile, pr)
@@ -133,7 +148,14 @@ def test_only_selected_files_required(tmp_path, environment, profile, pr):
     "failure", ["checksum", "missing", "stale", "traversal", "symlink", "wrong-pr"]
 )
 def test_invalid_evidence_never_staged(tmp_path, failure):
-    """Refuse invalid publication evidence before creating a destination."""
+    """Refuse invalid publication evidence before creating a destination.
+
+    Scenario:
+    - Create a successful full TEST publication for PR 2. Modify a checksum-covered file, delete a
+      wheel, request another revision/PR, add traversal or substitute a symlink.
+    - Attempt to stage the publication.
+    - Expect ValueError and no output directory.
+    """
     request = Publication("test", "full", 2)
     source, output = tmp_path / "source", tmp_path / "output"
     fixture(source, request)
@@ -169,7 +191,13 @@ def test_invalid_evidence_never_staged(tmp_path, failure):
     ],
 )
 def test_invalid_destination(environment, profile, pr):
-    """Reject unsupported publication environment, profile or PR combinations."""
+    """Reject unsupported publication environment, profile or PR combinations.
+
+    Scenario:
+    - Construct Publication with DEV/report, TEST without a PR, MAIN with a PR or ../dev as
+      environment.
+    - Expect ValueError for each unsupported destination/profile combination.
+    """
     with pytest.raises(ValueError):
         Publication(environment, profile, pr)
 
@@ -177,7 +205,15 @@ def test_invalid_destination(environment, profile, pr):
 @pytest.mark.parametrize("invalid", [False, True])
 @pytest.mark.parametrize("request_file", ["ci/main-job.yml", "ci/jobs/main.yml", ".ci/main.yml"])
 def test_native_main_publication(tmp_path, invalid, request_file):
-    """Stage successful native MAIN output without fabricating task evidence."""
+    """Stage successful native MAIN output without fabricating task evidence.
+
+    Scenario:
+    - Create full MAIN retained files with native Woodpecker job.json and successful workflows,
+      counts and manifest instead of legacy run.json.
+    - Use a recognized MAIN request filename or the invalid job.yml name.
+    - For recognized names expect native build metadata, public wheel and HTML, no synthetic tasks
+      or raw job.json. For job.yml expect ValueError about complete MAIN and no output.
+    """
     request = Publication("main", "full")
     source, output = tmp_path / "source", tmp_path / "output"
     fixture(source, request)

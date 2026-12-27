@@ -19,7 +19,14 @@ from ci.ci_tools.repository.merge.policy import merge_method
 
 
 def test_merge_routes():
-    """Verify the supported merge routes independently of build execution."""
+    """Verify the supported merge routes independently of build execution.
+
+    Scenario:
+    - Ask the merge policy for feature/initial-ci to dev and dev to main in the same repository.
+    - Expect squash for the first route and merge for the second.
+    - Try a direct feature-to-main merge and a cross-repository feature-to-dev merge. Expect
+      ValueError for both.
+    """
     assert merge_method("feature/initial-ci", "dev") == "squash"
     assert merge_method("dev", "main") == "merge"
     with pytest.raises(ValueError):

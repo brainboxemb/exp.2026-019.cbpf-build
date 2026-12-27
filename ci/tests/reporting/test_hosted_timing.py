@@ -21,7 +21,15 @@ from ci.ci_tools.reporting.hosted import RunTiming, collect, elapsed
 
 
 def test_collect_exact_attempt_and_job_step_intervals():
-    """sys05-07, hosted-01, sys05-08: Measure the requested attempt, job and step intervals from native timestamps."""
+    """sys05-07, hosted-01, sys05-08: Measure the requested attempt, job and step intervals from native timestamps.
+
+    Scenario:
+    - Mock run 42 with latest attempt 2, starting 20:01:00, one job from :07 to :20 and a Build
+      step from :09 to :15 plus a skipped step.
+    - Collect timing without specifying an attempt.
+    - Expect a request for attempt 2, first/last job offsets 7/20 seconds, job duration 13 seconds,
+      Build duration 6 seconds and no duration for the skipped step.
+    """
     run = {
         "status": "completed",
         "head_sha": "rev",
@@ -63,7 +71,13 @@ def test_collect_exact_attempt_and_job_step_intervals():
 
 
 def test_incomplete_attempt_is_not_reported():
-    """Refuse an incomplete attempt rather than reporting final timing."""
+    """Refuse an incomplete attempt rather than reporting final timing.
+
+    Scenario:
+    - Mock GitHub run 42 attempt 1 with status in_progress.
+    - Call collect for that attempt.
+    - Expect ValueError about completion after reading run status, before reading jobs.
+    """
     with (
         patch(
             "ci.ci_tools.reporting.hosted.gh_json", return_value={"status": "in_progress"}
@@ -75,13 +89,27 @@ def test_incomplete_attempt_is_not_reported():
 
 
 def test_elapsed_rejects_reversed_timestamps():
-    """Reject reversed timestamps rather than reporting a negative duration."""
+    """Reject reversed timestamps rather than reporting a negative duration.
+
+    Scenario:
+    - Supply a start of 20:00:01Z and an end of 20:00:00Z.
+    - Call elapsed.
+    - Expect ValueError for timestamp order, rather than a negative duration.
+    """
     with pytest.raises(ValueError, match="order"):
         elapsed("2026-12-20T20:00:01Z", "2026-12-20T20:00:00Z")
 
 
 def test_timing_instances_keep_attempts_separate():
-    """hosted-01: Resolve the latest attempt anew and keep explicit attempts fixed."""
+    """hosted-01: Resolve the latest attempt anew and keep explicit attempts fixed.
+
+    Scenario:
+    - Create a latest-attempt reader for owner/repo run 42 and a fixed attempt 1 reader for
+      other/repo run 43.
+    - Mock the latest attempts changing from 2 to 3; read latest, exact, latest.
+    - Expect identities (owner/repo,42,2), (other/repo,43,1) and latest attempt 3, with requests to
+      the matching attempt URLs.
+    """
     run = {
         "status": "completed",
         "head_sha": "rev",
@@ -116,7 +144,14 @@ def test_timing_instances_keep_attempts_separate():
 
 
 def test_timing_multiple_pages_and_overlapping_jobs():
-    """hosted-01, sys05-08: Read all pages and measure wall time without adding overlapping jobs."""
+    """hosted-01, sys05-08: Read all pages and measure wall time without adding overlapping jobs.
+
+    Scenario:
+    - Mock two API job pages: A runs from second 5 to 15 and B from 8 to 20 after run start.
+    - Read run 42 attempt 1.
+    - Expect page 2 to be requested, first/last job offsets 5/20 seconds, and durations 10/12
+      seconds, not their sum as wall time.
+    """
     run = {
         "status": "completed",
         "head_sha": "rev",
