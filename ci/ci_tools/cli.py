@@ -47,7 +47,8 @@ class CLI:
         parser.add_argument("--root", type=Path, default=Path.cwd())
 
         parser = commands.add_parser(
-            "hosted-publication", description="Store build output or prepare Pages from a trusted GitHub event."
+            "hosted-publication",
+            description="Store build output or prepare Pages from a trusted GitHub event.",
         )
         parser.set_defaults(handler=self._hosted_publication, parser=parser)
         parser.add_argument("--output", type=Path, required=True)
