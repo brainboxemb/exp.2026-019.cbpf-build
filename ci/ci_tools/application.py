@@ -326,9 +326,7 @@ class CIApplication:
         origin: dict | None = None,
     ) -> dict:
         """Merge a checked PR; the remote MAIN promotion also requests verification."""
-        decision = merge_pr(
-            repository, number, recorder, dry_run=dry_run, expected_head=expected_head
-        )
+        decision = merge_pr(repository, number, recorder, dry_run=dry_run, expected_head=expected_head)
         if verify_main and not dry_run and decision["target"] == "main":
             # A GITHUB_TOKEN merge may not trigger a push build.
             try:
@@ -346,7 +344,9 @@ class CIApplication:
                 decision["errors"] = ["Merge succeeded; CI dispatch failed: " + str(exc)]
         return decision
 
-    def _release(self, repository: str, recorder: RunRecorder, args: ReleaseArguments) -> dict:
+    def _release(
+        self, repository: str, recorder: RunRecorder, args: ReleaseArguments
+    ) -> dict:
         notes = recorder.output / "release-notes.md"
         if args.draft:
             notes.write_text(

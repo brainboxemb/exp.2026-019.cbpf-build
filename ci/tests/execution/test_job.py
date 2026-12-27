@@ -188,12 +188,13 @@ def test_missing_custom_does_not_fall_back(checkout, tmp_path, monkeypatch):
 )
 def test_cli_accepts_fixed_request_paths(tmp_path, request_file):
     """job-03: CLI exposes the same five request files as the hosted workflow."""
-    from ci.ci_tools.execution.job import job_cli
+    from ci.ci_tools.cli import main
 
     with patch("ci.ci_tools.execution.job.execute_job", return_value=0) as execute:
         assert (
-            job_cli(
+            main(
                 [
+                    "job",
                     "--root",
                     str(tmp_path),
                     "--output",
@@ -272,14 +273,14 @@ def test_invalid_explicit_selection(checkout, tmp_path, monkeypatch, selection):
 
 def test_explicit_cli(tmp_path):
     """job-04: The local CLI selects the same workflows without a job file."""
-    from ci.ci_tools.execution.job import job_cli
+    from ci.ci_tools.cli import main
 
     with patch("ci.ci_tools.execution.job.execute_job", return_value=0) as execute:
-        assert job_cli(["--root", str(tmp_path), "--selection", "context"]) == 0
+        assert main(["job", "--root", str(tmp_path), "--selection", "context"]) == 0
     assert execute.call_args.kwargs["selection"] == "context"
     assert execute.call_args.kwargs["request_file"] is None
     with pytest.raises(SystemExit):
-        job_cli(["--selection", "context", "--request", ".ci/main.yml"])
+        main(["job", "--selection", "context", "--request", ".ci/main.yml"])
 
 
 @pytest.mark.parametrize("code", [0, 7])

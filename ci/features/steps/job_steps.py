@@ -171,9 +171,9 @@ def owner_request(context, command):
     recorder = RunRecorder(context.workspace / "command")
     # Patch both GitHub API import sites to the same simulated external boundary.
     with (
-        patch("ci.ci_tools.commands.dispatcher.gh_json", side_effect=context.responses) as api,
+        patch("ci.ci_tools.application.gh_json", side_effect=context.responses) as api,
         patch("ci.ci_tools.repository.merge.operation.gh_json", side_effect=api),
-        patch("ci.ci_tools.commands.dispatcher.subprocess.run") as dispatch,
+        patch("ci.ci_tools.application.subprocess.run") as dispatch,
     ):
         context.command_result = CommandHandler(event, "issue_comment", "1", recorder).run()
     context.api_calls = [call.args for call in api.call_args_list]

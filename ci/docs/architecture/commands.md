@@ -12,7 +12,8 @@ purpose: "Stable remote command listener, independently activated implementation
 | --- | --- |
 | `.github/workflows/commands.yml` on MAIN | Receive owner comments/manual requests, enforce authorization, check out the active command implementation and retain evidence. |
 | `commands` branch | Active reviewed Python repository operations and publication implementation. |
-| `ci/ci_tools/commands/` | Parse, authorize and dispatch repository operations. |
+| `ci/ci_tools/commands/` | Parse and authorize remote requests and record their results. |
+| `ci/ci_tools/application.py` | Select and execute the checked operation. |
 | `.github/workflows/ci.yml` | Trusted controller for execution and local output storage on one runner. |
 | `.github/workflows/publication.yml` on MAIN | Explicit Pages publication of retained evidence using the fixed commands ref. |
 
@@ -94,10 +95,12 @@ classDiagram
         attempt
         run() dict
     }
-    class CommandExecutor {
-        repository
-        recorder
-        run(request) dict
+    class CIApplication {
+        environment
+        execute_remote(repository, recorder, request) dict
+        merge()
+        cleanup()
+        recover_build()
     }
     class JobDispatch {
         branch
@@ -113,16 +116,16 @@ classDiagram
     }
     CommandHandler --> RunRecorder
     CommandHandler ..> Request : authorizes and parses
-    CommandHandler ..> CommandExecutor : executes
-    CommandExecutor ..> JobDispatch : resolves source
-    CommandExecutor ..> WorkflowDispatch : requests Pages
+    CommandHandler ..> CIApplication : executes
+    CIApplication ..> JobDispatch : resolves source
+    CIApplication ..> WorkflowDispatch : requests Pages
     JobDispatch ..> WorkflowDispatch : requests CI
 ```
 
 - `CommandHandler` handles one event. It checks the sender and attempt before creating the request, then writes command.json even if execution fails.
-- `CommandExecutor` selects the operation using the parsed arguments. It checks the current PR or branch before starting a job. Merge, cleanup and release checks stay in their own packages.
+- `CIApplication` selects the operation using the parsed arguments. It checks the current PR or branch before starting a job. Merge, cleanup and release checks stay in their own packages.
 - `JobDispatch` builds the inputs for ci.yml. `WorkflowDispatch` passes named inputs to gh without using a shell. Pages uses the same workflow request class.
-- `main()` creates a CommandHandler. After authorization, the handler calls CommandExecutor.run() directly. The executor passes the existing JobMode and selection to JobDispatch rather than rebuilding a dictionary of optional arguments. The command line and report formats stay unchanged.
+- `main()` creates a CommandHandler. After authorization, the handler calls CIApplication.execute_remote() directly. The application passes the existing JobMode and selection to JobDispatch rather than rebuilding a dictionary of optional arguments. The command line and report formats stay unchanged.
 
 ## Execution
 

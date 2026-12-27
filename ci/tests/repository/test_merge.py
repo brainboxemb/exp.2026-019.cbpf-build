@@ -17,8 +17,9 @@ from unittest.mock import patch
 
 import pytest
 
+from ci.ci_tools.cli import main
 from ci.ci_tools.reporting.recorder import RunRecorder
-from ci.ci_tools.repository.merge.operation import MergeOperation, merge_cli, merge_pr
+from ci.ci_tools.repository.merge.operation import MergeOperation, merge_pr
 
 
 def ready_pr(**overrides):
@@ -204,14 +205,14 @@ def test_dev_merge_refuses_wrong_or_failed_evidence(tmp_path, changes, dry_run):
 def test_local_cli_refuses_missing_dev_evidence(tmp_path, monkeypatch, dry_run):
     """merge-01, sys03-02: The local entry point cannot bypass candidate verification."""
     monkeypatch.chdir(tmp_path)
-    args = ["1", "--repo", "owner/repo"]
+    args = ["merge", "1", "--repo", "owner/repo"]
     if dry_run:
         args.append("--dry-run")
     with patch(
         "ci.ci_tools.repository.merge.operation.gh_json",
         side_effect=[ready_pr(), CalledProcessError(1, "gh")],
     ) as gh:
-        assert merge_cli(args) == 1
+        assert main(args) == 1
     assert all("PUT" not in call.args for call in gh.call_args_list)
 
 
