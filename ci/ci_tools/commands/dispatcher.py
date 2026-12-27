@@ -81,10 +81,9 @@ class JobDispatch:
     origin: dict | None = None
 
     def __post_init__(self) -> None:
-        if (
-            (self.branch == "main" and self.mode is not JobMode.STANDARD)
-            or (self.mode is JobMode.SELECTION) != (self.selection is not None)
-        ):
+        main_mode_invalid = self.branch == "main" and self.mode is not JobMode.STANDARD
+        selected = self.mode is JobMode.SELECTION
+        if main_mode_invalid or selected != (self.selection is not None):
             raise ValueError("Incompatible job selection")
         if self.selection is not None:
             parse_selection(self.selection)

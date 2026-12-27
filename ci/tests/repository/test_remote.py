@@ -324,6 +324,7 @@ def test_dev_job_dispatches_exact_revision(tmp_path):
     dispatch.assert_called_once_with(
         REPO, "dev", REV, None, mode=JobMode.STANDARD, selection=None, origin=None
     )
+    dispatch.return_value.run.assert_called_once_with()
 
 
 def test_handler_revision_in_evidence(tmp_path, monkeypatch):
@@ -521,6 +522,7 @@ def test_short_branch_job_resolves_revision(tmp_path, command):
     dispatch.assert_called_once_with(
         REPO, command.split()[-1], REV, None, mode=JobMode.STANDARD, selection=None, origin=None
     )
+    dispatch.return_value.run.assert_called_once_with()
 
 
 @pytest.mark.parametrize("check", [False, True])
@@ -726,14 +728,19 @@ def test_command_handlers_keep_reports_separate(tmp_path):
         RunRecorder(tmp_path / "refused"),
     )
     with patch(
-        "ci.ci_tools.commands.dispatcher.CommandExecutor.run", return_value={"branches": []}
+        "ci.ci_tools.commands.dispatcher.CommandExecutor.run",
+        autospec=True,
+        return_value={"branches": []},
     ) as execute:
         first = allowed.run()
         second = refused.run()
     assert first["status"] == "success"
     assert second["status"] == "failed"
     assert "request" not in second
-    execute.assert_called_once_with(parse("/ci cleanup preview"), origin=None)
+    executor = execute.call_args.args[0]
+    assert executor.repository == REPO
+    assert executor.recorder is allowed.recorder
+    execute.assert_called_once_with(executor, parse("/ci cleanup preview"), origin=None)
     assert json.loads((allowed.recorder.output / "command.json").read_text())["status"] == "success"
     assert json.loads((refused.recorder.output / "command.json").read_text()) == second
 
