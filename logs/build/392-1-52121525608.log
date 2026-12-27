@@ -1,0 +1,412 @@
+Run: 52121525608
+Attempt: 1
+Run number: 392
+Source: 1f62dadc8e1eaab10915bd01466efed1d54b90da
+
+Command: ['woodpecker-cli', 'exec', '--backend-engine', 'local', '--repo-path', '/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build', '--pipeline-event', 'manual', '--env', 'PYTEST_SELECTION=ci/tests', '--env', 'BEHAVE_SELECTION=ci/features', '--env', 'JOB_OUTPUT=/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/build/runs/52121525608-1', '/tmp/tmpm8bznzj5']
+Working directory: /home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build
+
+⚠️  pipeline has 4 warnings:
+   ⚠️  Consider adding a `when` block with an `event` filter to this step or the entire workflow
+   ⚠️  Consider adding a `when` block with an `event` filter to this step or the entire workflow
+   ⚠️  Consider adding a `when` block with an `event` filter to this step or the entire workflow
+   ⚠️  Consider adding a `when` block with an `event` filter to this step or the entire workflow
+# ci-behave
+[behave:L0:0s] ▶  workflow_name=ci-behave
+[behave:L1:0s] workflow_paths='tests/behave'
+[behave:L2:0s] . ci/ci_tools/execution/workflow_result.sh
+[behave:L3:0s] 
+[behave:L4:0s] ▶  python -m pip install -r ci/requirements-config.txt behave==1.3.3
+[behave:L5:0s] Collecting behave==1.3.3
+[behave:L6:0s]   Downloading behave-1.3.3-py2.py3-none-any.whl.metadata (10 kB)
+[behave:L7:0s] Requirement already satisfied: PyYAML==6.0.3 in /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages (from -r ci/requirements-config.txt (line 1)) (6.0.3)
+[behave:L8:0s] Collecting cucumber-tag-expressions>=4.1.0 (from behave==1.3.3)
+[behave:L9:0s]   Downloading cucumber_tag_expressions-11.2.0-py3-none-any.whl.metadata (4.7 kB)
+[behave:L10:0s] Collecting cucumber-expressions>=17.1.0 (from behave==1.3.3)
+[behave:L11:0s]   Downloading cucumber_expressions-20.2.0-py3-none-any.whl.metadata (1.7 kB)
+[behave:L12:0s] Collecting parse>=1.18.0 (from behave==1.3.3)
+[behave:L13:0s]   Downloading parse-1.22.4-py2.py3-none-any.whl.metadata (22 kB)
+[behave:L14:0s] Collecting parse-type>=0.6.0 (from behave==1.3.3)
+[behave:L15:0s]   Downloading parse_type-0.6.6-py2.py3-none-any.whl.metadata (12 kB)
+[behave:L16:0s] Collecting six>=1.15.0 (from behave==1.3.3)
+[behave:L17:0s]   Downloading six-1.17.0-py2.py3-none-any.whl.metadata (1.7 kB)
+[behave:L18:0s] Collecting colorama>=0.3.7 (from behave==1.3.3)
+[behave:L19:0s]   Downloading colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+[behave:L20:0s] Downloading behave-1.3.3-py2.py3-none-any.whl (223 kB)
+[behave:L21:0s] Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+[behave:L22:0s] Downloading cucumber_expressions-20.2.0-py3-none-any.whl (20 kB)
+[behave:L23:0s] Downloading cucumber_tag_expressions-11.2.0-py3-none-any.whl (9.8 kB)
+[behave:L24:0s] Downloading parse-1.22.4-py2.py3-none-any.whl (21 kB)
+[behave:L25:0s] Downloading parse_type-0.6.6-py2.py3-none-any.whl (27 kB)
+[behave:L26:0s] Downloading six-1.17.0-py2.py3-none-any.whl (11 kB)
+[behave:L27:0s] Installing collected packages: parse, six, cucumber-tag-expressions, cucumber-expressions, colorama, parse-type, behave
+[behave:L28:0s] 
+[behave:L29:0s] Successfully installed behave-1.3.3 colorama-0.4.6 cucumber-expressions-20.2.0 cucumber-tag-expressions-11.2.0 parse-1.22.4 parse-type-0.6.6 six-1.17.0
+[behave:L30:0s] ▶  mkdir -p "${JOB_OUTPUT}/tests/behave"
+[behave:L31:0s] ▶  python -m behave "${BEHAVE_SELECTION}" --junit --junit-directory "${JOB_OUTPUT}/tests/behave"
+[behave:L32:1s] USING RUNNER: behave.runner:Runner
+[behave:L33:1s] Feature: Explicit CI jobs # ci/features/jobs.feature:1
+[behave:L34:1s] 
+[behave:L35:1s]   @verifies.job-01 @verifies.job-02
+[behave:L36:1s]   Scenario: Execute only the requested workflow and retain its result  # ci/features/jobs.feature:4
+[behave:L37:1s]     Given a checkout with a job selecting the workflow tests           # ci/features/steps/job_steps.py:44
+[behave:L38:1s]     When the job is executed through the native adapter                # ci/features/steps/job_steps.py:96
+[behave:L39:1s] LOG_INFO:ci: job_started {'revision': 'fd6e484f8506f6a2b1c692f7132956d67ec4a072', 'workflows': ['tests']}
+[behave:L40:1s] LOG_INFO:ci: job_finished {'schema_version': 1, 'engine': 'woodpecker', 'repository': 'brainboxemb/exp.2026-019.cbpf-build', 'ref': 'refs/heads/cr-123-test-layers', 'run_id': '52121525608', 'run_attempt': '1', 'pr': None, 'request_file': '.ci/pr.yml', 'revision': 'fd6e484f8506f6a2b1c692f7132956d67ec4a072', 'workflows': ['tests'], 'parameters': {}, 'exit_code': 0, 'duration_s': 0.0003046239999981992, 'passed': True, 'build_trigger': {'trigger': 'issue_comment', 'requested_by': 'brainboxemb', 'application': 'ChatGPT Codex Connector', 'command': '/ci job pr 157 ci-lint ci-pytest ci-behave context --reason "Recheck CR-123 after pytest collection and Ruff formatting fixes"', 'reason': 'Recheck CR-123 after pytest collection and Ruff formatting fixes', 'source': 'https://github.com/brainboxemb/exp.2026-019.cbpf-build/issues/63#issuecomment-8122408660', 'target': 'PR #157', 'workflow_actor': 'github-actions[bot]', 'retry_actor': None, 'run_id': '52121525608', 'attempt': '1'}, 'source_state': 'clean', 'job_sha256': '7e6bf562d5246b62ba0fc748d989d56978035ff6bd349394c4f70747c3ded748', 'total_s': 0.004480088000001103, 'workflow_results': {'tests': {'exit_code': 0, 'paths': []}}, 'source_event': 'workflow_dispatch'}
+[behave:L41:1s]     Then only the workflow tests is invoked and reported               # ci/features/steps/job_steps.py:109
+[behave:L42:1s] 
+[behave:L43:1s]   @verifies.job-01
+[behave:L44:1s]   Scenario: Reject an unknown workflow before execution              # ci/features/jobs.feature:10
+[behave:L45:1s]     Given a checkout with a job selecting the workflow missing       # ci/features/steps/job_steps.py:44
+[behave:L46:1s]     When the job is executed through the native adapter              # ci/features/steps/job_steps.py:96
+[behave:L47:1s] LOG_INFO:ci: job_finished {'schema_version': 1, 'engine': 'woodpecker', 'repository': 'brainboxemb/exp.2026-019.cbpf-build', 'ref': 'refs/heads/cr-123-test-layers', 'run_id': '52121525608', 'run_attempt': '1', 'pr': None, 'request_file': '.ci/pr.yml', 'revision': '6b67d559235ebdd1454bb5f83a78eba087840561', 'workflows': [], 'parameters': {}, 'exit_code': None, 'duration_s': None, 'passed': False, 'build_trigger': {'trigger': 'issue_comment', 'requested_by': 'brainboxemb', 'application': 'ChatGPT Codex Connector', 'command': '/ci job pr 157 ci-lint ci-pytest ci-behave context --reason "Recheck CR-123 after pytest collection and Ruff formatting fixes"', 'reason': 'Recheck CR-123 after pytest collection and Ruff formatting fixes', 'source': 'https://github.com/brainboxemb/exp.2026-019.cbpf-build/issues/63#issuecomment-8122408660', 'target': 'PR #157', 'workflow_actor': 'github-actions[bot]', 'retry_actor': None, 'run_id': '52121525608', 'attempt': '1'}, 'source_state': 'clean', 'error': 'Unknown or linked Woodpecker workflow', 'total_s': 0.0035520069999996906, 'workflow_results': {}, 'source_event': 'workflow_dispatch'}
+[behave:L48:1s]     Then no workflow is invoked and the retained job reports failure # ci/features/steps/job_steps.py:121
+[behave:L49:1s] 
+[behave:L50:1s]   @verifies.uc03-02 @verifies.sys01-10 @verifies.sys03-05 @verifies.merge-01
+[behave:L51:1s]   Scenario: Merge a verified PR to DEV without starting another job       # ci/features/jobs.feature:19
+[behave:L52:1s]     Given an open DEV pull request with current successful build evidence # ci/features/steps/job_steps.py:131
+[behave:L53:1s]     When the owner submits /ci merge 42                                   # ci/features/steps/job_steps.py:161
+[behave:L54:1s] LOG_INFO:ci: command_requested {'action': 'merge', 'args': ('42',), 'reason': None}
+[behave:L55:1s] LOG_INFO:ci: merge_planned {'number': 42, 'method': 'squash', 'head_sha': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'target': 'dev'}
+[behave:L56:1s] LOG_INFO:ci: command_finished {'status': 'success', 'duration_s': 0.0018502449999999726}
+[behave:L57:1s]     Then the inspected head is squash merged without dispatching a job    # ci/features/steps/job_steps.py:186
+[behave:L58:1s] 
+[behave:L59:1s]   @verifies.uc03-02 @verifies.sys03-01 @verifies.merge-01
+[behave:L60:1s]   Scenario: Check a verified PR without merging                                          # ci/features/jobs.feature:27
+[behave:L61:1s]     Given an open DEV pull request with current successful build evidence                # ci/features/steps/job_steps.py:131
+[behave:L62:1s]     When the owner submits /ci merge 42 check                                            # ci/features/steps/job_steps.py:161
+[behave:L63:1s] LOG_INFO:ci: command_requested {'action': 'merge', 'args': ('42', 'check'), 'reason': None}
+[behave:L64:1s] LOG_INFO:ci: merge_planned {'number': 42, 'method': 'squash', 'head_sha': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'target': 'dev'}
+[behave:L65:1s] LOG_INFO:ci: command_finished {'status': 'success', 'duration_s': 0.00040128700000252593}
+[behave:L66:1s]     Then the inspected head is reported as eligible without merging or dispatching a job # ci/features/steps/job_steps.py:201
+[behave:L67:1s] 
+[behave:L68:1s]   @verifies.uc03-02 @verifies.merge-01
+[behave:L69:1s]   Scenario: Refuse a merge with stale build evidence                    # ci/features/jobs.feature:34
+[behave:L70:1s]     Given an open DEV pull request with stale successful build evidence # ci/features/steps/job_steps.py:131
+[behave:L71:1s]     When the owner submits /ci merge 42                                 # ci/features/steps/job_steps.py:161
+[behave:L72:1s] LOG_INFO:ci: command_requested {'action': 'merge', 'args': ('42',), 'reason': None}
+[behave:L73:1s] LOG_INFO:ci: command_finished {'status': 'failed', 'duration_s': 0.0002978840000018579}
+[behave:L74:1s]     Then the command fails without merging or dispatching a job         # ci/features/steps/job_steps.py:216
+[behave:L75:1s] 
+[behave:L76:1s]   @verifies.uc03-01 @verifies.commands-06 @verifies.sys01-10
+[behave:L77:1s]   Scenario: Request integrated DEV and execute its standard job        # ci/features/jobs.feature:42
+[behave:L78:1s]     Given a checkout with a job selecting the workflow tests           # ci/features/steps/job_steps.py:44
+[behave:L79:1s]     When the owner submits /ci job dev                                 # ci/features/steps/job_steps.py:161
+[behave:L80:1s] LOG_INFO:ci: command_requested {'action': 'job', 'args': ('dev',), 'reason': None}
+[behave:L81:1s] LOG_INFO:ci: command_finished {'status': 'success', 'duration_s': 0.0004418080000014868}
+[behave:L82:1s]     Then the current DEV revision is dispatched using the standard job # ci/features/steps/job_steps.py:225
+[behave:L83:1s]     When the requested DEV job is executed through the native adapter  # ci/features/steps/job_steps.py:102
+[behave:L84:1s] LOG_INFO:ci: job_started {'revision': 'fd6e484f8506f6a2b1c692f7132956d67ec4a072', 'workflows': ['tests']}
+[behave:L85:1s] LOG_INFO:ci: job_finished {'schema_version': 1, 'engine': 'woodpecker', 'repository': 'brainboxemb/exp.2026-019.cbpf-build', 'ref': 'refs/heads/cr-123-test-layers', 'run_id': '52121525608', 'run_attempt': '1', 'pr': None, 'request_file': '.ci/dev.yml', 'revision': 'fd6e484f8506f6a2b1c692f7132956d67ec4a072', 'workflows': ['tests'], 'parameters': {}, 'exit_code': 0, 'duration_s': 0.00027646199999864507, 'passed': True, 'build_trigger': {'trigger': 'issue_comment', 'requested_by': 'brainboxemb', 'application': 'ChatGPT Codex Connector', 'command': '/ci job pr 157 ci-lint ci-pytest ci-behave context --reason "Recheck CR-123 after pytest collection and Ruff formatting fixes"', 'reason': 'Recheck CR-123 after pytest collection and Ruff formatting fixes', 'source': 'https://github.com/brainboxemb/exp.2026-019.cbpf-build/issues/63#issuecomment-8122408660', 'target': 'PR #157', 'workflow_actor': 'github-actions[bot]', 'retry_actor': None, 'run_id': '52121525608', 'attempt': '1'}, 'source_state': 'clean', 'job_sha256': '7e6bf562d5246b62ba0fc748d989d56978035ff6bd349394c4f70747c3ded748', 'total_s': 0.0040872240000027205, 'workflow_results': {'tests': {'exit_code': 0, 'paths': []}}, 'source_event': 'workflow_dispatch'}
+[behave:L86:1s]     Then only the workflow tests is invoked and reported               # ci/features/steps/job_steps.py:109
+[behave:L87:1s] 
+[behave:L88:1s]   @verifies.uc03-01 @verifies.commands-05 @verifies.job-03 @verifies.job-04
+[behave:L89:1s]   Scenario Outline: Request a PR job in the selected mode -- @1.1   # ci/features/jobs.feature:61
+[behave:L90:1s]     Given a committed checkout for an open PR                       # ci/features/steps/job_steps.py:244
+[behave:L91:1s]     When the owner submits /ci job pr 42                            # ci/features/steps/job_steps.py:161
+[behave:L92:1s] LOG_INFO:ci: command_requested {'action': 'job', 'args': ('pr', '42'), 'reason': None}
+[behave:L93:1s] LOG_INFO:ci: command_finished {'status': 'success', 'duration_s': 0.0005476950000016245}
+[behave:L94:1s]     And the requested PR job is executed through the native adapter # ci/features/steps/job_steps.py:280
+[behave:L95:1s] LOG_INFO:ci: job_started {'revision': 'fd6e484f8506f6a2b1c692f7132956d67ec4a072', 'workflows': ['tests']}
+[behave:L96:1s] LOG_INFO:ci: job_finished {'schema_version': 1, 'engine': 'woodpecker', 'repository': 'brainboxemb/exp.2026-019.cbpf-build', 'ref': 'refs/heads/cr-123-test-layers', 'run_id': '52121525608', 'run_attempt': '1', 'pr': 42, 'request_file': '.ci/pr.yml', 'revision': 'fd6e484f8506f6a2b1c692f7132956d67ec4a072', 'workflows': ['tests'], 'parameters': {}, 'exit_code': 0, 'duration_s': 0.0002410089999997922, 'passed': True, 'build_trigger': {'trigger': 'issue_comment', 'requested_by': 'brainboxemb', 'application': 'ChatGPT Codex Connector', 'command': '/ci job pr 157 ci-lint ci-pytest ci-behave context --reason "Recheck CR-123 after pytest collection and Ruff formatting fixes"', 'reason': 'Recheck CR-123 after pytest collection and Ruff formatting fixes', 'source': 'https://github.com/brainboxemb/exp.2026-019.cbpf-build/issues/63#issuecomment-8122408660', 'target': 'PR #157', 'workflow_actor': 'github-actions[bot]', 'retry_actor': None, 'run_id': '52121525608', 'attempt': '1'}, 'source_state': 'clean', 'job_sha256': '7e6bf562d5246b62ba0fc748d989d56978035ff6bd349394c4f70747c3ded748', 'total_s': 0.004182004999996991, 'workflow_results': {'tests': {'exit_code': 0, 'paths': []}}, 'source_event': 'workflow_dispatch'}
+[behave:L97:1s]     Then the PR job uses standard and invokes only tests            # ci/features/steps/job_steps.py:304
+[behave:L98:1s] 
+[behave:L99:1s]   @verifies.uc03-01 @verifies.commands-05 @verifies.job-03 @verifies.job-04
+[behave:L100:1s]   Scenario Outline: Request a PR job in the selected mode -- @1.2   # ci/features/jobs.feature:62
+[behave:L101:1s]     Given a committed checkout for an open PR                       # ci/features/steps/job_steps.py:244
+[behave:L102:1s]     When the owner submits /ci job pr 42 custom                     # ci/features/steps/job_steps.py:161
+[behave:L103:1s] LOG_INFO:ci: command_requested {'action': 'job', 'args': ('pr', '42', 'custom'), 'reason': None}
+[behave:L104:1s] LOG_INFO:ci: command_finished {'status': 'success', 'duration_s': 0.0005339349999999854}
+[behave:L105:1s]     And the requested PR job is executed through the native adapter # ci/features/steps/job_steps.py:280
+[behave:L106:1s] LOG_INFO:ci: job_started {'revision': 'fd6e484f8506f6a2b1c692f7132956d67ec4a072', 'workflows': ['other']}
+[behave:L107:1s] LOG_INFO:ci: job_finished {'schema_version': 1, 'engine': 'woodpecker', 'repository': 'brainboxemb/exp.2026-019.cbpf-build', 'ref': 'refs/heads/cr-123-test-layers', 'run_id': '52121525608', 'run_attempt': '1', 'pr': 42, 'request_file': 'job.pr.yml', 'revision': 'fd6e484f8506f6a2b1c692f7132956d67ec4a072', 'workflows': ['other'], 'parameters': {}, 'exit_code': 0, 'duration_s': 0.00030779800000146906, 'passed': True, 'build_trigger': {'trigger': 'issue_comment', 'requested_by': 'brainboxemb', 'application': 'ChatGPT Codex Connector', 'command': '/ci job pr 157 ci-lint ci-pytest ci-behave context --reason "Recheck CR-123 after pytest collection and Ruff formatting fixes"', 'reason': 'Recheck CR-123 after pytest collection and Ruff formatting fixes', 'source': 'https://github.com/brainboxemb/exp.2026-019.cbpf-build/issues/63#issuecomment-8122408660', 'target': 'PR #157', 'workflow_actor': 'github-actions[bot]', 'retry_actor': None, 'run_id': '52121525608', 'attempt': '1'}, 'source_state': 'clean', 'job_sha256': '728861e66d0d639835a982587c34588601940b31ffa48e6b993549fb5ddd3615', 'total_s': 0.0661993960000018, 'workflow_results': {'other': {'exit_code': 0, 'paths': []}}, 'source_event': 'workflow_dispatch'}
+[behave:L108:1s]     Then the PR job uses custom and invokes only other              # ci/features/steps/job_steps.py:304
+[behave:L109:1s] 
+[behave:L110:1s]   @verifies.uc03-01 @verifies.commands-05 @verifies.job-03 @verifies.job-04
+[behave:L111:1s]   Scenario Outline: Request a PR job in the selected mode -- @1.3                            # ci/features/jobs.feature:63
+[behave:L112:1s]     Given a committed checkout for an open PR                                                # ci/features/steps/job_steps.py:244
+[behave:L113:1s]     When the owner submits /ci job pr 42 ci-pytest PYTEST_SELECTION=ci/tests/test_example.py # ci/features/steps/job_steps.py:161
+[behave:L114:1s] LOG_INFO:ci: command_requested {'action': 'job', 'args': ('pr', '42', 'ci-pytest', 'PYTEST_SELECTION=ci/tests/test_example.py'), 'reason': None}
+[behave:L115:1s] LOG_INFO:ci: command_finished {'status': 'success', 'duration_s': 0.0006569469999995192}
+[behave:L116:1s]     And the requested PR job is executed through the native adapter                          # ci/features/steps/job_steps.py:280
+[behave:L117:1s] LOG_INFO:ci: job_started {'revision': 'fdd76e730acba240f99b016055426d89dad59b31', 'workflows': ['ci-pytest']}
+[behave:L118:1s] LOG_INFO:ci: job_finished {'schema_version': 1, 'engine': 'woodpecker', 'repository': 'brainboxemb/exp.2026-019.cbpf-build', 'ref': 'refs/heads/cr-123-test-layers', 'run_id': '52121525608', 'run_attempt': '1', 'pr': 42, 'request_file': None, 'revision': 'fdd76e730acba240f99b016055426d89dad59b31', 'workflows': ['ci-pytest'], 'parameters': {'PYTEST_SELECTION': 'ci/tests/test_example.py'}, 'exit_code': 0, 'duration_s': 0.0002704129999990812, 'passed': True, 'build_trigger': {'trigger': 'issue_comment', 'requested_by': 'brainboxemb', 'application': 'ChatGPT Codex Connector', 'command': '/ci job pr 157 ci-lint ci-pytest ci-behave context --reason "Recheck CR-123 after pytest collection and Ruff formatting fixes"', 'reason': 'Recheck CR-123 after pytest collection and Ruff formatting fixes', 'source': 'https://github.com/brainboxemb/exp.2026-019.cbpf-build/issues/63#issuecomment-8122408660', 'target': 'PR #157', 'workflow_actor': 'github-actions[bot]', 'retry_actor': None, 'run_id': '52121525608', 'attempt': '1'}, 'source_state': 'clean', 'selection': 'ci-pytest PYTEST_SELECTION=ci/tests/test_example.py', 'job_sha256': '4614ad91a0c0d171daddd07e1b9e5234d4c21801c6240e55f1adcbb6608a009b', 'total_s': 0.0038652530000007346, 'workflow_results': {'ci-pytest': {'exit_code': 0, 'paths': []}}, 'source_event': 'workflow_dispatch'}
+[behave:L119:1s]     Then the PR job uses selection and invokes only ci-pytest                                # ci/features/steps/job_steps.py:304
+[behave:L120:1s] 
+[behave:L121:1s]   @verifies.uc03-01 @verifies.sys04-01
+[behave:L122:1s]   Scenario: Refuse a closed PR job                      # ci/features/jobs.feature:67
+[behave:L123:1s]     Given a committed checkout for an open PR           # ci/features/steps/job_steps.py:244
+[behave:L124:1s]     And the PR is closed                                # ci/features/steps/job_steps.py:262
+[behave:L125:1s]     When the owner submits /ci job pr 42                # ci/features/steps/job_steps.py:161
+[behave:L126:1s] LOG_INFO:ci: command_requested {'action': 'job', 'args': ('pr', '42'), 'reason': None}
+[behave:L127:1s] LOG_INFO:ci: command_finished {'status': 'failed', 'duration_s': 0.0002687200000011103}
+[behave:L128:1s]     Then the PR job request is refused without dispatch # ci/features/steps/job_steps.py:329
+[behave:L129:1s] 
+[behave:L130:1s]   @verifies.uc03-01 @verifies.sys04-03
+[behave:L131:1s]   Scenario: Refuse a changed PR revision                # ci/features/jobs.feature:75
+[behave:L132:1s]     Given a committed checkout for an open PR           # ci/features/steps/job_steps.py:244
+[behave:L133:1s]     And the PR head has changed                         # ci/features/steps/job_steps.py:268
+[behave:L134:1s]     When the owner requests the previous PR revision    # ci/features/steps/job_steps.py:274
+[behave:L135:1s] LOG_INFO:ci: command_requested {'action': 'job', 'args': ('pr', '42', 'fdd76e730acba240f99b016055426d89dad59b31'), 'reason': None}
+[behave:L136:1s] LOG_INFO:ci: command_finished {'status': 'failed', 'duration_s': 0.0002733470000002569}
+[behave:L137:1s]     Then the PR job request is refused without dispatch # ci/features/steps/job_steps.py:329
+[behave:L138:1s] 
+[behave:L139:1s] 1 feature passed, 0 failed, 0 skipped
+[behave:L140:1s] 11 scenarios passed, 0 failed, 0 skipped
+[behave:L141:1s] 40 steps passed, 0 failed, 0 skipped
+[behave:L142:1s] Took 0min 0.318s
+
+# ci-lint
+[lint:L0:0s] ▶  workflow_name=ci-lint
+[lint:L1:0s] workflow_paths=''
+[lint:L2:0s] . ci/ci_tools/execution/workflow_result.sh
+[lint:L3:0s] 
+[lint:L4:0s] ▶  python -m pip install ruff==0.17.8
+[lint:L5:0s] Collecting ruff==0.17.8
+[lint:L6:0s]   Downloading ruff-0.17.8-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (20 kB)
+[lint:L7:0s] Downloading ruff-0.17.8-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (10.7 MB)
+[lint:L8:0s]    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 10.7/10.7 MB 123.3 MB/s  0:00:00
+[lint:L9:0s] Installing collected packages: ruff
+[lint:L10:0s] Successfully installed ruff-0.17.8
+[lint:L11:0s] ▶  status=0
+[lint:L12:0s] python -m ruff check --config ci/pyproject.toml ci --statistics || status=1
+[lint:L13:0s] python -m ruff check --config ci/pyproject.toml ci --output-format concise || status=1
+[lint:L14:0s] python -m ruff format --check --config ci/pyproject.toml ci || status=1
+[lint:L15:0s] exit "$status"
+[lint:L16:0s] 
+[lint:L17:0s] All checks passed!
+[lint:L18:1s] 196 files already formatted
+
+# ci-pytest
+[pytest:L0:0s] ▶  workflow_name=ci-pytest
+[pytest:L1:0s] workflow_paths='tests/ci-unit.xml'
+[pytest:L2:0s] . ci/ci_tools/execution/workflow_result.sh
+[pytest:L3:0s] 
+[pytest:L4:0s] ▶  python -m pip install -r ci/requirements-config.txt pytest==8.4.2
+[pytest:L5:0s] Collecting pytest==8.4.2
+[pytest:L6:0s]   Downloading pytest-8.4.2-py3-none-any.whl.metadata (7.7 kB)
+[pytest:L7:0s] Requirement already satisfied: PyYAML==6.0.3 in /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages (from -r ci/requirements-config.txt (line 1)) (6.0.3)
+[pytest:L8:0s] Collecting iniconfig>=1 (from pytest==8.4.2)
+[pytest:L9:0s]   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+[pytest:L10:0s] Collecting packaging>=20 (from pytest==8.4.2)
+[pytest:L11:0s]   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+[pytest:L12:0s] Collecting pluggy<2,>=1.5 (from pytest==8.4.2)
+[pytest:L13:0s]   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+[pytest:L14:0s] Collecting pygments>=2.7.2 (from pytest==8.4.2)
+[pytest:L15:0s]   Downloading pygments-2.21.1-py3-none-any.whl.metadata (2.5 kB)
+[pytest:L16:0s] Downloading pytest-8.4.2-py3-none-any.whl (365 kB)
+[pytest:L17:0s] Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+[pytest:L18:0s] Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+[pytest:L19:0s] Downloading packaging-26.4-py3-none-any.whl (140 kB)
+[pytest:L20:0s] Downloading pygments-2.21.1-py3-none-any.whl (1.3 MB)
+[pytest:L21:0s]    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 79.0 MB/s  0:00:00
+[pytest:L22:0s] Installing collected packages: pygments, pluggy, packaging, iniconfig, pytest
+[pytest:L23:1s] 
+[pytest:L24:1s] Successfully installed iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pygments-2.21.1 pytest-8.4.2
+[pytest:L25:1s] ▶  mkdir -p "${JOB_OUTPUT}/tests"
+[pytest:L26:1s] ▶  python -m pytest -q -c ci/pyproject.toml "${PYTEST_SELECTION}" --junitxml="${JOB_OUTPUT}/tests/ci-unit.xml"
+[pytest:L27:4s] ..............F......................................................... [ 11%]
+[pytest:L28:6s] ........................................................................ [ 22%]
+[pytest:L29:12s] ........................................................................ [ 33%]
+[pytest:L30:13s] ........................................................................ [ 45%]
+[pytest:L31:15s] ........................................................................ [ 56%]
+[pytest:L32:15s] ........................................................................ [ 67%]
+[pytest:L33:15s] ........................................................................ [ 79%]
+[pytest:L34:15s] ........................................................................ [ 90%]
+[pytest:L35:15s] .............................................................            [100%]
+[pytest:L36:15s] =================================== FAILURES ===================================
+[pytest:L37:15s] _____________________________ test_cleanup_command _____________________________
+[pytest:L38:15s] 
+[pytest:L39:15s] mock_ci = <conftest.MockCI object at 0x7faf2c563140>
+[pytest:L40:15s] 
+[pytest:L41:15s]     def test_cleanup_command(mock_ci):
+[pytest:L42:15s]         """uc03-04: Preview and delete only a merged topic branch in a local remote.
+[pytest:L43:15s]     
+[pytest:L44:15s]         Scenario:
+[pytest:L45:15s]         - The local bare Git remote contains main, dev and topic at the reviewed SHA.
+[pytest:L46:15s]         - Simulate GitHub reporting topic as merged into DEV.
+[pytest:L47:15s]         - Submit cleanup preview and expect no ref changes; then submit cleanup apply.
+[pytest:L48:15s]         - Expect topic deleted through the real Git lease, main and dev unchanged,
+[pytest:L49:15s]           and the retained command report to identify the deleted branch.
+[pytest:L50:15s]         """
+[pytest:L51:15s]         repo, rev = mock_ci.repository, mock_ci.revision
+[pytest:L52:15s]         mock_ci.expect_gh(
+[pytest:L53:15s]             "api", f"repos/{repo}", response={"full_name": repo, "default_branch": "main"}
+[pytest:L54:15s]         )
+[pytest:L55:15s]         mock_ci.expect_gh(
+[pytest:L56:15s]             "api",
+[pytest:L57:15s]             f"repos/{repo}/branches?per_page=100&page=1",
+[pytest:L58:15s]             response=[
+[pytest:L59:15s]                 {"name": name, "commit": {"sha": rev}, "protected": False}
+[pytest:L60:15s]                 for name in ("main", "dev", "topic")
+[pytest:L61:15s]             ],
+[pytest:L62:15s]         )
+[pytest:L63:15s]         mock_ci.expect_gh(
+[pytest:L64:15s]             "api",
+[pytest:L65:15s]             f"repos/{repo}/pulls?state=all&per_page=100&page=1",
+[pytest:L66:15s]             response=[
+[pytest:L67:15s]                 {
+[pytest:L68:15s]                     "number": 1,
+[pytest:L69:15s]                     "state": "closed",
+[pytest:L70:15s]                     "merged_at": "2026-01-01T10:00:00Z",
+[pytest:L71:15s]                     "head": {"ref": "topic", "sha": rev, "repo": {"full_name": repo}},
+[pytest:L72:15s]                     "base": {"ref": "dev", "repo": {"full_name": repo}},
+[pytest:L73:15s]                 }
+[pytest:L74:15s]             ],
+[pytest:L75:15s]         )
+[pytest:L76:15s]         before = mock_ci.refs()
+[pytest:L77:15s]         preview = mock_ci.submit("/ci cleanup preview")
+[pytest:L78:15s]         assert mock_ci.refs() == before
+[pytest:L79:15s]         assert {item["name"]: item["status"] for item in preview["result"]["branches"]}[
+[pytest:L80:15s]             "topic"
+[pytest:L81:15s]         ] == "eligible"
+[pytest:L82:15s]         mock_ci.expect_gh("auth", "setup-git")
+[pytest:L83:15s] >       result = mock_ci.submit("/ci cleanup apply")
+[pytest:L84:15s]                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L85:15s] 
+[pytest:L86:15s] /home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/ci/tests/integration/commands/test_commands.py:222: 
+[pytest:L87:15s] _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+[pytest:L88:15s] /home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/ci/tests/integration/conftest.py:213: in submit
+[pytest:L89:15s]     assert main(["remote"]) == int(status != "success")
+[pytest:L90:15s]            ^^^^^^^^^^^^^^^^
+[pytest:L91:15s] /home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/ci/ci_tools/cli.py:271: in main
+[pytest:L92:15s]     return CLI(CIApplication()).run(sys.argv[1:] if argv is None else argv)
+[pytest:L93:15s]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L94:15s] /home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/ci/ci_tools/cli.py:266: in run
+[pytest:L95:15s]     return args.handler(args)
+[pytest:L96:15s]            ^^^^^^^^^^^^^^^^^^
+[pytest:L97:15s] /home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/ci/ci_tools/cli.py:253: in _remote
+[pytest:L98:15s]     return remote_main(self.application)
+[pytest:L99:15s]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L100:15s] /home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/ci/ci_tools/commands/dispatcher.py:117: in main
+[pytest:L101:15s]     subprocess.run(
+[pytest:L102:15s] _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+[pytest:L103:15s] 
+[pytest:L104:15s] self = <conftest.MockCI object at 0x7faf2c563140>
+[pytest:L105:15s] args = ['gh', 'api', '--method', 'POST', 'repos/owner/repo/issues/1/comments', '-f', ...]
+[pytest:L106:15s] kwargs = {'capture_output': True, 'check': True, 'text': True}
+[pytest:L107:15s] 
+[pytest:L108:15s]     def run_external(self, args, **kwargs):
+[pytest:L109:15s]         """Execute local Git or return a registered GitHub CLI response."""
+[pytest:L110:15s]         if args[0] == "git":
+[pytest:L111:15s]             return self._run(args, **kwargs)
+[pytest:L112:15s]         if args[0] != "gh" or tuple(args[1:]) not in self.responses:
+[pytest:L113:15s] >           pytest.fail(f"Unexpected external command: {args!r}")
+[pytest:L114:15s] E           Failed: Unexpected external command: ['gh', 'api', '--method', 'POST', 'repos/owner/repo/issues/1/comments', '-f', 'body=CI command failed. [Run and command evidence](https://github.com/owner/repo/actions/runs/101).']
+[pytest:L115:15s] 
+[pytest:L116:15s] /home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/ci/tests/integration/conftest.py:111: Failed
+[pytest:L117:15s] ----------------------------- Captured stdout call -----------------------------
+[pytest:L118:15s] {
+[pytest:L119:15s]   "event": "issue_comment",
+[pytest:L120:15s]   "attempt": "1",
+[pytest:L121:15s]   "status": "success",
+[pytest:L122:15s]   "handler_revision": "cccccccccccccccccccccccccccccccccccccccc",
+[pytest:L123:15s]   "request": {
+[pytest:L124:15s]     "action": "cleanup",
+[pytest:L125:15s]     "args": [
+[pytest:L126:15s]       "preview"
+[pytest:L127:15s]     ],
+[pytest:L128:15s]     "reason": null
+[pytest:L129:15s]   },
+[pytest:L130:15s]   "actor": "owner",
+[pytest:L131:15s]   "command_text": "/ci cleanup preview",
+[pytest:L132:15s]   "result": {
+[pytest:L133:15s]     "branches": [
+[pytest:L134:15s]       {
+[pytest:L135:15s]         "name": "dev",
+[pytest:L136:15s]         "sha": "f42c99ac4e8e4939ee036f8039b8dbe97c6a9096",
+[pytest:L137:15s]         "eligible": false,
+[pytest:L138:15s]         "reason": "permanent, protected or open pull request",
+[pytest:L139:15s]         "merged_pr": null,
+[pytest:L140:15s]         "status": "kept"
+[pytest:L141:15s]       },
+[pytest:L142:15s]       {
+[pytest:L143:15s]         "name": "main",
+[pytest:L144:15s]         "sha": "f42c99ac4e8e4939ee036f8039b8dbe97c6a9096",
+[pytest:L145:15s]         "eligible": false,
+[pytest:L146:15s]         "reason": "permanent, protected or open pull request",
+[pytest:L147:15s]         "merged_pr": null,
+[pytest:L148:15s]         "status": "kept"
+[pytest:L149:15s]       },
+[pytest:L150:15s]       {
+[pytest:L151:15s]         "name": "topic",
+[pytest:L152:15s]         "sha": "f42c99ac4e8e4939ee036f8039b8dbe97c6a9096",
+[pytest:L153:15s]         "eligible": true,
+[pytest:L154:15s]         "reason": "exact merged DEV PR",
+[pytest:L155:15s]         "merged_pr": 1,
+[pytest:L156:15s]         "status": "eligible"
+[pytest:L157:15s]       }
+[pytest:L158:15s]     ],
+[pytest:L159:15s]     "errors": []
+[pytest:L160:15s]   },
+[pytest:L161:15s]   "duration_s": 0.0006720119999954477
+[pytest:L162:15s] }
+[pytest:L163:15s] {
+[pytest:L164:15s]   "event": "issue_comment",
+[pytest:L165:15s]   "attempt": "1",
+[pytest:L166:15s]   "status": "failed",
+[pytest:L167:15s]   "handler_revision": "cccccccccccccccccccccccccccccccccccccccc",
+[pytest:L168:15s]   "request": {
+[pytest:L169:15s]     "action": "cleanup",
+[pytest:L170:15s]     "args": [
+[pytest:L171:15s]       "apply"
+[pytest:L172:15s]     ],
+[pytest:L173:15s]     "reason": null
+[pytest:L174:15s]   },
+[pytest:L175:15s]   "actor": "owner",
+[pytest:L176:15s]   "command_text": "/ci cleanup apply",
+[pytest:L177:15s]   "result": {
+[pytest:L178:15s]     "branches": [
+[pytest:L179:15s]       {
+[pytest:L180:15s]         "name": "dev",
+[pytest:L181:15s]         "sha": "f42c99ac4e8e4939ee036f8039b8dbe97c6a9096",
+[pytest:L182:15s]         "eligible": false,
+[pytest:L183:15s]         "reason": "permanent, protected or open pull request",
+[pytest:L184:15s]         "merged_pr": null,
+[pytest:L185:15s]         "status": "kept"
+[pytest:L186:15s]       },
+[pytest:L187:15s]       {
+[pytest:L188:15s]         "name": "main",
+[pytest:L189:15s]         "sha": "f42c99ac4e8e4939ee036f8039b8dbe97c6a9096",
+[pytest:L190:15s]         "eligible": false,
+[pytest:L191:15s]         "reason": "permanent, protected or open pull request",
+[pytest:L192:15s]         "merged_pr": null,
+[pytest:L193:15s]         "status": "kept"
+[pytest:L194:15s]       },
+[pytest:L195:15s]       {
+[pytest:L196:15s]         "name": "topic",
+[pytest:L197:15s]         "sha": "f42c99ac4e8e4939ee036f8039b8dbe97c6a9096",
+[pytest:L198:15s]         "eligible": true,
+[pytest:L199:15s]         "reason": "exact merged DEV PR",
+[pytest:L200:15s]         "merged_pr": 1,
+[pytest:L201:15s]         "status": "failed"
+[pytest:L202:15s]       }
+[pytest:L203:15s]     ],
+[pytest:L204:15s]     "errors": [
+[pytest:L205:15s]       "topic: Command '['git', 'push', '--porcelain', '--force-with-lease=refs/heads/topic:f42c99ac4e8e4939ee036f8039b8dbe97c6a9096', '--', 'https://github.com/owner/repo.git', ':refs/heads/topic']' returned non-zero exit status 128."
+[pytest:L206:15s]     ]
+[pytest:L207:15s]   },
+[pytest:L208:15s]   "duration_s": 0.0024580310000033023
+[pytest:L209:15s] }
+[pytest:L210:15s] - generated xml file: /home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/build/runs/52121525608-1/tests/ci-unit.xml -
+[pytest:L211:15s] =========================== short test summary info ============================
+[pytest:L212:15s] FAILED ci/tests/integration/commands/test_commands.py::test_cleanup_command - Failed: Unexpected external command: ['gh', 'api', '--method', 'POST', 'repos/owner/repo/issues/1/comments', '-f', 'body=CI command failed. [Run and command evidence](https://github.com/owner/repo/actions/runs/101).']
+[pytest:L213:15s] 1 failed, 636 passed in 13.72s
+uuid=01MAVXTYSBV3TJ9D51EG6F1RX0: exit code 1
+
+# context
+[context:L0:0s] ▶  workflow_name=context
+[context:L1:0s] workflow_paths='context'
+[context:L2:0s] . ci/ci_tools/execution/workflow_result.sh
+[context:L3:0s] 
+[context:L4:0s] ▶  python -m ci context
+[context:L5:0s] {
+[context:L6:0s]   "output": "/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/build/context",
+[context:L7:0s]   "source_files": 142,
+[context:L8:0s]   "generated_files": 8,
+[context:L9:0s]   "bytes": 163187,
+[context:L10:0s]   "duration_s": 0.543139
+[context:L11:0s] }
+[context:L12:0s] ▶  mv build/context "${JOB_OUTPUT}/context"
+
+{"level":"fatal","error":"uuid=01MAVXTYSBV3TJ9D51EG6F1RX0: exit code 1","time":"2026-12-27T14:18:14Z","message":"error running cli"}

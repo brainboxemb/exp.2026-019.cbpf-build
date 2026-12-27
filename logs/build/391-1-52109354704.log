@@ -1,0 +1,512 @@
+Run: 52109354704
+Attempt: 1
+Run number: 391
+Source: bfccaa6ab28fcab2d8618814f509b29080de15a8
+
+Command: ['woodpecker-cli', 'exec', '--backend-engine', 'local', '--repo-path', '/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build', '--pipeline-event', 'manual', '--env', 'PYTEST_SELECTION=ci/tests', '--env', 'BEHAVE_SELECTION=ci/features', '--env', 'JOB_OUTPUT=/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/build/runs/52109354704-1', '/tmp/tmp3gvkfhvf']
+Working directory: /home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build
+
+⚠️  pipeline has 4 warnings:
+   ⚠️  Consider adding a `when` block with an `event` filter to this step or the entire workflow
+   ⚠️  Consider adding a `when` block with an `event` filter to this step or the entire workflow
+   ⚠️  Consider adding a `when` block with an `event` filter to this step or the entire workflow
+   ⚠️  Consider adding a `when` block with an `event` filter to this step or the entire workflow
+# ci-behave
+[behave:L0:0s] ▶  workflow_name=ci-behave
+[behave:L1:0s] workflow_paths='tests/behave'
+[behave:L2:0s] . ci/ci_tools/execution/workflow_result.sh
+[behave:L3:0s] 
+[behave:L4:0s] ▶  python -m pip install -r ci/requirements-config.txt behave==1.3.3
+[behave:L5:0s] Collecting behave==1.3.3
+[behave:L6:0s]   Downloading behave-1.3.3-py2.py3-none-any.whl.metadata (10 kB)
+[behave:L7:0s] Requirement already satisfied: PyYAML==6.0.3 in /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages (from -r ci/requirements-config.txt (line 1)) (6.0.3)
+[behave:L8:0s] Collecting cucumber-tag-expressions>=4.1.0 (from behave==1.3.3)
+[behave:L9:0s]   Downloading cucumber_tag_expressions-11.2.0-py3-none-any.whl.metadata (4.7 kB)
+[behave:L10:0s] Collecting cucumber-expressions>=17.1.0 (from behave==1.3.3)
+[behave:L11:0s]   Downloading cucumber_expressions-20.2.0-py3-none-any.whl.metadata (1.7 kB)
+[behave:L12:0s] Collecting parse>=1.18.0 (from behave==1.3.3)
+[behave:L13:0s]   Downloading parse-1.22.4-py2.py3-none-any.whl.metadata (22 kB)
+[behave:L14:0s] Collecting parse-type>=0.6.0 (from behave==1.3.3)
+[behave:L15:0s]   Downloading parse_type-0.6.6-py2.py3-none-any.whl.metadata (12 kB)
+[behave:L16:0s] Collecting six>=1.15.0 (from behave==1.3.3)
+[behave:L17:0s]   Downloading six-1.17.0-py2.py3-none-any.whl.metadata (1.7 kB)
+[behave:L18:0s] Collecting colorama>=0.3.7 (from behave==1.3.3)
+[behave:L19:0s]   Downloading colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+[behave:L20:0s] Downloading behave-1.3.3-py2.py3-none-any.whl (223 kB)
+[behave:L21:0s] Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+[behave:L22:0s] Downloading cucumber_expressions-20.2.0-py3-none-any.whl (20 kB)
+[behave:L23:0s] Downloading cucumber_tag_expressions-11.2.0-py3-none-any.whl (9.8 kB)
+[behave:L24:0s] Downloading parse-1.22.4-py2.py3-none-any.whl (21 kB)
+[behave:L25:0s] Downloading parse_type-0.6.6-py2.py3-none-any.whl (27 kB)
+[behave:L26:0s] Downloading six-1.17.0-py2.py3-none-any.whl (11 kB)
+[behave:L27:0s] Installing collected packages: parse, six, cucumber-tag-expressions, cucumber-expressions, colorama, parse-type, behave
+[behave:L28:1s] 
+[behave:L29:1s] Successfully installed behave-1.3.3 colorama-0.4.6 cucumber-expressions-20.2.0 cucumber-tag-expressions-11.2.0 parse-1.22.4 parse-type-0.6.6 six-1.17.0
+[behave:L30:1s] ▶  mkdir -p "${JOB_OUTPUT}/tests/behave"
+[behave:L31:1s] ▶  python -m behave "${BEHAVE_SELECTION}" --junit --junit-directory "${JOB_OUTPUT}/tests/behave"
+[behave:L32:1s] USING RUNNER: behave.runner:Runner
+[behave:L33:1s] Feature: Explicit CI jobs # ci/features/jobs.feature:1
+[behave:L34:1s] 
+[behave:L35:1s]   @verifies.job-01 @verifies.job-02
+[behave:L36:1s]   Scenario: Execute only the requested workflow and retain its result  # ci/features/jobs.feature:4
+[behave:L37:1s]     Given a checkout with a job selecting the workflow tests           # ci/features/steps/job_steps.py:44
+[behave:L38:1s]     When the job is executed through the native adapter                # ci/features/steps/job_steps.py:96
+[behave:L39:1s] LOG_INFO:ci: job_started {'revision': '953408986f3bfd7df0dcbdced599630296320b11', 'workflows': ['tests']}
+[behave:L40:1s] LOG_INFO:ci: job_finished {'schema_version': 1, 'engine': 'woodpecker', 'repository': 'brainboxemb/exp.2026-019.cbpf-build', 'ref': 'refs/heads/cr-123-test-layers', 'run_id': '52109354704', 'run_attempt': '1', 'pr': None, 'request_file': '.ci/pr.yml', 'revision': '953408986f3bfd7df0dcbdced599630296320b11', 'workflows': ['tests'], 'parameters': {}, 'exit_code': 0, 'duration_s': 0.0003412990000128957, 'passed': True, 'build_trigger': {'trigger': 'issue_comment', 'requested_by': 'brainboxemb', 'application': 'ChatGPT Codex Connector', 'command': '/ci job pr 157 ci-lint ci-pytest ci-behave context --reason "Verify unit and integration test layers and isolated command environment"', 'reason': 'Verify unit and integration test layers and isolated command environment', 'source': 'https://github.com/brainboxemb/exp.2026-019.cbpf-build/issues/63#issuecomment-8120434938', 'target': 'PR #157', 'workflow_actor': 'github-actions[bot]', 'retry_actor': None, 'run_id': '52109354704', 'attempt': '1'}, 'source_state': 'clean', 'job_sha256': '7e6bf562d5246b62ba0fc748d989d56978035ff6bd349394c4f70747c3ded748', 'total_s': 0.005557194999994408, 'workflow_results': {'tests': {'exit_code': 0, 'paths': []}}, 'source_event': 'workflow_dispatch'}
+[behave:L41:1s]     Then only the workflow tests is invoked and reported               # ci/features/steps/job_steps.py:109
+[behave:L42:1s] 
+[behave:L43:1s]   @verifies.job-01
+[behave:L44:1s]   Scenario: Reject an unknown workflow before execution              # ci/features/jobs.feature:10
+[behave:L45:1s]     Given a checkout with a job selecting the workflow missing       # ci/features/steps/job_steps.py:44
+[behave:L46:1s]     When the job is executed through the native adapter              # ci/features/steps/job_steps.py:96
+[behave:L47:1s] LOG_INFO:ci: job_finished {'schema_version': 1, 'engine': 'woodpecker', 'repository': 'brainboxemb/exp.2026-019.cbpf-build', 'ref': 'refs/heads/cr-123-test-layers', 'run_id': '52109354704', 'run_attempt': '1', 'pr': None, 'request_file': '.ci/pr.yml', 'revision': '132c8ab0ebf4160c8ff373a36ca40512e1b0d988', 'workflows': [], 'parameters': {}, 'exit_code': None, 'duration_s': None, 'passed': False, 'build_trigger': {'trigger': 'issue_comment', 'requested_by': 'brainboxemb', 'application': 'ChatGPT Codex Connector', 'command': '/ci job pr 157 ci-lint ci-pytest ci-behave context --reason "Verify unit and integration test layers and isolated command environment"', 'reason': 'Verify unit and integration test layers and isolated command environment', 'source': 'https://github.com/brainboxemb/exp.2026-019.cbpf-build/issues/63#issuecomment-8120434938', 'target': 'PR #157', 'workflow_actor': 'github-actions[bot]', 'retry_actor': None, 'run_id': '52109354704', 'attempt': '1'}, 'source_state': 'clean', 'error': 'Unknown or linked Woodpecker workflow', 'total_s': 0.004594071999974858, 'workflow_results': {}, 'source_event': 'workflow_dispatch'}
+[behave:L48:1s]     Then no workflow is invoked and the retained job reports failure # ci/features/steps/job_steps.py:121
+[behave:L49:1s] 
+[behave:L50:1s]   @verifies.uc03-02 @verifies.sys01-10 @verifies.sys03-05 @verifies.merge-01
+[behave:L51:1s]   Scenario: Merge a verified PR to DEV without starting another job       # ci/features/jobs.feature:19
+[behave:L52:1s]     Given an open DEV pull request with current successful build evidence # ci/features/steps/job_steps.py:131
+[behave:L53:1s]     When the owner submits /ci merge 42                                   # ci/features/steps/job_steps.py:161
+[behave:L54:1s] LOG_INFO:ci: command_requested {'action': 'merge', 'args': ('42',), 'reason': None}
+[behave:L55:1s] LOG_INFO:ci: merge_planned {'number': 42, 'method': 'squash', 'head_sha': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'target': 'dev'}
+[behave:L56:1s] LOG_INFO:ci: command_finished {'status': 'success', 'duration_s': 0.002836129999991499}
+[behave:L57:1s]     Then the inspected head is squash merged without dispatching a job    # ci/features/steps/job_steps.py:186
+[behave:L58:1s] 
+[behave:L59:1s]   @verifies.uc03-02 @verifies.sys03-01 @verifies.merge-01
+[behave:L60:1s]   Scenario: Check a verified PR without merging                                          # ci/features/jobs.feature:27
+[behave:L61:1s]     Given an open DEV pull request with current successful build evidence                # ci/features/steps/job_steps.py:131
+[behave:L62:1s]     When the owner submits /ci merge 42 check                                            # ci/features/steps/job_steps.py:161
+[behave:L63:1s] LOG_INFO:ci: command_requested {'action': 'merge', 'args': ('42', 'check'), 'reason': None}
+[behave:L64:1s] LOG_INFO:ci: merge_planned {'number': 42, 'method': 'squash', 'head_sha': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'target': 'dev'}
+[behave:L65:1s] LOG_INFO:ci: command_finished {'status': 'success', 'duration_s': 0.0005836729999941781}
+[behave:L66:1s]     Then the inspected head is reported as eligible without merging or dispatching a job # ci/features/steps/job_steps.py:201
+[behave:L67:1s] 
+[behave:L68:1s]   @verifies.uc03-02 @verifies.merge-01
+[behave:L69:1s]   Scenario: Refuse a merge with stale build evidence                    # ci/features/jobs.feature:34
+[behave:L70:1s]     Given an open DEV pull request with stale successful build evidence # ci/features/steps/job_steps.py:131
+[behave:L71:1s]     When the owner submits /ci merge 42                                 # ci/features/steps/job_steps.py:161
+[behave:L72:1s] LOG_INFO:ci: command_requested {'action': 'merge', 'args': ('42',), 'reason': None}
+[behave:L73:1s] LOG_INFO:ci: command_finished {'status': 'failed', 'duration_s': 0.0004174410000246098}
+[behave:L74:1s]     Then the command fails without merging or dispatching a job         # ci/features/steps/job_steps.py:216
+[behave:L75:1s] 
+[behave:L76:1s]   @verifies.uc03-01 @verifies.commands-06 @verifies.sys01-10
+[behave:L77:1s]   Scenario: Request integrated DEV and execute its standard job        # ci/features/jobs.feature:42
+[behave:L78:1s]     Given a checkout with a job selecting the workflow tests           # ci/features/steps/job_steps.py:44
+[behave:L79:1s]     When the owner submits /ci job dev                                 # ci/features/steps/job_steps.py:161
+[behave:L80:1s] LOG_INFO:ci: command_requested {'action': 'job', 'args': ('dev',), 'reason': None}
+[behave:L81:1s] LOG_INFO:ci: command_finished {'status': 'success', 'duration_s': 0.0006808549999846036}
+[behave:L82:1s]     Then the current DEV revision is dispatched using the standard job # ci/features/steps/job_steps.py:225
+[behave:L83:1s]     When the requested DEV job is executed through the native adapter  # ci/features/steps/job_steps.py:102
+[behave:L84:1s] LOG_INFO:ci: job_started {'revision': '953408986f3bfd7df0dcbdced599630296320b11', 'workflows': ['tests']}
+[behave:L85:1s] LOG_INFO:ci: job_finished {'schema_version': 1, 'engine': 'woodpecker', 'repository': 'brainboxemb/exp.2026-019.cbpf-build', 'ref': 'refs/heads/cr-123-test-layers', 'run_id': '52109354704', 'run_attempt': '1', 'pr': None, 'request_file': '.ci/dev.yml', 'revision': '953408986f3bfd7df0dcbdced599630296320b11', 'workflows': ['tests'], 'parameters': {}, 'exit_code': 0, 'duration_s': 0.00036006400000587746, 'passed': True, 'build_trigger': {'trigger': 'issue_comment', 'requested_by': 'brainboxemb', 'application': 'ChatGPT Codex Connector', 'command': '/ci job pr 157 ci-lint ci-pytest ci-behave context --reason "Verify unit and integration test layers and isolated command environment"', 'reason': 'Verify unit and integration test layers and isolated command environment', 'source': 'https://github.com/brainboxemb/exp.2026-019.cbpf-build/issues/63#issuecomment-8120434938', 'target': 'PR #157', 'workflow_actor': 'github-actions[bot]', 'retry_actor': None, 'run_id': '52109354704', 'attempt': '1'}, 'source_state': 'clean', 'job_sha256': '7e6bf562d5246b62ba0fc748d989d56978035ff6bd349394c4f70747c3ded748', 'total_s': 0.005262193000021398, 'workflow_results': {'tests': {'exit_code': 0, 'paths': []}}, 'source_event': 'workflow_dispatch'}
+[behave:L86:1s]     Then only the workflow tests is invoked and reported               # ci/features/steps/job_steps.py:109
+[behave:L87:1s] 
+[behave:L88:1s]   @verifies.uc03-01 @verifies.commands-05 @verifies.job-03 @verifies.job-04
+[behave:L89:1s]   Scenario Outline: Request a PR job in the selected mode -- @1.1   # ci/features/jobs.feature:61
+[behave:L90:1s]     Given a committed checkout for an open PR                       # ci/features/steps/job_steps.py:244
+[behave:L91:1s]     When the owner submits /ci job pr 42                            # ci/features/steps/job_steps.py:161
+[behave:L92:1s] LOG_INFO:ci: command_requested {'action': 'job', 'args': ('pr', '42'), 'reason': None}
+[behave:L93:1s] LOG_INFO:ci: command_finished {'status': 'success', 'duration_s': 0.0007840790000273046}
+[behave:L94:1s]     And the requested PR job is executed through the native adapter # ci/features/steps/job_steps.py:280
+[behave:L95:1s] LOG_INFO:ci: job_started {'revision': '953408986f3bfd7df0dcbdced599630296320b11', 'workflows': ['tests']}
+[behave:L96:1s] LOG_INFO:ci: job_finished {'schema_version': 1, 'engine': 'woodpecker', 'repository': 'brainboxemb/exp.2026-019.cbpf-build', 'ref': 'refs/heads/cr-123-test-layers', 'run_id': '52109354704', 'run_attempt': '1', 'pr': 42, 'request_file': '.ci/pr.yml', 'revision': '953408986f3bfd7df0dcbdced599630296320b11', 'workflows': ['tests'], 'parameters': {}, 'exit_code': 0, 'duration_s': 0.00032200300000795323, 'passed': True, 'build_trigger': {'trigger': 'issue_comment', 'requested_by': 'brainboxemb', 'application': 'ChatGPT Codex Connector', 'command': '/ci job pr 157 ci-lint ci-pytest ci-behave context --reason "Verify unit and integration test layers and isolated command environment"', 'reason': 'Verify unit and integration test layers and isolated command environment', 'source': 'https://github.com/brainboxemb/exp.2026-019.cbpf-build/issues/63#issuecomment-8120434938', 'target': 'PR #157', 'workflow_actor': 'github-actions[bot]', 'retry_actor': None, 'run_id': '52109354704', 'attempt': '1'}, 'source_state': 'clean', 'job_sha256': '7e6bf562d5246b62ba0fc748d989d56978035ff6bd349394c4f70747c3ded748', 'total_s': 0.005368332000045939, 'workflow_results': {'tests': {'exit_code': 0, 'paths': []}}, 'source_event': 'workflow_dispatch'}
+[behave:L97:1s]     Then the PR job uses standard and invokes only tests            # ci/features/steps/job_steps.py:304
+[behave:L98:1s] 
+[behave:L99:1s]   @verifies.uc03-01 @verifies.commands-05 @verifies.job-03 @verifies.job-04
+[behave:L100:1s]   Scenario Outline: Request a PR job in the selected mode -- @1.2   # ci/features/jobs.feature:62
+[behave:L101:1s]     Given a committed checkout for an open PR                       # ci/features/steps/job_steps.py:244
+[behave:L102:1s]     When the owner submits /ci job pr 42 custom                     # ci/features/steps/job_steps.py:161
+[behave:L103:1s] LOG_INFO:ci: command_requested {'action': 'job', 'args': ('pr', '42', 'custom'), 'reason': None}
+[behave:L104:1s] LOG_INFO:ci: command_finished {'status': 'success', 'duration_s': 0.0007421299999919029}
+[behave:L105:1s]     And the requested PR job is executed through the native adapter # ci/features/steps/job_steps.py:280
+[behave:L106:1s] LOG_INFO:ci: job_started {'revision': '953408986f3bfd7df0dcbdced599630296320b11', 'workflows': ['other']}
+[behave:L107:1s] LOG_INFO:ci: job_finished {'schema_version': 1, 'engine': 'woodpecker', 'repository': 'brainboxemb/exp.2026-019.cbpf-build', 'ref': 'refs/heads/cr-123-test-layers', 'run_id': '52109354704', 'run_attempt': '1', 'pr': 42, 'request_file': 'job.pr.yml', 'revision': '953408986f3bfd7df0dcbdced599630296320b11', 'workflows': ['other'], 'parameters': {}, 'exit_code': 0, 'duration_s': 0.0003252579999752925, 'passed': True, 'build_trigger': {'trigger': 'issue_comment', 'requested_by': 'brainboxemb', 'application': 'ChatGPT Codex Connector', 'command': '/ci job pr 157 ci-lint ci-pytest ci-behave context --reason "Verify unit and integration test layers and isolated command environment"', 'reason': 'Verify unit and integration test layers and isolated command environment', 'source': 'https://github.com/brainboxemb/exp.2026-019.cbpf-build/issues/63#issuecomment-8120434938', 'target': 'PR #157', 'workflow_actor': 'github-actions[bot]', 'retry_actor': None, 'run_id': '52109354704', 'attempt': '1'}, 'source_state': 'clean', 'job_sha256': '728861e66d0d639835a982587c34588601940b31ffa48e6b993549fb5ddd3615', 'total_s': 0.005125646999999844, 'workflow_results': {'other': {'exit_code': 0, 'paths': []}}, 'source_event': 'workflow_dispatch'}
+[behave:L108:1s]     Then the PR job uses custom and invokes only other              # ci/features/steps/job_steps.py:304
+[behave:L109:1s] 
+[behave:L110:1s]   @verifies.uc03-01 @verifies.commands-05 @verifies.job-03 @verifies.job-04
+[behave:L111:1s]   Scenario Outline: Request a PR job in the selected mode -- @1.3                            # ci/features/jobs.feature:63
+[behave:L112:1s]     Given a committed checkout for an open PR                                                # ci/features/steps/job_steps.py:244
+[behave:L113:1s]     When the owner submits /ci job pr 42 ci-pytest PYTEST_SELECTION=ci/tests/test_example.py # ci/features/steps/job_steps.py:161
+[behave:L114:1s] LOG_INFO:ci: command_requested {'action': 'job', 'args': ('pr', '42', 'ci-pytest', 'PYTEST_SELECTION=ci/tests/test_example.py'), 'reason': None}
+[behave:L115:1s] LOG_INFO:ci: command_finished {'status': 'success', 'duration_s': 0.0008455830000002607}
+[behave:L116:1s]     And the requested PR job is executed through the native adapter                          # ci/features/steps/job_steps.py:280
+[behave:L117:1s] LOG_INFO:ci: job_started {'revision': '953408986f3bfd7df0dcbdced599630296320b11', 'workflows': ['ci-pytest']}
+[behave:L118:1s] LOG_INFO:ci: job_finished {'schema_version': 1, 'engine': 'woodpecker', 'repository': 'brainboxemb/exp.2026-019.cbpf-build', 'ref': 'refs/heads/cr-123-test-layers', 'run_id': '52109354704', 'run_attempt': '1', 'pr': 42, 'request_file': None, 'revision': '953408986f3bfd7df0dcbdced599630296320b11', 'workflows': ['ci-pytest'], 'parameters': {'PYTEST_SELECTION': 'ci/tests/test_example.py'}, 'exit_code': 0, 'duration_s': 0.00032256400004371244, 'passed': True, 'build_trigger': {'trigger': 'issue_comment', 'requested_by': 'brainboxemb', 'application': 'ChatGPT Codex Connector', 'command': '/ci job pr 157 ci-lint ci-pytest ci-behave context --reason "Verify unit and integration test layers and isolated command environment"', 'reason': 'Verify unit and integration test layers and isolated command environment', 'source': 'https://github.com/brainboxemb/exp.2026-019.cbpf-build/issues/63#issuecomment-8120434938', 'target': 'PR #157', 'workflow_actor': 'github-actions[bot]', 'retry_actor': None, 'run_id': '52109354704', 'attempt': '1'}, 'source_state': 'clean', 'selection': 'ci-pytest PYTEST_SELECTION=ci/tests/test_example.py', 'job_sha256': '4614ad91a0c0d171daddd07e1b9e5234d4c21801c6240e55f1adcbb6608a009b', 'total_s': 0.004811759999995502, 'workflow_results': {'ci-pytest': {'exit_code': 0, 'paths': []}}, 'source_event': 'workflow_dispatch'}
+[behave:L119:1s]     Then the PR job uses selection and invokes only ci-pytest                                # ci/features/steps/job_steps.py:304
+[behave:L120:1s] 
+[behave:L121:1s]   @verifies.uc03-01 @verifies.sys04-01
+[behave:L122:1s]   Scenario: Refuse a closed PR job                      # ci/features/jobs.feature:67
+[behave:L123:1s]     Given a committed checkout for an open PR           # ci/features/steps/job_steps.py:244
+[behave:L124:1s]     And the PR is closed                                # ci/features/steps/job_steps.py:262
+[behave:L125:1s]     When the owner submits /ci job pr 42                # ci/features/steps/job_steps.py:161
+[behave:L126:1s] LOG_INFO:ci: command_requested {'action': 'job', 'args': ('pr', '42'), 'reason': None}
+[behave:L127:1s] LOG_INFO:ci: command_finished {'status': 'failed', 'duration_s': 0.00044028399997841916}
+[behave:L128:1s]     Then the PR job request is refused without dispatch # ci/features/steps/job_steps.py:329
+[behave:L129:1s] 
+[behave:L130:1s]   @verifies.uc03-01 @verifies.sys04-03
+[behave:L131:1s]   Scenario: Refuse a changed PR revision                # ci/features/jobs.feature:75
+[behave:L132:1s]     Given a committed checkout for an open PR           # ci/features/steps/job_steps.py:244
+[behave:L133:1s]     And the PR head has changed                         # ci/features/steps/job_steps.py:268
+[behave:L134:1s]     When the owner requests the previous PR revision    # ci/features/steps/job_steps.py:274
+[behave:L135:1s] LOG_INFO:ci: command_requested {'action': 'job', 'args': ('pr', '42', 'a27e5ea9340770590809da83e491d9dd0ad0763c'), 'reason': None}
+[behave:L136:1s] LOG_INFO:ci: command_finished {'status': 'failed', 'duration_s': 0.0004593100000533923}
+[behave:L137:1s]     Then the PR job request is refused without dispatch # ci/features/steps/job_steps.py:329
+[behave:L138:1s] 
+[behave:L139:1s] 1 feature passed, 0 failed, 0 skipped
+[behave:L140:1s] 11 scenarios passed, 0 failed, 0 skipped
+[behave:L141:1s] 40 steps passed, 0 failed, 0 skipped
+[behave:L142:1s] Took 0min 0.217s
+
+# ci-lint
+[lint:L0:0s] ▶  workflow_name=ci-lint
+[lint:L1:0s] workflow_paths=''
+[lint:L2:0s] . ci/ci_tools/execution/workflow_result.sh
+[lint:L3:0s] 
+[lint:L4:0s] ▶  python -m pip install ruff==0.17.8
+[lint:L5:0s] Collecting ruff==0.17.8
+[lint:L6:0s]   Downloading ruff-0.17.8-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (20 kB)
+[lint:L7:0s] Downloading ruff-0.17.8-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (10.7 MB)
+[lint:L8:0s]    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 10.7/10.7 MB 203.3 MB/s  0:00:00
+[lint:L9:0s] Installing collected packages: ruff
+[lint:L10:0s] Successfully installed ruff-0.17.8
+[lint:L11:1s] ▶  status=0
+[lint:L12:1s] python -m ruff check --config ci/pyproject.toml ci --statistics || status=1
+[lint:L13:1s] python -m ruff check --config ci/pyproject.toml ci --output-format concise || status=1
+[lint:L14:1s] python -m ruff format --check --config ci/pyproject.toml ci || status=1
+[lint:L15:1s] exit "$status"
+[lint:L16:1s] 
+[lint:L17:1s] All checks passed!
+[lint:L18:1s] unformatted: File would be reformatted
+[lint:L19:1s]    --> ci/tests/integration/commands/test_commands.py:34:41
+[lint:L20:1s]     |
+[lint:L21:1s] 33  | )
+[lint:L22:1s]     - def test_job_command_to_retained_result(mock_ci, target, branch, pr, mode, request, selection, workflow):
+[lint:L23:1s] 34  + def test_job_command_to_retained_result(
+[lint:L24:1s] 35  +     mock_ci, target, branch, pr, mode, request, selection, workflow
+[lint:L25:1s] 36  + ):
+[lint:L26:1s] 37  |     """uc03-01, commands-06: Submit a job and execute the selected source through the CLI.
+[lint:L27:1s] --------------------------------------------------------------------------------
+[lint:L28:1s] 49  |         mock_ci.expect_gh(
+[lint:L29:1s]     -             "api", f"repos/{repo}/pulls/{pr}",
+[lint:L30:1s] 50  +             "api",
+[lint:L31:1s] 51  +             f"repos/{repo}/pulls/{pr}",
+[lint:L32:1s] 52  |             response={
+[lint:L33:1s]     -                 "number": pr, "state": "open",
+[lint:L34:1s] 53  +                 "number": pr,
+[lint:L35:1s] 54  +                 "state": "open",
+[lint:L36:1s] 55  |                 "head": {"ref": branch, "sha": rev, "repo": {"full_name": repo}},
+[lint:L37:1s] --------------------------------------------------------------------------------
+[lint:L38:1s] 59  |     else:
+[lint:L39:1s]     -         mock_ci.expect_gh("api", f"repos/{repo}/git/ref/heads/{branch}", response={"object": {"sha": rev}})
+[lint:L40:1s] 60  +         mock_ci.expect_gh(
+[lint:L41:1s] 61  +             "api", f"repos/{repo}/git/ref/heads/{branch}", response={"object": {"sha": rev}}
+[lint:L42:1s] 62  +         )
+[lint:L43:1s] 63  |     inputs = {"target": mode, "expected_revision": rev}
+[lint:L44:1s] --------------------------------------------------------------------------------
+[lint:L45:1s] 67  |         mock_ci.expect_gh(
+[lint:L46:1s]     -             "api", f"repos/{repo}/contents/.github/workflows/ci.yml?ref={rev}",
+[lint:L47:1s] 68  +             "api",
+[lint:L48:1s] 69  +             f"repos/{repo}/contents/.github/workflows/ci.yml?ref={rev}",
+[lint:L49:1s] 70  |             response={"content": base64.b64encode(b"\n      build_origin:\n").decode()},
+[lint:L50:1s] --------------------------------------------------------------------------------
+[lint:L51:1s] 120 |     pr = {
+[lint:L52:1s]     -         "number": 1, "state": "OPEN", "headRefOid": rev, "headRefName": "topic",
+[lint:L53:1s]     -         "baseRefName": "dev", "isCrossRepository": False, "isDraft": False,
+[lint:L54:1s]     -         "mergeable": "MERGEABLE", "statusCheckRollup": [],
+[lint:L55:1s] 121 +         "number": 1,
+[lint:L56:1s] 122 +         "state": "OPEN",
+[lint:L57:1s] 123 +         "headRefOid": rev,
+[lint:L58:1s] 124 +         "headRefName": "topic",
+[lint:L59:1s] 125 +         "baseRefName": "dev",
+[lint:L60:1s] 126 +         "isCrossRepository": False,
+[lint:L61:1s] 127 +         "isDraft": False,
+[lint:L62:1s] 128 +         "mergeable": "MERGEABLE",
+[lint:L63:1s] 129 +         "statusCheckRollup": [],
+[lint:L64:1s] 130 |     }
+[lint:L65:1s] 131 |     mock_ci.expect_gh(
+[lint:L66:1s]     -         "pr", "view", "1", "--repo", repo, "--json",
+[lint:L67:1s] 132 +         "pr",
+[lint:L68:1s] 133 +         "view",
+[lint:L69:1s] 134 +         "1",
+[lint:L70:1s] 135 +         "--repo",
+[lint:L71:1s] 136 +         repo,
+[lint:L72:1s] 137 +         "--json",
+[lint:L73:1s] 138 |         "number,headRefName,baseRefName,headRefOid,isCrossRepository,state,isDraft,mergeable,statusCheckRollup",
+[lint:L74:1s] 139 |         response=pr,
+[lint:L75:1s] 140 |     )
+[lint:L76:1s] 141 |     record = {
+[lint:L77:1s]     -         "repository": repo, "target": "build/pr-1", "requested_pr": 1,
+[lint:L78:1s]     -         "head_sha": "b" * 40 if stale else rev, "conclusion": "success",
+[lint:L79:1s]     -         "build_evidence": "verified", "output_evidence": "verified",
+[lint:L80:1s] 142 +         "repository": repo,
+[lint:L81:1s] 143 +         "target": "build/pr-1",
+[lint:L82:1s] 144 +         "requested_pr": 1,
+[lint:L83:1s] 145 +         "head_sha": "b" * 40 if stale else rev,
+[lint:L84:1s] 146 +         "conclusion": "success",
+[lint:L85:1s] 147 +         "build_evidence": "verified",
+[lint:L86:1s] 148 +         "output_evidence": "verified",
+[lint:L87:1s] 149 |         "build": {"revision": rev, "exit_code": 0},
+[lint:L88:1s] 150 |     }
+[lint:L89:1s] 151 |     mock_ci.expect_gh(
+[lint:L90:1s]     -         "api", f"repos/{repo}/contents/record.json?ref=build%2Fpr-1",
+[lint:L91:1s] 152 +         "api",
+[lint:L92:1s] 153 +         f"repos/{repo}/contents/record.json?ref=build%2Fpr-1",
+[lint:L93:1s] 154 |         response={"content": base64.b64encode(json.dumps(record).encode()).decode()},
+[lint:L94:1s] --------------------------------------------------------------------------------
+[lint:L95:1s] 161 |         mock_ci.expect_gh(
+[lint:L96:1s]     -             "api", "--method", "PUT", f"repos/{repo}/pulls/1/merge",
+[lint:L97:1s]     -             "-f", f"sha={rev}", "-f", "merge_method=squash",
+[lint:L98:1s] 162 +             "api",
+[lint:L99:1s] 163 +             "--method",
+[lint:L100:1s] 164 +             "PUT",
+[lint:L101:1s] 165 +             f"repos/{repo}/pulls/1/merge",
+[lint:L102:1s] 166 +             "-f",
+[lint:L103:1s] 167 +             f"sha={rev}",
+[lint:L104:1s] 168 +             "-f",
+[lint:L105:1s] 169 +             "merge_method=squash",
+[lint:L106:1s] 170 |             response={"merged": True, "sha": "c" * 40},
+[lint:L107:1s] --------------------------------------------------------------------------------
+[lint:L108:1s] 190 |     repo, rev = mock_ci.repository, mock_ci.revision
+[lint:L109:1s]     -     mock_ci.expect_gh("api", f"repos/{repo}", response={"full_name": repo, "default_branch": "main"})
+[lint:L110:1s] 191 |     mock_ci.expect_gh(
+[lint:L111:1s]     -         "api", f"repos/{repo}/branches?per_page=100&page=1",
+[lint:L112:1s]     -         response=[{"name": name, "commit": {"sha": rev}, "protected": False} for name in ("main", "dev", "topic")],
+[lint:L113:1s] 192 +         "api", f"repos/{repo}", response={"full_name": repo, "default_branch": "main"}
+[lint:L114:1s] 193 |     )
+[lint:L115:1s] 194 |     mock_ci.expect_gh(
+[lint:L116:1s]     -         "api", f"repos/{repo}/pulls?state=all&per_page=100&page=1",
+[lint:L117:1s]     -         response=[{
+[lint:L118:1s]     -             "number": 1, "state": "closed", "merged_at": "2026-01-01T10:00:00Z",
+[lint:L119:1s]     -             "head": {"ref": "topic", "sha": rev, "repo": {"full_name": repo}},
+[lint:L120:1s]     -             "base": {"ref": "dev", "repo": {"full_name": repo}},
+[lint:L121:1s]     -         }],
+[lint:L122:1s] 195 +         "api",
+[lint:L123:1s] 196 +         f"repos/{repo}/branches?per_page=100&page=1",
+[lint:L124:1s] 197 +         response=[
+[lint:L125:1s] 198 +             {"name": name, "commit": {"sha": rev}, "protected": False}
+[lint:L126:1s] 199 +             for name in ("main", "dev", "topic")
+[lint:L127:1s] 200 +         ],
+[lint:L128:1s] 201 |     )
+[lint:L129:1s] 202 +     mock_ci.expect_gh(
+[lint:L130:1s] 203 +         "api",
+[lint:L131:1s] 204 +         f"repos/{repo}/pulls?state=all&per_page=100&page=1",
+[lint:L132:1s] 205 +         response=[
+[lint:L133:1s] 206 +             {
+[lint:L134:1s] 207 +                 "number": 1,
+[lint:L135:1s] 208 +                 "state": "closed",
+[lint:L136:1s] 209 +                 "merged_at": "2026-01-01T10:00:00Z",
+[lint:L137:1s] 210 +                 "head": {"ref": "topic", "sha": rev, "repo": {"full_name": repo}},
+[lint:L138:1s] 211 +                 "base": {"ref": "dev", "repo": {"full_name": repo}},
+[lint:L139:1s] 212 +             }
+[lint:L140:1s] 213 +         ],
+[lint:L141:1s] 214 +     )
+[lint:L142:1s] 215 |     before = mock_ci.refs()
+[lint:L143:1s] 216 |     preview = mock_ci.submit("/ci cleanup preview")
+[lint:L144:1s] 217 |     assert mock_ci.refs() == before
+[lint:L145:1s]     -     assert {item["name"]: item["status"] for item in preview["result"]["branches"]}["topic"] == "eligible"
+[lint:L146:1s] 218 +     assert {item["name"]: item["status"] for item in preview["result"]["branches"]}[
+[lint:L147:1s] 219 +         "topic"
+[lint:L148:1s] 220 +     ] == "eligible"
+[lint:L149:1s] 221 |     mock_ci.expect_gh("auth", "setup-git")
+[lint:L150:1s] 222 |     result = mock_ci.submit("/ci cleanup apply")
+[lint:L151:1s] 223 |     assert mock_ci.refs().splitlines() == [f"dev {rev}", f"main {rev}"]
+[lint:L152:1s]     -     assert {item["name"]: item["status"] for item in result["result"]["branches"]}["topic"] == "deleted"
+[lint:L153:1s] 224 +     assert {item["name"]: item["status"] for item in result["result"]["branches"]}[
+[lint:L154:1s] 225 +         "topic"
+[lint:L155:1s] 226 +     ] == "deleted"
+[lint:L156:1s] 227 |
+[lint:L157:1s] --------------------------------------------------------------------------------
+[lint:L158:1s] 255 |     mock_ci.expect_gh(
+[lint:L159:1s]     -         "api", base + "/jobs?per_page=100&page=1",
+[lint:L160:1s]     -         response={"total_count": 1, "jobs": [{
+[lint:L161:1s]     -             "id": 7, "name": "Build", "conclusion": "success",
+[lint:L162:1s]     -             "started_at": "2026-01-01T10:00:05Z",
+[lint:L163:1s]     -             "completed_at": "2026-01-01T10:00:20Z", "steps": [],
+[lint:L164:1s]     -         }]},
+[lint:L165:1s] 256 +         "api",
+[lint:L166:1s] 257 +         base + "/jobs?per_page=100&page=1",
+[lint:L167:1s] 258 +         response={
+[lint:L168:1s] 259 +             "total_count": 1,
+[lint:L169:1s] 260 +             "jobs": [
+[lint:L170:1s] 261 +                 {
+[lint:L171:1s] 262 +                     "id": 7,
+[lint:L172:1s] 263 +                     "name": "Build",
+[lint:L173:1s] 264 +                     "conclusion": "success",
+[lint:L174:1s] 265 +                     "started_at": "2026-01-01T10:00:05Z",
+[lint:L175:1s] 266 +                     "completed_at": "2026-01-01T10:00:20Z",
+[lint:L176:1s] 267 +                     "steps": [],
+[lint:L177:1s] 268 +                 }
+[lint:L178:1s] 269 +             ],
+[lint:L179:1s] 270 +         },
+[lint:L180:1s] 271 |     )
+[lint:L181:1s] --------------------------------------------------------------------------------
+[lint:L182:1s] 309 |     )
+[lint:L183:1s]     -     assert [line for line in mock_ci.refs().splitlines() if not line.startswith("build/dev ")] == before
+[lint:L184:1s] 310 +     assert [
+[lint:L185:1s] 311 +         line for line in mock_ci.refs().splitlines() if not line.startswith("build/dev ")
+[lint:L186:1s] 312 +     ] == before
+[lint:L187:1s] 313 |     before_publish = mock_ci.refs()
+[lint:L188:1s] --------------------------------------------------------------------------------
+[lint:L189:1s] 354 |     staged = mock_ci.root / "staged"
+[lint:L190:1s]     -     assert main(
+[lint:L191:1s]     -         ["stage", "--source", str(output), "--output", str(staged), "--revision", rev]
+[lint:L192:1s]     -     ) == 0
+[lint:L193:1s] 355 +     assert main(["stage", "--source", str(output), "--output", str(staged), "--revision", rev]) == 0
+[lint:L194:1s] 356 |     mock_ci.retain_artifacts(output)
+[lint:L195:1s]     |
+[lint:L196:1s] 
+[lint:L197:1s] unformatted: File would be reformatted
+[lint:L198:1s]    --> ci/tests/integration/conftest.py:63:14
+[lint:L199:1s]     |
+[lint:L200:1s] 62  |             f'[url "{self.remote.as_uri()}"]\n'
+[lint:L201:1s]     -             f'    insteadOf = https://github.com/{self.repository}.git\n'
+[lint:L202:1s] 63  +             f"    insteadOf = https://github.com/{self.repository}.git\n"
+[lint:L203:1s] 64  |         )
+[lint:L204:1s] --------------------------------------------------------------------------------
+[lint:L205:1s] 126 |         self.native_calls.append(args)
+[lint:L206:1s]     -         output = Path(next(arg.removeprefix("JOB_OUTPUT=") for arg in args if arg.startswith("JOB_OUTPUT=")))
+[lint:L207:1s] 127 +         output = Path(
+[lint:L208:1s] 128 +             next(arg.removeprefix("JOB_OUTPUT=") for arg in args if arg.startswith("JOB_OUTPUT="))
+[lint:L209:1s] 129 +         )
+[lint:L210:1s] 130 |         definition = Path(args[-1])
+[lint:L211:1s] --------------------------------------------------------------------------------
+[lint:L212:1s] 205 |             self.expect_gh(
+[lint:L213:1s]     -                 "api", "--method", "POST",
+[lint:L214:1s]     -                 f"repos/{self.repository}/issues/1/comments", "-f", f"body={body}",
+[lint:L215:1s] 206 +                 "api",
+[lint:L216:1s] 207 +                 "--method",
+[lint:L217:1s] 208 +                 "POST",
+[lint:L218:1s] 209 +                 f"repos/{self.repository}/issues/1/comments",
+[lint:L219:1s] 210 +                 "-f",
+[lint:L220:1s] 211 +                 f"body={body}",
+[lint:L221:1s] 212 |             )
+[lint:L222:1s] --------------------------------------------------------------------------------
+[lint:L223:1s] 248 |         args = [
+[lint:L224:1s]     -             "job", "--root", str(self.checkout), "--output", str(output),
+[lint:L225:1s]     -             "--expected-revision", self.revision,
+[lint:L226:1s] 249 +             "job",
+[lint:L227:1s] 250 +             "--root",
+[lint:L228:1s] 251 +             str(self.checkout),
+[lint:L229:1s] 252 +             "--output",
+[lint:L230:1s] 253 +             str(output),
+[lint:L231:1s] 254 +             "--expected-revision",
+[lint:L232:1s] 255 +             self.revision,
+[lint:L233:1s] 256 |         ]
+[lint:L234:1s] --------------------------------------------------------------------------------
+[lint:L235:1s] 274 |             self.expect_gh(
+[lint:L236:1s]     -                 "api", f"repos/{self.repository}/actions/runs/{run}/artifacts?name={name}&per_page=100",
+[lint:L237:1s]     -                 response={"total_count": 1, "artifacts": [{"id": identity, "name": name, "expired": False}]},
+[lint:L238:1s] 275 +                 "api",
+[lint:L239:1s] 276 +                 f"repos/{self.repository}/actions/runs/{run}/artifacts?name={name}&per_page=100",
+[lint:L240:1s] 277 +                 response={
+[lint:L241:1s] 278 +                     "total_count": 1,
+[lint:L242:1s] 279 +                     "artifacts": [{"id": identity, "name": name, "expired": False}],
+[lint:L243:1s] 280 +                 },
+[lint:L244:1s] 281 |             )
+[lint:L245:1s] 282 |             self.expect_gh(
+[lint:L246:1s]     -                 "api", f"repos/{self.repository}/actions/artifacts/{identity}/zip",
+[lint:L247:1s] 283 +                 "api",
+[lint:L248:1s] 284 +                 f"repos/{self.repository}/actions/artifacts/{identity}/zip",
+[lint:L249:1s] 285 |                 response=archive.read_bytes(),
+[lint:L250:1s]     |
+[lint:L251:1s] 
+[lint:L252:1s] unformatted: File would be reformatted
+[lint:L253:1s]    --> ci/tests/integration/execution/test_job.py:139:29
+[lint:L254:1s]     |
+[lint:L255:1s] 138 |     assert (
+[lint:L256:1s]     -         record["job_sha256"] == hashlib.sha256((job_checkout / request_file).read_bytes()).hexdigest()
+[lint:L257:1s] 139 +         record["job_sha256"]
+[lint:L258:1s] 140 +         == hashlib.sha256((job_checkout / request_file).read_bytes()).hexdigest()
+[lint:L259:1s] 141 |     )
+[lint:L260:1s] --------------------------------------------------------------------------------
+[lint:L261:1s] 160 |             "ci-pytest PYTEST_SELECTION=ci/tests/integration/execution/test_job.py::test_changed_checkout",
+[lint:L262:1s]     -             {"PYTEST_SELECTION": "ci/tests/integration/execution/test_job.py::test_changed_checkout"},
+[lint:L263:1s] 161 +             {
+[lint:L264:1s] 162 +                 "PYTEST_SELECTION": "ci/tests/integration/execution/test_job.py::test_changed_checkout"
+[lint:L265:1s] 163 +             },
+[lint:L266:1s] 164 |         ),
+[lint:L267:1s] --------------------------------------------------------------------------------
+[lint:L268:1s] 183 |     ):
+[lint:L269:1s]     -         argv = ["job", "--root", str(job_checkout), "--output", str(output), "--selection", selection]
+[lint:L270:1s] 184 +         argv = [
+[lint:L271:1s] 185 +             "job",
+[lint:L272:1s] 186 +             "--root",
+[lint:L273:1s] 187 +             str(job_checkout),
+[lint:L274:1s] 188 +             "--output",
+[lint:L275:1s] 189 +             str(output),
+[lint:L276:1s] 190 +             "--selection",
+[lint:L277:1s] 191 +             selection,
+[lint:L278:1s] 192 +         ]
+[lint:L279:1s] 193 |         assert main(argv) == 0
+[lint:L280:1s]     |
+[lint:L281:1s] 
+[lint:L282:1s] unformatted: File would be reformatted
+[lint:L283:1s]   --> ci/tests/integration/execution/test_source_verification.py:48:10
+[lint:L284:1s]    |
+[lint:L285:1s] 47 |         ("ci/tests/unit/repository/merge/test_merge_routes.py::test_merge_routes", 1),
+[lint:L286:1s]    -         ("ci/tests/unit/commands/test_request.py::test_optional_reason_does_not_change_selection[dev]", 1),
+[lint:L287:1s] 48 +         (
+[lint:L288:1s] 49 +             "ci/tests/unit/commands/test_request.py::test_optional_reason_does_not_change_selection[dev]",
+[lint:L289:1s] 50 +             1,
+[lint:L290:1s] 51 +         ),
+[lint:L291:1s] 52 |     ],
+[lint:L292:1s]    |
+[lint:L293:1s] 
+[lint:L294:1s] 4 files would be reformatted, 192 files already formatted
+uuid=01MAVQZ91R4SN9PJR9MEAM6ME5: exit code 1
+
+# ci-pytest
+[pytest:L0:0s] ▶  workflow_name=ci-pytest
+[pytest:L1:0s] workflow_paths='tests/ci-unit.xml'
+[pytest:L2:0s] . ci/ci_tools/execution/workflow_result.sh
+[pytest:L3:0s] 
+[pytest:L4:0s] ▶  python -m pip install -r ci/requirements-config.txt pytest==8.4.2
+[pytest:L5:0s] Collecting pytest==8.4.2
+[pytest:L6:0s]   Downloading pytest-8.4.2-py3-none-any.whl.metadata (7.7 kB)
+[pytest:L7:0s] Requirement already satisfied: PyYAML==6.0.3 in /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages (from -r ci/requirements-config.txt (line 1)) (6.0.3)
+[pytest:L8:0s] Collecting iniconfig>=1 (from pytest==8.4.2)
+[pytest:L9:0s]   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+[pytest:L10:0s] Collecting packaging>=20 (from pytest==8.4.2)
+[pytest:L11:0s]   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+[pytest:L12:0s] Collecting pluggy<2,>=1.5 (from pytest==8.4.2)
+[pytest:L13:0s]   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+[pytest:L14:0s] Collecting pygments>=2.7.2 (from pytest==8.4.2)
+[pytest:L15:0s]   Downloading pygments-2.21.1-py3-none-any.whl.metadata (2.5 kB)
+[pytest:L16:0s] Downloading pytest-8.4.2-py3-none-any.whl (365 kB)
+[pytest:L17:0s] Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+[pytest:L18:0s] Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+[pytest:L19:0s] Downloading packaging-26.4-py3-none-any.whl (140 kB)
+[pytest:L20:0s] Downloading pygments-2.21.1-py3-none-any.whl (1.3 MB)
+[pytest:L21:0s]    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 119.2 MB/s  0:00:00
+[pytest:L22:0s] Installing collected packages: pygments, pluggy, packaging, iniconfig, pytest
+[pytest:L23:1s] 
+[pytest:L24:1s] Successfully installed iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pygments-2.21.1 pytest-8.4.2
+[pytest:L25:1s] ▶  mkdir -p "${JOB_OUTPUT}/tests"
+[pytest:L26:1s] ▶  python -m pytest -q -c ci/pyproject.toml "${PYTEST_SELECTION}" --junitxml="${JOB_OUTPUT}/tests/ci-unit.xml"
+[pytest:L27:2s] 
+[pytest:L28:2s] ==================================== ERRORS ====================================
+[pytest:L29:2s] _________ ERROR collecting tests/integration/commands/test_commands.py _________
+[pytest:L30:2s] tests/integration/commands/test_commands.py::test_job_command_to_retained_result: 'request' is a reserved name and cannot be used in @pytest.mark.parametrize
+[pytest:L31:2s] - generated xml file: /home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/build/runs/52109354704-1/tests/ci-unit.xml -
+[pytest:L32:2s] =========================== short test summary info ============================
+[pytest:L33:2s] ERROR ci/tests/integration/commands/test_commands.py - Failed: tests/integration/commands/test_commands.py::test_job_command_to_retained_result: 'request' is a reserved name and cannot be used in @pytest.mark.parametrize
+[pytest:L34:2s] !!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+[pytest:L35:2s] 1 error in 0.92s
+uuid=01MAVQZ91SNCCVFGPPYSMQNQKH: exit code 2
+
+# context
+[context:L0:0s] ▶  workflow_name=context
+[context:L1:0s] workflow_paths='context'
+[context:L2:0s] . ci/ci_tools/execution/workflow_result.sh
+[context:L3:0s] 
+[context:L4:0s] ▶  python -m ci context
+[context:L5:0s] {
+[context:L6:0s]   "output": "/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/build/context",
+[context:L7:0s]   "source_files": 142,
+[context:L8:0s]   "generated_files": 8,
+[context:L9:0s]   "bytes": 163187,
+[context:L10:0s]   "duration_s": 0.715432
+[context:L11:0s] }
+[context:L12:0s] ▶  mv build/context "${JOB_OUTPUT}/context"
+
+uuid=01MAVQZ91R4SN9PJR9MEAM6ME5: exit code 1
+uuid=01MAVQZ91SNCCVFGPPYSMQNQKH: exit code 2
