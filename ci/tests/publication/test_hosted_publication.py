@@ -802,6 +802,7 @@ def test_generated_context_survives_invalid_replacement(monkeypatch, tmp_path, r
         "source_state": "clean",
         "workflows": ["context"],
         "workflow_results": {"context": {"exit_code": 0, "paths": ["context"]}},
+        "parameters": {},
         "exit_code": 0,
         "passed": True,
     }
