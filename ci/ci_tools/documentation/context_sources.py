@@ -3,9 +3,9 @@
 kind: implementation
 component: context
 purpose: >-
-  Discover source files in a Git working tree, extract authored navigation records and validate
-  product-local contract and software relationships. Do not write generated output or import
-  documented modules.
+  Find Python, Markdown, Gherkin and requirement YAML files in a Git checkout.
+  Read their names, descriptions and declared links, and check that referenced IDs and files exist.
+  Do not import the Python files or write the index here.
 context:
   architecture: ci/docs/architecture/publication.md
   requirements: ci/docs/design/context.yml
@@ -39,12 +39,12 @@ _FENCE = re.compile(r"^\s*(" + chr(96) + r"{3,}|~{3,})(.*)$")
 
 
 def git_query(root, *args):
-    """Query the local checkout without contacting a remote."""
+    """Run a Git command in the local checkout without contacting a remote."""
     return subprocess.check_output(["git", "-C", str(root), *args])
 
 
 def short_summary(text):
-    """Return the first nonempty authored line, bounded for navigation."""
+    """Return the first nonempty line of text, shortened for the index."""
     return next(
         (
             line.strip()[:240]
@@ -64,7 +64,7 @@ def _product(path, products):
 
 
 def _products(root, paths):
-    """Use existing package metadata; an unnamed working tree has one root product."""
+    """Read project names from pyproject.toml; use root if no name is declared."""
     products = {"": "root"}
     for path in paths:
         if PurePosixPath(path).name != "pyproject.toml":
@@ -88,7 +88,7 @@ def _products(root, paths):
 
 
 def _section(path, products):
-    """Classify source relative to its nearest declared product."""
+    """Choose an index section using the path relative to the owning Python project."""
     owner = _owner(path, products)
     local = PurePosixPath(path).parts[len(PurePosixPath(owner).parts) :]
     if path.endswith(".py"):
@@ -159,7 +159,7 @@ def _contract(record, identity, role, line, **extra):
 
 
 def _test_functions(tree, prefix=""):
-    """Find authored pytest functions without importing or collecting test modules."""
+    """Find pytest test functions by reading their Python syntax tree."""
     for node in tree.body:
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             if node.name.startswith("test_"):
@@ -169,7 +169,7 @@ def _test_functions(tree, prefix=""):
 
 
 def _pytest_cases(record, tree):
-    """Retain test intent and the link to its original declaration."""
+    """Record the test name, source line and short description."""
     names = {}
     calls = {}
     for name, node in _test_functions(tree):
@@ -190,7 +190,7 @@ def _pytest_cases(record, tree):
 
 
 def _feature(record, text):
-    """Index the authored English Gherkin feature and scenario headings."""
+    """Read feature and scenario names and their @verifies tags from Gherkin files."""
     record["description"] = record["summary"] = PurePosixPath(record["source"]).stem
     in_docstring = None
     pending = []
@@ -253,8 +253,8 @@ def _python(record, text):
 
     visit(tree)
     names, calls = _pytest_cases(record, tree) if record["section"] == "tests" else ({}, {})
-    # Read contract references only from authored docstrings, including private
-    # constructors; never infer a contract from an arbitrary string constant.
+    # Read requirement IDs from docstrings, including private functions.
+    # Ignore ordinary string literals that happen to contain an ID.
     for node in ast.walk(tree):
         if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
             doc = ast.get_docstring(node) or ""
@@ -411,7 +411,7 @@ def _use_case_yaml(record, text, groups):
         if "goal" in row:
             allowed = required | {"status"}
         else:
-            # Read the actor flow and optional alternatives.
+            # A use case can list steps and alternative outcomes instead of a goal.
             required = {"id", "title", "actor", "steps"}
             allowed = required | {"alternatives", "status"}
         if not required <= row.keys() <= allowed:
@@ -448,7 +448,7 @@ def _use_case_yaml(record, text, groups):
 
 
 def _requirement_yaml(record, text, groups):
-    # Reuse the existing safe, duplicate-key rejecting YAML loader.
+    # Use the same YAML loader as job files so duplicate keys are rejected.
     from ..execution.yaml_loader import UniqueLoader
 
     data = yaml.load(text, Loader=UniqueLoader)
@@ -575,7 +575,7 @@ def _visible_paths(root):
 
 
 def _entries(root, paths, products):
-    """Classify each visible source once for subsequent parsing and indexing."""
+    """Choose the project and index section for each file before reading it."""
     result = {}
     for path in paths:
         source = root / path
@@ -619,7 +619,7 @@ def _typed_contracts(item):
 
 
 def _read_records(root: Path, paths, products) -> tuple[dict, dict]:
-    """Read source files and collect their authored contracts."""
+    """Read source files and collect requirement definitions and references."""
     entries = _entries(root, paths, products)
     modules = defaultdict(list)
     test_names = defaultdict(list)
@@ -675,7 +675,7 @@ def _read_records(root: Path, paths, products) -> tuple[dict, dict]:
 
 
 def _validate_contracts(contracts: dict) -> None:
-    """Reject invalid contract definitions and parent relationships."""
+    """Check for unknown or duplicate IDs and invalid requirement parents."""
     for key, references in contracts.items():
         identity = references[0]["id"]
         if re.fullmatch(_REQ_ID, identity):
@@ -697,8 +697,8 @@ def _validate_contracts(contracts: dict) -> None:
 
 
 def _validate_software_links(records: dict) -> None:
-    """Resolve declared software relationships against existing source symbols."""
-    # Typed software links are distinct from general navigation metadata.
+    """Check that tests and depends_on entries refer to existing files and public names."""
+    # These links must point to code in the same project, unlike general document links.
     for path, item in records.items():
         for role in ("tests", "depends_on"):
             if role not in item["metadata"]:
@@ -723,7 +723,7 @@ def _validate_software_links(records: dict) -> None:
 
 
 def _resolve_links(records: dict) -> None:
-    """Derive reverse navigation links from validated references."""
+    """For each link, add a backlink to the referenced file."""
     for path, item in records.items():
         for link in item["links"]:
             if link["target"] in records:
@@ -733,7 +733,7 @@ def _resolve_links(records: dict) -> None:
 
 
 def load_sources(root: Path) -> tuple[dict, dict, dict]:
-    """Collect and validate authored records before any index file is written.
+    """Read and check the source files before the caller writes the index.
 
     Implements context-02.
     Implements context-05.
@@ -748,7 +748,7 @@ def load_sources(root: Path) -> tuple[dict, dict, dict]:
 
 
 def contract_section(identity: str) -> str | None:
-    """Identify the output section of a validated contract (use cases are grouped separately)."""
+    """Choose requirements.yml or module_requirements.yml; use cases are handled separately."""
     if re.fullmatch(_UC_ID, identity):
         return None
     if re.fullmatch(_SYS_ID, identity) or identity.startswith("REQ_"):
