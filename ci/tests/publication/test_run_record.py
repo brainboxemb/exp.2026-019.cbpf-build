@@ -426,13 +426,12 @@ def test_recovery_reuses_one_report_download(tmp_path, monkeypatch):
     monkeypatch.setattr(run_history, "download_group", no_download)
     transfers = []
     resolved = run_record.requested_source(native, REPO, source=tmp_path, transfers=transfers)
-    _, record, error = run_history.read_attempt_evidence(
-        tmp_path, resolved, REPO, transfer=transfers[0]
-    )
+    evidence = run_history.AttemptEvidence.read(tmp_path, resolved, REPO, transfer=transfers[0])
     assert calls == [(REPO, 42, 1, "report")]
-    assert error is None
-    assert record["head_sha"] == "a" * 40
-    assert record["build_evidence"] == "unavailable"
+    assert evidence.transfer == transfers[0]
+    assert evidence.error is None
+    assert evidence.record["head_sha"] == "a" * 40
+    assert evidence.record["build_evidence"] == "unavailable"
 
 
 def test_main_build_outcome_is_independent_of_title():
@@ -462,6 +461,7 @@ def test_main_build_outcome_is_independent_of_title():
     assert resolved["execution_outcome"] == "success"
 
 
+@pytest.mark.parametrize("local", [False, True])
 @pytest.mark.parametrize(
     "conclusion,outcome,code,verified",
     [
@@ -473,7 +473,9 @@ def test_main_build_outcome_is_independent_of_title():
         ("failure", None, 0, True),
     ],
 )
-def test_retained_job_outcome_validation(tmp_path, conclusion, outcome, code, verified):
+def test_retained_job_outcome_validation(
+    tmp_path, monkeypatch, conclusion, outcome, code, verified, local
+):
     """hosted-publication-04, hosted-publication-05: Verify known execution outcomes."""
     from ci.ci_tools.storage.manifest import write_manifest
 
@@ -492,9 +494,13 @@ def test_retained_job_outcome_validation(tmp_path, conclusion, outcome, code, ve
     (tmp_path / "job.json").write_text(json.dumps(evidence))
     write_manifest(tmp_path)
     native = producer(conclusion=conclusion, execution_outcome=outcome)
-    _, record, error = run_history.read_attempt_evidence(
-        tmp_path, native, REPO, transfer={"name": "report"}
+    monkeypatch.setattr(run_history, "download_group", no_download)
+    transfer = None if local else {"name": "report"}
+    checked = run_history.AttemptEvidence.read(
+        tmp_path, native, REPO, local=local, transfer=transfer
     )
+    record, error = checked.record, checked.error
+    assert checked.transfer == transfer
     assert record["conclusion"] == conclusion
     assert record["build_evidence"] == ("verified" if verified else "invalid")
     if verified:

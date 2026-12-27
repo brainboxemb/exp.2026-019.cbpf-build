@@ -25,8 +25,7 @@ from typing import Self
 from zipfile import BadZipFile
 
 from .build_output import collect_output, target_branch
-from .run_history import build_record, read_attempt_evidence, read_run
-from .run_record import native_record
+from .run_history import AttemptEvidence, read_run
 from .snapshot.build import BuildSnapshot
 from .snapshot.context import apply_context
 from .snapshot.git import update_snapshot
@@ -105,21 +104,13 @@ class BuildAttempt:
             source=source,
             transfers=transfers if not local else None,
         )
-        if not local:
-            preloaded = transfers[0] if transfers else None
-            transfer, record, evidence_error = read_attempt_evidence(
-                source, producer, repository, transfer=preloaded
-            )
-            if transfer is not None and preloaded is None:
-                transfers.append(transfer)
-        else:
-            evidence_error = None
-            try:
-                build = build_record(source, producer, repository)
-                record = native_record(producer, repository, build)
-            except (OSError, ValueError, KeyError, TypeError) as exc:
-                evidence_error = str(exc)
-                record = native_record(producer, repository, evidence_invalid=True)
+        preloaded = transfers[0] if not local and transfers else None
+        evidence = AttemptEvidence.read(
+            source, producer, repository, local=local, transfer=preloaded
+        )
+        if evidence.transfer is not None and preloaded is None:
+            transfers.append(evidence.transfer)
+        record = evidence.record
         target = target_branch(repository, producer, record)
         record["target"] = target
         collect_output(
@@ -130,7 +121,7 @@ class BuildAttempt:
             transfers,
             local=local,
         )
-        return cls(repository, source, producer, record, evidence_error, target)
+        return cls(repository, source, producer, record, evidence.error, target)
 
     def require_complete(self) -> None:
         """Raise an error if files are missing or their checks fail."""
