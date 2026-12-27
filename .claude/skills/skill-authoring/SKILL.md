@@ -1,35 +1,24 @@
 ---
 name: skill-authoring
-description: Write or shorten a SKILL.md that teaches an agent one specific task. Use when asked to create a skill, fix a skill that is too long or vague, or decide whether something belongs in a skill. Do not use for ordinary documentation.
+description: Create, audit or revise a repository skill so it teaches a repeatable engineering task with correct paths, decisions and verification. Use for skill quality, coverage and conflicting instructions. Do not use for ordinary code documentation.
 ---
 
 # Skill authoring
 
-Provisional: not yet tested on real agent runs.
+A skill teaches one repeatable engineering task. It is not a substitute for knowing Python, Git, testing or system design.
 
-## Rules for every line
-- Content: would the agent do this correctly without the skill? If yes, delete the line. Keep it only if it gives a fact the agent cannot guess (exact command, path, convention), a constraint, or a check for a known failure.
-- Language: write for an engineer who has not seen this repository. Use short sentences with one instruction each. Name the exact file, command or field, not a category. Avoid abstract words ("ensure", "appropriate", "holistic", "leverage") and undefined jargon. If a sentence cannot be checked, rewrite it so it can.
-  - Vague: "Ensure the change is adequately verified."
-  - Clear: "Run `pytest -q`. All tests must pass on the committed revision."
+## Write or revise
 
-## Phase 1: write the first version
-1. Write one sentence: the task, plus what a user would literally say to start it (e.g. "fix this bug in the parser"). If it describes two independent tasks, write two skills. This sentence becomes the description.
-2. Describe how the task is done, in the order you would do it yourself: input, actions, result, and the check that proves the result. Open the repository to find the real tools, commands and paths. Never invent commands.
-3. If the work has a fixed form, put the template in the skill: file structure, fields, naming rule, one example. Do not make the agent infer conventions from existing files.
-4. Place each fact once. A fact that more than one skill needs goes in `docs/documentation-spec.md` or `AGENTS.md`, and the skill links to the exact section number. A fact that only this skill needs, including its templates, goes in the skill. Open the linked section and check that it contains the fact. Do not create extra files only to move text out of a skill.
-5. Write the description (max 1024 characters): what the skill does and when to use it, in the user's words. Add "Do not use for ..." for the nearest confusable task.
-6. Keep the body at about 60 lines. Use imperative steps and one default per step, no menus. Move rarely needed detail to `references/` and state when to read it. Go over 60 lines only for templates and for instructions that pass the content rule above.
+1. Read the current skill and its real callers, referenced files and commands. Identify a concrete failure it should prevent. Check related skills and CLAUDE.md for contradictions before changing instructions.
+2. Describe when the skill applies, what the engineer needs, the sequence of work and how to verify the result. Include the relevant engineering judgment: for example, what makes a test useful or when an existing library should replace custom code.
+3. Use plain engineering English and actual paths, symbols and commands. Avoid vague instructions and arbitrary quotas on lines, tests, classes or documentation. Keep steps concise, but include enough detail to prevent the observed failure.
+4. Keep shared rules in one place. Link to the coding standard, documentation specification or actual operating commands rather than duplicating them. Keep one canonical skill in .claude/skills/ and a matching frontmatter plus pointer in .agents/skills/.
+5. Include a realistic example for a non-obvious task. A template must demonstrate the intended quality, not just required metadata. Use actual repository examples or explicitly label an illustrative example.
+6. Review existing skills when adding one. Merge overlapping procedures rather than increasing the number of skills for the same task.
 
-## Phase 2: improve from use
-1. Run the task with the skill 2-3 times. Ask the user for the transcripts or keep the execution records.
-2. Mark in each run: unnecessary file reads, failed commands, corrected decisions, skipped checks, instructions the agent ignored or did not need.
-3. Add an instruction if the failure occurred at least twice, or if it does damage even once (e.g. editing a test to make it pass). Delete instructions the agent did not need, unless they guard against a rare, damaging failure.
-4. Claim improved efficiency only after comparing with a run without the skill.
+## Check
 
-## Check before delivering
-- Name equals directory name: 1-64 lowercase letters, digits or hyphens; no leading, trailing or double hyphens. Frontmatter has `name` and `description`. Run `skills-ref validate <dir>` if available.
-- Every referenced path exists, and every section number the skill links to exists in the target document. Run the commands and templates in the real environment. Report anything you could not run.
-- Read the skill as a new colleague. Mark each sentence where you would have to ask a question. Rewrite it.
-- Try three requests: a typical one, a boundary case, and an unrelated one that must not trigger the skill.
-- Keep "Provisional" until real agent runs have been evaluated. Manual review does not count.
+- Verify that name matches the directory, frontmatter contains name and description, and both entry points lead to the same procedure. Open referenced files and check the commands against actual configuration.
+- Walk through a representative request, a failure case and a request that should not trigger the skill. Check that the instructions lead to the correct result without ignoring an existing contract or forcing unnecessary work.
+- Run the applicable existing verification, not new software tests that assert skill wording or file inventories.
+- Record observed failures, changes and limitations in the PR. Evaluate real agent executions before claiming improved agent efficiency. Do not confuse a manual review with empirical validation.

@@ -1,45 +1,28 @@
 ---
 name: write-architecture
-description: Create or change the architecture (docs/architecture.md, docs/architecture/<topic>.md) or a module design (docs/design/<module>.md), or check code against them. Use when asked to design or change the architecture or a module's internals, when a code change touches several modules or the public API, or before assuming a documented part exists. Do not use for requirements (use write-requirements).
+description: Design or review the software architecture, package dependencies, application interfaces or module internals. Use for cross-module or public API changes. Choose the owning product paths from CLAUDE.md. Do not use for requirements alone.
 ---
 
 # Write architecture
 
-Levels, paths, status labels and when to split: `docs/documentation-spec.md` sections 2, 3, 6 and 9.
+Choose the owning product using CLAUDE.md: CI uses ci/docs/ and ci/ci_tools/; the consumer uses docs/ and src/. Use documentation-spec.md sections 2, 3, 6 and 9.
 
-## 1. When to read what
-- Change touches several modules or the public API: read `docs/architecture.md`. New code must follow it.
-- Cross-module subject: read the matching `docs/architecture/<topic>.md` only.
-- Change inside one module: read `docs/design/<module>.md` if it exists.
-- Before assuming a part exists: find its label with `grep -rn "\[not-built\|\[partial\|\[deviates" docs/` and `grep -rn "status:" docs/requirements/`.
-- Otherwise read none of them.
+## Understand the design
 
-## 2. Code and document disagree
-1. No `deviates` label: change neither. Write the conflict in Progress of the CR and ask the user: fix the code, or change the document.
-2. `deviates` label present: continue, but do not widen the deviation.
-3. Architecture changes only through a CR. Record the choice in the Decisions section of the document it concerns: choice, rejected alternative, reason.
+1. Read the relevant use cases, requirements, existing architecture and actual code/callers. Use the corresponding topic document, not the complete history.
+2. Identify entry points, responsibilities, dependencies, data flow, state and external effects. For a change, identify callers, public contracts, error paths and regression risks.
+3. Prefer a standard component where it fits. Separate parsing/presentation from application operations, decisions from I/O, and independent responsibilities into cohesive packages. Use composition and explicit dependencies; do not introduce a class, layer or abstraction without a responsibility.
+4. Check the intended design against actual imports and calls, including lazy imports, exports and runtime configuration. An architecture drawing alone is not proof. For a documented mismatch, follow section 6 of the specification; fix within the authorized contract, or report a genuinely unresolved choice without inventing behavior.
 
-## 3. Write `docs/architecture.md`
-Sections, in this order:
-- **Modules**: one sentence per module.
-- **Dependency rules**: checkable statements, for example "`parser` does not import `utils`".
-- **Public API**: where it is defined and what must stay stable.
-- **Invariants**: rules that must never break.
-- **Decisions**: one line each.
-- **Topics**: one line and a link per `docs/architecture/<topic>.md`.
+## Write the documents
 
-State what must be true. Do not describe the current code. Do not write "maybe" or "later". New project: write this file first and label every module `[not-built]`.
+- Architecture overview: purpose and main use cases, entry points, package responsibilities, public API, permitted dependency directions, invariants and links to topics. Show the main flow with a diagram when helpful.
+- Cross-module topic: explain the operation, component interaction, input/output and failure paths. Add sequence, class or data-flow diagrams when they clarify the design.
+- Module design: describe responsibilities, classes/functions, ownership of state, algorithms, external interfaces and relevant errors. Explain why a non-obvious decision was made and which alternative was rejected.
+- State the intended design in ordinary engineering English. Name actual files, classes and methods. Keep migration history in the CR. Mark only real unfinished or deviating parts using the specification. Avoid describing nonexistent implementation as delivered.
 
-## 4. Write a topic document
-`docs/architecture/<topic>.md` for a subject that crosses modules. Sections: Purpose (one paragraph), Rules (checkable list), How modules work together, Decisions.
-When `architecture.md` grows past the limit in spec section 9, move a topic here. Keep in `architecture.md`: module list, dependency rules, public API, invariants and a link.
+## Verify
 
-## 5. Write a module design
-`docs/design/<module>.md`, only when the internals need explanation. Sections: Responsibility, Structure (main classes and functions), Algorithms and data structures, Decisions. It must not contradict `architecture.md` or the module's requirements.
-
-## 6. Check
-1. Each module in `architecture.md` has a file in `src/<pkg>/`, or the label `[not-built]`.
-2. Each dependency rule holds: `grep -n "^from\|^import" src/<pkg>/<module>.py`.
-3. Existing module requirements in `docs/design/` refer to their system requirement or architecture rule. Do not invent module requirements to fill a link.
-4. Each link points to a file that exists.
-5. A finished item has no label left (spec section 6).
+- Check source and package names, actual dependencies and public caller behavior. Check expected failures and side effects, not only happy paths.
+- Link existing requirements to relevant modules and tests only where supported by the code. Do not invent requirements or coverage to complete a table.
+- Review the affected architecture and tests in the same change; run the applicable verification and context generation. Split documents when useful for navigation, not merely to satisfy a line count.
