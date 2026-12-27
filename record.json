@@ -1,0 +1,62 @@
+{
+  "controller_sha": "6601e57d83b33d6c2d6c8c90e78dfd460022e5d8",
+  "build_job_id": 161121195729,
+  "requested_pr": 156,
+  "schema_version": 1,
+  "repository": "brainboxemb/exp.2026-019.cbpf-build",
+  "run_id": 52107065314,
+  "attempt": 1,
+  "run_number": 390,
+  "event": "workflow_dispatch",
+  "head_sha": "57e39932652125d1967261dc20d602d75db085be",
+  "head_branch": "skills-engineering-quality-first",
+  "created_at": "2026-12-27T12:15:46Z",
+  "url": "https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52107065314/attempts/1",
+  "conclusion": "success",
+  "run_started_at": "2026-12-27T12:15:46Z",
+  "updated_at": "2026-12-27T12:16:10Z",
+  "build_evidence": "verified",
+  "build": {
+    "revision": "57e39932652125d1967261dc20d602d75db085be",
+    "engine": "woodpecker",
+    "workflows": [
+      "context"
+    ],
+    "build_trigger": {
+      "trigger": "issue_comment",
+      "requested_by": "brainboxemb",
+      "application": "ChatGPT Codex Connector",
+      "command": "/ci job pr 156 context --reason \"Verify updated engineering skill documentation\"",
+      "reason": "Verify updated engineering skill documentation",
+      "source": "https://github.com/brainboxemb/exp.2026-019.cbpf-build/issues/63#issuecomment-8120072715",
+      "target": "PR #156",
+      "workflow_actor": "github-actions[bot]",
+      "retry_actor": null,
+      "run_id": "52107065314",
+      "attempt": "1"
+    },
+    "exit_code": 0,
+    "timing_s": {
+      "execution": 0.5311004069999967,
+      "total": 0.539404518000012
+    },
+    "tests": null,
+    "workflow_results": {
+      "context": {
+        "exit_code": 0,
+        "paths": [
+          "context"
+        ]
+      }
+    },
+    "parameters": {},
+    "pr": 156,
+    "request_mode": "selection"
+  },
+  "target": "build/pr-156",
+  "missing_files": [],
+  "output_errors": [],
+  "output_evidence": "verified",
+  "build_log": "logs/build/390-1-52107065314.log",
+  "storage_schema": 2
+}
