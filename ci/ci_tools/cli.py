@@ -9,6 +9,37 @@ context:
 ---
 """
 
+# Command-line interface
+#
+# This is the entry point when a developer or GitHub Actions runs python -m ci.
+# Argparse reads the command and its options. The selected handler calls
+# CIApplication, which runs the operation and saves any required results.
+# The CLI displays the result and returns an exit code; it does not run builds
+# or manage GitHub resources itself.
+#
+# Developer use cases (from a source checkout):
+# - job: run the default PR job or selected workflows (uc01-01, uc01-02).
+#   Example: python -m ci job --selection ci-pytest
+# - context: generate the source navigation index (uc03-07).
+#   Example: python -m ci context
+#
+# Repository owner use cases:
+# - merge and cleanup: check or change remote branches (uc03-02, uc03-04, uc03-05).
+#   Example: python -m ci cleanup --repo OWNER/REPO (preview by default).
+# - timing: inspect a completed GitHub run or attempt (uc02-03).
+# - release and stage: prepare a release using existing verified build output.
+#
+# GitHub Actions use:
+# - remote: receive an owner-issued /ci command and delegate the authorized request.
+# - job and check-route: execute the selected job and check the merge route.
+# - partition and report: split artifacts and display saved results (uc02-03).
+# - hosted-publication: store current build output or prepare Pages (uc03-08).
+#
+# Remote requests select PR, DEV or MAIN jobs; the job command executes them
+# inside the runner's checkout. The commands revision is activated separately.
+# See ci/docs/use-cases/ for the complete use cases and ci/docs/operations.md
+# for supported command forms and examples.
+
 import argparse
 import json
 import subprocess
@@ -19,7 +50,7 @@ from .application import CIApplication, JobDefinition
 
 
 class CLI:
-    """The local interface: parse arguments, call the application and print results."""
+    """Parse local arguments, call CIApplication and display the result."""
 
     def __init__(self, application: CIApplication) -> None:
         self.application = application
