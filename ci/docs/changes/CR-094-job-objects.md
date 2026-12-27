@@ -4,7 +4,7 @@ component: job
 purpose: Put the job request, execution and result in a class.
 id: CR-094
 title: Job execution class
-status: in-progress
+status: done
 requirements: [job-01, job-02, job-03, job-04, job-06]
 ---
 
@@ -19,4 +19,4 @@ requirements: [job-01, job-02, job-03, job-04, job-06]
 
 ## Report
 
-- Verification pending.
+- [Final run 52065587403](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52065587403), source `70fec3cc`: 591 tests, Ruff, context and build/output checks passed. [PR #123](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/123) merged DEV `f13c7523`. Original assertions retained; one added two-instance test passed. First run needed a formatting correction.

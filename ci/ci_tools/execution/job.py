@@ -18,9 +18,11 @@ import os
 import re
 import shutil
 import subprocess
+from enum import StrEnum
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import perf_counter
+from typing import Self
 
 import yaml
 
@@ -35,7 +37,27 @@ from .process import run_process
 from .yaml_loader import UniqueLoader
 
 
-def load_job(root: Path, request_file: str = ".ci/pr.yml") -> tuple[list[Path], dict[str, str]]:
+class JobDefinition(StrEnum):
+    """The job files that can be run in the current repository."""
+
+    PR = ".ci/pr.yml"
+    DEV = ".ci/dev.yml"
+    MAIN = ".ci/main.yml"
+    PR_CUSTOM = "job.pr.yml"
+    DEV_CUSTOM = "job.dev.yml"
+
+    @classmethod
+    def from_path(cls, path: str) -> Self:
+        """Reject any file outside the five supported job definitions."""
+        try:
+            return cls(path)
+        except ValueError as exc:
+            raise ValueError("Unknown job request file") from exc
+
+
+def load_job(
+    root: Path, request_file: str = JobDefinition.PR
+) -> tuple[list[Path], dict[str, str]]:
     """Read a job YAML file and find the selected files in .woodpecker/.
 
     Implements job-01.
@@ -54,8 +76,9 @@ def load_job(root: Path, request_file: str = ".ci/pr.yml") -> tuple[list[Path], 
 
     This function reads configuration only; JobExecution.run() runs the workflows.
     """
+    definition = JobDefinition.from_path(request_file)
     try:
-        request = yaml.load((root / request_file).read_text(encoding="utf-8"), Loader=UniqueLoader)
+        request = yaml.load((root / definition).read_text(encoding="utf-8"), Loader=UniqueLoader)
     except yaml.YAMLError as exc:
         raise ValueError("Invalid job file") from exc
     if not isinstance(request, dict) or set(request) != {"workflows", "parameters"}:
@@ -119,21 +142,13 @@ class JobExecution:
         """Check the request options without starting a build or creating files."""
         if selection is not None and request_file is not None:
             raise ValueError("Select a job file or explicit workflows, not both")
-        if selection is None:
-            request_file = request_file or ".ci/pr.yml"
-            if request_file not in (
-                ".ci/pr.yml",
-                ".ci/dev.yml",
-                ".ci/main.yml",
-                "job.pr.yml",
-                "job.dev.yml",
-            ):
-                raise ValueError("Unknown job request file")
+        self.definition = (
+            JobDefinition.from_path(request_file or JobDefinition.PR) if selection is None else None
+        )
         self.root = root.resolve()
         self.output = output.resolve()
         self.expected_revision = expected_revision
         self.pr = pr
-        self.request_file = request_file
         self.selection = selection
         self.result: dict = {}
 
@@ -175,7 +190,7 @@ class JobExecution:
             "run_id": os.getenv("GITHUB_RUN_ID", "local"),
             "run_attempt": os.getenv("GITHUB_RUN_ATTEMPT", "local"),
             "pr": self.pr,
-            "request_file": self.request_file,
+            "request_file": self.definition.value if self.definition is not None else None,
             "revision": None,
             "workflows": [],
             "parameters": {},
@@ -205,9 +220,9 @@ class JobExecution:
 
     def _select_workflows(self) -> tuple[list[Path], dict[str, str]]:
         """Read the selected workflows and record the request checksum."""
-        if self.selection is None:
-            paths, parameters = load_job(self.root, self.request_file)
-            request_bytes = (self.root / self.request_file).read_bytes()
+        if self.definition is not None:
+            paths, parameters = load_job(self.root, self.definition)
+            request_bytes = (self.root / self.definition).read_bytes()
         else:
             self.result["selection"] = self.selection
             names, parameters = parse_selection(self.selection)
@@ -288,7 +303,7 @@ class JobExecution:
             else None
         )
         if (
-            self.request_file == ".ci/main.yml"
+            self.definition == JobDefinition.MAIN
             and self.result["ref"] == "refs/heads/main"
             and self.result["event"] in ("push", "workflow_dispatch")
         ):
@@ -340,10 +355,7 @@ def job_cli(argv: list[str]) -> int:
     parser.add_argument("--expected-revision")
     parser.add_argument("--pr", type=int)
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument(
-        "--request",
-        choices=(".ci/pr.yml", ".ci/dev.yml", ".ci/main.yml", "job.pr.yml", "job.dev.yml"),
-    )
+    mode.add_argument("--request", choices=list(JobDefinition))
     mode.add_argument("--selection", help="Workflow names and optional test selectors")
     args = parser.parse_args(argv)
     return execute_job(

@@ -17,6 +17,7 @@ purpose: "Python style, design and automated quality checks."
 - Use classes for jobs, repository operations, storage, publication, reports and documentation generation. Keep the data and methods for one operation together.
 - Prefer composition over inheritance. Pass required inputs to the constructor; keep run-specific data on that instance. Do not share mutable run data between objects.
 - Use small standalone functions for simple calculations, parsing and CLI entry points. Do not create a class just to group static methods.
+- Define fixed application choices once in a named type. Do not scatter filename lists and historical exceptions through business logic. Keep historical report data separate from executable configuration; validate the data format rather than accumulating names from earlier versions.
 - Keep existing command-line and file formats stable during a refactor. Use existing regression tests and test separate instances for accidental shared state.
 
 ## Comments and docstrings
