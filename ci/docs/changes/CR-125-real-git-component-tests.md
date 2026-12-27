@@ -21,4 +21,5 @@ requirements: [sys01-03, sys02-04, sys02-06, sys03-02, sys03-04, sys03-07, sys03
 ## Report
 
 - Baseline: DEV `69f6412b`, candidate `767fe1b2`, [run 52126340363](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52126340363): 648 pytest and four Behave cases passed.
+- [Initial run 52128895154](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52128895154) failed to collect tests: a context-manager edit damaged the closing parenthesis in a fixture loop. Rebuilt the edits from the verified baseline using exact context-manager replacements. Behave passed; pytest, Ruff and context require re-verification.
 - Verification pending.

@@ -23,7 +23,6 @@ import pytest
 from ci.ci_tools.cli import main
 from ci.ci_tools.execution.job import JobExecution, execute_job
 
-
 @pytest.fixture
 def job_checkout(mock_ci):
     """Provide the adapter tests with committed workflow files and a real Git HEAD."""
@@ -140,7 +139,8 @@ def test_target_request_is_independent(job_checkout, tmp_path, monkeypatch, requ
         (".ci/dev.yml", "other"),
         (".ci/main.yml", "other"),
         ("job.pr.yml", "other"),
-        ("job.dev.yml", "selected"):
+        ("job.dev.yml", "selected"),
+    ):
         (job_checkout / name).write_text(f"workflows: [{selected}]\nparameters: {{}}\n")
     with patch("ci.ci_tools.execution.job.run_process", return_value=0) as run:
         argv = [
