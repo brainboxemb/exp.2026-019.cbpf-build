@@ -4,7 +4,7 @@ component: verification
 purpose: Reduce redundant test preparation and check the complete command arguments once.
 id: CR-115
 title: Test efficiency — shared context and command cases
-status: in-progress
+status: done
 requirements: [context-02, context-04, context-05, context-07, commands-03, commands-05, commands-07]
 ---
 
@@ -28,4 +28,5 @@ requirements: [context-02, context-04, context-05, context-07, commands-03, comm
 
 ## Report
 
-- Verification pending.
+- [Final run 52084062288](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52084062288) passed 649 tests, Ruff, context and build/output checks; [PR #144](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/144) merged DEV `43d3e018`. Five shared context checks took 0.740 s versus 3.859 s; pytest JUnit wall time 8.539 s versus 16.825 s on different runners. First run needed one formatting correction.
+- [Isolated mutation run 52086900569](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52086900569): all 22 old action-only tests passed despite changing cleanup apply to preview; the typed test detected the fault. The draft PR #145 was closed without merging.

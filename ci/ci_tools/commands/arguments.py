@@ -11,23 +11,13 @@ context:
 ---
 """
 
+import argparse
 import re
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import Self
+from functools import cache
 
 from ..execution.job_selection import parse_selection
-
-INVALID_ARGUMENTS = "Unknown command or invalid arguments; see remote command reference"
-
-
-def _positive(value: str) -> bool:
-    return re.fullmatch(r"[1-9][0-9]{0,18}", value) is not None
-
-
-def _sha(value: str) -> bool:
-    return re.fullmatch(r"[0-9a-f]{40}", value) is not None
-
 
 class CommandAction(StrEnum):
     """Names accepted after /ci."""
@@ -67,31 +57,6 @@ class JobArguments:
     mode: JobMode
     selection: str | None
 
-    @classmethod
-    def from_tokens(cls, tokens: tuple[str, ...]) -> Self:
-        """Check the target, optional SHA and the selected job mode."""
-        if not tokens:
-            raise ValueError(INVALID_ARGUMENTS)
-        target = JobTarget(tokens[0])
-        pr = None
-        if target is JobTarget.PR:
-            if len(tokens) < 2 or not _positive(tokens[1]):
-                raise ValueError(INVALID_ARGUMENTS)
-            pr = int(tokens[1])
-        tail = tokens[2:] if pr is not None else tokens[1:]
-        expected = None
-        if tail and _sha(tail[0]):
-            expected, tail = tail[0], tail[1:]
-        if target is JobTarget.MAIN and tail:
-            raise ValueError("MAIN always uses the standard job")
-        if not tail:
-            return cls(target, pr, expected, JobMode.STANDARD, None)
-        if tail == ("custom",):
-            return cls(target, pr, expected, JobMode.CUSTOM, None)
-        selection = " ".join(tail)
-        parse_selection(selection)
-        return cls(target, pr, expected, JobMode.SELECTION, selection)
-
 
 @dataclass(frozen=True)
 class MergeArguments:
@@ -101,20 +66,6 @@ class MergeArguments:
     expected_head: str | None
     dry_run: bool
 
-    @classmethod
-    def from_tokens(cls, tokens: tuple[str, ...]) -> Self:
-        """Read the PR number and optional reviewed head and preview mode."""
-        if not tokens or not _positive(tokens[0]):
-            raise ValueError(INVALID_ARGUMENTS)
-        number = int(tokens[0])
-        if len(tokens) == 1:
-            return cls(number, None, False)
-        if len(tokens) == 2 and tokens[1] == "check":
-            return cls(number, None, True)
-        if len(tokens) == 3 and _sha(tokens[1]) and tokens[2] in ("check", "preview", "apply"):
-            return cls(number, tokens[1], tokens[2] != "apply")
-        raise ValueError(INVALID_ARGUMENTS)
-
 
 @dataclass(frozen=True)
 class CleanupArguments:
@@ -123,21 +74,6 @@ class CleanupArguments:
     apply: bool
     target: tuple[str, str] | None
 
-    @classmethod
-    def from_tokens(cls, tokens: tuple[str, ...]) -> Self:
-        """Read automatic or targeted cleanup mode and check the branch name and SHA."""
-        if tokens in (("preview",), ("apply",)):
-            return cls(tokens[0] == "apply", None)
-        if (
-            len(tokens) == 4
-            and tokens[0] == "branch"
-            and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._/-]{0,199}", tokens[1])
-            and _sha(tokens[2])
-            and tokens[3] in ("preview", "apply")
-        ):
-            return cls(tokens[3] == "apply", (tokens[1], tokens[2]))
-        raise ValueError(INVALID_ARGUMENTS)
-
 
 @dataclass(frozen=True)
 class AttemptArguments:
@@ -145,13 +81,6 @@ class AttemptArguments:
 
     run: int
     attempt: int
-
-    @classmethod
-    def from_tokens(cls, tokens: tuple[str, ...]) -> Self:
-        """Read two positive numbers identifying a run and attempt."""
-        if len(tokens) != 2 or not all(map(_positive, tokens)):
-            raise ValueError(INVALID_ARGUMENTS)
-        return cls(int(tokens[0]), int(tokens[1]))
 
 
 @dataclass(frozen=True)
@@ -163,40 +92,151 @@ class ReleaseArguments:
     tag: str
     draft: bool
 
-    @classmethod
-    def from_tokens(cls, tokens: tuple[str, ...]) -> Self:
-        """Check the mode, run and attempt, MAIN SHA and release tag."""
-        if (
-            len(tokens) != 5
-            or tokens[0] not in ("prepare", "draft")
-            or not _sha(tokens[3])
-            or not re.fullmatch(r"v[A-Za-z0-9][A-Za-z0-9._+-]{0,63}", tokens[4])
-        ):
-            raise ValueError(INVALID_ARGUMENTS)
-        attempt = AttemptArguments.from_tokens(tokens[1:3])
-        return cls(attempt, tokens[3], tokens[4], tokens[0] == "draft")
-
 
 CommandArguments = (
     JobArguments | MergeArguments | CleanupArguments | AttemptArguments | ReleaseArguments
 )
 
 
+class CommandParser(argparse.ArgumentParser):
+    """Report invalid remote input without printing help or exiting the process."""
+
+    def __init__(self, *args, **kwargs) -> None:
+        super().__init__(*args, add_help=False, allow_abbrev=False, **kwargs)
+
+    def error(self, message: str) -> None:
+        """Return a syntax error to the command handler."""
+        raise ValueError(message)
+
+
+def _positive_id(value: str) -> int:
+    if not re.fullmatch(r"[1-9][0-9]{0,18}", value):
+        raise argparse.ArgumentTypeError("Expected a positive numeric ID")
+    return int(value)
+
+
+def _revision(value: str) -> str:
+    if not re.fullmatch(r"[0-9a-f]{40}", value):
+        raise argparse.ArgumentTypeError("Expected a full lowercase commit SHA")
+    return value
+
+
+def _head_or_check(value: str) -> str:
+    return value if value == "check" else _revision(value)
+
+
+def _branch(value: str) -> str:
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._/-]{0,199}", value):
+        raise argparse.ArgumentTypeError("Invalid branch name")
+    return value
+
+
+def _tag(value: str) -> str:
+    if not re.fullmatch(r"v[A-Za-z0-9][A-Za-z0-9._+-]{0,63}", value):
+        raise argparse.ArgumentTypeError("Expected a version tag")
+    return value
+
+
+def _job(args: argparse.Namespace) -> JobArguments:
+    target = JobTarget(args.target)
+    revision = args.revision
+    tail = args.tail
+    # PR and DEV allow an optional SHA before a free workflow selection.
+    if tail and re.fullmatch(r"[0-9a-f]{40}", tail[0]):
+        revision, tail = tail[0], tail[1:]
+    if not tail:
+        return JobArguments(target, args.pr, revision, JobMode.STANDARD, None)
+    if tail == ["custom"]:
+        return JobArguments(target, args.pr, revision, JobMode.CUSTOM, None)
+    selection = " ".join(tail)
+    parse_selection(selection)
+    return JobArguments(target, args.pr, revision, JobMode.SELECTION, selection)
+
+
+def _merge(args: argparse.Namespace) -> MergeArguments:
+    # Preserve the original short "check" form and require a mode after a SHA.
+    if args.head in (None, "check"):
+        if args.mode is not None:
+            raise ValueError("A merge mode requires a commit SHA")
+        return MergeArguments(args.number, None, args.head == "check")
+    if args.mode is None:
+        raise ValueError("A merge SHA requires check, preview or apply")
+    return MergeArguments(args.number, args.head, args.mode != "apply")
+
+
+def _cleanup(args: argparse.Namespace) -> CleanupArguments:
+    target = (args.branch, args.revision) if args.branch is not None else None
+    return CleanupArguments(args.mode == "apply", target)
+
+
+def _attempt(args: argparse.Namespace) -> AttemptArguments:
+    return AttemptArguments(args.run, args.attempt)
+
+
+def _release(args: argparse.Namespace) -> ReleaseArguments:
+    return ReleaseArguments(_attempt(args), args.revision, args.tag, args.mode == "draft")
+
+
+def _add_attempt(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("run", type=_positive_id)
+    parser.add_argument("attempt", type=_positive_id)
+    parser.set_defaults(factory=_attempt)
+
+
+@cache
+def _parser() -> CommandParser:
+    parser = CommandParser(prog="/ci")
+    commands = parser.add_subparsers(required=True)
+
+    job = commands.add_parser("job")
+    targets = job.add_subparsers(dest="target", required=True)
+    job.set_defaults(factory=_job, pr=None, revision=None, tail=())
+    for target in JobTarget:
+        source = targets.add_parser(target.value)
+        if target is JobTarget.PR:
+            source.add_argument("pr", type=_positive_id)
+        if target is JobTarget.MAIN:
+            source.add_argument("revision", nargs="?", type=_revision)
+        else:
+            source.add_argument("tail", nargs="*")
+
+    merge = commands.add_parser("merge")
+    merge.add_argument("number", type=_positive_id)
+    merge.add_argument("head", nargs="?", type=_head_or_check)
+    merge.add_argument("mode", nargs="?", choices=("check", "preview", "apply"))
+    merge.set_defaults(factory=_merge)
+
+    cleanup = commands.add_parser("cleanup")
+    cleanup.set_defaults(factory=_cleanup, branch=None, revision=None)
+    modes = cleanup.add_subparsers(required=True)
+    for mode in ("preview", "apply"):
+        modes.add_parser(mode).set_defaults(mode=mode)
+    branch = modes.add_parser("branch")
+    branch.add_argument("branch", type=_branch)
+    branch.add_argument("revision", type=_revision)
+    branch.add_argument("mode", choices=("preview", "apply"))
+
+    build = commands.add_parser("build")
+    _add_attempt(build.add_subparsers(required=True).add_parser("store"))
+    for action in ("publish", "timing"):
+        _add_attempt(commands.add_parser(action))
+
+    release = commands.add_parser("release")
+    release.add_argument("mode", choices=("prepare", "draft"))
+    _add_attempt(release)
+    release.add_argument("revision", type=_revision)
+    release.add_argument("tag", type=_tag)
+    release.set_defaults(factory=_release)
+    return parser
+
+
 def parse_arguments(action: CommandAction, tokens: tuple[str, ...]) -> CommandArguments:
-    """Choose the argument type and validate the command once."""
-    match action:
-        case CommandAction.JOB:
-            return JobArguments.from_tokens(tokens)
-        case CommandAction.MERGE:
-            return MergeArguments.from_tokens(tokens)
-        case CommandAction.CLEANUP:
-            return CleanupArguments.from_tokens(tokens)
-        case CommandAction.RELEASE:
-            return ReleaseArguments.from_tokens(tokens)
-        case CommandAction.BUILD:
-            if not tokens or tokens[0] != "store":
-                raise ValueError(INVALID_ARGUMENTS)
-            return AttemptArguments.from_tokens(tokens[1:])
-        case CommandAction.PUBLISH | CommandAction.TIMING:
-            return AttemptArguments.from_tokens(tokens)
-    raise ValueError(INVALID_ARGUMENTS)
+    """Parse the declared command grammar and return typed operation arguments.
+
+    The remote syntax has no options here; request.py handles the final job reason.
+    Reject option markers, including argparse's special -- delimiter.
+    """
+    if any(token.startswith("-") for token in tokens):
+        raise ValueError("Options are not supported in these command arguments")
+    parsed = _parser().parse_args([action.value, *tokens])
+    return parsed.factory(parsed)
