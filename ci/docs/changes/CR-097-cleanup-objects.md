@@ -4,7 +4,7 @@ component: cleanup
 purpose: Use one branch inventory and typed deletion decisions for cleanup.
 id: CR-097
 title: Branch inventory and cleanup operation
-status: in-progress
+status: done
 requirements: [commands-02, cleanup-01, cleanup-02, cleanup-03, cleanup-04]
 ---
 
@@ -19,4 +19,4 @@ requirements: [commands-02, cleanup-01, cleanup-02, cleanup-03, cleanup-04]
 
 ## Report
 
-- Verification pending.
+- [Final run 52068053025](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52068053025), source `22d92e08`: 622 tests, Ruff, context and build/output checks passed. [PR #126](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/126) merged DEV `abeadb4b`. Initial run passed the tests and required formatting in two files. No real branch deletion in tests.

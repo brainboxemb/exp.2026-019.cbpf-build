@@ -34,6 +34,55 @@ The owner (or an authorized agent) reviews the verification and performs the gua
 
 Develop command changes on a topic branch, run the relevant source tests and an explicit job. Activate a reviewed, tested commit on commands separately by a fast-forward with an expected-head guard. MAIN product promotion is not required. Do not automatically advance commands after a DEV merge. Record the active handler SHA; retain commands during branch cleanup. The same activated revision supplies trusted publication and exact build-output recovery. Branch write access to commands is trusted privileged code access. Restrict changes to reviewed owner operations.
 
+## Python command objects
+
+```mermaid
+classDiagram
+    class Request {
+        action
+        args
+        reason
+        arguments
+        to_report()
+    }
+    class JobArguments {
+        target
+        pr
+        expected_revision
+        mode
+        selection
+    }
+    class MergeArguments {
+        number
+        expected_head
+        dry_run
+    }
+    class CleanupArguments {
+        apply
+        target
+    }
+    class AttemptArguments {
+        run
+        attempt
+    }
+    class ReleaseArguments {
+        revision
+        tag
+        draft
+    }
+    Request ..> JobArguments
+    Request ..> MergeArguments
+    Request ..> CleanupArguments
+    Request ..> AttemptArguments
+    Request ..> ReleaseArguments
+    ReleaseArguments --> AttemptArguments
+```
+
+- `request.py` checks the command line and keeps its original tokens and reason.
+- `arguments.py` converts those tokens into checked objects with integer IDs, named modes and explicit fields. Each argument class checks its own syntax. The dispatcher reads the object fields rather than interpreting the token positions again.
+- `Request.to_report()` keeps the original action, args and reason fields in command.json. The argument objects are not serialized into the report.
+- Authorization and checks against current GitHub data are still required before executing a command.
+
 ## Execution
 
 ```mermaid

@@ -15,7 +15,6 @@ import base64
 import json
 import os
 import subprocess
-from dataclasses import asdict
 from pathlib import Path
 from time import perf_counter
 
@@ -29,7 +28,17 @@ from ..repository.cleanup.operation import cleanup
 from ..repository.github import gh_json
 from ..repository.merge.operation import merge_pr
 from ..storage.hosted import store_run
-from .request import Request, authorize, job_options, parse
+from .arguments import (
+    AttemptArguments,
+    CleanupArguments,
+    CommandAction,
+    JobArguments,
+    JobMode,
+    JobTarget,
+    MergeArguments,
+    ReleaseArguments,
+)
+from .request import Request, authorize, parse
 
 
 def dispatch_job(
@@ -160,14 +169,13 @@ def execute_request(
     A preview never merges a PR or deletes a branch. Pass command arguments
     directly to subprocess.run(), not through a shell.
     """
-    action, args = request.action, request.args
-    if action == "build":
+    args = request.arguments
+    if isinstance(args, AttemptArguments) and request.action is CommandAction.BUILD:
         subprocess.run(["gh", "auth", "setup-git"], check=True, capture_output=True)
         return store_run(
-            repository, int(args[1]), int(args[2]), recorder.output / "storage", operation="store"
+            repository, args.run, args.attempt, recorder.output / "storage", operation="store"
         )
-    if action == "publish":
-        run, attempt = args
+    if isinstance(args, AttemptArguments) and request.action is CommandAction.PUBLISH:
         subprocess.run(
             [
                 "gh",
@@ -181,35 +189,30 @@ def execute_request(
                 "-f",
                 "operation=publish",
                 "-f",
-                f"run={run}",
+                f"run={args.run}",
                 "-f",
-                f"attempt={attempt}",
+                f"attempt={args.attempt}",
             ],
             check=True,
             capture_output=True,
             text=True,
         )
-        return {"run_id": int(run), "attempt": int(attempt), "state": "requested"}
-    if action == "timing":
-        return collect(repository, int(args[0]), int(args[1]))
-    if action == "cleanup":
-        target = (args[1], args[2]) if args[0] == "branch" else None
-        return cleanup(
-            repository, recorder, apply=args[-1] == "apply", target=target, setup_git=True
-        )
-    if action == "job":
-        expected, tail = job_options(args)
-        options = (
-            {"custom": True}
-            if tail == ("custom",)
-            else {"selection": " ".join(tail)}
-            if tail
-            else {}
-        )
+        return {"run_id": args.run, "attempt": args.attempt, "state": "requested"}
+    if isinstance(args, AttemptArguments) and request.action is CommandAction.TIMING:
+        return collect(repository, args.run, args.attempt)
+    if isinstance(args, CleanupArguments):
+        return cleanup(repository, recorder, apply=args.apply, target=args.target, setup_git=True)
+    if isinstance(args, JobArguments):
+        expected = args.expected_revision
+        options = {}
+        if args.mode is JobMode.CUSTOM:
+            options["custom"] = True
+        elif args.mode is JobMode.SELECTION:
+            options["selection"] = args.selection
         if origin is not None:
             options["origin"] = origin
-        if args[0] == "pr":
-            number = int(args[1])
+        if args.target is JobTarget.PR:
+            number = args.pr
             pr = gh_json("api", f"repos/{repository}/pulls/{number}")
             if (
                 pr["number"] != number
@@ -221,17 +224,20 @@ def execute_request(
             ):
                 raise ValueError("Expected current same-repository DEV PR head")
             return dispatch_job(repository, pr["head"]["ref"], pr["head"]["sha"], number, **options)
-        branch = args[0]
+        branch = args.target.value
         current = gh_json("api", f"repos/{repository}/git/ref/heads/{branch}")["object"]["sha"]
         if expected is not None and current != expected:
             raise ValueError("Branch revision changed since request")
         return dispatch_job(repository, branch, current, None, **options)
-    if action == "merge":
-        number = int(args[0])
-        expected = args[1] if len(args) == 3 else None
-        check = args[-1] in ("check", "preview")
-        decision = merge_pr(repository, number, recorder, dry_run=check, expected_head=expected)
-        if not check and decision["target"] == "main":
+    if isinstance(args, MergeArguments):
+        decision = merge_pr(
+            repository,
+            args.number,
+            recorder,
+            dry_run=args.dry_run,
+            expected_head=args.expected_head,
+        )
+        if not args.dry_run and decision["target"] == "main":
             # A merge made with GITHUB_TOKEN may not trigger a push build.
             # Start ci.yml for the new MAIN commit ourselves.
             try:
@@ -246,23 +252,22 @@ def execute_request(
             except (OSError, subprocess.CalledProcessError) as exc:
                 decision["errors"] = ["Merge succeeded; CI dispatch failed: " + str(exc)]
         return decision
-    if action == "release":
-        mode, run, attempt, revision, tag = args
+    if isinstance(args, ReleaseArguments):
         notes = recorder.output / "release-notes.md"
-        if mode == "draft":
+        if args.draft:
             notes.write_text(
-                f"Version {tag}\n\nVerified MAIN commit: {revision}\n"
-                f"Build run: {run}, attempt: {attempt}\n",
+                f"Version {args.tag}\n\nVerified MAIN commit: {args.revision}\n"
+                f"Build run: {args.attempt.run}, attempt: {args.attempt.attempt}\n",
                 encoding="utf-8",
             )
         return release(
             repository,
-            int(run),
-            int(attempt),
-            revision,
-            tag,
+            args.attempt.run,
+            args.attempt.attempt,
+            args.revision,
+            args.tag,
             recorder.output / "release",
-            draft=mode == "draft",
+            draft=args.draft,
             notes=notes,
         )
     raise ValueError("Unsupported request")
@@ -297,10 +302,12 @@ def handle(event: dict, event_name: str, attempt: str, recorder: RunRecorder) ->
     try:
         text = authorize(event, event_name, attempt)
         request = parse(text)
-        report.update(request=asdict(request), actor=event["sender"]["login"], command_text=text)
+        report.update(
+            request=request.to_report(), actor=event["sender"]["login"], command_text=text
+        )
         recorder.event("command_requested", **report["request"])
         options = {}
-        if request.action in ("job", "merge"):
+        if request.action in (CommandAction.JOB, CommandAction.MERGE):
             origin = command_origin(event, event_name, text, request.reason, os.environ)
             report["build_origin"] = origin
             options["origin"] = origin

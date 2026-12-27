@@ -14,6 +14,16 @@ from unittest.mock import patch
 
 import pytest
 
+from ci.ci_tools.commands.arguments import (
+    AttemptArguments,
+    CleanupArguments,
+    CommandAction,
+    JobArguments,
+    JobMode,
+    JobTarget,
+    MergeArguments,
+    ReleaseArguments,
+)
 from ci.ci_tools.commands.dispatcher import execute_request, handle
 from ci.ci_tools.commands.request import parse
 from ci.ci_tools.reporting.recorder import RunRecorder
@@ -641,3 +651,45 @@ def test_post_promotion_dispatch_preserves_source(tmp_path):
     assert origin["trigger"] == "promotion_verification"
     assert origin["requested_by"] == "owner"
     assert origin["command"] == command
+
+
+@pytest.mark.parametrize(
+    "command,expected",
+    [
+        (
+            f"/ci job pr 42 {REV} custom",
+            JobArguments(JobTarget.PR, 42, REV, JobMode.CUSTOM, None),
+        ),
+        (
+            "/ci job dev ci-pytest PYTEST_SELECTION=ci/tests",
+            JobArguments(
+                JobTarget.DEV, None, None, JobMode.SELECTION, "ci-pytest PYTEST_SELECTION=ci/tests"
+            ),
+        ),
+        (
+            "/ci job main",
+            JobArguments(JobTarget.MAIN, None, None, JobMode.STANDARD, None),
+        ),
+        (f"/ci merge 42 {REV} preview", MergeArguments(42, REV, True)),
+        ("/ci merge 42", MergeArguments(42, None, False)),
+        (f"/ci cleanup branch feature/a {REV} apply", CleanupArguments(True, ("feature/a", REV))),
+        ("/ci cleanup preview", CleanupArguments(False, None)),
+        ("/ci build store 42 1", AttemptArguments(42, 1)),
+        ("/ci publish 42 1", AttemptArguments(42, 1)),
+        ("/ci timing 42 1", AttemptArguments(42, 1)),
+        (
+            f"/ci release draft 42 1 {REV} v1.0.0",
+            ReleaseArguments(AttemptArguments(42, 1), REV, "v1.0.0", True),
+        ),
+    ],
+)
+def test_typed_command_arguments_and_report(command, expected):
+    """commands-03, commands-05: Decode once and preserve the original command fields."""
+    request = parse(command)
+    assert request.arguments == expected
+    assert request.action is CommandAction(command.split()[1])
+    assert request.to_report() == {
+        "action": command.split()[1],
+        "args": tuple(command.split()[2:]),
+        "reason": None,
+    }
