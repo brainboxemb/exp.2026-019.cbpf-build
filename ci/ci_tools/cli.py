@@ -40,7 +40,6 @@ context:
 # See ci/docs/use-cases/ for the complete use cases and ci/docs/operations.md
 # for supported command forms and examples.
 
-
 import argparse
 import json
 import subprocess
