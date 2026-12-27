@@ -11,7 +11,6 @@ context:
 ---
 """
 
-import argparse
 import hashlib
 import json
 import os
@@ -25,7 +24,6 @@ from time import perf_counter
 import yaml
 
 from ..reporting.build_trigger import load_trigger
-from ..reporting.layout import output_directory
 from ..reporting.recorder import RunRecorder
 from ..reporting.summary import JobReport, junit_counts
 from ..storage.manifest import write_manifest
@@ -315,33 +313,3 @@ def execute_job(
         request_file=request_file,
         selection=selection,
     ).run()
-
-
-def job_cli(argv: list[str]) -> int:
-    """Parse the job command's arguments and call execute_job().
-
-    Args:
-        argv: Arguments after the job subcommand, without the executable name.
-
-    Returns:
-        The exit code returned by execute_job().
-
-    Argparse rejects unknown options and use of --request with --selection.
-    """
-    parser = argparse.ArgumentParser(prog="python -m ci job")
-    parser.add_argument("--root", type=Path, default=Path.cwd())
-    parser.add_argument("--output", type=Path)
-    parser.add_argument("--expected-revision")
-    parser.add_argument("--pr", type=int)
-    mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--request", choices=list(JobDefinition))
-    mode.add_argument("--selection", help="Workflow names and optional test selectors")
-    args = parser.parse_args(argv)
-    return execute_job(
-        args.root,
-        args.output or output_directory(root=args.root),
-        expected_revision=args.expected_revision,
-        pr=args.pr,
-        request_file=args.request,
-        selection=args.selection,
-    )

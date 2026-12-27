@@ -11,19 +11,16 @@ context:
 ---
 """
 
-import argparse
 import json
-import os
 import re
 import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import perf_counter
 
-from ..documentation.header import module_purpose
 from ..repository.github import gh_json
 from ..storage.evidence import RetainedReport
-from ..storage.hosted import BuildAttempt, BuildStorage, attempt_report, record_snapshot
+from ..storage.hosted import BuildAttempt, attempt_report, record_snapshot
 from ..storage.snapshot.git import export_pages
 from .pages.policy import Publication
 from .pages.snapshot import apply_pages
@@ -133,87 +130,3 @@ def redeploy(repository: str, output: Path) -> dict:
             json.dumps(report, indent=2) + "\n", encoding="utf-8"
         )
     return report
-
-
-def hosted_cli(argv: list[str]) -> int:
-    """Read and check the GitHub event before accepting the publication request.
-
-    Implements hosted-publication-03.
-    """
-    parser = argparse.ArgumentParser(description=module_purpose(__doc__))
-    parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument(
-        "--basic", action="store_true", help="Store output from the current trusted CI run."
-    )
-    parser.add_argument(
-        "--local-source", type=Path, help="Store the current runner output directly."
-    )
-    args = parser.parse_args(argv)
-    if args.local_source is not None and not args.basic:
-        parser.error("--local-source requires --basic")
-    event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
-    repository = event["repository"]["full_name"]
-    kind = os.environ["GITHUB_EVENT_NAME"]
-    ref = os.environ["GITHUB_REF"]
-    if args.basic:
-        if not (
-            (ref == "refs/heads/commands" and kind == "workflow_dispatch")
-            or (ref == "refs/heads/main" and kind in ("push", "workflow_dispatch"))
-        ):
-            raise ValueError("Basic storage requires the trusted CI controller")
-        report = BuildStorage(
-            repository,
-            int(os.environ["GITHUB_RUN_ID"]),
-            int(os.environ["GITHUB_RUN_ATTEMPT"]),
-            args.output,
-            within_run=True,
-            local_source=args.local_source,
-            build_outcome=os.environ["BUILD_OUTCOME"] if args.local_source is not None else None,
-        ).run()
-    else:
-        if ref != "refs/heads/main" or kind != "workflow_dispatch":
-            raise ValueError("Pages requires an explicit MAIN request")
-        sender = event["sender"]
-        if (
-            sender["id"] != event["repository"]["owner"]["id"]
-            and sender.get("login") != "github-actions[bot]"
-        ):
-            raise ValueError("Only owner or trusted command dispatch may request Pages")
-        inputs = event["inputs"]
-        if inputs["operation"] == "redeploy":
-            report = redeploy(repository, args.output)
-        elif inputs["operation"] == "publish":
-            report = PagesPublication(
-                repository, int(inputs["run"]), int(inputs["attempt"]), args.output
-            ).run()
-        else:
-            raise ValueError("Unknown publication operation")
-    print(json.dumps(report, indent=2))
-    if os.getenv("GITHUB_OUTPUT"):
-        with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as file:
-            file.write(
-                "pages_ready="
-                + (
-                    "true"
-                    if report["status"] == "success" and report["pages_state"] == "ready"
-                    else "false"
-                )
-                + "\n"
-            )
-    if os.getenv("GITHUB_STEP_SUMMARY"):
-        with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as file:
-            file.write("## Publication storage result\n\n")
-            file.write(f"Status: {report['status']} — Pages: {report['pages_state']}\n\n")
-            file.write(
-                f"Publisher revision: {os.getenv('PUBLICATION_REVISION', 'unavailable')}\n\n"
-            )
-            for name, result in report["snapshots"].items():
-                file.write(f"- {name}: `{result['sha']}`\n")
-            for artifact in report["artifacts"]:
-                file.write(f"- {artifact['name']}: {artifact['downloaded_bytes']} bytes\n")
-            if report["pages_state"] == "disabled":
-                file.write(
-                    "\nEnable Pages in repository Settings → Pages → Source: GitHub Actions. "
-                    "Then request redeploy. No rebuild is needed.\n"
-                )
-    return int(report["status"] != "success")
