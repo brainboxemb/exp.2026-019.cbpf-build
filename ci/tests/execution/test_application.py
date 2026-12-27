@@ -51,20 +51,23 @@ def test_local_and_remote_cleanup_use_the_same_application_method(tmp_path, monk
     assert evidence["errors"] == []
 
 
-def test_listener_imports_without_yaml():
-    """Command execution and report imports do not need PyYAML."""
+def test_listener_and_help_work_without_yaml():
+    """The listener and local help do not need the YAML documentation reader."""
     result = subprocess.run(
         [
             sys.executable,
             "-c",
             "import sys; sys.modules['yaml'] = None; "
+            "from ci.ci_tools.application import CIApplication; "
             "from ci.ci_tools.cli import CLI; "
-            "from ci.ci_tools.commands.dispatcher import CommandHandler",
+            "from ci.ci_tools.commands.dispatcher import CommandHandler; "
+            "CLI(CIApplication()).run(['context', '--help'])",
         ],
         capture_output=True,
         text=True,
     )
     assert result.returncode == 0, result.stderr
+    assert "Generate the source navigation index" in result.stdout
 
 
 def test_application_retains_cleanup_failure_without_cli(tmp_path, monkeypatch):

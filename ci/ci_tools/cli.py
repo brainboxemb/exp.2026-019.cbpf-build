@@ -13,12 +13,9 @@ import argparse
 import json
 import subprocess
 import sys
-from importlib import import_module
 from pathlib import Path
 
-from .application import CIApplication
-from .documentation.header import module_purpose
-from .execution.definition import JobDefinition
+from .application import CIApplication, JobDefinition
 
 
 class CLI:
@@ -27,20 +24,14 @@ class CLI:
     def __init__(self, application: CIApplication) -> None:
         self.application = application
 
-    def _parser(self, argv: list[str]) -> argparse.ArgumentParser:
+    def _parser(self) -> argparse.ArgumentParser:
         root_parser = argparse.ArgumentParser(description="Execute a job or repository operation.")
         commands = root_parser.add_subparsers(required=True)
 
-        def command(name, handler, purpose_module=None):
-            # Only help needs the YAML header; the listener runs without PyYAML.
-            description = None
-            if purpose_module and argv[:1] == [name] and ("--help" in argv or "-h" in argv):
-                description = module_purpose(import_module(purpose_module, __package__).__doc__)
-            sub = commands.add_parser(name, description=description)
-            sub.set_defaults(handler=handler, parser=sub)
-            return sub
-
-        parser = command("job", self._job)
+        parser = commands.add_parser(
+            "job", description="Run the selected workflows in the source checkout."
+        )
+        parser.set_defaults(handler=self._job, parser=parser)
         parser.add_argument("--root", type=Path, default=Path.cwd())
         parser.add_argument("--output", type=Path)
         parser.add_argument("--expected-revision")
@@ -49,12 +40,17 @@ class CLI:
         mode.add_argument("--request", choices=list(JobDefinition))
         mode.add_argument("--selection", help="Workflow names and optional test selectors")
 
-        parser = command("context", self._context, ".documentation.context")
+        parser = commands.add_parser(
+            "context", description="Generate the source navigation index without running a job."
+        )
+        parser.set_defaults(handler=self._context, parser=parser)
         parser.add_argument("--root", type=Path, default=Path.cwd())
 
-        parser = command(
-            "hosted-publication", self._hosted_publication, ".publication.hosted_publication"
+        parser = commands.add_parser(
+            "hosted-publication",
+            description="Store build output or prepare Pages from a trusted GitHub event.",
         )
+        parser.set_defaults(handler=self._hosted_publication, parser=parser)
         parser.add_argument("--output", type=Path, required=True)
         parser.add_argument(
             "--basic", action="store_true", help="Store output from the current trusted CI run."
@@ -63,16 +59,23 @@ class CLI:
             "--local-source", type=Path, help="Store the current runner output directly."
         )
 
-        parser = command("partition", self._partition, ".storage.partition")
+        parser = commands.add_parser(
+            "partition", description="Split saved build output into artifact groups."
+        )
+        parser.set_defaults(handler=self._partition, parser=parser)
         parser.add_argument("--source", type=Path, required=True)
         parser.add_argument("--output", type=Path, required=True)
 
-        parser = command("report", self._report, ".reporting.summary")
+        parser = commands.add_parser("report", description="Write a report from saved output.")
+        parser.set_defaults(handler=self._report, parser=parser)
         parser.add_argument("--kind", choices=("job", "command"), default="job")
         parser.add_argument("--output", type=Path, required=True)
         parser.add_argument("--job-status", default="local")
 
-        parser = command("release", self._release, ".publication.release.operation")
+        parser = commands.add_parser(
+            "release", description="Prepare release files or create an explicitly requested draft."
+        )
+        parser.set_defaults(handler=self._release, parser=parser)
         parser.add_argument("--repo", required=True)
         parser.add_argument("--run", type=int, required=True)
         parser.add_argument("--attempt", type=int, required=True)
@@ -82,7 +85,10 @@ class CLI:
         parser.add_argument("--draft", action="store_true")
         parser.add_argument("--notes", type=Path)
 
-        parser = command("stage", self._stage, ".publication.release.stage")
+        parser = commands.add_parser(
+            "stage", description="Stage verified wheels for the requested commit."
+        )
+        parser.set_defaults(handler=self._stage, parser=parser)
         parser.add_argument(
             "--source",
             type=Path,
@@ -92,7 +98,10 @@ class CLI:
         parser.add_argument("--output", type=Path, required=True, help="New staging directory")
         parser.add_argument("--revision", required=True, help="Exact expected source commit")
 
-        parser = command("cleanup", self._cleanup, ".repository.cleanup.operation")
+        parser = commands.add_parser(
+            "cleanup", description="Preview or apply the checked branch cleanup."
+        )
+        parser.set_defaults(handler=self._cleanup, parser=parser)
         parser.add_argument("--repo", required=True, metavar="OWNER/REPO")
         parser.add_argument("--apply", action="store_true", help="Delete eligible remote branches.")
         parser.add_argument(
@@ -102,19 +111,26 @@ class CLI:
             help="Select one reviewed topic branch, even if unmerged.",
         )
 
-        parser = command("timing", self._timing, ".reporting.hosted")
+        parser = commands.add_parser(
+            "timing", description="Read timing for a completed run and save the report."
+        )
+        parser.set_defaults(handler=self._timing, parser=parser)
         parser.add_argument("run_id", type=int)
         parser.add_argument("--repo", required=True, metavar="OWNER/REPO")
         parser.add_argument("--attempt", type=int)
         parser.add_argument("--output", type=Path)
 
-        parser = command("merge", self._merge, ".repository.merge.operation")
+        parser = commands.add_parser("merge", description="Check or merge a pull request.")
+        parser.set_defaults(handler=self._merge, parser=parser)
         parser.add_argument("number", type=int)
         parser.add_argument("--repo", required=True, metavar="OWNER/REPO")
         parser.add_argument("--dry-run", action="store_true")
 
-        command("remote", self._remote)
-        command("check-route", self._check_route)
+        parser = commands.add_parser("remote", description="Handle an authorized GitHub command.")
+        parser.set_defaults(handler=self._remote, parser=parser)
+
+        parser = commands.add_parser("check-route", description="Check the requested merge route.")
+        parser.set_defaults(handler=self._check_route, parser=parser)
         return root_parser
 
     def _job(self, args: argparse.Namespace) -> int:
@@ -215,7 +231,7 @@ class CLI:
 
     def run(self, argv: list[str]) -> int:
         """Parse one command and return the application's result code."""
-        args = self._parser(argv).parse_args(argv)
+        args = self._parser().parse_args(argv)
         return args.handler(args)
 
 

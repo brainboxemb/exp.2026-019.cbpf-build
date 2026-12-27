@@ -8,4 +8,5 @@ context:
 ---
 """
 
+from ..execution.definition import JobDefinition as JobDefinition
 from .application import CIApplication as CIApplication
