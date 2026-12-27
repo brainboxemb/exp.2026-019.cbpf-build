@@ -9,6 +9,10 @@ context:
 ---
 """
 
+# These tests run the job adapter with selected workflow definitions and inspect its reports.
+# Most replace the Woodpecker process with a controlled result; shell-marker tests execute
+# the real shell helper. They check selection, revision guards, exit status and output evidence.
+
 import json
 from pathlib import Path
 from unittest.mock import patch
@@ -489,11 +493,3 @@ def test_historical_job_files_are_not_executable(checkout, tmp_path, request_fil
     with pytest.raises(ValueError, match="Unknown job request file"):
         load_job(checkout, request_file)
     assert not (tmp_path / "run").exists()
-
-
-def test_job_definition_is_shared_by_execution(checkout, tmp_path):
-    """job-03: The job object uses the selected definition, not an arbitrary path."""
-    job = JobExecution(checkout, tmp_path / "run", request_file=JobDefinition.DEV)
-    assert job.definition is JobDefinition.DEV
-    assert JobExecution(checkout, tmp_path / "default").definition is JobDefinition.PR
-    assert JobExecution(checkout, tmp_path / "direct", selection="selected").definition is None

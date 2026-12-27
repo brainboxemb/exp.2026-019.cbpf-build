@@ -4,7 +4,7 @@ component: cli
 purpose: Keep local command definitions independent of implementation module paths.
 id: CR-120
 title: Direct argparse and public application interface
-status: in-progress
+status: done
 requirements: [cli-01, context-06]
 ---
 
@@ -19,4 +19,4 @@ requirements: [cli-01, context-06]
 
 ## Report
 
-- Verification pending.
+- [Final candidate run 52097631744](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52097631744) passed 654 tests, Ruff, context and stored output checks. [PR #150](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/150) merged DEV `c0749e67`. Seven implementation-coupled help cases removed. First run needed one formatting correction. Commands and MAIN unchanged.

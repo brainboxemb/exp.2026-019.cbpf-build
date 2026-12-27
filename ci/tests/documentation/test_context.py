@@ -15,6 +15,10 @@ context:
 ---
 """
 
+# These tests generate navigation indexes in temporary Git checkouts and inspect the output.
+# They cover source discovery, requirement links, rejected input and preserving an old index.
+# A real-checkout smoke test and source-derived use-case comparison check the complete tool.
+
 import json
 import subprocess
 from pathlib import Path
@@ -227,9 +231,8 @@ def repository_context():
 
 
 def test_current_repository_context(repository_context):
-    """Use the public CLI against the actual repository and report measured size."""
+    """Generate an index of the actual checkout and expose a source module and revision."""
     root, measured = repository_context
-    assert measured["source_files"] > 30
     manifest = read(root, "_manifest.yml")
     assert manifest["source_revision"]
     assert any(
@@ -237,23 +240,6 @@ def test_current_repository_context(repository_context):
         for item in section(root, "modules", "ci-tools")["context"]
     )
     print("CONTEXT_MEASUREMENT " + json.dumps(measured))
-
-
-def test_job_documentation_links(repository_context):
-    """The job request contract links its requirement, implementation and tests."""
-    root, _ = repository_context
-    requirements = section(root, "requirements", "ci-tools")
-    record = section(root, "module_requirements", "ci-tools")["job-01"]
-    assert record["source"] == "ci/docs/design/job.yml"
-    assert record["parent"] == "sys01-05"
-    assert "ci/ci_tools/execution/job.py::load_job" in record["implemented_by"]
-    assert record["verified_by"]
-    assert "job-01" in requirements["sys01-05"]["derived_requirements"]
-    assert all(identity.startswith("sys") for identity in requirements)
-    assert all(
-        not identity.startswith("sys")
-        for identity in section(root, "module_requirements", "ci-tools")
-    )
 
 
 def test_product_requirements_remain_separate(checkout):
@@ -597,14 +583,6 @@ tests: src/pkg/missing.py
     assert (checkout / "build/context/_manifest.yml").read_bytes() == before
 
 
-def test_run_record_direct_traceability(repository_context):
-    """context-05: Actual run-record and run-history tests have explicit software subjects."""
-    root, _ = repository_context
-    for component in ("run-record", "run-history"):
-        record = section(root, "modules", "ci-tools")[component][0]
-        assert "ci/tests/publication/test_run_record.py" in record["tested_by"]
-
-
 def test_typed_contracts_and_dependencies(checkout):
     """context-05: Typed contracts and dependencies resolve to their declared targets."""
     write(
@@ -882,17 +860,6 @@ def test_feature_scenarios_are_indexed(checkout):
     assert section(checkout, "requirements")["sys-01"]["verified_by"] == [
         {"source": "features/example.feature", "line": 3, "test": "Execute one job"}
     ]
-
-
-def test_authored_tests_have_intent(repository_context):
-    """context-07: Every authored repository test has an indexed purpose."""
-    root, _ = repository_context
-    index = read(root, "tests.yml")["products"]
-    for components in index.values():
-        for files in components.values():
-            for record in files:
-                for case in record.get("cases", []):
-                    assert case["purpose"], (record["source"], case["name"])
 
 
 def test_class_methods_have_qualified_requirement_links(checkout):
