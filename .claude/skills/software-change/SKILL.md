@@ -1,6 +1,6 @@
 ---
 name: software-change
-description: Implement a requested behavior change, bug fix or refactoring in this Python project and verify the result. Use when the user asks to change, fix, add or refactor executable code. Do not use for adding a test on its own (use write-test) or for documentation-only changes (use write-requirements or write-architecture).
+description: Implement a behavior change, defect fix or refactoring and verify its observable result. Use for executable code changes. For test-only changes use write-test; for source comments and docstrings use write-code-documentation.
 ---
 
 # Software change

@@ -1,6 +1,6 @@
 ---
 name: skill-authoring
-description: Write or shorten a SKILL.md that teaches an agent one specific task. Use when asked to create a skill, fix a skill that is too long or vague, or decide whether something belongs in a skill. Do not use for ordinary documentation.
+description: Create, audit or revise a repository skill so it teaches a repeatable engineering task with correct paths, decisions and verification. Use for skill quality, coverage and conflicting instructions. Do not use for ordinary code documentation.
 ---
 
 Read `.claude/skills/skill-authoring/SKILL.md` from the repository root and follow its procedure.

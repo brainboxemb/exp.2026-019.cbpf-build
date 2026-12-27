@@ -1,6 +1,6 @@
 ---
 name: write-use-cases
-description: Add or change use cases in docs/use-cases/ucNN-name.yml. Describe the actor's interaction with the system and relevant alternative outcomes, not implementation details or test procedures.
+description: Describe or revise an actor's goal, starting conditions, interaction and observable outcome in the owning product's use-case YAML. Do not use for implementation design or test procedures.
 ---
 
 Read `.claude/skills/write-use-cases/SKILL.md` from the repository root and follow its procedure.

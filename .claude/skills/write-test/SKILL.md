@@ -1,6 +1,6 @@
 ---
 name: write-test
-description: Add or change a test in this Python project. Use when asked to add a test, cover a bug or boundary case, or change an existing test. Do not use for only running the test suite.
+description: Add, audit, consolidate or improve software tests and reproduce defects. Use for test behavior and fault detection; use write-code-documentation for explanatory docstrings alone and operate-ci to run existing tests.
 ---
 
 # Write test
@@ -27,4 +27,4 @@ Follow write-code-documentation and the coding standard's test scenario format. 
 
 ## Verify
 
-Run the selected test using CLAUDE.md (CI: `python -m pytest -c ci/pyproject.toml ci/tests/<path>.py::<test_name> -q`), then its file and affected suite. Use operate-ci for hosted runs. Check that the test fails for the intended incorrect behavior, not an unrelated setup error. Review the diff and report which cases ran; passing tests alone do not measure fault-detection effectiveness.
+Run the selected test using CLAUDE.md (CI: `python -m pytest -c ci/pyproject.toml ci/tests/<path>.py::<test_name> -q`), then its file and affected suite. Use operate-ci for hosted runs. For regression tests, check that the old implementation fails for the intended reason, not an unrelated setup error. For other tests, review whether the assertions would detect the specified fault. Review the diff and report which cases ran; passing tests alone do not measure fault-detection effectiveness.
