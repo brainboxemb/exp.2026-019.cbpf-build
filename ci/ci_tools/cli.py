@@ -9,6 +9,38 @@ context:
 ---
 """
 
+# Command-line interface
+#
+# This is the entry point when a developer or GitHub Actions runs python -m ci.
+# Argparse reads the command and its options. The selected handler calls
+# CIApplication, which runs the operation and saves any required results.
+# The CLI displays the result and returns an exit code; it does not run builds
+# or manage GitHub resources itself.
+#
+# Developer use cases (from a source checkout):
+# - job: run the default PR job or selected workflows (uc01-01, uc01-02).
+#   Example: python -m ci job --selection ci-pytest
+# - context: generate the source navigation index (uc03-07).
+#   Example: python -m ci context
+#
+# Repository owner use cases:
+# - merge and cleanup: check or change remote branches (uc03-02, uc03-04, uc03-05).
+#   Example: python -m ci cleanup --repo OWNER/REPO (preview by default).
+# - timing: inspect a completed GitHub run or attempt (uc02-03).
+# - release and stage: prepare a release using existing verified build output.
+#
+# GitHub Actions use:
+# - remote: receive an owner-issued /ci command and delegate the authorized request.
+# - job and check-route: execute the selected job and check the merge route.
+# - partition and report: split artifacts and display saved results (uc02-03).
+# - hosted-publication: store current build output or prepare Pages (uc03-08).
+#
+# Remote requests select PR, DEV or MAIN jobs; the job command executes them
+# inside the runner's checkout. The commands revision is activated separately.
+# See ci/docs/use-cases/ for the complete use cases and ci/docs/operations.md
+# for supported command forms and examples.
+
+
 import argparse
 import json
 import subprocess
@@ -19,12 +51,7 @@ from .application import CIApplication, JobDefinition
 
 
 class CLI:
-    """Command-line interface for developers, repository owners and GitHub workflows.
-
-    The use cases are defined in ci/docs/use-cases/. Comments below explain why
-    each command exists, including workflow steps that support a larger use case.
-    Parse arguments, call CIApplication and display the result.
-    """
+    """Parse local arguments, call CIApplication and display the result."""
 
     def __init__(self, application: CIApplication) -> None:
         self.application = application
@@ -33,10 +60,6 @@ class CLI:
         root_parser = argparse.ArgumentParser(description="Execute a job or repository operation.")
         commands = root_parser.add_subparsers(required=True)
 
-        # Run and test the CI tool from a checkout (uc01-01, uc01-02).
-        # GitHub uses the same command to execute the selected PR, DEV or MAIN job
-        # (uc02-01, uc02-02, uc03-01, uc03-06). This runs work, not a GitHub dispatch.
-        # Without a selection or request file, run the standard PR job.
         parser = commands.add_parser(
             "job", description="Run the selected workflows in the source checkout."
         )
@@ -49,17 +72,12 @@ class CLI:
         mode.add_argument("--request", choices=list(JobDefinition))
         mode.add_argument("--selection", help="Workflow names and optional test selectors")
 
-        # Find requirements, source code and tests in a checkout (uc03-07).
-        # Generate the navigation index without running tests, building wheels or HTML.
         parser = commands.add_parser(
             "context", description="Generate the source navigation index without running a job."
         )
         parser.set_defaults(handler=self._context, parser=parser)
         parser.add_argument("--root", type=Path, default=Path.cwd())
 
-        # GitHub workflow step: store the current build result (--basic, uc02-03),
-        # or prepare Pages from an explicitly requested retained build (uc03-08).
-        # The application reads and checks the GitHub event. This is not a local build.
         parser = commands.add_parser(
             "hosted-publication",
             description="Store build output or prepare Pages from a trusted GitHub event.",
@@ -73,8 +91,6 @@ class CLI:
             "--local-source", type=Path, help="Store the current runner output directly."
         )
 
-        # GitHub workflow step: split saved output for separate artifact uploads.
-        # This lets the user retrieve reports without downloading wheels or HTML (uc02-03).
         parser = commands.add_parser(
             "partition", description="Split saved build output into artifact groups."
         )
@@ -82,17 +98,12 @@ class CLI:
         parser.add_argument("--source", type=Path, required=True)
         parser.add_argument("--output", type=Path, required=True)
 
-        # Read the result of a job or command from its existing output directory
-        # (uc02-03). Show the report without repeating the original operation.
         parser = commands.add_parser("report", description="Write a report from saved output.")
         parser.set_defaults(handler=self._report, parser=parser)
         parser.add_argument("--kind", choices=("job", "command"), default="job")
         parser.add_argument("--output", type=Path, required=True)
         parser.add_argument("--job-status", default="local")
 
-        # Prepare a software release from an exact successful MAIN run.
-        # Check its commit, version and tag; create a draft only with --draft.
-        # Release preparation is not a separate numbered use case in the current documents.
         parser = commands.add_parser(
             "release", description="Prepare release files or create an explicitly requested draft."
         )
@@ -106,8 +117,6 @@ class CLI:
         parser.add_argument("--draft", action="store_true")
         parser.add_argument("--notes", type=Path)
 
-        # Reuse verified wheels from an existing build instead of rebuilding them.
-        # This supports release preparation; the expected commit must match the saved build.
         parser = commands.add_parser(
             "stage", description="Stage verified wheels for the requested commit."
         )
@@ -121,8 +130,6 @@ class CLI:
         parser.add_argument("--output", type=Path, required=True, help="New staging directory")
         parser.add_argument("--revision", required=True, help="Exact expected source commit")
 
-        # Remove obsolete remote branches (uc03-04).
-        # Preview by default. Apply only when requested; a targeted branch needs its SHA.
         parser = commands.add_parser(
             "cleanup", description="Preview or apply the checked branch cleanup."
         )
@@ -136,8 +143,6 @@ class CLI:
             help="Select one reviewed topic branch, even if unmerged.",
         )
 
-        # Investigate how long a hosted CI run took (uc02-03).
-        # Read the selected run and attempt and save the timing report as JSON.
         parser = commands.add_parser(
             "timing", description="Read timing for a completed run and save the report."
         )
@@ -147,24 +152,15 @@ class CLI:
         parser.add_argument("--attempt", type=int)
         parser.add_argument("--output", type=Path)
 
-        # Check or merge a pull request (uc03-02); also used for MAIN merge checks
-        # (part of uc03-05). Use --dry-run to check eligibility without merging.
-        # The remote promotion flow separately requests MAIN verification.
         parser = commands.add_parser("merge", description="Check or merge a pull request.")
         parser.set_defaults(handler=self._merge, parser=parser)
         parser.add_argument("number", type=int)
         parser.add_argument("--repo", required=True, metavar="OWNER/REPO")
         parser.add_argument("--dry-run", action="store_true")
 
-        # GitHub workflow entry point for owner-issued /ci commands.
-        # Authorize the request, then dispatch the requested job or repository operation.
-        # Covers the manual flows in uc03-01, uc03-02 and uc03-04 through uc03-08.
-        # Activating a commands revision (uc03-03) is a separate guarded ref update.
         parser = commands.add_parser("remote", description="Handle an authorized GitHub command.")
         parser.set_defaults(handler=self._remote, parser=parser)
 
-        # GitHub workflow step: check the permitted PR merge route and method.
-        # Supports PR-to-DEV and DEV-to-MAIN operations (uc03-02, uc03-05).
         parser = commands.add_parser("check-route", description="Check the requested merge route.")
         parser.set_defaults(handler=self._check_route, parser=parser)
         return root_parser
