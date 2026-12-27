@@ -50,6 +50,10 @@ Packages are relative to `ci/ci_tools/`.
 - **Independent:** command activation does not require MAIN promotion. The consumer library does not import the CI tool.
 - Keep policy and side effects separate within each responsibility. Reuse `repository/github.py` for GitHub communication and `storage/snapshot/` for generated ref updates.
 
+## Python object structure
+
+Each build runs through a `JobExecution` instance. It stores the request and result and uses a separate `RunRecorder` to write the log. See [Jobs](architecture/job.md) for the class diagram. Other packages keep their existing entry points.
+
 ## Further reading
 
 - [Execution](architecture/execution.md)

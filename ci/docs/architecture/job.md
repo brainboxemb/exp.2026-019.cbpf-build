@@ -64,6 +64,34 @@ The combined job has repository contents write permission for storage; checkout 
 
 Record the selected request path and SHA-256, or explicit selection and its canonical SHA-256, aggregate invocation timing and exit code, logs, native JUnit files and requested workflow names. Keep job.json and native test evidence in the per-run artifact groups. See [Publication](publication.md) for publication rules.
 
+## Python classes
+
+```mermaid
+classDiagram
+    class JobExecution {
+        root
+        output
+        expected_revision
+        request_file
+        selection
+        result
+        run() int
+        _check_checkout()
+        _select_workflows()
+        _run_woodpecker()
+        _write_results()
+    }
+    class RunRecorder {
+        output
+        event()
+    }
+    JobExecution ..> RunRecorder : creates per run
+```
+
+- Create one `JobExecution` for one build. The constructor checks the requested mode; `run()` creates the output directory, checks HEAD, runs Woodpecker and saves the result. Each job has its own request and result.
+- `execute_job()` remains a small entry point for existing callers and tests. Job YAML parsing and workflow selection remain functions because they do not hold job state.
+- The CLI, native workflow files, report format and exit codes stay the same.
+
 ## Decisions
 
 - Native workflows define build work; repository operations and publication are separate.
