@@ -11,13 +11,11 @@ context:
 ---
 """
 
-import argparse
 import json
 import os
 from pathlib import Path
 from xml.etree import ElementTree
 
-from ..documentation.header import module_purpose
 from .build_trigger import escape_cell as cell
 from .build_trigger import render_trigger
 from .layout import evidence_root
@@ -330,24 +328,3 @@ def report(
 ) -> str:
     """Render the saved run and write its requested report files."""
     return RunReport(output, kind, job_status=job_status).write(github_summary)
-
-
-def report_cli(argv: list[str]) -> int:
-    """Read saved results and print the report without starting a build."""
-    # The command listener runs without PyYAML. Load YAML help text only for --help.
-    description = module_purpose(__doc__) if "-h" in argv or "--help" in argv else None
-    parser = argparse.ArgumentParser(description=description, prog="python -m ci report")
-    parser.add_argument("--kind", choices=("job", "command"), default="job")
-    parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--job-status", default="local")
-    args = parser.parse_args(argv)
-    summary = os.getenv("GITHUB_STEP_SUMMARY")
-    print(
-        report(
-            args.output,
-            args.kind,
-            job_status=args.job_status,
-            github_summary=Path(summary) if summary else None,
-        )
-    )
-    return 0

@@ -14,7 +14,7 @@ Run only the work requested by the user. Use the same build definitions locally 
 
 ### Local development
 
-Run Python source directly from the checkout. Select individual tests with pytest or Behave. No package build is needed for source tests. See [Operations](../operations.md#test-a-change).
+Run Python source directly from the checkout. `cli.py` defines one argparse subparser tree for all local commands. Each handler calls a named method on CIApplication; the functional packages do not parse arguments. YAML-dependent job and context modules load only when needed. Help reads the module purpose from its existing header. `remote` and `check-route` read environment data and accept no positional arguments. Their help must not execute an operation. Select individual tests with pytest or Behave. No package build is needed for source tests. See [Operations](../operations.md#test-a-change).
 
 ### Job execution
 
@@ -96,7 +96,7 @@ classDiagram
 
 ## Merge
 
-Local and remote requests call `MergeOperation.run()` through `merge_pr()` in `repository/merge/operation.py`. Each object has one repository, PR number and optional expected head SHA. `check()` reads the current PR, checks its route and head, and checks its required build before returning a `MergePlan`. `run()` checks again on every call and uses that plan's SHA for the GitHub merge request. A preview is not permission to merge a later head. `policy.py` selects the merge method. The remote caller separately requests integrated MAIN verification after a successful promotion; DEV remains explicit.
+Local and remote requests call `CIApplication.merge()`, which calls `MergeOperation.run()` through `merge_pr()` in `repository/merge/operation.py`. Each object has one repository, PR number and optional expected head SHA. `check()` reads the current PR, checks its route and head, and checks its required build before returning a `MergePlan`. `run()` checks again on every call and uses that plan's SHA for the GitHub merge request. A preview is not permission to merge a later head. `policy.py` selects the merge method. The remote caller separately requests integrated MAIN verification after a successful promotion; DEV remains explicit.
 
 ```mermaid
 classDiagram
@@ -121,7 +121,7 @@ A successful retained job identifies the work actually executed. Under the curre
 
 ## Branch cleanup
 
-- `CleanupOperation.run()` reads the current branches on every call, then previews or applies the decisions. The local CLI and remote command use it through `cleanup()`. Hosted apply also configures Git credentials.
+- `CleanupOperation.run()` reads the current branches on every call, then previews or applies the decisions. The local CLI and remote command use the same `CIApplication.cleanup()` method. Hosted apply also configures Git credentials.
 - `BranchInventory` computes protected branch names, merged DEV heads and closed PR numbers once from the branch and PR lists. It returns a `BranchDecision` for each selected branch. A `SnapshotCheck` value indicates whether the caller must check generated files before deletion; the reason text is only for the report. Protected branches never need these file checks.
 - Automatic cleanup deletes only exact merged DEV heads or verified closed PR/retired run snapshots. An explicit targeted request may discard an unmerged topic at its reviewed SHA. Permanent, protected and open-PR branches are always kept. Current generated storage is not a targeted cleanup candidate; only explicitly named retired refs are exempt.
 - Apply checks the inspected SHA with a Git lease. Preview never deletes. The report keeps the same fields and records the result of each actual deletion.

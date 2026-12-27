@@ -19,11 +19,11 @@ from unittest.mock import patch
 
 import pytest
 
+from ci.ci_tools.cli import main
 from ci.ci_tools.reporting.recorder import RunRecorder
 from ci.ci_tools.repository.cleanup.operation import (
     CleanupOperation,
     cleanup,
-    cleanup_cli,
     delete_branch,
     pages,
 )
@@ -98,7 +98,7 @@ def test_preview_never_deletes(tmp_path, monkeypatch):
         patch("ci.ci_tools.repository.cleanup.operation.inspect", return_value=(decision,)),
         patch("ci.ci_tools.repository.cleanup.operation.delete_branch") as delete,
     ):
-        assert cleanup_cli(["--repo", REPO]) == 0
+        assert main(["cleanup", "--repo", REPO]) == 0
         delete.assert_not_called()
     assert len(list(tmp_path.glob("build/commands/*/cleanup.json"))) == 1
 
@@ -245,8 +245,8 @@ def test_local_targeted_cleanup(tmp_path, monkeypatch, apply):
         ) as inspect,
         patch("ci.ci_tools.repository.cleanup.operation.delete_branch") as delete,
     ):
-        argv = ["--repo", REPO, "--branch", "obsolete", REV]
-        assert cleanup_cli(argv + (["--apply"] if apply else [])) == 0
+        argv = ["cleanup", "--repo", REPO, "--branch", "obsolete", REV]
+        assert main(argv + (["--apply"] if apply else [])) == 0
     inspect.assert_called_once_with(REPO, target=("obsolete", REV))
     assert delete.call_count == int(apply)
 
@@ -381,7 +381,7 @@ def test_cleanup_use_case(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr("ci.ci_tools.repository.cleanup.operation.delete_branch", delete)
 
     def invoke(*args, expected=0):
-        code = cleanup_cli(["--repo", REPO, *args])
+        code = main(["cleanup", "--repo", REPO, *args])
         report = json.loads(capsys.readouterr().out)
         assert code == expected, report
         return report

@@ -10,14 +10,12 @@ context:
 ---
 """
 
-import argparse
 import json
 import shutil
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import perf_counter
 
-from ...documentation.header import module_purpose
 from ...storage.artifacts import wheel_manifest
 from ...storage.evidence import RetainedReport
 from ...storage.run_record import LEGACY_TASKS, compact_job
@@ -90,23 +88,3 @@ def stage(source: Path, destination: Path, revision: str) -> dict:
         )
         candidate.rename(destination)
     return evidence
-
-
-def stage_cli(argv: list[str]) -> int:
-    """Prepare the saved wheels for the requested commit without rebuilding."""
-    parser = argparse.ArgumentParser(description=module_purpose(__doc__), prog="python -m ci stage")
-    parser.add_argument(
-        "--source",
-        type=Path,
-        required=True,
-        help="Directory containing job.json or retained run.json",
-    )
-    parser.add_argument("--output", type=Path, required=True, help="New staging directory")
-    parser.add_argument("--revision", required=True, help="Exact expected source commit")
-    args = parser.parse_args(argv)
-    try:
-        evidence = stage(args.source, args.output, args.revision)
-    except (OSError, KeyError, ValueError) as exc:
-        parser.exit(1, f"Staging failed: {exc}\n")
-    print(json.dumps(evidence, indent=2))
-    return 0

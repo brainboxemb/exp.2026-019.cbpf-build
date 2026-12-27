@@ -11,13 +11,8 @@ context:
 ---
 """
 
-import argparse
-import json
-import subprocess
 from datetime import datetime
-from pathlib import Path
 
-from ..documentation.header import module_purpose
 from ..repository.github import gh_json
 from ..storage.run_record import requested_source
 
@@ -129,28 +124,3 @@ class RunTiming:
 def collect(repository: str, run_id: int, attempt: int | None = None) -> dict:
     """Read timing for the requested completed run attempt."""
     return RunTiming(repository, run_id, attempt).read()
-
-
-def timing_cli(argv: list[str]) -> int:
-    """Read and save GitHub Actions timings without starting a workflow."""
-    parser = argparse.ArgumentParser(
-        description=module_purpose(__doc__), prog="python -m ci timing"
-    )
-    parser.add_argument("run_id", type=int)
-    parser.add_argument("--repo", required=True, metavar="OWNER/REPO")
-    parser.add_argument("--attempt", type=int)
-    parser.add_argument("--output", type=Path)
-    args = parser.parse_args(argv)
-    if args.run_id < 1 or (args.attempt is not None and args.attempt < 1):
-        parser.error("Run and attempt numbers must be positive.")
-    try:
-        report = collect(args.repo, args.run_id, args.attempt)
-        output = (
-            args.output or Path("build/timing") / f"hosted-{args.run_id}-{report['attempt']}.json"
-        )
-        output.parent.mkdir(parents=True, exist_ok=True)
-        output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    except (ValueError, KeyError, OSError, subprocess.CalledProcessError) as exc:
-        parser.exit(1, f"Timing collection failed: {exc}\n")
-    print(output)
-    return 0

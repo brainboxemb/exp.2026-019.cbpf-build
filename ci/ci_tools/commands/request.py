@@ -11,11 +11,9 @@ context:
 ---
 """
 
-import re
 import shlex
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
-from ..reporting.build_trigger import validate_reason
 from .arguments import CommandAction, CommandArguments, parse_arguments
 
 
@@ -29,13 +27,8 @@ class Request:
 
     action: CommandAction
     args: tuple[str, ...]
-    reason: str | None = None
-    arguments: CommandArguments = field(init=False)
-
-    def __post_init__(self) -> None:
-        action = CommandAction(self.action)
-        object.__setattr__(self, "action", action)
-        object.__setattr__(self, "arguments", parse_arguments(action, self.args))
+    reason: str | None
+    arguments: CommandArguments
 
     def to_report(self) -> dict:
         """Return the original command fields, without the internal argument objects."""
@@ -65,23 +58,23 @@ def parse(text: str) -> Request:
     """
     if len(text) > 512 or "\n" in text.strip() or "\r" in text.strip():
         raise ValueError("Expected one short command line")
-    reason = None
-    if re.match(r"^\s*/ci\s+job(?:\s|$)", text):
-        option = re.search(r"(?<!\S)--reason(?=\s|$)", text)
-        if option:
-            values = shlex.split(text[option.end() :])
-            if len(values) != 1 or values[0] == "--reason":
-                raise ValueError("Supply one final --reason argument")
-            reason = validate_reason(values[0])
-            if reason is None:
-                raise ValueError("Reason must not be empty")
-            text = text[: option.start()]
-    # Keep original whitespace-separated tokens for the existing command report.
     parts = text.split()
     if len(parts) < 2 or parts[0] != "/ci":
         raise ValueError("Expected /ci COMMAND")
-    action, *args = parts[1:]
-    return Request(CommandAction(action), tuple(args), reason)
+    action = CommandAction(parts[1])
+    tokens = tuple(parts[2:])
+    args = tokens
+    if "--reason" in tokens:
+        index = tokens.index("--reason")
+        args = tokens[:index]
+        # Only the reason can contain quoted text; keep the original report arguments.
+        tokens = tuple(shlex.split(text)[2:])
+        if tokens[: index + 1] != (*args, "--reason"):
+            raise ValueError("Unexpected quoting before --reason")
+    if any(token.startswith("-") for token in args):
+        raise ValueError("Unsupported command option")
+    arguments, reason = parse_arguments(action, tokens)
+    return Request(action, args, reason, arguments)
 
 
 def authorize(event: dict, event_name: str, attempt: str) -> str:
