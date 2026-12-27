@@ -98,9 +98,7 @@ def change_pr(context):
 @when("the owner submits {command}")
 def owner_request(context, command):
     """Submit the owner command through the real remote CLI."""
-    context.ci.expect_gh(
-        "api", f"repos/{context.ci.repository}/pulls/42", response=context.pr
-    )
+    context.ci.expect_gh("api", f"repos/{context.ci.repository}/pulls/42", response=context.pr)
     context.command_result = context.ci.submit(command, status="failed")
 
 

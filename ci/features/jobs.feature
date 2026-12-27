@@ -4,7 +4,7 @@ Feature: Explicit CI jobs
   Scenario: Execute only the requested workflow and retain its result
     Given a checkout with a job selecting the workflow ci-pytest
     When the job is executed through the native adapter
-    Then only the workflow tests is invoked and reported
+    Then only the workflow ci-pytest is invoked and reported
 
   @verifies.job-01
   Scenario: Reject an unknown workflow before execution

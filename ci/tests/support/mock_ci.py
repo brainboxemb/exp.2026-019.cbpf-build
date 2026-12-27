@@ -72,7 +72,9 @@ class MockCI:
         for name in ("ci-pytest", "other", "packages"):
             self.write(f".woodpecker/{name}.yml", "skip_clone: true\nsteps: []\n")
         for target in ("pr", "dev", "main"):
-            workflows = {"main": "ci-pytest, packages", "pr": pr_workflow, "dev": "ci-pytest"}[target]
+            workflows = {"main": "ci-pytest, packages", "pr": pr_workflow, "dev": "ci-pytest"}[
+                target
+            ]
             self.write(f".ci/{target}.yml", f"workflows: [{workflows}]\nparameters: {{}}\n")
         for target in ("pr", "dev"):
             self.write(f"job.{target}.yml", "workflows: [other]\nparameters: {}\n")
@@ -246,7 +248,14 @@ class MockCI:
         }
 
     def build(
-        self, *, run=42, branch="dev", pr=None, request=".ci/dev.yml", selection=None, expected_exit=None
+        self,
+        *,
+        run=42,
+        branch="dev",
+        pr=None,
+        request=".ci/dev.yml",
+        selection=None,
+        expected_exit=None
     ):
         """Run the actual local job command and return the generated output directory."""
         for key, value in {

@@ -286,6 +286,52 @@ def test_cleanup_command(mock_ci):
     ] == "deleted"
 
 
+@pytest.mark.parametrize("case", ["current", "stale", "protected"])
+def test_targeted_cleanup_command(mock_ci, case):
+    """commands-03, sys03-10: Apply only an explicitly reviewed topic ref.
+
+    Scenario:
+    - Supply three local refs with no merged or open PR.
+    - Request preview and apply for an unmerged topic at its current or stale SHA,
+      or for the protected DEV branch.
+    - Only the exact current topic can be removed; preview never changes a ref.
+    """
+    repo, rev = mock_ci.repository, mock_ci.revision
+    target = "dev" if case == "protected" else "topic"
+    requested = "b" * 40 if case == "stale" else rev
+    mock_ci.expect_gh(
+        "api", f"repos/{repo}", response={"full_name": repo, "default_branch": "main"}
+    )
+    mock_ci.expect_gh(
+        "api",
+        f"repos/{repo}/branches?per_page=100&page=1",
+        response=[
+            {"name": name, "commit": {"sha": rev}, "protected": False}
+            for name in ("main", "dev", "topic")
+        ],
+    )
+    mock_ci.expect_gh(
+        "api", f"repos/{repo}/pulls?state=all&per_page=100&page=1", response=[]
+    )
+    before = mock_ci.refs()
+    command = f"/ci cleanup branch {target} {requested}"
+    status = "success" if case == "current" else "failed"
+    preview = mock_ci.submit(f"{command} preview", status=status)
+    assert mock_ci.refs() == before
+    if case == "current":
+        assert preview["result"]["branches"][0]["status"] == "eligible"
+        mock_ci.expect_gh("auth", "setup-git")
+    result = mock_ci.submit(f"{command} apply", status=status)
+    if case == "current":
+        assert mock_ci.refs().splitlines() == [f"dev {rev}", f"main {rev}"]
+        assert result["result"]["branches"][0]["status"] == "deleted"
+    else:
+        expected = "revision changed" if case == "stale" else "Targeted cleanup refused"
+        assert expected in preview["error"] and expected in result["error"]
+        assert mock_ci.refs() == before
+        assert ("auth", "setup-git") not in mock_ci.gh_calls
+
+
 def test_unauthorized_command_cannot_change_repository(mock_ci):
     """Reject an owner-only command before any external request.
 
@@ -399,15 +445,16 @@ def test_local_context_and_report_commands(mock_ci, capsys):
     assert len(mock_ci.native_calls) == 1
 
 
-def test_prepare_release_from_retained_main_output(mock_ci):
-    """Prepare a release through the owner command without creating a GitHub release.
+@pytest.mark.parametrize("mode", ["prepare", "draft"])
+def test_release_command_from_retained_main_output(mock_ci, mode):
+    """Prepare or draft a release through the owner command from retained MAIN output.
 
     Scenario:
     - Execute the fixture MAIN job with two version 0.1.0 wheels and one test report.
     - Stage its output locally, then retain it as separate GitHub artifacts.
-    - Simulate a successful MAIN run and submit release prepare for that exact SHA.
-    - Expect the original two wheels and a prepared release report. No new native
-      run or GitHub release creation is allowed.
+    - Simulate a successful MAIN run and submit release prepare or draft for that SHA.
+    - Expect the original two wheels and the appropriate report. Only draft may
+      request release creation, after verifying an existing tag. Neither rebuilds.
     """
     repo, rev = mock_ci.repository, mock_ci.revision
     output = mock_ci.build(branch="main", request=".ci/main.yml")
@@ -438,12 +485,54 @@ def test_prepare_release_from_retained_main_output(mock_ci):
             ],
         },
     )
-    result = mock_ci.submit(f"/ci release prepare 42 1 {rev} v0.1.0")["result"]
-    assert result["status"] == "prepared"
-    assert result["revision"] == rev and len(result["wheels"]) == 2
     release = mock_ci.checkout / "build/commands/100-1/release"
+    if mode == "draft":
+        mock_ci.git(mock_ci.checkout, "tag", "v0.1.0", rev)
+        mock_ci.expect_gh(
+            "api",
+            f"repos/{repo}/git/ref/tags/v0.1.0",
+            response={"object": {"type": "commit", "sha": rev}},
+        )
+        notes = release.parent / "release-notes.md"
+        assets = [
+            str(release / "staged" / name)
+            for name in (
+                "products/ci/fixture-0.1.0-py3-none-any.whl",
+                "products/library/fixture-0.1.0-py3-none-any.whl",
+                "job.json",
+                "stage.json",
+                "manifest.json",
+            )
+        ]
+
+        def create_draft():
+            assert f"Verified MAIN commit: {rev}" in notes.read_text()
+            assert all((release / "staged" / name).is_file() for name in (
+                "job.json", "stage.json", "manifest.json"
+            ))
+            return b"https://github.com/owner/repo/releases/tag/v0.1.0\n"
+
+        mock_ci.expect_gh(
+            "release",
+            "create",
+            "v0.1.0",
+            "--repo",
+            repo,
+            "--verify-tag",
+            "--draft",
+            "--notes-file",
+            str(notes),
+            *assets,
+            response=create_draft,
+        )
+    result = mock_ci.submit(f"/ci release {mode} 42 1 {rev} v0.1.0")["result"]
+    assert result["status"] == ("prepared" if mode == "prepare" else "draft")
+    assert result["revision"] == rev and len(result["wheels"]) == 2
     for name in result["wheels"]:
         assert (release / "staged" / name).read_bytes() == (staged / name).read_bytes()
     assert json.loads((release / "release.json").read_text()) == result
     assert len(mock_ci.native_calls) == 1
-    assert not any(call[0] == "release" for call in mock_ci.gh_calls)
+    writes = [call for call in mock_ci.gh_calls if call[:2] == ("release", "create")]
+    assert len(writes) == int(mode == "draft")
+    if mode == "draft":
+        assert result["release_url"] == "https://github.com/owner/repo/releases/tag/v0.1.0"
