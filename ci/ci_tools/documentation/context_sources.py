@@ -158,7 +158,7 @@ def _metadata_links(record: SourceRecord):
         if isinstance(value, str):
             target = _relative(record.source, value, repository_relative=True)
             if target:
-                record.add_link( "context:" + str(key), target[0], anchor=target[1])
+                record.add_link("context:" + str(key), target[0], anchor=target[1])
     for key in ("catalog", "subject"):
         value = header.get(key)
         values = value if key == "subject" and isinstance(value, list) else [value]
@@ -168,7 +168,7 @@ def _metadata_links(record: SourceRecord):
                 if "/" in path or path.endswith((".py", ".md", ".yml", ".yaml")):
                     target = _relative(record.source, path, repository_relative=True)
                     if target:
-                        record.add_link( key, target[0], anchor=symbol or target[1])
+                        record.add_link(key, target[0], anchor=symbol or target[1])
 
 
 def _test_functions(tree, prefix=""):
@@ -239,7 +239,7 @@ def _feature(record: SourceRecord, text):
                 case["parametrized"] = True
             record.test_cases.append(case)
             for identity in sorted(set(pending)):
-                record.add_contract( identity, "declared_test", line, symbol=case["name"])
+                record.add_contract(identity, "declared_test", line, symbol=case["name"])
         elif pending:
             raise ValueError("Requirement tags must precede a scenario: " + record.source)
         pending = []
@@ -312,7 +312,7 @@ class PythonSource:
                             extra["case"] = call.args[0].value
                             break
                     for identity in sorted(set(match.group(1).split(", "))):
-                        record.add_contract( identity, "declared_test", node.lineno, **extra)
+                        record.add_contract(identity, "declared_test", node.lineno, **extra)
             if (
                 isinstance(node, ast.Call)
                 and isinstance(node.func, ast.Name)
@@ -380,7 +380,9 @@ def _markdown(record: SourceRecord, text, modules):
                     )
                 if line.startswith(":satisfies:"):
                     for identity in line.split(":", 2)[2].split(","):
-                        record.add_contract( identity.strip(), "satisfies", line_no, design=definition)
+                        record.add_contract(
+                            identity.strip(), "satisfies", line_no, design=definition
+                        )
             continue
         heading = re.fullmatch(r"#{2,6}\s+((?:REQ|DES)_[A-Z0-9_]+)\s*", line)
         if line.startswith("#"):
@@ -388,19 +390,21 @@ def _markdown(record: SourceRecord, text, modules):
         if heading:
             identity = heading.group(1)
             kind = "requirement" if identity.startswith("REQ_") else "design"
-            record.add_contract( identity, "definition", line_no, kind=kind)
+            record.add_contract(identity, "definition", line_no, kind=kind)
             if kind == "design":
                 native_design = identity
         if line.startswith("::: "):
             name = line[4:].strip()
             for target in modules.get(name, ()):
-                record.add_link( "api_reference", target)
+                record.add_link("api_reference", target)
         for value in _LINK.findall(line):
             target = _relative(record.source, value)
             if target:
-                record.add_link( "markdown_link", target[0], anchor=target[1])
+                record.add_link("markdown_link", target[0], anchor=target[1])
                 if native_design and re.fullmatch(r"req_[a-z0-9_]+", target[1]):
-                    record.add_contract( target[1].upper(), "satisfies", line_no, design=native_design)
+                    record.add_contract(
+                        target[1].upper(), "satisfies", line_no, design=native_design
+                    )
 
 
 def _use_case_yaml(record: SourceRecord, text, groups):
@@ -574,7 +578,7 @@ def _requirement_yaml(record: SourceRecord, text, groups):
             **{k: v for k, v in row.items() if k != "id"},
         )
         for value in parents:
-            record.add_contract( value, "parent", 1, child=identity)
+            record.add_contract(value, "parent", 1, child=identity)
 
 
 def _module_names(path):
@@ -643,7 +647,7 @@ def _typed_contracts(item: SourceRecord):
                 relation == "implements" and re.fullmatch(_UC_ID, identity)
             ):
                 raise ValueError("Invalid " + relation + " target: " + identity)
-            item.add_contract( identity, role, 1)
+            item.add_contract(identity, role, 1)
 
 
 def _validate_contracts(contracts: dict) -> None:
@@ -687,9 +691,11 @@ def _validate_software_links(records: dict[str, SourceRecord]) -> None:
                     or target == path
                 ):
                     raise ValueError("Invalid " + role + " target: " + value)
-                if symbol and not any(member["name"] == symbol for member in records[target].symbols):
+                if symbol and not any(
+                    member["name"] == symbol for member in records[target].symbols
+                ):
                     raise ValueError("Invalid " + role + " symbol: " + value)
-                item.add_link( role, target, anchor=symbol)
+                item.add_link(role, target, anchor=symbol)
 
 
 def _resolve_links(records: dict[str, SourceRecord]) -> None:
@@ -706,7 +712,11 @@ class SourceCatalog:
     """The files, projects and requirement links read from one Git working tree."""
 
     def __init__(self, root: Path) -> None:
-        """Read and validate the source files.\n\n        Implements context-02.\n        Implements context-05.\n        """
+        """Read and validate the source files.
+
+        Implements context-02.
+        Implements context-05.
+        """
         self.root = root
         paths = _visible_paths(root)
         self.products = _products(root, paths)
