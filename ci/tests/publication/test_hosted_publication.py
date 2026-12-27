@@ -19,6 +19,7 @@ from datetime import UTC, datetime
 
 import pytest
 
+from ci.ci_tools.documentation.context import generate
 from ci.ci_tools.publication import hosted_publication as adapter
 from ci.ci_tools.storage import build_output, hosted, run_history
 from ci.ci_tools.storage.artifacts import wheel_manifest
@@ -773,3 +774,83 @@ def test_workflow_storage_and_exact_recovery(monkeypatch, tmp_path, remote):
     assert result["snapshots"] == {}
     assert git(remote, "rev-parse", "build/dev") == before
     assert {branch: git(remote, "rev-parse", branch) for branch in published} == published
+
+
+def test_generated_context_survives_invalid_replacement(monkeypatch, tmp_path, remote):
+    """uc03-07, sys07-04, sys07-05, sys07-06: Store and preserve an actual generated index."""
+    checkout = tmp_path / "source"
+    checkout.mkdir()
+    git(checkout, "init", "-b", "dev")
+    git(checkout, "config", "user.name", "Context test")
+    git(checkout, "config", "user.email", "test@example.invalid")
+    (checkout / "example.py").write_text('"""Example source."""\n')
+    (checkout / ".gitignore").write_text("build/\n")
+    git(checkout, "add", ".")
+    git(checkout, "commit", "-m", "Example source")
+    revision = git(checkout, "rev-parse", "HEAD")
+    source = tmp_path / "output"
+    source.mkdir()
+    measured = generate(checkout)
+    shutil.copytree(measured["output"], source / "context")
+    evidence = {
+        "schema_version": 1,
+        "engine": "woodpecker",
+        "repository": REPO,
+        "event": "workflow_dispatch",
+        "ref": "refs/heads/dev",
+        "revision": revision,
+        "source_state": "clean",
+        "workflows": ["context"],
+        "workflow_results": {"context": {"exit_code": 0, "paths": ["context"]}},
+        "parameters": {},
+        "exit_code": 0,
+        "passed": True,
+    }
+    monkeypatch.setattr(build_output, "gh_json", lambda *args: {"object": {"sha": revision}})
+    monkeypatch.setattr(
+        hosted,
+        "update_snapshot",
+        lambda _, branch, mutation, **kw: update_snapshot(str(remote), branch, mutation, **kw),
+    )
+
+    def store(run):
+        evidence.update(run_id=str(run), run_attempt="1")
+        (source / "job.json").write_text(json.dumps(evidence))
+        write_manifest(source)
+        producer = native(
+            id=run,
+            run_number=run,
+            head_sha=revision,
+            event="workflow_dispatch",
+            execution_outcome="success",
+        )
+        monkeypatch.setattr(hosted, "read_run", lambda *args, **kwargs: producer)
+        return hosted.store_run(
+            REPO,
+            run,
+            1,
+            tmp_path / f"report-{run}",
+            within_run=True,
+            local_source=source,
+            build_outcome="success",
+        )
+
+    result = store(42)
+    assert result["status"] == "success", result
+    assert set(result["snapshots"]) == {"build/dev", "doc/dev"}
+    before = git(remote, "rev-parse", "doc/dev")
+    index = git(remote, "show", "doc/dev:modules.yml")
+    assert "example.py" in index
+    assert not (checkout / "build/products").exists()
+    assert not (checkout / "build/documentation").exists()
+
+    for run, invalid in ((43, "["), (44, "[]")):
+        (source / "context/_manifest.yml").write_text(invalid)
+        result = store(run)
+        assert result["status"] == "failed"
+        assert result["error"] == "Invalid context manifest"
+        assert set(result["snapshots"]) == {"build/dev"}
+        assert git(remote, "rev-parse", "doc/dev") == before
+        assert git(remote, "show", "doc/dev:modules.yml") == index
+        report = tmp_path / f"report-{run}" / "publication.json"
+        assert json.loads(report.read_text()) == result

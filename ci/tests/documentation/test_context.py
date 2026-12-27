@@ -199,12 +199,17 @@ def test_wide_directory_keeps_one_module_index(checkout):
     assert result["generated_files"] == 8
 
 
-def test_unrelated_output_is_not_removed(checkout):
-    """Do not overwrite a directory that is not identified as generated context."""
+@pytest.mark.parametrize("manifest", [None, "[]", "[", "generator: unrelated"])
+def test_unrelated_output_is_not_removed(checkout, manifest):
+    """Do not overwrite output whose ownership cannot be established."""
     write(checkout, "build/context/user.txt", "keep")
+    if manifest is not None:
+        write(checkout, "build/context/_manifest.yml", manifest)
     with pytest.raises(ValueError, match="unrelated"):
         generate(checkout)
     assert (checkout / "build/context/user.txt").read_text() == "keep"
+    if manifest is not None:
+        assert (checkout / "build/context/_manifest.yml").read_text() == manifest
 
 
 def test_current_repository_context(tmp_path):
@@ -364,6 +369,12 @@ def test_use_case_parent_and_test_links(checkout):
             prefix + "tests/integration/test_example.py",
             '"""Integration tests."""\ndef test_run():\n    """uc01-01: Check the actor result."""\n',
         )
+    write(
+        checkout,
+        "ci/features/example.feature",
+        "Feature: Example\n  @verifies.uc01-02\n  Scenario: Run another example\n"
+        "    Given a valid request\n",
+    )
     generate(checkout)
     for prefix in ("", "ci/"):
         product = "tools" if prefix else "demo"
@@ -374,7 +385,16 @@ def test_use_case_parent_and_test_links(checkout):
             {"source": prefix + "tests/integration/test_example.py", "line": 2, "test": "test_run"}
         ]
         assert second["system_requirements"] == ["sys-02"]
-        assert second["declared_tests"] == []
+        if prefix:
+            assert second["declared_tests"] == [
+                {
+                    "source": "ci/features/example.feature",
+                    "line": 3,
+                    "test": "Run another example",
+                }
+            ]
+        else:
+            assert second["declared_tests"] == []
         assert group["source"] == prefix + "docs/use-cases/uc01-example.yml"
         assert set(first) == {"id", "title", "system_requirements", "declared_tests"}
         assert set(second) == set(first)

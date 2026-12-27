@@ -4,7 +4,7 @@ component: hosted-storage
 purpose: Apply the same observed job outcome validation to local and recovered build evidence.
 id: CR-087
 title: Consistent attempt outcome validation
-status: in-progress
+status: done
 requirements: [hosted-publication-04, hosted-publication-05, sys05-04, sys07-05]
 ---
 
@@ -19,4 +19,4 @@ requirements: [hosted-publication-04, hosted-publication-05, sys05-04, sys07-05]
 
 ## Report
 
-- Verification pending.
+- [Run 51952503456](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51952503456), source `bd4b405d`: all 564 native cases, Ruff, context and build/output evidence passed. [PR #113](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/113) merged DEV `c5bd774f`. The first run failed five documentation checks because of an unquoted colon in authored YAML; corrected before merge. Local and recovered job evidence use the same outcome check.

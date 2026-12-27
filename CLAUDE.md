@@ -38,9 +38,9 @@ python -m pip install -r ci/requirements-dev.txt
 python -m ruff check --config ci/pyproject.toml ci
 python -m ruff format --check --config ci/pyproject.toml ci
 python -m ci --help
-python -m pytest -c ci/pyproject.toml ci/tests/execution/test_job.py::test_invalid_request -q
-python -m pytest -c ci/pyproject.toml ci/tests/publication/test_hosted_publication.py::test_native_job_context_without_products -q
-python -m behave ci/features --name 'Run one requested workflow'
+python -m pytest -c ci/pyproject.toml ci/tests/execution/test_job.py::test_changed_checkout -q
+python -m pytest -c ci/pyproject.toml ci/tests/publication/test_hosted_publication.py::test_generated_context_survives_invalid_replacement -q
+python -m behave ci/features --name 'Execute only the requested workflow and retain its result'
 python -m pytest -c ci/pyproject.toml ci/tests
 python -m behave ci/features
 ```
