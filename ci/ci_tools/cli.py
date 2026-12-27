@@ -2,7 +2,9 @@
 ---
 kind: implementation
 component: cli
-purpose: "Select the requested CI or repository operation and delegate to its owning CLI. Import operation modules only when selected; reject unknown commands through argparse."
+purpose: >-
+  Read the first command-line argument, import the matching command module and run it.
+  Let argparse report unknown commands.
 context:
   architecture: ci/docs/architecture/execution.md
   requirements: ci/docs/design/cli.yml
@@ -15,7 +17,7 @@ import sys
 
 
 def main() -> int:
-    """Dispatch the requested job or repository operation.
+    """Run the requested subcommand and return its exit code.
 
     Implements cli-01.
     """

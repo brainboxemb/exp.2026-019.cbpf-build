@@ -2,7 +2,7 @@
 ---
 kind: implementation
 component: artifacts
-purpose: "Describe and verify the actual wheel files produced by a build."
+purpose: "Calculate file hashes and list the CI and library wheel files."
 context:
   architecture: ci/docs/architecture/publication.md
 ---
@@ -13,7 +13,7 @@ from pathlib import Path
 
 
 def fingerprint(file: Path) -> dict:
-    """Return file size and SHA-256 without loading the complete wheel."""
+    """Return the file size and SHA-256 hash without reading the whole file into memory."""
     with file.open("rb") as stream:
         return {
             "size": file.stat().st_size,
@@ -22,8 +22,8 @@ def fingerprint(file: Path) -> dict:
 
 
 def wheel_manifest(output: Path) -> dict[str, dict]:
-    """Inventory the two package output locations, not arbitrary build files."""
-    # Old retained artifacts remain readable during the retention period.
+    """List and hash .whl files in the ci and library package folders."""
+    # Older build artifacts use wheels/ instead of products/.
     folder = "products" if (output / "products").exists() else "wheels"
     return {
         file.relative_to(output).as_posix(): fingerprint(file)

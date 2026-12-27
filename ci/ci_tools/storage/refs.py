@@ -3,8 +3,8 @@
 kind: implementation
 component: storage
 purpose: >-
-  Identify generated run, build and documentation refs and their snapshot ownership markers.
-  Keep generated refs distinct from source development targets.
+  Define the Git branch names used for generated build results and navigation indexes.
+  These branches are not source branches.
 context:
   architecture: ci/docs/architecture/publication.md
 ---
@@ -18,19 +18,19 @@ GENERATED_BRANCHES = frozenset(
 
 
 def run_branch(run: int, attempt: int) -> str:
-    """Identify one positive native run and attempt without a shared ref."""
+    """Return the branch name for a positive run and attempt number."""
     if any(type(n) is not int or n < 1 for n in (run, attempt)):
         raise ValueError("Invalid run identity")
     return f"runs/{run}-{attempt}"
 
 
 def is_run_branch(branch: str) -> bool:
-    """Recognize only the reserved native attempt namespace."""
+    """Check whether the name matches runs/<run>-<attempt>."""
     return re.fullmatch(r"runs/[1-9][0-9]*-[1-9][0-9]*", branch) is not None
 
 
 def is_build_branch(branch: str) -> bool:
-    """Identify one permanent or PR build output target."""
+    """Check for build/main, build/dev or build/pr-N."""
     return (
         branch in ("build/main", "build/dev")
         or re.fullmatch(r"build/pr-[1-9][0-9]*", branch) is not None
@@ -38,14 +38,14 @@ def is_build_branch(branch: str) -> bool:
 
 
 def is_doc_branch(branch: str) -> bool:
-    """Identify a permanent or PR navigation snapshot."""
+    """Check for doc/main, doc/dev or doc/pr-N."""
     return (
         branch in ("doc/main", "doc/dev") or re.fullmatch(r"doc/pr-[1-9][0-9]*", branch) is not None
     )
 
 
 def snapshot_message(branch: str, repository: str | None = None) -> str:
-    """Identify generated PR documentation without adding another metadata file."""
+    """Write a commit message that names the branch and, for PR docs, the repository."""
     message = f"Update {branch} snapshot"
     if re.fullmatch(r"doc/pr-[1-9][0-9]*", branch):
         if not repository or not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository):
@@ -55,7 +55,7 @@ def snapshot_message(branch: str, repository: str | None = None) -> str:
 
 
 def is_generated_branch(branch: str) -> bool:
-    """Reserve current generated refs and the legacy shared run ref."""
+    """Check whether a branch name is reserved for generated files."""
     return (
         branch in GENERATED_BRANCHES
         or is_run_branch(branch)

@@ -2,7 +2,7 @@
 ---
 kind: implementation
 component: manifest
-purpose: "Inventory completed build output for selective publication and provenance."
+purpose: "Write manifest.json with the build result, file names, sizes and SHA-256 hashes."
 context:
   architecture: ci/docs/architecture/publication.md
 ---
@@ -18,11 +18,10 @@ GROUPS = ("products", "documentation", "tests", "reports", "logs", "timing")
 
 
 def write_manifest(root: Path) -> dict:
-    """Record actual regular files after reporting; refuse symlinks.
+    """List and hash regular output files after reports have been written.
 
-    Auxiliary promotion staging and benchmark samples are not primary
-    publication products. The manifest is not a signature: later publication
-    verifies producer identity and selected bytes independently.
+    Include only files in GROUPS and context/. Reject symlinks in those folders.
+    Publication must check the GitHub run as well as the hashes in this file.
     """
     start = perf_counter()
     name = "job.json" if (root / "job.json").is_file() else "run.json"
@@ -46,7 +45,7 @@ def write_manifest(root: Path) -> dict:
         "files": files,
         "inventory_duration_s": perf_counter() - start,
     }
-    # Separate inventory preserves compatibility with older MAIN publishers.
+    # Older MAIN publishers expect the original files list without context/.
     if context_files:
         manifest["context_files"] = context_files
     (root / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
