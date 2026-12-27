@@ -234,72 +234,95 @@ def _feature(record, text):
         raise ValueError("Requirement tags without a scenario: " + record["source"])
 
 
-def _python(record, text):
-    tree = ast.parse(text, filename=record["source"])
-    doc = ast.get_docstring(tree) or ""
-    record["metadata"] = parse_header(doc)
-    record["description"] = record["metadata"].get("purpose", doc)
-    record["summary"] = short_summary(record["description"])
+class PythonSource:
+    """Read symbols and requirement links from one Python file without importing it."""
 
-    def visit(node, prefix=""):
-        for member in node.body:
+    def __init__(self, record: dict, text: str) -> None:
+        self.record = record
+        self.tree = ast.parse(text, filename=record["source"])
+        self.names: dict[ast.AST, str] = {}
+
+    def index(self) -> None:
+        """Fill the source record with metadata, symbols, and requirement links."""
+        record = self.record
+        doc = ast.get_docstring(self.tree) or ""
+        record["metadata"] = parse_header(doc)
+        record["description"] = record["metadata"].get("purpose", doc)
+        record["summary"] = short_summary(record["description"])
+        self._collect_symbols(self.tree)
+        self._index_contracts()
+
+    def _collect_symbols(self, node: ast.AST, prefix: str = "", public: bool = True) -> None:
+        """Keep the full class or function name, even for private implementations."""
+        for member in ast.iter_child_nodes(node):
             if isinstance(member, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
                 name = prefix + member.name
-                if member.name.startswith("_"):
-                    continue
-                record["symbols"].append({"name": name, "line": member.lineno})
-                if isinstance(member, ast.ClassDef):
-                    visit(member, name + ".")
+                self.names[member] = name
+                visible = (
+                    public
+                    and isinstance(node, (ast.Module, ast.ClassDef))
+                    and not member.name.startswith("_")
+                )
+                if visible:
+                    self.record["symbols"].append({"name": name, "line": member.lineno})
+                self._collect_symbols(member, name + ".", visible)
+            else:
+                self._collect_symbols(member, prefix, False)
 
-    visit(tree)
-    names, calls = _pytest_cases(record, tree) if record["section"] == "tests" else ({}, {})
-    # Read requirement IDs from docstrings, including private functions.
-    # Ignore ordinary string literals that happen to contain an ID.
-    for node in ast.walk(tree):
-        if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
-            doc = ast.get_docstring(node) or ""
-            for identity in sorted(set(_NEED.findall(doc) + _IMPLEMENTS.findall(doc))):
+    def _index_contracts(self) -> None:
+        record = self.record
+        names, calls = _pytest_cases(record, self.tree) if record["section"] == "tests" else ({}, {})
+        # Read requirement IDs from docstrings, including private functions.
+        # Ignore ordinary string literals that happen to contain an ID.
+        for node in ast.walk(self.tree):
+            if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
+                doc = ast.get_docstring(node) or ""
+                for identity in sorted(set(_NEED.findall(doc) + _IMPLEMENTS.findall(doc))):
+                    _contract(
+                        record,
+                        identity,
+                        "source_reference",
+                        getattr(node, "lineno", 1),
+                        symbol=self.names.get(node, ""),
+                    )
+                match = _TEST_ID.match(doc)
+                if match and node in names:
+                    extra = {"symbol": names[node]}
+                    for call in ast.walk(node):
+                        if (
+                            isinstance(call, ast.Call)
+                            and isinstance(call.func, ast.Name)
+                            and call.func.id == "record_case"
+                            and call.args
+                            and isinstance(call.args[0], ast.Constant)
+                            and isinstance(call.args[0].value, str)
+                        ):
+                            extra["case"] = call.args[0].value
+                            break
+                    for identity in sorted(set(match.group(1).split(", "))):
+                        _contract(record, identity, "declared_test", node.lineno, **extra)
+            if (
+                isinstance(node, ast.Call)
+                and isinstance(node.func, ast.Name)
+                and node.func.id == "record_case"
+                and len(node.args) >= 2
+                and all(
+                    isinstance(arg, ast.Constant) and isinstance(arg.value, str)
+                    for arg in node.args[:2]
+                )
+            ):
                 _contract(
                     record,
-                    identity,
-                    "source_reference",
-                    getattr(node, "lineno", 1),
-                    symbol=getattr(node, "name", ""),
+                    node.args[1].value,
+                    "declared_test",
+                    node.lineno,
+                    case=node.args[0].value,
+                    symbol=calls.get(node, ""),
                 )
-            match = _TEST_ID.match(doc)
-            if match and node in names:
-                extra = {"symbol": names[node]}
-                for call in ast.walk(node):
-                    if (
-                        isinstance(call, ast.Call)
-                        and isinstance(call.func, ast.Name)
-                        and call.func.id == "record_case"
-                        and call.args
-                        and isinstance(call.args[0], ast.Constant)
-                        and isinstance(call.args[0].value, str)
-                    ):
-                        extra["case"] = call.args[0].value
-                        break
-                for identity in sorted(set(match.group(1).split(", "))):
-                    _contract(record, identity, "declared_test", node.lineno, **extra)
-        if (
-            isinstance(node, ast.Call)
-            and isinstance(node.func, ast.Name)
-            and node.func.id == "record_case"
-            and len(node.args) >= 2
-            and all(
-                isinstance(arg, ast.Constant) and isinstance(arg.value, str)
-                for arg in node.args[:2]
-            )
-        ):
-            _contract(
-                record,
-                node.args[1].value,
-                "declared_test",
-                node.lineno,
-                case=node.args[0].value,
-                symbol=calls.get(node, ""),
-            )
+
+
+def _python(record, text):
+    PythonSource(record, text).index()
 
 
 def _markdown(record, text, modules):

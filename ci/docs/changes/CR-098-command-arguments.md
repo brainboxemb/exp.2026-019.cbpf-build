@@ -4,7 +4,7 @@ component: request
 purpose: Parse command arguments once into typed objects and use them in execution.
 id: CR-098
 title: Typed command arguments
-status: in-progress
+status: done
 requirements: [commands-03, commands-04, commands-05, commands-06, commands-07, commands-08, commands-09]
 ---
 
@@ -19,4 +19,4 @@ requirements: [commands-03, commands-04, commands-05, commands-06, commands-07, 
 
 ## Report
 
-- Verification pending.
+- [Final run 52068589128](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52068589128), source `5eb9cb85`: 633 tests, Ruff, context and build/output checks passed. [PR #127](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/127) merged DEV `688388cb`. Initial run required public parser docstrings and formatting; fixed without changing assertions.
