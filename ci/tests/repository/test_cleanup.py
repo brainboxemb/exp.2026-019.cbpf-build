@@ -434,7 +434,9 @@ def test_protected_snapshot_never_needs_file_checks(name, protection):
 def test_branch_inventory_keeps_check_type_separate_from_report():
     """cleanup-01: The decision carries the needed check, not a parsed reason string."""
     names = ("build/pr-1", "doc/pr-1", "runs/42-1")
-    inventory = BranchInventory(REPO, "main", [branch(name, REV) for name in names], [pull("topic")])
+    inventory = BranchInventory(
+        REPO, "main", [branch(name, REV) for name in names], [pull("topic")]
+    )
     decisions = inventory.plan()
     assert [decision.snapshot_check for decision in decisions] == [
         SnapshotCheck.BUILD,

@@ -101,7 +101,10 @@ def _verify_generated(repository: str, decision: BranchDecision) -> BranchDecisi
         if decision.snapshot_check is SnapshotCheck.RUN:
             if run_branch(record["run_id"], record["attempt"]) == decision.name:
                 return replace(
-                    decision, eligible=True, reason="retired native run snapshot", snapshot_check=None
+                    decision,
+                    eligible=True,
+                    reason="retired native run snapshot",
+                    snapshot_check=None,
                 )
         elif (
             decision.snapshot_check is SnapshotCheck.BUILD and record.get("target") == decision.name
@@ -166,7 +169,9 @@ class CleanupOperation:
         can still be deleted. Git refuses deletion if the branch SHA changed.
         """
         decisions = (
-            inspect(self.repository, target=self.target) if self.target else inspect(self.repository)
+            inspect(self.repository, target=self.target)
+            if self.target
+            else inspect(self.repository)
         )
         if apply and setup_git:
             subprocess.run(["gh", "auth", "setup-git"], check=True, capture_output=True)
