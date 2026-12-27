@@ -60,6 +60,7 @@ def test_one_native_invocation(checkout, tmp_path, exit_code, monkeypatch):
     github_summary = tmp_path / "github.md"
     github_summary.write_text("Existing summary\n")
     monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(github_summary))
+    monkeypatch.setenv("GITHUB_EVENT_NAME", "workflow_dispatch")
     output = tmp_path / "run"
     with (
         patch("ci.ci_tools.execution.job.subprocess.check_output", side_effect=[REV, ""]),
@@ -76,6 +77,13 @@ def test_one_native_invocation(checkout, tmp_path, exit_code, monkeypatch):
     assert result["exit_code"] == exit_code and result["revision"] == REV
     assert result["workflows"] == ["selected"]
     assert result["pr"] == 1
+    assert result["event"] == "workflow_dispatch"
+    events = [
+        json.loads(line) for line in (output / "logs/events.jsonl").read_text().splitlines()
+    ]
+    assert [event["event"] for event in events] == ["job_started", "job_finished"]
+    assert events[-1]["source_event"] == result["event"]
+    assert events[-1]["exit_code"] == exit_code
     from ci.ci_tools.storage.artifacts import fingerprint
 
     manifest = json.loads((output / "manifest.json").read_text())

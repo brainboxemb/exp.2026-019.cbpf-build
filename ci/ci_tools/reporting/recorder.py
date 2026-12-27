@@ -55,13 +55,16 @@ class RunRecorder:
             **fields: Additional JSON-serializable event data.
 
         Raises:
+            ValueError: A field would override the reserved event identity or timestamp.
             TypeError: A field cannot be serialized as JSON.
             OSError: The event log cannot be opened or written.
 
-        Each record includes a UTC timestamp and event name, unless the supplied
-        fields override those keys. The lock serializes writes within this
-        recorder instance; it is not a cross-process locking protocol.
+        Each record includes a UTC timestamp and event name owned by the recorder.
+        The lock serializes writes within this recorder instance; it is not a
+        cross-process locking protocol.
         """
+        if "time" in fields or "event" in fields:
+            raise ValueError("Reserved event field")
         with self._event_lock:
             record = {"time": datetime.now(UTC).isoformat(), "event": event_name, **fields}
             with (self.output / "logs/events.jsonl").open("a", encoding="utf-8") as file:

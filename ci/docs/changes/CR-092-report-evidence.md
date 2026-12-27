@@ -4,7 +4,7 @@ component: summary
 purpose: Distinguish invalid or absent job and command evidence from actual results.
 id: CR-092
 title: Report evidence validation
-status: in-progress
+status: done
 requirements: [summary-01, summary-02, sys05-04]
 ---
 
@@ -18,4 +18,4 @@ requirements: [summary-01, summary-02, sys05-04]
 
 ## Report
 
-- Verification pending.
+- [Final run 52062787998](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52062787998), source `1ee370be`: 588 native cases, Ruff, context and build/output evidence passed. [PR #118](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/118) merged DEV `65713afd`. The first run passed all 588 native cases but required Ruff import and expression formatting corrections.
