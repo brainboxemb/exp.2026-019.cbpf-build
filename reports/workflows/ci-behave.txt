@@ -1,0 +1,3 @@
+started
+tests/behave
+exit=0
