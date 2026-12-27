@@ -8,6 +8,7 @@ context:
 ---
 """
 
+import json
 import subprocess
 import sys
 from unittest.mock import patch
@@ -44,6 +45,10 @@ def test_local_and_remote_cleanup_use_the_same_application_method(tmp_path, monk
     assert local.kwargs == {"apply": False, "target": None}
     assert remote.args[2] is recorder
     assert remote.kwargs == {"apply": False, "target": None, "setup_git": True}
+    evidence = json.loads((local.args[2].output / "cleanup.json").read_text())
+    assert evidence["repository"] == repository
+    assert evidence["apply"] is False
+    assert evidence["errors"] == []
 
 
 def test_listener_imports_without_yaml():
@@ -60,3 +65,57 @@ def test_listener_imports_without_yaml():
         text=True,
     )
     assert result.returncode == 0, result.stderr
+
+
+def test_application_retains_cleanup_failure_without_cli(tmp_path, monkeypatch):
+    """Keep local failure evidence when the application is called directly."""
+    monkeypatch.chdir(tmp_path)
+    application = CIApplication()
+    with patch.object(application, "cleanup", side_effect=ValueError("Invalid branch")):
+        report = application.run_cleanup("owner/repo", apply=False)
+    assert report["errors"] == ["Invalid branch"]
+    (saved,) = tmp_path.glob("build/commands/*/cleanup.json")
+    assert json.loads(saved.read_text()) == report
+    log = (saved.parent / "logs/events.jsonl").read_text()
+    events = [json.loads(line) for line in log.splitlines()]
+    assert [event["event"] for event in events] == ["cleanup_started", "cleanup_finished"]
+    assert events[-1]["errors"] == 1
+
+
+def test_application_writes_publication_outputs_without_cli(tmp_path):
+    """The trusted storage operation writes its runner outputs without a CLI."""
+    event = tmp_path / "event.json"
+    event.write_text(json.dumps({"repository": {"full_name": "owner/repo"}}))
+    output = tmp_path / "github-output"
+    summary = tmp_path / "summary.md"
+    application = CIApplication(
+        {
+            "GITHUB_EVENT_PATH": str(event),
+            "GITHUB_EVENT_NAME": "workflow_dispatch",
+            "GITHUB_REF": "refs/heads/commands",
+            "GITHUB_RUN_ID": "42",
+            "GITHUB_RUN_ATTEMPT": "1",
+            "GITHUB_OUTPUT": str(output),
+            "GITHUB_STEP_SUMMARY": str(summary),
+            "PUBLICATION_REVISION": "abc",
+        }
+    )
+    report = {
+        "status": "success",
+        "pages_state": "disabled",
+        "snapshots": {"build/dev": {"sha": "a" * 40}},
+        "artifacts": [{"name": "report", "downloaded_bytes": 100}],
+    }
+    destination = tmp_path / "storage"
+    with patch.object(application, "store_build", return_value=report) as store:
+        assert application.hosted_publication(destination, basic=True, local_source=None) == report
+    store.assert_called_once_with(
+        "owner/repo", 42, 1, destination, within_run=True, local_source=None, build_outcome=None
+    )
+    assert output.read_text() == "pages_ready=false\n"
+    text = summary.read_text()
+    assert "Status: success — Pages: disabled" in text
+    assert "Publisher revision: abc" in text
+    assert "build/dev: " in text
+    assert "report: 100 bytes" in text
+    assert "No rebuild is needed." in text
