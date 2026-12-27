@@ -70,10 +70,11 @@ class MockCI:
         self.git(self.checkout, "init", "-b", "dev")
         self.git(self.checkout, "config", "user.name", "Integration test")
         self.git(self.checkout, "config", "user.email", "test@example.invalid")
-        for name in ("ci-pytest", "other"):
+        for name in ("ci-pytest", "other", "packages"):
             self.write(f".woodpecker/{name}.yml", "skip_clone: true\nsteps: []\n")
         for target in ("pr", "dev", "main"):
-            self.write(f".ci/{target}.yml", "workflows: [ci-pytest]\nparameters: {}\n")
+            workflows = "ci-pytest, packages" if target == "main" else "ci-pytest"
+            self.write(f".ci/{target}.yml", f"workflows: [{workflows}]\nparameters: {{}}\n")
         self.write("job.pr.yml", "workflows: [other]\nparameters: {}\n")
         self.write(".gitignore", "build/\n")
         self.write("example.py", '"""Example module."""\n')
@@ -140,6 +141,16 @@ class MockCI:
                     f'<testcase name="example">{case}</testcase></testsuite>'
                 )
                 marker = f"started\ntests/result.xml\nexit={self.native_exit}\n"
+            elif path.stem == "packages":
+                for group in ("ci", "library"):
+                    wheel = output / "products" / group / "fixture-0.1.0-py3-none-any.whl"
+                    wheel.parent.mkdir(parents=True)
+                    with ZipFile(wheel, "w") as archive:
+                        archive.writestr(
+                            "fixture-0.1.0.dist-info/METADATA",
+                            "Name: fixture\nVersion: 0.1.0\n",
+                        )
+                marker = f"started\nproducts\nexit={self.native_exit}\n"
             (markers / f"{path.stem}.txt").write_text(marker)
         log.write_text("Simulated native workflow output\n")
         return self.native_exit

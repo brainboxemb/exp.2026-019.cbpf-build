@@ -76,13 +76,24 @@ def test_job_command_to_retained_result(mock_ci, target, branch, pr, mode, reque
     sent = next(call for call in mock_ci.gh_calls if call[:2] == ("workflow", "run"))
     actual = dict(sent[i + 1].split("=", 1) for i, arg in enumerate(sent) if arg == "-f")
     selected = actual.get("selection")
-    output = mock_ci.build(branch=branch, pr=pr, request=request, selection=selected)
+    actual_pr = int(actual["pr"]) if actual.get("pr") else None
+    actual_branch = actual.get("source_branch", "main")
+    actual_request = {
+        "job": ".ci/pr.yml" if actual_pr else ".ci/dev.yml",
+        "main": ".ci/main.yml",
+        "custom": "job.pr.yml",
+        "selection": None,
+    }[actual["target"]]
+    output = mock_ci.build(
+        branch=actual_branch, pr=actual_pr, request=actual_request, selection=selected
+    )
     job = json.loads((output / "job.json").read_text())
     assert job["revision"] == actual["expected_revision"]
     assert job["request_file"] == request
     assert job["pr"] == pr
-    assert job["workflows"] == [workflow]
-    assert job["workflow_results"][workflow]["exit_code"] == 0
+    expected = [workflow, "packages"] if branch == "main" else [workflow]
+    assert job["workflows"] == expected
+    assert all(job["workflow_results"][name]["exit_code"] == 0 for name in expected)
     assert json.loads((output / "manifest.json").read_text())["producer"] == job
     assert len(mock_ci.native_calls) == 1
 
@@ -271,3 +282,55 @@ def test_local_context_and_report_commands(mock_ci, capsys):
     assert main(["report", "--output", str(output)]) == 0
     assert "| Result | passed |" in capsys.readouterr().out
     assert len(mock_ci.native_calls) == 1
+
+
+def test_prepare_release_from_retained_main_output(mock_ci):
+    """Prepare a release through the owner command without creating a GitHub release.
+
+    Scenario:
+    - Execute the fixture MAIN job with two version 0.1.0 wheels and one test report.
+    - Stage its output locally, then retain it as separate GitHub artifacts.
+    - Simulate a successful MAIN run and submit release prepare for that exact SHA.
+    - Expect the original two wheels and a prepared release report. No new native
+      run or GitHub release creation is allowed.
+    """
+    repo, rev = mock_ci.repository, mock_ci.revision
+    output = mock_ci.build(branch="main", request=".ci/main.yml")
+    staged = mock_ci.root / "staged"
+    assert main(
+        ["stage", "--source", str(output), "--output", str(staged), "--revision", rev]
+    ) == 0
+    mock_ci.retain_artifacts(output)
+    base = f"repos/{repo}/actions/runs/42/attempts/1"
+    mock_ci.expect_gh("api", base, response=mock_ci.completed_run(branch="main"))
+    mock_ci.expect_gh(
+        "api",
+        base + "/jobs?per_page=100",
+        response={
+            "total_count": 1,
+            "jobs": [
+                {
+                    "name": "Build and test",
+                    "id": 7,
+                    "run_id": 42,
+                    "run_attempt": 1,
+                    "status": "completed",
+                    "conclusion": "success",
+                    "completed_at": "2026-01-01T10:00:20Z",
+                    "steps": [
+                        {"name": "Execute selected job", "conclusion": "success"},
+                        {"name": "Store build and context", "conclusion": "success"},
+                    ],
+                }
+            ],
+        },
+    )
+    result = mock_ci.submit(f"/ci release prepare 42 1 {rev} v0.1.0")["result"]
+    assert result["status"] == "prepared"
+    assert result["revision"] == rev and len(result["wheels"]) == 2
+    release = mock_ci.root / "build/commands/100-1/release"
+    for name in result["wheels"]:
+        assert (release / "staged" / name).read_bytes() == (staged / name).read_bytes()
+    assert json.loads((release / "release.json").read_text()) == result
+    assert len(mock_ci.native_calls) == 1
+    assert not any(call[0] == "release" for call in mock_ci.gh_calls)

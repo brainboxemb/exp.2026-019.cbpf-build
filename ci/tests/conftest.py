@@ -35,3 +35,18 @@ def record_case(
         record_property("intent", intent)
 
     return record
+
+
+@pytest.fixture
+def job_checkout(tmp_path):
+    """Provide independent workflow files and a standard PR request for job tests."""
+    root = tmp_path / "source"
+    workflows = root / ".woodpecker"
+    workflows.mkdir(parents=True)
+    for name in ("selected", "other"):
+        (workflows / f"{name}.yml").write_text("skip_clone: true\nsteps: []\n")
+    (root / ".ci").mkdir(parents=True)
+    (root / ".ci/pr.yml").write_text(
+        "workflows: [selected]\nparameters: {SELECTION: 'tests/test_one.py::test_a'}\n"
+    )
+    return root
