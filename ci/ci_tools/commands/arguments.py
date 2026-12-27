@@ -13,91 +13,21 @@ context:
 
 import argparse
 import re
-from dataclasses import dataclass
-from enum import StrEnum
 from functools import cache
 
+from ..application.model import (
+    AttemptArguments,
+    CleanupArguments,
+    CommandAction,
+    CommandArguments,
+    JobArguments,
+    JobMode,
+    JobTarget,
+    MergeArguments,
+    ReleaseArguments,
+)
 from ..execution.job_selection import parse_selection
 from ..reporting.build_trigger import validate_reason
-
-
-class CommandAction(StrEnum):
-    """Names accepted after /ci."""
-
-    JOB = "job"
-    MERGE = "merge"
-    CLEANUP = "cleanup"
-    BUILD = "build"
-    PUBLISH = "publish"
-    TIMING = "timing"
-    RELEASE = "release"
-
-
-class JobTarget(StrEnum):
-    """The source requested by a job command."""
-
-    PR = "pr"
-    DEV = "dev"
-    MAIN = "main"
-
-
-class JobMode(StrEnum):
-    """How a job selects its workflow files."""
-
-    STANDARD = "standard"
-    CUSTOM = "custom"
-    SELECTION = "selection"
-
-
-@dataclass(frozen=True)
-class JobArguments:
-    """A job target, optional exact source revision and workflow selection."""
-
-    target: JobTarget
-    pr: int | None
-    expected_revision: str | None
-    mode: JobMode
-    selection: str | None
-
-
-@dataclass(frozen=True)
-class MergeArguments:
-    """A PR number, optional exact head and whether to preview the merge."""
-
-    number: int
-    expected_head: str | None
-    dry_run: bool
-
-
-@dataclass(frozen=True)
-class CleanupArguments:
-    """Preview or apply cleanup, optionally for one reviewed branch and SHA."""
-
-    apply: bool
-    target: tuple[str, str] | None
-
-
-@dataclass(frozen=True)
-class AttemptArguments:
-    """Identify one existing GitHub Actions run and attempt."""
-
-    run: int
-    attempt: int
-
-
-@dataclass(frozen=True)
-class ReleaseArguments:
-    """Prepare or draft a release from one verified MAIN build."""
-
-    attempt: AttemptArguments
-    revision: str
-    tag: str
-    draft: bool
-
-
-CommandArguments = (
-    JobArguments | MergeArguments | CleanupArguments | AttemptArguments | ReleaseArguments
-)
 
 
 class CommandParser(argparse.ArgumentParser):
