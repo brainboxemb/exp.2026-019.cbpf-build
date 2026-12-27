@@ -65,6 +65,35 @@ flowchart TD
 - A dispatch request is not a passed job.
 - The same CI job stores local output after execution (also on failure when the checkout is available). It writes the matching build ref and independently updates verified context. Native artifacts remain available for recovery. Pages requires a separate request.
 
+### Report classes
+
+```mermaid
+classDiagram
+    class RunReport {
+        output
+        kind
+        job_status
+        render() str
+        write() str
+    }
+    class JobReport {
+        evidence
+        render()
+    }
+    class CommandReport {
+        evidence
+        command_text
+        render()
+    }
+    RunReport ..> JobReport : renders saved job
+    RunReport ..> CommandReport : renders saved command
+    JobExecution ..> JobReport : writes source job summary
+```
+
+- JobReport renders one job.json result. JobExecution uses the same class to write its summary as the report command uses when reading saved output.
+- CommandReport reads the command text and formats the result of the requested operation. It never runs the command.
+- RunReport reads one output directory, adds the native run context and writes the command summary or the requested Actions Summary. Missing or invalid data is shown as unavailable.
+
 ## Merge
 
 Local and remote requests call `MergeOperation.run()` through `merge_pr()` in `repository/merge/operation.py`. Each object has one repository, PR number and optional expected head SHA. `check()` reads the current PR, checks its route and head, and checks its required build before returning a `MergePlan`. `run()` checks again on every call and uses that plan's SHA for the GitHub merge request. A preview is not permission to merge a later head. `policy.py` selects the merge method. The remote caller separately requests integrated MAIN verification after a successful promotion; DEV remains explicit.
