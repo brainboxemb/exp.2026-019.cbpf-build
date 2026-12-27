@@ -4,7 +4,7 @@ component: verification
 purpose: Use real local Git for job and cleanup integration tests and isolate package checks.
 id: CR-125
 title: Real Git component tests
-status: in-progress
+status: done
 requirements: [sys01-03, sys02-04, sys02-06, sys03-02, sys03-04, sys03-07, sys03-08, job-02, cleanup-04]
 ---
 
@@ -23,4 +23,4 @@ requirements: [sys01-03, sys02-04, sys02-06, sys03-02, sys03-04, sys03-07, sys03
 - Baseline: DEV `69f6412b`, candidate `767fe1b2`, [run 52126340363](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52126340363): 648 pytest and four Behave cases passed.
 - [Initial run 52128895154](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52128895154) failed to collect tests: a context-manager edit damaged the closing parenthesis in a fixture loop. Rebuilt the edits from the verified baseline using exact context-manager replacements. Behave passed; pytest, Ruff and context require re-verification.
 - [Run 52129126162](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52129126162): 647 pytest cases passed, one failed; all four Behave scenarios and context passed. The directory-selection test still expected one case in the merge unit directory, which now contains 34. Check the exact selected test file set instead of a fixed directory count; keep the exact case count for individual file/test selectors. Applied the remaining Ruff blank-line correction.
-- Final candidate verification pending.
+- [Final candidate run 52129359607](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52129359607): 419 unit, 229 pytest integration and four Behave cases passed; Ruff and context passed. Candidate `034c0a3d` and DEV squash `d87dedde` have identical trees. [PR #159](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/159) merged; [DEV context](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52129554643) published.
