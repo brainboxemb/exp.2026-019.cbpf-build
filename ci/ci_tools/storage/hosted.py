@@ -3,9 +3,8 @@
 kind: implementation
 component: hosted-storage
 purpose: >-
-  Validate a native CI attempt and retain its build output and successful context in Git.
-  Recover exact build output without updating context or Pages. Share attempt preparation with
-  publication, but never invoke publication from storage.
+  Save CI results to build/* and, on success, the navigation index to doc/*.
+  Restore files from an earlier GitHub Actions run without changing doc/* or gh-pages.
 context:
   architecture: ci/docs/architecture/publication.md
   requirements: ci/docs/design/hosted-publication.yml
@@ -32,7 +31,7 @@ from .snapshot.git import update_snapshot
 
 @contextmanager
 def attempt_report(repository: str, run: int, attempt: int, output: Path) -> Iterator[dict]:
-    """Retain the existing hosted operation report on success or expected failure."""
+    """Write publication.json even if saving or publishing files fails."""
     output.mkdir(parents=True, exist_ok=False)
     report = {
         "repository": repository,
@@ -75,7 +74,7 @@ def prepare_attempt(
     local: bool = False,
     build_outcome: str | None = None,
 ) -> tuple[dict, dict, str | None]:
-    """Read one producer and verify available output without updating any refs.
+    """Read the GitHub run and check its job report and files without pushing to Git.
 
     Implements hosted-publication-05.
     """
@@ -119,7 +118,7 @@ def prepare_attempt(
 
 
 def require_complete(record: dict, evidence_error: str | None) -> None:
-    """Refuse further processing of missing or invalid attempt output."""
+    """Raise an error if files are missing or their checks fail."""
     if evidence_error is not None or record["output_errors"] or record["missing_files"]:
         raise ValueError(
             evidence_error
@@ -129,7 +128,7 @@ def require_complete(record: dict, evidence_error: str | None) -> None:
 
 
 def record_snapshot(report: dict, branch: str, mutation, **kwargs) -> None:
-    """Apply one guarded snapshot update and report its observed duration."""
+    """Update a Git branch and record its new commit SHA and elapsed time."""
     begin = perf_counter()
     remote = f"https://github.com/{report['repository']}.git"
     sha = update_snapshot(remote, branch, mutation, **kwargs)
@@ -147,15 +146,15 @@ def store_run(
     local_source: Path | None = None,
     build_outcome: str | None = None,
 ) -> dict:
-    """Store current output or recover an exact retained build attempt.
+    """Save the current CI output or restore files from a specified run and attempt.
 
     Implements commands-04.
     Implements hosted-publication-01.
     Implements hosted-publication-02.
     Implements hosted-publication-06.
 
-    Basic storage also updates successful context if present. Exact recovery
-    updates only build output. Neither operation prepares or deploys Pages.
+    A normal build may also update doc/* if the index was generated successfully.
+    Restoring an earlier run changes only build/*. Neither operation publishes the website.
     """
     if operation not in ("basic", "store") or (within_run and operation != "basic"):
         raise ValueError("Invalid publication operation")
@@ -184,7 +183,7 @@ def store_run(
             if target_branch(repository, producer, record) != target:
                 raise ValueError("Build target changed before update")
 
-        # Retain native failure/invalid evidence before refusing further processing.
+        # Save the build result even on failure, then report missing or invalid files.
         record_snapshot(
             report,
             target,
@@ -198,7 +197,7 @@ def store_run(
 
 
 def _store_context(report, producer, record, source, verify_target) -> None:
-    """Update context only when the successful attempt actually produced it."""
+    """Update doc/* only if the build succeeded and produced a navigation index."""
     if (
         record["build"] is None
         or producer["conclusion"] != "success"
