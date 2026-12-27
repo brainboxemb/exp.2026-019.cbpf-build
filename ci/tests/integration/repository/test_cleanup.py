@@ -2,7 +2,7 @@
 ---
 kind: tests
 component: cleanup
-purpose: "Test branch cleanup policy and actual Git deletion against a local remote."
+purpose: Verify actual cleanup and refusal paths against a local Git remote.
 tests:
   - ci/ci_tools/repository/cleanup/operation.py
   - ci/ci_tools/repository/cleanup/policy.py
@@ -18,8 +18,6 @@ context:
 
 import json
 import subprocess
-from datetime import UTC
-from unittest.mock import patch
 
 import pytest
 
@@ -29,192 +27,73 @@ from ci.ci_tools.repository.cleanup.operation import (
     CleanupOperation,
     cleanup,
     delete_branch,
-    pages,
 )
 from ci.ci_tools.repository.cleanup.policy import BranchDecision
-from ci.tests.support.repository import REPO, REV, branch, pull
+from ci.tests.support.repository import branch, pull
 
 
-def test_pagination():
-    """cleanup-01: Read the complete paginated pull request inventory."""
-    with patch(
-        "ci.ci_tools.repository.cleanup.operation.gh_json", side_effect=[[{}] * 100, [{}]]
-    ) as api:
-        assert len(pages("repos/owner/repo/pulls?state=all")) == 101
-        assert api.call_count == 2
-
-
-def git(root, *args):
-    return (
-        subprocess.check_output(["git", *args], cwd=root, stderr=subprocess.PIPE).decode().strip()
-    )
-
-
-def test_git_lease_protects_advanced_branch(tmp_path):
+def test_git_lease_protects_advanced_branch(mock_ci):
     """cleanup-04: A real Git lease prevents deletion of a changed head."""
-    remote = tmp_path / "remote.git"
-    work = tmp_path / "work"
-    work.mkdir()
-    git(tmp_path, "init", "--bare", str(remote))
-    git(work, "init", "-b", "main")
-    git(work, "config", "user.name", "Test")
-    git(work, "config", "user.email", "test@example.invalid")
-    git(work, "commit", "--allow-empty", "-m", "first")
-    first = git(work, "rev-parse", "HEAD")
-    git(work, "push", str(remote), "HEAD:refs/heads/topic")
-    git(work, "commit", "--allow-empty", "-m", "second")
-    second = git(work, "rev-parse", "HEAD")
-    git(work, "push", str(remote), "HEAD:refs/heads/topic")
-    # The stale decision cannot remove new, unmerged work.
+    first = mock_ci.revision
+    second = mock_ci.advance_branch("topic")
+    remote = str(mock_ci.remote)
     with pytest.raises(subprocess.CalledProcessError):
-        delete_branch(str(remote), BranchDecision("topic", first, True, "merged", 1))
-    assert git(work, "ls-remote", str(remote), "refs/heads/topic").split()[0] == second
-    delete_branch(str(remote), BranchDecision("topic", second, True, "merged", 2))
-    assert git(work, "ls-remote", str(remote), "refs/heads/topic") == ""
-
-
-@pytest.mark.parametrize(
-    "old,protected,active,valid,eligible",
-    [
-        (True, False, False, True, True),
-        (False, False, False, True, True),
-        (True, True, False, True, False),
-        (True, False, True, True, False),
-        (True, False, False, False, False),
-    ],
-)
-def test_explicit_run_retention(old, protected, active, valid, eligible):
-    """cleanup-01: remove verified retired run snapshots using the observed ref SHA."""
-    import base64
-    from datetime import datetime, timedelta
-
-    from ci.ci_tools.repository.cleanup.operation import inspect
-
-    name, sha = "runs/42-1", "a" * 40
-    record = {
-        "schema_version": 1,
-        "repository": REPO,
-        "run_id": 42 if valid else 7,
-        "attempt": 1,
-        "updated_at": (datetime.now(UTC) - timedelta(days=31 if old else 1)).isoformat(),
-    }
-    content = base64.b64encode(json.dumps(record).encode()).decode()
-    commit = {"sha": sha, "parents": [], "commit": {"message": f"Update {name} snapshot"}}
-    pulls = [pull(name, state="open", merged=False)] if active else []
-    with (
-        patch(
-            "ci.ci_tools.repository.cleanup.operation.pages",
-            side_effect=[[branch(name, sha, protected)], pulls],
-        ),
-        patch(
-            "ci.ci_tools.repository.cleanup.operation.gh_json",
-            side_effect=[
-                {"full_name": REPO, "default_branch": "main"},
-                commit,
-                {"encoding": "base64", "content": content},
-            ],
-        ),
-    ):
-        (decision,) = inspect(REPO)
-    assert decision.eligible is eligible
-    assert decision.sha == sha
+        delete_branch(remote, BranchDecision("topic", first, True, "merged", 1))
+    assert mock_ci.git(mock_ci.remote, "rev-parse", "refs/heads/topic") == second
+    delete_branch(remote, BranchDecision("topic", second, True, "merged", 2))
+    assert all(not line.startswith("topic ") for line in mock_ci.refs().splitlines())
 
 
 @pytest.mark.parametrize("apply", [False, True])
-def test_local_targeted_cleanup(tmp_path, monkeypatch, apply):
+def test_local_targeted_cleanup(mock_ci, capsys, apply):
     """sys03-07: The local CLI previews or applies only the explicitly selected ref."""
-    monkeypatch.chdir(tmp_path)
-    decision = BranchDecision("obsolete", REV, True, "explicit discard")
-    with (
-        patch(
-            "ci.ci_tools.repository.cleanup.operation.inspect", return_value=(decision,)
-        ) as inspect,
-        patch("ci.ci_tools.repository.cleanup.operation.delete_branch") as delete,
-    ):
-        argv = ["cleanup", "--repo", REPO, "--branch", "obsolete", REV]
-        assert main(argv + (["--apply"] if apply else [])) == 0
-    inspect.assert_called_once_with(REPO, target=("obsolete", REV))
-    assert delete.call_count == int(apply)
-
-
-@pytest.mark.parametrize("state,eligible", [("open", False), ("closed", True)])
-def test_closed_pr_build_cleanup(state, eligible):
-    """cleanup-01: Build output for closed PRs is removable only after snapshot verification."""
-    import base64
-
-    from ci.ci_tools.repository.cleanup.operation import inspect
-
-    name, sha = "build/pr-1", "a" * 40
-    record = {"schema_version": 1, "repository": REPO, "target": name}
-    commit = {"sha": sha, "parents": [], "commit": {"message": f"Update {name} snapshot"}}
-    payload = {
-        "encoding": "base64",
-        "content": base64.b64encode(json.dumps(record).encode()).decode(),
-    }
-    with (
-        patch(
-            "ci.ci_tools.repository.cleanup.operation.pages",
-            side_effect=[[branch(name, sha)], [pull("topic", state=state)]],
-        ),
-        patch(
-            "ci.ci_tools.repository.cleanup.operation.gh_json",
-            side_effect=[{"full_name": REPO, "default_branch": "main"}, commit, payload],
-        ),
-    ):
-        (decision,) = inspect(REPO)
-    assert decision.eligible is eligible
-
-
-@pytest.mark.parametrize(
-    "state,protected,valid,eligible",
-    [
-        ("open", False, True, False),
-        ("closed", False, True, True),
-        ("closed", True, True, False),
-        ("closed", False, False, False),
-    ],
-)
-def test_closed_pr_doc_cleanup(state, protected, valid, eligible):
-    """cleanup-01: Keep open and protected PR docs; delete only generated closed PR docs."""
-    from ci.ci_tools.repository.cleanup.operation import inspect
-
-    name, sha = "doc/pr-1", "a" * 40
-    message = f"Update {name} snapshot\n\nRepository: {REPO if valid else 'other/repo'}"
-    commit = {"sha": sha, "parents": [], "commit": {"message": message}}
-    payload = {"type": "file", "encoding": "base64", "content": "e30="}
-    with (
-        patch(
-            "ci.ci_tools.repository.cleanup.operation.pages",
-            side_effect=[[branch(name, sha, protected)], [pull("topic", state=state)]],
-        ),
-        patch(
-            "ci.ci_tools.repository.cleanup.operation.gh_json",
-            side_effect=[{"full_name": REPO, "default_branch": "main"}, commit, payload],
-        ),
-    ):
-        (decision,) = inspect(REPO)
-    assert decision.eligible is eligible
-
-
-def test_cleanup_reports_actual_deletion_outcomes(tmp_path):
-    """cleanup-04, sys03-08: Report failed, successful and kept branches without hiding failures."""
-    decisions = (
-        BranchDecision("failed", REV, True, "merged"),
-        BranchDecision("removed", REV, True, "merged"),
-        BranchDecision("kept", REV, False, "protected"),
+    repo, rev = mock_ci.repository, mock_ci.revision
+    mock_ci.expect_gh(
+        "api", f"repos/{repo}", response={"full_name": repo, "default_branch": "main"}
     )
-    recorder = RunRecorder(tmp_path / "run")
-    with (
-        patch("ci.ci_tools.repository.cleanup.operation.inspect", return_value=decisions),
-        patch(
-            "ci.ci_tools.repository.cleanup.operation.delete_branch",
-            side_effect=[ValueError("stale lease"), None],
-        ) as delete,
-    ):
-        result = cleanup(REPO, recorder, apply=True)
-    assert [item["status"] for item in result["branches"]] == ["failed", "deleted", "kept"]
-    assert result["errors"] == ["failed: stale lease"]
-    assert [call.args[1] for call in delete.call_args_list] == list(decisions[:2])
+    mock_ci.expect_gh(
+        "api",
+        f"repos/{repo}/branches?per_page=100&page=1",
+        response=[branch(name, rev) for name in ("main", "dev", "topic")],
+    )
+    mock_ci.expect_gh("api", f"repos/{repo}/pulls?state=all&per_page=100&page=1", response=[])
+    argv = ["cleanup", "--repo", repo, "--branch", "topic", rev]
+    before = mock_ci.refs()
+    assert main(argv + (["--apply"] if apply else [])) == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report["branches"][0]["status"] == ("deleted" if apply else "eligible")
+    expected = [f"dev {rev}", f"main {rev}"] if apply else before.splitlines()
+    assert mock_ci.refs().splitlines() == expected
+
+
+def test_cleanup_reports_actual_deletion_outcomes(mock_ci):
+    """cleanup-04, sys03-08: Report a real stale lease and continue other deletions."""
+    repo, rev = mock_ci.repository, mock_ci.revision
+    remote, work = mock_ci.remote, mock_ci.checkout
+    for name in ("failed", "removed", "kept"):
+        mock_ci.git(work, "push", str(remote), f"HEAD:refs/heads/{name}")
+    mock_ci.expect_gh(
+        "api", f"repos/{repo}", response={"full_name": repo, "default_branch": "main"}
+    )
+    mock_ci.expect_gh(
+        "api",
+        f"repos/{repo}/branches?per_page=100&page=1",
+        response=[branch(name, rev, protected=name == "kept") for name in ("failed", "removed", "kept")],
+    )
+
+    def pulls():
+        # Advance failed after the branch inventory was read but before deletion.
+        mock_ci.advance_branch("failed")
+        return [pull("failed", rev), pull("removed", rev)]
+
+    mock_ci.expect_gh("api", f"repos/{repo}/pulls?state=all&per_page=100&page=1", response=pulls)
+    result = cleanup(repo, RunRecorder(mock_ci.root / "run"), apply=True)
+    assert [item["status"] for item in result["branches"]] == ["failed", "kept", "deleted"]
+    assert len(result["errors"]) == 1
+    assert result["errors"][0].startswith("failed: ")
+    assert mock_ci.git(remote, "rev-parse", "refs/heads/failed") != rev
+    assert mock_ci.git(remote, "rev-parse", "refs/heads/kept") == rev
+    assert not any(line.startswith("removed ") for line in mock_ci.refs().splitlines())
 
 
 def test_cleanup_use_case(mock_ci, capsys):
@@ -279,45 +158,24 @@ def test_cleanup_use_case(mock_ci, capsys):
     assert refs() == initial - {"merged", "unmerged"}
 
 
-@pytest.mark.parametrize("name", ["build/pr-1", "doc/pr-1", "runs/42-1"])
-@pytest.mark.parametrize("protection", ["default", "protected", "open"])
-def test_protected_snapshot_never_needs_file_checks(name, protection):
-    """cleanup-01: Protection takes precedence over every generated branch check."""
-    from ci.ci_tools.repository.cleanup.operation import inspect
-
-    default = name if protection == "default" else "main"
-    pulls = [pull("topic")]
-    if protection == "open":
-        pulls.append(pull(name, state="open", merged=False))
-    branches = [branch(name, REV, protected=protection == "protected")]
-    with (
-        patch("ci.ci_tools.repository.cleanup.operation.pages", side_effect=[branches, pulls]),
-        patch(
-            "ci.ci_tools.repository.cleanup.operation.gh_json",
-            return_value={"full_name": REPO, "default_branch": default},
-        ) as api,
-    ):
-        (decision,) = inspect(REPO)
-    assert not decision.eligible
-    assert api.call_count == 1
-
-
-def test_cleanup_operation_checks_again_after_preview(tmp_path):
+def test_cleanup_operation_checks_again_after_preview(mock_ci):
     """cleanup-03, cleanup-04: Apply cannot reuse a preview of a now-changed branch."""
-    operation = CleanupOperation(REPO, RunRecorder(tmp_path / "run"), target=("topic", REV))
-    with (
-        patch(
-            "ci.ci_tools.repository.cleanup.operation.inspect",
-            side_effect=[
-                (BranchDecision("topic", REV, True, "explicit discard"),),
-                ValueError("Branch revision changed since request"),
-            ],
-        ) as inspect,
-        patch("ci.ci_tools.repository.cleanup.operation.delete_branch") as delete,
-    ):
-        preview = operation.run(apply=False)
-        assert preview["branches"][0]["status"] == "eligible"
-        with pytest.raises(ValueError, match="revision changed"):
-            operation.run(apply=True)
-    assert inspect.call_count == 2
-    delete.assert_not_called()
+    repo, rev = mock_ci.repository, mock_ci.revision
+    operation = CleanupOperation(repo, RunRecorder(mock_ci.root / "run"), target=("topic", rev))
+    mock_ci.expect_gh(
+        "api", f"repos/{repo}", response={"full_name": repo, "default_branch": "main"}
+    )
+    mock_ci.expect_gh(
+        "api",
+        f"repos/{repo}/branches?per_page=100&page=1",
+        response=lambda: [branch(*line.split()) for line in mock_ci.refs().splitlines()],
+    )
+    mock_ci.expect_gh("api", f"repos/{repo}/pulls?state=all&per_page=100&page=1", response=[])
+    preview = operation.run(apply=False)
+    assert preview["branches"][0]["status"] == "eligible"
+    new = mock_ci.advance_branch("topic")
+    before = mock_ci.refs()
+    with pytest.raises(ValueError, match="revision changed"):
+        operation.run(apply=True)
+    assert new != rev
+    assert mock_ci.refs() == before

@@ -4,7 +4,7 @@ component: verification
 purpose: Organize public command scenarios by operation and share real Git fixtures.
 id: CR-124
 title: Command test organization
-status: in-progress
+status: done
 requirements: [sys02-04, sys02-06, sys03-02, sys03-03, sys03-04, sys03-05, sys03-06, sys03-07]
 ---
 
@@ -30,4 +30,4 @@ requirements: [sys02-04, sys02-06, sys03-02, sys03-03, sys03-04, sys03-05, sys03
 - Improve the simulated dispatch handoff: check out the requested remote branch, pass the exact requested SHA and event metadata, and verify provenance in job.json. Test native failure and a changed checkout.
 - Add successful MAIN promotion, a rejected candidate, and verification-dispatch failure after merge. The simulated GitHub merge API creates an actual two-parent commit in the local remote; the real application selects the method and dispatches verification.
 - [Run 52126165314](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52126165314): all 648 pytest cases and four Behave scenarios passed; context and lint rules passed. Ruff formatting identified three remaining changes in two test files. Applied the formatting without changing assertions.
-- Final candidate verification pending.
+- [Final candidate run 52126340363](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52126340363): 365 unit, 283 pytest integration and four Behave cases passed; Ruff and context passed. Candidate `767fe1b2` and DEV squash `69f6412b` have identical trees. [PR #158](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/158) merged; [DEV context](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52126532519) published.
