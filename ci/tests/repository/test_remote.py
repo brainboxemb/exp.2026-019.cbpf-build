@@ -674,7 +674,10 @@ def test_post_promotion_dispatch_preserves_source(tmp_path):
         ),
         ("/ci cleanup preview", CleanupArguments(False, None)),
         ("/ci cleanup apply", CleanupArguments(True, None)),
-        (f"/ci cleanup branch feature/a {REV} preview", CleanupArguments(False, ("feature/a", REV))),
+        (
+            f"/ci cleanup branch feature/a {REV} preview",
+            CleanupArguments(False, ("feature/a", REV)),
+        ),
         (f"/ci cleanup branch feature/a {REV} apply", CleanupArguments(True, ("feature/a", REV))),
         ("/ci build store 42 1", AttemptArguments(42, 1)),
         ("/ci publish 42 1", AttemptArguments(42, 1)),
