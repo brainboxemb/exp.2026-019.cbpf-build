@@ -148,7 +148,7 @@ The context generator derives an index from the exact source checkout, without i
 - Tests: source paths, short purposes and declared requirement or software targets.
 - No mirrored source tree, CR index, copied definitions or catalog pages. Project-local IDs stay separate.
 
-Storage verifies the context manifest and file hashes before replacing the target doc branch. Malformed or non-mapping manifest YAML produces a failed storage report; the previous doc ref is kept. The local generator also refuses to overwrite an output directory whose manifest does not establish generator ownership. The versioned layout is validated; an earlier retained context can still be recovered without being treated as the new schema.
+`ContextLayout` in `documentation/context_layout.py` defines the current schema version, section names and manifest/catalog names once. The generator and the storage reader use the same definition; older schema path rules are confined to this file. Storage verifies the context manifest and file hashes before replacing the target doc branch. Malformed or non-mapping manifest YAML produces a failed storage report; the previous doc ref is kept. The local generator also refuses to overwrite an output directory whose manifest does not establish generator ownership. The versioned layout is validated; an earlier retained context can still be recovered without being treated as the new schema.
 
 ```mermaid
 classDiagram

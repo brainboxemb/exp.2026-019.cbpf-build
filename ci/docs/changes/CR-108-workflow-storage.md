@@ -4,7 +4,7 @@ component: snapshot-content
 purpose: Keep a workflow's original run, exit code and files together.
 id: CR-108
 title: Workflow output and storage objects
-status: in-progress
+status: done
 requirements: [hosted-publication-01, hosted-publication-02, hosted-publication-08]
 ---
 
@@ -19,4 +19,4 @@ requirements: [hosted-publication-01, hosted-publication-02, hosted-publication-
 
 ## Report
 
-- Verification pending.
+- [Run 52074742024](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52074742024), source `ae279cbf`: 652 tests, Ruff, context and build/output checks passed on the first attempt. [PR #137](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/137) merged DEV `f2762eb7`. Real Git tests reject modified files and parameters for an already stored attempt and preserve the original ref.
