@@ -9,9 +9,11 @@ context:
 """
 
 import re
+from dataclasses import dataclass
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import perf_counter
+from typing import Self
 
 from ...repository.github import gh_json
 from ...storage.artifact_download import download_group
@@ -83,6 +85,57 @@ def verify_source(
     return revision, run_number
 
 
+@dataclass(frozen=True)
+class PagesCandidate:
+    """A website request tied to a checked commit and native run number."""
+
+    repository: str
+    run: int
+    attempt: int
+    request: Publication
+    source: Path
+    revision: str
+    run_number: int
+
+    @classmethod
+    def read(
+        cls,
+        repository: str,
+        run: int,
+        attempt: int,
+        request: Publication,
+        source: Path,
+        *,
+        transfers: list[dict] | None = None,
+    ) -> Self:
+        """Check the current source for the requested run."""
+        revision, number = verify_source(
+            repository, run, attempt, request, source=source, transfers=transfers
+        )
+        return cls(repository, run, attempt, request, source, revision, number)
+
+    def stage(self, destination: Path) -> dict:
+        """Copy the checked run's website files into a new directory."""
+        return stage_publication(
+            self.source,
+            destination,
+            self.request,
+            repository=self.repository,
+            run=self.run,
+            attempt=self.attempt,
+            revision=self.revision,
+            run_number=self.run_number,
+        )
+
+    def verify(self) -> None:
+        """Refuse publication if the source changed after it was checked."""
+        current = verify_source(
+            self.repository, self.run, self.attempt, self.request, source=self.source
+        )
+        if current != (self.revision, self.run_number):
+            raise ValueError("Source changed before publication")
+
+
 def prepare_publication(
     repository: str, run: int, attempt: int, request: Publication, destination: Path
 ) -> dict:
@@ -100,28 +153,15 @@ def prepare_publication(
         source = root / "source"
         source.mkdir()
         transfers = []
-        revision, run_number = verify_source(
-            repository, run, attempt, request, source=source, transfers=transfers
+        checked = PagesCandidate.read(
+            repository, run, attempt, request, source, transfers=transfers
         )
         for group in request.groups:
             if group == "report" and transfers:
                 continue
             transfers.append(download_group(repository, run, attempt, group, source))
         candidate = root / "publication"
-        public = stage_publication(
-            source,
-            candidate,
-            request,
-            repository=repository,
-            run=run,
-            attempt=attempt,
-            revision=revision,
-            run_number=run_number,
-        )
-        if verify_source(repository, run, attempt, request, source=source) != (
-            revision,
-            run_number,
-        ):
-            raise ValueError("Producer changed during preparation")
+        public = checked.stage(candidate)
+        checked.verify()
         candidate.rename(destination)
     return {"publication": public, "artifacts": transfers, "duration_s": perf_counter() - start}

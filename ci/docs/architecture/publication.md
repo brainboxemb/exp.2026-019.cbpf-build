@@ -127,6 +127,35 @@ Storage verifies the context manifest and file hashes before replacing the targe
 
 Storage directly updates doc/main, doc/dev or doc/pr-N if successful verified context exists. The documentation target follows the validated build target. PR context is accepted from a trusted explicit PR request for the exact current head, with recorded PR and source branch identity. No job implicitly selects context. Failed jobs and jobs without context leave the last successful context unchanged. Pages independently updates gh-pages from a separately requested successful retained run (selected verified products and HTML). Failed or incomplete output must not overwrite those successful publications. Product and context provenance are independently checked against the current source, and older publication snapshots cannot replace newer ones. Explicit TEST publication requires an open verified PR and recorded intent. Release preparation uses the exact successful full MAIN attempt and its original artifact hashes, never an arbitrary latest snapshot.
 
+### Pages publication
+
+`PagesPublication` loads one saved attempt and checks that it has a recorded publication request. `PagesCandidate` keeps the website destination, run, attempt, source directory, checked SHA and run number together. Both local preparation and hosted publication use its stage() and verify() methods. The final check reads the current source again before the Git push; a changed source leaves the previous website intact.
+
+```mermaid
+classDiagram
+    class PagesPublication {
+        repository
+        run_id
+        attempt
+        output
+        run() dict
+    }
+    class PagesCandidate {
+        repository
+        run
+        attempt
+        source
+        revision
+        run_number
+        read() PagesCandidate
+        stage(destination) dict
+        verify()
+    }
+    PagesPublication ..> BuildAttempt : checks saved output
+    PagesPublication ..> PagesCandidate : prepares website
+    PagesCandidate --> Publication : destination and profile
+```
+
 ## Release preparation
 
 `ReleaseOperation` holds the run, attempt, MAIN SHA, version tag, output directory and draft mode. It first checks the native run and downloads its exact report and products. Older combined artifacts remain readable through the same download method. It stages the wheels and checks the library version against the requested tag. A `PreparedRelease` contains the staging directory and verified wheel inventory; its assets property supplies the files for a draft. Only an explicit draft request checks the existing tag and calls gh release create --draft. No tag or public release is created.
