@@ -46,7 +46,7 @@ Legacy attempts without workflow markers remain readable. The first independent 
 - Resolve integrated MAIN or DEV from the native source; resolve PR N from native or validated explicit PR identity and the current same-repository PR head. Reject closed, changed or ambiguous targets. Check source again before pushing.
 - Read only the destination ref, at depth one without tags. Compare run number and attempt for each affected workflow; preserve other output and rotate logs.
 - Stage a commit without parents and push using the exact observed ref lease. The branch has one reachable commit. Never merge build branches. Preserve only the separate workflow outputs and bounded logs described above.
-- Keep original Actions artifacts for historical attempts and exact release inputs. No run-history branches, index or scheduled historical reconciliation.
+- Keep original Actions artifacts for historical attempts and exact release inputs. The recorded request filename is report metadata, not a job to execute. Validate that it is a relative YAML filename without traversal; do not compare it with a list of previous job filenames. No run-history branches, index or scheduled historical reconciliation.
 - Generated storage is not a development or merge target. Explicit cleanup removes verified closed PR build and documentation refs; permanent targets remain.
 
 ## Artifact groups
@@ -55,7 +55,7 @@ The retain-results action partitions output into report (job/run JSON, manifest,
 
 ## Execution
 
-`storage/hosted.py` owns normal storage and exact recovery. Its `prepare_attempt` reads and validates the native producer and available artifacts without writing refs; the same preparation is used by `publication/hosted_publication.py` for explicit Pages requests. Storage writes only build and, for normal successful jobs, navigation refs. Pages writes only its website ref. The existing hosted CLI routes to these operations and preserves `publication.json` for report compatibility. The shared `build_record` validation checks reported native job exit against the observed execution-step outcome, whether reading local output or recovering an artifact. If an older failed run lacks a separate execution outcome, its successful job report may still be verified without changing the failed native conclusion. A successful native run cannot have a failed job report. The remote recovery command calls storage directly.
+`storage/hosted.py` contains BuildStorage for normal storage and exact recovery. BuildAttempt.read() reads the GitHub attempt and validates the available files without writing refs; both BuildStorage and explicit Pages publication use it. BuildAttempt keeps its source path, checked run, record and target together. Its verify_target() checks the same source again before storage updates Git. Storage writes only build and, for normal successful jobs, navigation refs. Pages writes only its website ref. The existing hosted CLI routes to these operations and preserves `publication.json` for report compatibility. The shared `build_record` validation checks reported native job exit against the observed execution-step outcome, whether reading local output or recovering an artifact. If an older failed run lacks a separate execution outcome, its successful job report may still be verified without changing the failed native conclusion. A successful native run cannot have a failed job report. The remote recovery command calls storage directly.
 
 
 ```mermaid
@@ -68,11 +68,40 @@ flowchart TD
     P[Explicit Pages request] --> G[Validate retained output and deploy Pages]
 ```
 
+```mermaid
+classDiagram
+    class BuildAttempt {
+        repository
+        source
+        producer
+        record
+        target
+        read() BuildAttempt
+        require_complete()
+        verify_target()
+    }
+    class BuildStorage {
+        repository
+        run_id
+        attempt
+        mode
+        output
+        run() dict
+    }
+    class StorageMode {
+        <<enumeration>>
+        CURRENT
+        RECOVERY
+    }
+    BuildStorage ..> BuildAttempt : reads and checks
+    BuildStorage --> StorageMode
+```
+
 For explicit PR and DEV jobs the controller is the reviewed commands ref; the requested source SHA and branch are separate inputs. MAIN runs its trusted workflow. The controller writes the validated request identity to `reports/request.json` before retaining the existing report artifact, including when execution fails after checkout. The fields are repository, run ID, attempt, controller SHA, source SHA, source branch and PR number (zero for integrated jobs). Live storage reads this local record; exact recovery reads the same record from the retained report. The source record is bound to the native attempt and checked against job evidence and the current source. No extra artifact group or runner is needed. Earlier controller attempts without this record remain readable using their original `CI source ...` title format; current titles are not parsed. The owner-authorized combined job checks out the source once and stores its local output after the execution step. It records that step's outcome, not the later storage outcome. Exact recovery reads the retained native step or the completed build job for earlier two-job runs. No polling, completion trigger or scheduled reconciliation.
 
 ## Functional navigation index
 
-The context generator derives an index from the exact source checkout, without importing code or rendering HTML. Source paths are classified by product and functional section. The same classification determines input selection, permitted typed relationships and output location. `documentation/context_sources.py` discovers and classifies source files once, extracts records and contract declarations, validates contract and typed software references, and resolves reverse links. `documentation/context.py` consumes those validated records, writes the compact indexes and replaces the previous generated output. Source parsing does not write output; index generation does not reparse source files. Validation completes before index output replaces the previous snapshot. The root catalog lists projects by the names and roots declared in pyproject.toml and links to six flat section indexes: use-cases.yml, requirements.yml, module_requirements.yml, architecture.yml, modules.yml and tests.yml. An unnamed repository uses a root product. Together with _manifest.yml and _catalog.yml, the generated index has eight files. It contains navigation and traceability, not copies of authored documentation.
+The context generator derives an index from the exact source checkout, without importing code or rendering HTML. Source paths are classified by product and functional section. The same classification determines input selection, permitted typed relationships and output location. `documentation/context_sources.py` discovers and classifies source files once, extracts records and contract declarations, validates contract and typed software references, and resolves reverse links. PythonSource reads one Python file's AST, keeps qualified class and method names, and uses those names in requirement links. Two classes with a run() method therefore have distinct implementation references. `documentation/context.py` consumes those validated records, writes the compact indexes and replaces the previous generated output. Source parsing does not write output; index generation does not reparse source files. Validation completes before index output replaces the previous snapshot. The root catalog lists projects by the names and roots declared in pyproject.toml and links to six flat section indexes: use-cases.yml, requirements.yml, module_requirements.yml, architecture.yml, modules.yml and tests.yml. An unnamed repository uses a root product. Together with _manifest.yml and _catalog.yml, the generated index has eight files. It contains navigation and traceability, not copies of authored documentation.
 
 - Use cases: source group, case IDs and titles, derived requirements and declared tests.
 - Requirements: system requirement IDs, source paths and declared traceability; no copied requirement text.

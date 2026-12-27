@@ -3,8 +3,8 @@
 kind: implementation
 component: snapshot
 purpose: >-
-  Transport generated snapshots to Git refs and export Pages content. Replace the generated ref
-  without accumulating reachable snapshot history; guard updates against concurrent ref changes.
+  Save generated files to Git branches with one parentless commit per update.
+  Use a Git push lease to avoid overwriting a concurrent update. Export website files when requested.
 context:
   architecture: ci/docs/architecture/publication.md
 ---
@@ -27,7 +27,7 @@ def _git(root: Path, *args: str) -> str:
 
 
 def _checkout(root: Path, remote: str, ref: str) -> str:
-    """Fetch only the exact current snapshot tip, or return an absent ref."""
+    """Fetch the target branch at depth one, or return no SHA if it does not exist."""
     _git(root, "init", "--quiet")
     listing = _git(root, "ls-remote", "--refs", "--", remote, ref)
     if not listing:
@@ -43,7 +43,7 @@ def _checkout(root: Path, remote: str, ref: str) -> str:
 
 
 def _export(root: Path, destination: Path) -> None:
-    """Export tracked regular files only, without Git metadata or symlinks."""
+    """Copy tracked regular files, excluding .git and symlinks."""
     if destination.exists() or destination.is_symlink():
         raise FileExistsError(destination)
     destination.mkdir(parents=True)
@@ -69,7 +69,7 @@ def _export(root: Path, destination: Path) -> None:
 
 
 def export_pages(remote: str, destination: Path) -> str:
-    """Recover an existing Pages snapshot without downloading build artifacts."""
+    """Copy the files already stored on gh-pages without downloading build artifacts."""
     with TemporaryDirectory(prefix="ci-snapshot-") as directory:
         root = Path(directory)
         revision = _checkout(root, remote, "refs/heads/gh-pages")
@@ -88,15 +88,14 @@ def update_snapshot(
     export_to: Path | None = None,
     repository: str | None = None,
 ) -> str:
-    """Load current tree, apply trusted mutation and push a parentless commit.
+    """Check out the target branch, change its files and push a parentless commit.
 
     Implements hosted-publication-08.
 
-    A ref lease protects first publication and concurrent updates. On failure
-    reload and revalidate the producer before retrying. Authentication and
-    source validation belong to the trusted caller. The optional final check
-    runs after staging, immediately before the leased ref update. The optional
-    export uses the staged tree, avoiding a second checkout. No deployment.
+    The push uses --force-with-lease with the original branch SHA. If another
+    process changes the branch, the push fails; read the branch again before retrying.
+    The caller checks permission and source commit. Run the optional verify callback
+    just before the push. Export from the same checkout if requested; do not deploy.
     """
     if not is_build_branch(branch) and not is_doc_branch(branch) and branch != "gh-pages":
         raise ValueError(f"Not a generated branch: {branch}")
@@ -114,7 +113,7 @@ def update_snapshot(
             is_build_branch(branch) and expected and tree == _git(root, "rev-parse", "HEAD^{tree}")
         )
         if export_to is not None:
-            # Export before pushing; a failed export must not mutate the ref.
+            # If copying files for Pages fails, leave the remote branch unchanged.
             _export(root, export_to)
         if verify is not None:
             verify()

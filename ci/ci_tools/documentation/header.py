@@ -2,7 +2,9 @@
 ---
 kind: implementation
 component: context
-purpose: Load and validate the canonical documentation header API. Reject unknown fields, duplicate YAML keys and invalid field types; callers validate referenced targets in their own repository context.
+purpose: >-
+  Read YAML headers in Python and Markdown files using header-api.yml.
+  Reject unknown fields, duplicate keys and wrong value types. The caller checks file and ID links.
 context:
   architecture: ci/docs/architecture/publication.md
   requirements: ci/docs/design/context.yml
@@ -21,7 +23,7 @@ def _api() -> dict:
 
 
 def parse_header(text: str, *, profile: str = "python", required: bool = False) -> dict:
-    """Parse metadata without importing the documented source.
+    """Read and check a YAML header without importing the Python file.
 
     Implements context-06.
 
@@ -96,5 +98,5 @@ def parse_header(text: str, *, profile: str = "python", required: bool = False) 
 
 
 def module_purpose(doc: str) -> str:
-    """Return the sole YAML purpose, without exposing metadata in CLI help."""
+    """Return the purpose text from the module header for CLI help."""
     return parse_header(doc, required=True)["purpose"]

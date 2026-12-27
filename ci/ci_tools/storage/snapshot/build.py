@@ -2,7 +2,8 @@
 ---
 kind: implementation
 component: snapshot-content
-purpose: "Update latest job evidence, independent workflow output and bounded build logs in one snapshot."
+purpose: >-
+  Update record.json, the output of each workflow and the last ten build logs on a build/* branch.
 context:
   architecture: ci/docs/architecture/publication.md
 ---
@@ -25,7 +26,7 @@ def _write_json(path: Path, value: dict) -> None:
 
 
 def apply_build_output(root: Path, source: Path, record: dict) -> None:
-    """Update a generated branch without combining separate attempts as job evidence.
+    """Update the build branch while keeping each workflow's own run and commit SHA.
 
     Implements hosted-publication-01.
     Implements hosted-publication-08.
@@ -58,7 +59,7 @@ def apply_build_output(root: Path, source: Path, record: dict) -> None:
                     + (f": {detail}" if detail else "")
                 )
     latest = old is None or producer_order(record) >= producer_order(old)
-    # Stage retained data before replacing any files in the temporary Git checkout.
+    # Copy the logs and workflow outputs we need to keep before clearing the checkout.
     with TemporaryDirectory() as directory:
         staged = Path(directory)
         history = staged / "logs"
@@ -76,8 +77,8 @@ def apply_build_output(root: Path, source: Path, record: dict) -> None:
                 stored["storage_schema"] = 2
             _write_json(root / "record.json", stored)
         else:
-            # Older recovery may fill a different workflow, but never changes
-            # the evidence of the latest whole job.
+            # An older run may restore a workflow's missing output, but record.json
+            # must still describe the latest job.
             _remove(root / "output")
             _remove(root / "logs/build")
         if any(workflows.iterdir()):
@@ -105,7 +106,7 @@ def _replace_output(root: Path, source: Path, claimed: set[str]) -> None:
             if name == "record.json" or name.startswith(("logs/build/", "output/")):
                 raise ValueError("Reserved build record path")
             if name == "logs/woodpecker.log" or name in claimed:
-                # The exact original layout remains in the retained artifact.
+                # These files are already stored separately; the artifact keeps their original paths.
                 continue
             target = root / name
             target.parent.mkdir(parents=True, exist_ok=True)

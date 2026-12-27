@@ -3,9 +3,8 @@
 kind: implementation
 component: stage
 purpose: >-
-  Copy verified wheels and evidence from a trusted successful full build into a fresh staging
-  directory. Refuse mismatched revisions, dirty sources or inconsistent manifests; never
-  rebuild.
+  Copy the wheels and reports from a successful full MAIN build into a new directory.
+  Check the commit SHA, clean checkout and file hashes. Do not rebuild the wheels.
 context:
   architecture: ci/docs/architecture/publication.md
 ---
@@ -25,10 +24,10 @@ from ...storage.run_record import LEGACY_TASKS, compact_job
 
 
 def stage(source: Path, destination: Path, revision: str) -> dict:
-    """Copy the exact successful full-build output; never invoke a build tool.
+    """Check and copy the two wheels from a successful full build.
 
-    The caller chooses a trusted run artifact. The manifest detects accidental
-    changes, not malicious replacement of both report and artifact.
+    The caller checks which GitHub run supplied the files. Hashes detect changed
+    files but cannot protect against someone replacing both files and their hashes.
     """
     start = perf_counter()
     evidence_name, report, metadata = read_evidence(source)
@@ -70,7 +69,7 @@ def stage(source: Path, destination: Path, revision: str) -> dict:
     if destination.exists():
         raise FileExistsError(destination)
     destination.parent.mkdir(parents=True, exist_ok=True)
-    # Construct and verify the destination before exposing it as staged output.
+    # Copy and check the wheels in a temporary directory before renaming it to destination.
     with TemporaryDirectory(dir=destination.parent) as temp:
         candidate = Path(temp) / "staged"
         for name in files:
@@ -97,7 +96,7 @@ def stage(source: Path, destination: Path, revision: str) -> dict:
 
 
 def stage_cli(argv: list[str]) -> int:
-    """Stage retained output for a named revision without running a rebuild."""
+    """Prepare the saved wheels for the requested commit without rebuilding."""
     parser = argparse.ArgumentParser(description=module_purpose(__doc__), prog="python -m ci stage")
     parser.add_argument(
         "--source",

@@ -67,13 +67,68 @@ flowchart TD
 
 ## Merge
 
-Local and remote merge requests use `repository/merge/operation.py::merge_pr`. The operation reads the PR from the requested repository, checks the route and current head, checks successful retained evidence for DEV or the native MAIN candidate check, and only then permits a preview or merge. `policy.py` selects the merge method. The dispatcher does not own eligibility checks. The remote caller separately requests integrated MAIN verification after a successful promotion; DEV remains explicit.
+Local and remote requests call `MergeOperation.run()` through `merge_pr()` in `repository/merge/operation.py`. Each object has one repository, PR number and optional expected head SHA. `check()` reads the current PR, checks its route and head, and checks its required build before returning a `MergePlan`. `run()` checks again on every call and uses that plan's SHA for the GitHub merge request. A preview is not permission to merge a later head. `policy.py` selects the merge method. The remote caller separately requests integrated MAIN verification after a successful promotion; DEV remains explicit.
+
+```mermaid
+classDiagram
+    class MergeOperation {
+        repository
+        number
+        expected_head
+        check() MergePlan
+        run(dry_run) dict
+    }
+    class MergePlan {
+        number
+        method
+        head_sha
+        target
+    }
+    MergeOperation ..> MergePlan : checks current PR
+    MergeOperation --> RunRecorder : records checked plan
+```
 
 A successful retained job identifies the work actually executed. Under the current DEV eligibility policy, a successful selected job is sufficient evidence; the check does not establish that the standard PR verification ran. Selection of sufficient verification for a particular change remains an owner decision. Do not combine independent attempts or describe a context-only result as passed software tests.
 
 ## Branch cleanup
 
-The repository/cleanup/operation.py module reads all branch and PR pages. Its policy.py module selects eligible refs without side effects. Automatic cleanup uses exact merged DEV PR evidence and verified closed PR build and documentation snapshot evidence and retired run snapshot evidence; it never discards unmerged topic work. An explicit targeted request selects one reviewed topic branch by name and exact SHA and may discard unmerged work. Both modes keep permanent, protected and open-PR refs; targeted cleanup refuses current generated storage; only explicitly named retired legacy storage is exempt. Preview never deletes. Apply uses a Git lease on the inspected SHA and records each actual result. The authenticated remote dispatcher and local CLI call the same cleanup operation for inspection, preview, deletion and reporting; the hosted caller also configures Git credentials before applying eligible decisions. The policy has no side effects.
+- `CleanupOperation.run()` reads the current branches on every call, then previews or applies the decisions. The local CLI and remote command use it through `cleanup()`. Hosted apply also configures Git credentials.
+- `BranchInventory` computes protected branch names, merged DEV heads and closed PR numbers once from the branch and PR lists. It returns a `BranchDecision` for each selected branch. A `SnapshotCheck` value indicates whether the caller must check generated files before deletion; the reason text is only for the report. Protected branches never need these file checks.
+- Automatic cleanup deletes only exact merged DEV heads or verified closed PR/retired run snapshots. An explicit targeted request may discard an unmerged topic at its reviewed SHA. Permanent, protected and open-PR branches are always kept. Current generated storage is not a targeted cleanup candidate; only explicitly named retired refs are exempt.
+- Apply checks the inspected SHA with a Git lease. Preview never deletes. The report keeps the same fields and records the result of each actual deletion.
+
+```mermaid
+classDiagram
+    class CleanupOperation {
+        repository
+        target
+        run(apply) dict
+    }
+    class BranchInventory {
+        protected
+        merged
+        closed
+        plan()
+    }
+    class BranchDecision {
+        name
+        sha
+        eligible
+        reason
+        snapshot_check
+        to_report()
+    }
+    class SnapshotCheck {
+        <<enumeration>>
+        RUN
+        BUILD
+        DOC
+    }
+    CleanupOperation ..> BranchInventory : reads via inspect
+    BranchInventory ..> BranchDecision : decides
+    BranchDecision --> SnapshotCheck : optional check
+    CleanupOperation --> RunRecorder : records results
+```
 
 ## Performance measurement
 

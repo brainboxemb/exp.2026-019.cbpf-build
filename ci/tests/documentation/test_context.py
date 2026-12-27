@@ -891,3 +891,64 @@ def test_authored_tests_have_intent():
             for record in files:
                 for case in record.get("cases", []):
                     assert case["purpose"], (record["source"], case["name"])
+
+
+def test_class_methods_have_qualified_requirement_links(checkout):
+    """context-04, context-05: Identical method names must link to distinct classes."""
+    write(
+        checkout,
+        "docs/requirements/system.yml",
+        "requirements:\n  - id: sys-01\n    text: Shape behavior\n",
+    )
+    write(
+        checkout,
+        "docs/requirements/example.yml",
+        "component: example\nrequirements:\n  - id: example-01\n"
+        "    text: Build shape\n    parent: sys-01\n",
+    )
+    write(
+        checkout,
+        "src/pkg/shape.py",
+        '''"""Shape.
+
+---
+kind: implementation
+component: geometry
+purpose: Build shapes.
+---
+"""
+
+class First:
+    def run(self):
+        """Implements example-01."""
+
+class Second:
+    def run(self):
+        """Implements example-01."""
+
+    class Nested:
+        def run(self):
+            """Implements example-01."""
+
+class _Internal:
+    def _check(self):
+        """Implements example-01."""
+''',
+    )
+    generate(checkout)
+    module = section(checkout, "modules")["geometry"][0]
+    assert module["symbols"] == [
+        "First",
+        "First.run",
+        "Second",
+        "Second.run",
+        "Second.Nested",
+        "Second.Nested.run",
+    ]
+    requirement = section(checkout, "module_requirements")["example-01"]
+    assert requirement["implemented_by"] == [
+        "src/pkg/shape.py::First.run",
+        "src/pkg/shape.py::Second.Nested.run",
+        "src/pkg/shape.py::Second.run",
+        "src/pkg/shape.py::_Internal._check",
+    ]

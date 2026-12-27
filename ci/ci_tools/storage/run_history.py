@@ -3,9 +3,8 @@
 kind: implementation
 component: run-history
 purpose: >-
-  Retrieve the exact completed CI attempt and its retained evidence, validate build identity,
-  and prepare a compact producer record. Never infer a different attempt or rebuild missing
-  artifacts.
+  Read a GitHub Actions run and attempt, check its job report against the run,
+  and prepare the fields saved in record.json. Missing files are not rebuilt.
 context:
   architecture: ci/docs/architecture/publication.md
   requirements: ci/docs/design/hosted-publication.yml
@@ -36,7 +35,7 @@ def read_run(
     source: Path | None = None,
     transfers: list[dict] | None = None,
 ) -> dict:
-    """Read one CI attempt or its completed execution phase during local storage."""
+    """Read a GitHub Actions attempt and determine its build result."""
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository):
         raise ValueError("Expected OWNER/REPO")
     if any(type(n) is not int or n < 1 for n in (run, attempt)):
@@ -66,7 +65,7 @@ def completed_build(
     source: Path | None = None,
     transfers: list[dict] | None = None,
 ) -> dict:
-    """Resolve execution outcome independently of later storage and retain older job evidence.
+    """Find the build step's result, even if a later step failed to save its files.
 
     Implements hosted-publication-05.
     """
@@ -113,7 +112,7 @@ def completed_build(
             for step in job.get("steps", [])
         )
     ):
-        # Earlier MAIN workflows report their native workflow conclusion.
+        # Older MAIN workflows used the whole workflow result.
         return producer
     if len(selected) != 1:
         raise ValueError("Expected one native build job")
@@ -125,7 +124,7 @@ def completed_build(
     combined = any(step["name"] == "Store build and context" for step in steps)
     execution_outcome = None
     if build_outcome is not None:
-        # The controller supplies the actual step outcome while this job is still running.
+        # ci.yml passes the completed build step's result while the job is still running.
         if build_outcome not in ("success", "failure", "cancelled", "skipped"):
             raise ValueError("Invalid execution step outcome")
         if job["status"] != "in_progress" or producer["status"] != "in_progress":
@@ -162,7 +161,7 @@ def completed_build(
 
 
 def build_record(source: Path, producer: dict, repository: str) -> dict | None:
-    """Verify compact report evidence; early failures may have no build record."""
+    """Check job.json or run.json against the GitHub run and manifest.json."""
     if not (source / "manifest.json").exists():
         return None
     name, evidence, metadata = read_evidence(source)
@@ -208,19 +207,12 @@ def build_record(source: Path, producer: dict, repository: str) -> dict | None:
             record["pr"] = pr
         request = evidence.get("request_file")
         if request is not None:
-            if request not in (
-                "job.yml",
-                "ci/main-job.yml",
-                "ci/jobs/pr.yml",
-                "ci/jobs/dev.yml",
-                "ci/jobs/main.yml",
-                "job.pr.yml",
-                "job.dev.yml",
-                ".ci/pr.yml",
-                ".ci/dev.yml",
-                ".ci/main.yml",
-                ".ci/pr.custom.yml",
-                ".ci/dev.custom.yml",
+            # This is the filename written by the original job, not a file to run.
+            # Check its format without requiring it to exist in today's checkout.
+            if (
+                not isinstance(request, str)
+                or not re.fullmatch(r"[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*\.yml", request)
+                or any(part in (".", "..") for part in request.split("/"))
             ):
                 raise ValueError("Invalid recorded request file")
             record["request_file"] = request
@@ -234,10 +226,10 @@ def build_record(source: Path, producer: dict, repository: str) -> dict | None:
 def prepare_run(
     repository: str, run: int, attempt: int, *, prepared_publication: dict | None = None
 ) -> dict:
-    """Download only the report, or reuse an already validated publication.
+    """Read the saved report artifact, or use the supplied checked publication data.
 
-    Native conclusion is preserved even if report evidence is unavailable.
-    A corrupt report fails rather than being recorded as verified.
+    Keep the GitHub run result even if the report is missing.
+    Raise an error if the report fails validation.
     """
     if prepared_publication is not None:
         producer = read_run(repository, run, attempt)
@@ -269,7 +261,7 @@ def prepare_run(
 def read_attempt_evidence(
     source: Path, producer: dict, repository: str, *, transfer: dict | None = None
 ) -> tuple[dict | None, dict, str | None]:
-    """Read only the report group; preserve native outcome even if evidence is invalid.
+    """Download the report artifact only and keep the GitHub result if validation fails.
 
     Implements hosted-publication-04.
     """

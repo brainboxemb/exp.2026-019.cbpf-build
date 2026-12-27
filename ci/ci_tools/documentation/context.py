@@ -2,7 +2,9 @@
 ---
 kind: implementation
 component: context
-purpose: "Generate compact navigation indexes from validated source records and replace only generated context output."
+purpose: >-
+  Write the eight navigation YAML files under build/context from the source files and their links.
+  Replace the previous generated directory only after the new index has been built.
 context:
   architecture: ci/docs/architecture/publication.md
   requirements: ci/docs/design/context.yml
@@ -49,7 +51,7 @@ def _component(path, item):
 
 
 def _compact_module(item):
-    """Emit file, symbol and declared navigation links, not copied docstrings.
+    """List a module's path, functions, classes and links without copying its full docstrings.
 
     Implements context-04.
     Implements context-05.
@@ -101,7 +103,7 @@ def _compact_module(item):
 
 
 def _compact_test(item):
-    """List authored tests separately from execution results.
+    """List test functions and scenarios, not the results of running them.
 
     Implements context-07.
     """
@@ -181,7 +183,7 @@ def _compact_requirement(refs):
 
 
 def _write_index(destination, records, contracts, products):
-    """Write one compact file per navigation section, with product-local identities."""
+    """Write one YAML file per index section, grouping entries by project name."""
     sections = {section: {} for section in _SECTIONS}
 
     def mapping(section, product):
@@ -271,7 +273,7 @@ def _build_index(root: Path, destination: Path, revision: str, state: str) -> in
 
 
 def generate(root: Path) -> dict:
-    """Replace only generated context output after a complete source scan.
+    """Read the source tree and replace build/context only if it belongs to this generator.
 
     Implements context-01.
     Implements context-02.
@@ -322,7 +324,7 @@ def generate(root: Path) -> dict:
 
 
 def context_cli(argv: list[str]) -> int:
-    """Generate the local navigation tree and print only compact measurements.
+    """Generate build/context and print the file count, size and elapsed time.
 
     Implements cli-01.
     """

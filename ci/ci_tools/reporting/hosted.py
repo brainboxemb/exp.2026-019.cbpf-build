@@ -3,8 +3,8 @@
 kind: implementation
 component: hosted
 purpose: >-
-  Read completed GitHub Actions attempts and retain observed job and step timing. Do not invent
-  missing timestamps or treat the first job start as a measured runner queue.
+  Read job and step start/end times from GitHub Actions and calculate durations.
+  Leave missing times empty; the first job start does not measure runner queue time.
 context:
   architecture: ci/docs/architecture/execution.md
   requirements: ci/docs/design/hosted.yml
@@ -23,7 +23,7 @@ from ..storage.run_record import requested_source
 
 
 def elapsed(start: str | None, end: str | None) -> float | None:
-    """Return observed seconds; do not invent missing timestamps."""
+    """Calculate elapsed seconds, or return None if either timestamp is missing."""
     if not start or not end:
         return None
     seconds = (datetime.fromisoformat(end) - datetime.fromisoformat(start)).total_seconds()
@@ -33,18 +33,18 @@ def elapsed(start: str | None, end: str | None) -> float | None:
 
 
 def interval(record: dict) -> dict:
-    """Retain the source timestamps as well as their derived duration."""
+    """Return the start time, end time and elapsed seconds."""
     start, end = record.get("started_at"), record.get("completed_at")
     return {"started_at": start, "completed_at": end, "duration_s": elapsed(start, end)}
 
 
 def collect(repository: str, run_id: int, attempt: int | None = None) -> dict:
-    """Read the selected completed attempt and its exact job/step intervals.
+    """Read job and step timings for a completed run attempt.
 
     Implements hosted-01.
 
-    No remote write occurs. The first job start is a scheduling-delay proxy,
-    not a separately measured runner queue. Job durations can overlap.
+    This only reads GitHub data. The time until the first job starts includes
+    more than runner queue time. Jobs can overlap.
     """
     base = f"repos/{repository}/actions/runs/{run_id}"
     if attempt is None:
@@ -108,7 +108,7 @@ def collect(repository: str, run_id: int, attempt: int | None = None) -> dict:
 
 
 def timing_cli(argv: list[str]) -> int:
-    """Save completed hosted timings locally; no extra workflow is required."""
+    """Read and save GitHub Actions timings without starting a workflow."""
     parser = argparse.ArgumentParser(
         description=module_purpose(__doc__), prog="python -m ci timing"
     )

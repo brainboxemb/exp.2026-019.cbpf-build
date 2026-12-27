@@ -2,7 +2,7 @@
 ---
 kind: implementation
 component: process
-purpose: "Adapt real subprocess execution; stream output to the console and log file while retaining the actual exit status."
+purpose: "Run an external command, print and save its output, and return its exit code."
 context:
   architecture: ci/docs/architecture/execution.md
 ---
@@ -14,7 +14,7 @@ from pathlib import Path
 
 
 def run_process(root: Path, command: Sequence[str], log: Path, *, label: str = "setup") -> int:
-    """Stream a native command to the console and a retained log."""
+    """Run the command and copy its output to the console and log file."""
     with log.open("w", encoding="utf-8") as output:
         output.write(f"Command: {command!r}\nWorking directory: {root}\n\n")
         output.flush()
