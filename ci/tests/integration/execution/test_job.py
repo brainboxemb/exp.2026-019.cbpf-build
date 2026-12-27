@@ -23,6 +23,7 @@ import pytest
 from ci.ci_tools.cli import main
 from ci.ci_tools.execution.job import JobExecution, execute_job
 
+
 @pytest.fixture
 def job_checkout(mock_ci):
     """Provide the adapter tests with committed workflow files and a real Git HEAD."""
@@ -52,9 +53,11 @@ def test_one_native_invocation(job_checkout, tmp_path, exit_code, monkeypatch):
     monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(github_summary))
     monkeypatch.setenv("GITHUB_EVENT_NAME", "workflow_dispatch")
     output = tmp_path / "run"
-    with patch("ci.ci_tools.execution.job.run_process", return_value=exit_code) as run,
-    ):
-        assert execute_job(job_checkout, output, expected_revision=head(job_checkout), pr=1) == exit_code
+    with patch("ci.ci_tools.execution.job.run_process", return_value=exit_code) as run:
+        assert (
+            execute_job(job_checkout, output, expected_revision=head(job_checkout), pr=1)
+            == exit_code
+        )
     run.assert_called_once()
     argv = run.call_args.args[1]
     assert argv[-1] == str(job_checkout / ".woodpecker/selected.yml")
@@ -139,8 +142,7 @@ def test_target_request_is_independent(job_checkout, tmp_path, monkeypatch, requ
         ("job.pr.yml", "other"),
         ("job.dev.yml", "selected"):
         (job_checkout / name).write_text(f"workflows: [{selected}]\nparameters: {{}}\n")
-    with patch("ci.ci_tools.execution.job.run_process", return_value=0) as run,
-    ):
+    with patch("ci.ci_tools.execution.job.run_process", return_value=0) as run:
         argv = [
             "job",
             "--root",
@@ -248,8 +250,6 @@ def test_cli_refuses_conflicting_job_modes():
 @pytest.mark.parametrize("code", [0, 7])
 def test_native_workflow_marker_uses_actual_shell_exit(tmp_path, code, monkeypatch):
     """job-05: Record actual workflow exit status independently of the aggregate job."""
-    import subprocess
-
     from ci.ci_tools.storage.workflow_evidence import read_workflow_results
 
     script = Path(__file__).resolve().parents[3] / "ci_tools/execution/workflow_result.sh"
@@ -273,8 +273,6 @@ def test_native_workflow_marker_uses_actual_shell_exit(tmp_path, code, monkeypat
 
 def test_native_workflow_marker_records_command_failure(tmp_path, monkeypatch):
     """job-05: A failing command stops the workflow and records failure."""
-    import subprocess
-
     from ci.ci_tools.storage.workflow_evidence import read_workflow_results
 
     script = Path(__file__).resolve().parents[3] / "ci_tools/execution/workflow_result.sh"
@@ -309,8 +307,7 @@ def test_job_retains_native_workflow_results(job_checkout, tmp_path, monkeypatch
         (reports / "selected.txt").write_text("started\ntests/unit.xml\nexit=7\n")
         return 7
 
-    with (
-        patch("ci.ci_tools.execution.job.run_process", side_effect=native):
+    with patch("ci.ci_tools.execution.job.run_process", side_effect=native):
         assert execute_job(job_checkout, output) == 7
     record = json.loads((output / "job.json").read_text())
     assert record["workflow_results"] == {"selected": {"exit_code": 7, "paths": ["tests/unit.xml"]}}

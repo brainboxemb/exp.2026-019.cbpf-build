@@ -78,7 +78,10 @@ def test_cleanup_reports_actual_deletion_outcomes(mock_ci):
     mock_ci.expect_gh(
         "api",
         f"repos/{repo}/branches?per_page=100&page=1",
-        response=[branch(name, rev, protected=name == "kept") for name in ("failed", "removed", "kept")],
+        response=[
+            branch(name, rev, protected=name == "kept")
+            for name in ("dev", "failed", "kept", "main", "removed", "topic")
+        ],
     )
 
     def pulls():
@@ -88,7 +91,14 @@ def test_cleanup_reports_actual_deletion_outcomes(mock_ci):
 
     mock_ci.expect_gh("api", f"repos/{repo}/pulls?state=all&per_page=100&page=1", response=pulls)
     result = cleanup(repo, RunRecorder(mock_ci.root / "run"), apply=True)
-    assert [item["status"] for item in result["branches"]] == ["failed", "kept", "deleted"]
+    assert {item["name"]: item["status"] for item in result["branches"]} == {
+        "dev": "kept",
+        "failed": "failed",
+        "kept": "kept",
+        "main": "kept",
+        "removed": "deleted",
+        "topic": "kept",
+    }
     assert len(result["errors"]) == 1
     assert result["errors"][0].startswith("failed: ")
     assert mock_ci.git(remote, "rev-parse", "refs/heads/failed") != rev
