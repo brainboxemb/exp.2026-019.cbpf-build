@@ -4,7 +4,7 @@ component: context
 purpose: Keep each checkout and its navigation index separate.
 id: CR-105
 title: Context generator and index objects
-status: in-progress
+status: done
 requirements: [context-01, context-02, context-03, context-04, context-05, context-07]
 ---
 
@@ -18,4 +18,4 @@ requirements: [context-01, context-02, context-03, context-04, context-05, conte
 
 ## Report
 
-- Verification pending.
+- [Run 52072428506](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52072428506), source `2099933e`: 649 tests, Ruff, context and build/output checks passed on the first attempt. [PR #134](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/134) merged DEV `4a1c4771`. Actual index retained schema 5, 126 source records and 143 contract IDs. Two real working trees and repeat generation tested.

@@ -27,7 +27,7 @@ import yaml
 from ..reporting.build_trigger import load_trigger
 from ..reporting.layout import output_directory
 from ..reporting.recorder import RunRecorder
-from ..reporting.summary import job_summary, junit_counts
+from ..reporting.summary import JobReport, junit_counts
 from ..storage.manifest import write_manifest
 from ..storage.workflow_evidence import read_workflow_results
 from .definition import JobDefinition
@@ -292,7 +292,7 @@ class JobExecution:
         (self.output / "job.json").write_text(
             json.dumps(self.result, indent=2) + "\n", encoding="utf-8"
         )
-        summary = "\n\n".join(job_summary(self.result)) + "\n"
+        summary = "\n\n".join(JobReport(self.result).render()) + "\n"
         (reports / "summary.md").write_text(summary, encoding="utf-8")
         write_manifest(self.output)
 

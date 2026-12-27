@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-from ci.ci_tools.reporting.summary import junit_counts, report
+from ci.ci_tools.reporting.summary import RunReport, junit_counts, report
 
 
 def write_json(path, data):
@@ -217,3 +217,30 @@ def test_invalid_command_status_or_shape_is_unavailable(tmp_path, evidence):
     assert "Invalid command evidence" in result
     assert "Command completed" not in result
     assert "Command failed" not in result
+
+
+def test_run_reports_read_independent_output_directories(tmp_path):
+    """summary-01, summary-02: Keep separate output files and actual result states."""
+    first = tmp_path / "first"
+    second = tmp_path / "second"
+    write_json(first / "job.json", {"revision": "first", "passed": False, "exit_code": 7})
+    write_json(
+        second / "command.json",
+        {
+            "status": "success",
+            "request": {"action": "job", "args": ["dev"]},
+            "result": {"state": "requested", "branch": "dev"},
+        },
+    )
+    job = RunReport(first, "job", job_status="failure")
+    command = RunReport(second, "command")
+    job_text = job.write()
+    command_text = command.write()
+    assert "| Revision | first |" in job_text
+    assert "| Result | failed |" in job_text
+    assert "Command completed" not in job_text
+    assert "| Command | /ci job dev |" in command_text
+    assert "not yet verified" in command_text
+    assert "| Revision | first |" not in command_text
+    assert not (first / "reports/summary.md").exists()
+    assert (second / "reports/summary.md").read_text() == command_text
