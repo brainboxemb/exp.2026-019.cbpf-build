@@ -1,0 +1,47 @@
+Run: 52104960491
+Attempt: 1
+Run number: 389
+Source: 2679f579e0dfb049aaab0a50cb2e666291ce5eb8
+
+Command: ['woodpecker-cli', 'exec', '--backend-engine', 'local', '--repo-path', '/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build', '--pipeline-event', 'manual', '--env', 'JOB_OUTPUT=/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/build/runs/52104960491-1', '/tmp/tmpswm_itr3']
+Working directory: /home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build
+
+⚠️  pipeline has 2 warnings:
+   ⚠️  Consider adding a `when` block with an `event` filter to this step or the entire workflow
+   ⚠️  Consider adding a `when` block with an `event` filter to this step or the entire workflow
+# ci-lint
+[lint:L0:0s] ▶  workflow_name=ci-lint
+[lint:L1:0s] workflow_paths=''
+[lint:L2:0s] . ci/ci_tools/execution/workflow_result.sh
+[lint:L3:0s] 
+[lint:L4:0s] ▶  python -m pip install ruff==0.17.8
+[lint:L5:0s] Collecting ruff==0.17.8
+[lint:L6:0s]   Downloading ruff-0.17.8-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (20 kB)
+[lint:L7:0s] Downloading ruff-0.17.8-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (10.7 MB)
+[lint:L8:0s]    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 10.7/10.7 MB 346.1 MB/s  0:00:00
+[lint:L9:0s] Installing collected packages: ruff
+[lint:L10:0s] Successfully installed ruff-0.17.8
+[lint:L11:0s] ▶  status=0
+[lint:L12:0s] python -m ruff check --config ci/pyproject.toml ci --statistics || status=1
+[lint:L13:0s] python -m ruff check --config ci/pyproject.toml ci --output-format concise || status=1
+[lint:L14:0s] python -m ruff format --check --config ci/pyproject.toml ci || status=1
+[lint:L15:0s] exit "$status"
+[lint:L16:0s] 
+[lint:L17:0s] All checks passed!
+[lint:L18:0s] 186 files already formatted
+
+# context
+[context:L0:0s] ▶  workflow_name=context
+[context:L1:0s] workflow_paths='context'
+[context:L2:0s] . ci/ci_tools/execution/workflow_result.sh
+[context:L3:0s] 
+[context:L4:0s] ▶  python -m ci context
+[context:L5:0s] {
+[context:L6:0s]   "output": "/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/build/context",
+[context:L7:0s]   "source_files": 133,
+[context:L8:0s]   "generated_files": 8,
+[context:L9:0s]   "bytes": 154278,
+[context:L10:0s]   "duration_s": 0.409748
+[context:L11:0s] }
+[context:L12:0s] ▶  mv build/context "${JOB_OUTPUT}/context"
+

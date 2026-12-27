@@ -1,0 +1,67 @@
+{
+  "controller_sha": "6601e57d83b33d6c2d6c8c90e78dfd460022e5d8",
+  "build_job_id": 161114469128,
+  "requested_pr": 155,
+  "schema_version": 1,
+  "repository": "brainboxemb/exp.2026-019.cbpf-build",
+  "run_id": 52104960491,
+  "attempt": 1,
+  "run_number": 389,
+  "event": "workflow_dispatch",
+  "head_sha": "2679f579e0dfb049aaab0a50cb2e666291ce5eb8",
+  "head_branch": "review-engineering-skills",
+  "created_at": "2026-12-27T11:57:38Z",
+  "url": "https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52104960491/attempts/1",
+  "conclusion": "success",
+  "run_started_at": "2026-12-27T11:57:37Z",
+  "updated_at": "2026-12-27T11:58:02Z",
+  "build_evidence": "verified",
+  "build": {
+    "revision": "2679f579e0dfb049aaab0a50cb2e666291ce5eb8",
+    "engine": "woodpecker",
+    "workflows": [
+      "ci-lint",
+      "context"
+    ],
+    "build_trigger": {
+      "trigger": "issue_comment",
+      "requested_by": "brainboxemb",
+      "application": "ChatGPT Codex Connector",
+      "command": "/ci job pr 155 ci-lint context --reason \"Verify complete engineering skills and corrected entry points\"",
+      "reason": "Verify complete engineering skills and corrected entry points",
+      "source": "https://github.com/brainboxemb/exp.2026-019.cbpf-build/issues/63#issuecomment-8119736256",
+      "target": "PR #155",
+      "workflow_actor": "github-actions[bot]",
+      "retry_actor": null,
+      "run_id": "52104960491",
+      "attempt": "1"
+    },
+    "exit_code": 0,
+    "timing_s": {
+      "execution": 1.3070904869999964,
+      "total": 1.3154650560000078
+    },
+    "tests": null,
+    "workflow_results": {
+      "ci-lint": {
+        "exit_code": 0,
+        "paths": []
+      },
+      "context": {
+        "exit_code": 0,
+        "paths": [
+          "context"
+        ]
+      }
+    },
+    "parameters": {},
+    "pr": 155,
+    "request_mode": "selection"
+  },
+  "target": "build/pr-155",
+  "missing_files": [],
+  "output_errors": [],
+  "output_evidence": "verified",
+  "build_log": "logs/build/389-1-52104960491.log",
+  "storage_schema": 2
+}
