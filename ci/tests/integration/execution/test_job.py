@@ -23,6 +23,7 @@ import pytest
 from ci.ci_tools.cli import main
 from ci.ci_tools.execution.job import JobExecution, execute_job
 
+
 @pytest.fixture
 def job_checkout(mock_ci):
     """Provide the adapter tests with committed workflow files and a real Git HEAD."""
