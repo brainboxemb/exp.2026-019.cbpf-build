@@ -4,7 +4,7 @@ component: dispatcher
 purpose: Remove the extra command function interfaces and pass typed job modes directly.
 id: CR-111
 title: Direct command object calls
-status: in-progress
+status: done
 requirements: [commands-02, commands-05, commands-06, commands-07, commands-09]
 ---
 
@@ -19,4 +19,4 @@ requirements: [commands-02, commands-05, commands-06, commands-07, commands-09]
 
 ## Report
 
-- Verification pending.
+- [Final run 52076466970](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52076466970) passed 652 tests, Ruff, context and build/output checks. [PR #140](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/140) merged DEV `5d31cf5f`. Initial run needed formatting. Handler tests retain exact repository and recorder checks. Three internal command wrappers removed.
