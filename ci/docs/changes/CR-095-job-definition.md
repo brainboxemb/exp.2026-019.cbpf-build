@@ -4,7 +4,7 @@ component: job
 purpose: Separate current job definitions from historical report filenames.
 id: CR-095
 title: Job definitions and recorded filenames
-status: in-progress
+status: done
 requirements: [job-01, job-03, hosted-publication-04]
 ---
 
@@ -19,4 +19,4 @@ requirements: [job-01, job-03, hosted-publication-04]
 
 ## Report
 
-- Verification pending.
+- [Final run 52066507162](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52066507162), source `ab311c3b`: 609 tests, Ruff, context and build/output checks passed. [PR #124](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/124) merged DEV `ab06a479`. Initial run passed the tests and required one formatting correction.

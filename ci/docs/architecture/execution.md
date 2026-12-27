@@ -67,7 +67,26 @@ flowchart TD
 
 ## Merge
 
-Local and remote merge requests use `repository/merge/operation.py::merge_pr`. The operation reads the PR from the requested repository, checks the route and current head, checks successful retained evidence for DEV or the native MAIN candidate check, and only then permits a preview or merge. `policy.py` selects the merge method. The dispatcher does not own eligibility checks. The remote caller separately requests integrated MAIN verification after a successful promotion; DEV remains explicit.
+Local and remote requests call `MergeOperation.run()` through `merge_pr()` in `repository/merge/operation.py`. Each object has one repository, PR number and optional expected head SHA. `check()` reads the current PR, checks its route and head, and checks its required build before returning a `MergePlan`. `run()` checks again on every call and uses that plan's SHA for the GitHub merge request. A preview is not permission to merge a later head. `policy.py` selects the merge method. The remote caller separately requests integrated MAIN verification after a successful promotion; DEV remains explicit.
+
+```mermaid
+classDiagram
+    class MergeOperation {
+        repository
+        number
+        expected_head
+        check() MergePlan
+        run(dry_run) dict
+    }
+    class MergePlan {
+        number
+        method
+        head_sha
+        target
+    }
+    MergeOperation ..> MergePlan : checks current PR
+    MergeOperation --> RunRecorder : records checked plan
+```
 
 A successful retained job identifies the work actually executed. Under the current DEV eligibility policy, a successful selected job is sufficient evidence; the check does not establish that the standard PR verification ran. Selection of sufficient verification for a particular change remains an owner decision. Do not combine independent attempts or describe a context-only result as passed software tests.
 
