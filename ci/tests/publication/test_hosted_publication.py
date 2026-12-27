@@ -21,6 +21,7 @@ import pytest
 
 from ci.ci_tools.documentation.context import generate
 from ci.ci_tools.publication import hosted_publication as adapter
+from ci.ci_tools.publication.pages import source as pages_source
 from ci.ci_tools.storage import build_output, hosted, run_history
 from ci.ci_tools.storage.artifacts import wheel_manifest
 from ci.ci_tools.storage.manifest import write_manifest
@@ -105,7 +106,7 @@ def test_permanent_storage_uses_one_report_download(monkeypatch, tmp_path, remot
     source = tmp_path / "evidence"
     fixture(source)
     monkeypatch.setattr(hosted, "read_run", lambda *args, **kwargs: native())
-    monkeypatch.setattr(adapter, "verify_source", lambda *args, **kwargs: (REV, 12))
+    monkeypatch.setattr(pages_source, "verify_source", lambda *args, **kwargs: (REV, 12))
     monkeypatch.setattr(adapter, "_pages_enabled", lambda *args: enabled)
     monkeypatch.setattr(adapter, "gh_json", lambda *args: {"object": {"sha": REV}})
     monkeypatch.setattr(build_output, "gh_json", adapter.gh_json)
@@ -244,7 +245,7 @@ def test_documentation_only_updates_independent_ref(monkeypatch, tmp_path, remot
     monkeypatch.setattr(
         hosted, "read_run", lambda *args, **kwargs: native(event="workflow_dispatch")
     )
-    monkeypatch.setattr(adapter, "verify_source", lambda *args, **kwargs: (REV, 12))
+    monkeypatch.setattr(pages_source, "verify_source", lambda *args, **kwargs: (REV, 12))
     monkeypatch.setattr(adapter, "gh_json", lambda *args: {"object": {"sha": REV}})
     monkeypatch.setattr(build_output, "gh_json", adapter.gh_json)
     monkeypatch.setattr(
@@ -332,7 +333,7 @@ def test_native_job_context_without_products(monkeypatch, tmp_path, remote):
     monkeypatch.setattr(
         hosted, "read_run", lambda *args, **kwargs: native(event="workflow_dispatch")
     )
-    monkeypatch.setattr(adapter, "verify_source", lambda *args, **kwargs: (REV, 12))
+    monkeypatch.setattr(pages_source, "verify_source", lambda *args, **kwargs: (REV, 12))
     monkeypatch.setattr(adapter, "gh_json", lambda *args: {"object": {"sha": REV}})
     monkeypatch.setattr(build_output, "gh_json", adapter.gh_json)
     monkeypatch.setattr(

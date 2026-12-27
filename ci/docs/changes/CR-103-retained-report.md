@@ -4,7 +4,7 @@ component: evidence
 purpose: Read retained reports through one object and share MAIN qualification checks.
 id: CR-103
 title: Retained report model
-status: in-progress
+status: done
 requirements: [hosted-publication-04, hosted-publication-05, hosted-publication-08, job-01]
 ---
 
@@ -18,4 +18,4 @@ requirements: [hosted-publication-04, hosted-publication-05, hosted-publication-
 
 ## Report
 
-- Verification pending.
+- [Final run 52071343989](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52071343989), source `c5c3c7a0`: 647 tests, Ruff, context and build/output checks passed. [PR #132](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/132) merged DEV `e81b4ed5`. Initial run required formatting in two files. All direct manifest assertions retained.
