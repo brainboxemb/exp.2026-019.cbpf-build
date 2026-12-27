@@ -4,7 +4,7 @@ component: context
 purpose: Define the navigation layout once and keep older file rules at the read boundary.
 id: CR-109
 title: Shared navigation layout
-status: in-progress
+status: done
 requirements: [context-03, hosted-publication-06]
 ---
 
@@ -18,4 +18,4 @@ requirements: [context-03, hosted-publication-06]
 
 ## Report
 
-- Verification pending.
+- [Final run 52075219159](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52075219159), source `335ab8fb`: 652 tests, Ruff, context and build/output checks passed. [PR #138](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/138) merged DEV `1a964b22`. Initial run passed the tests and required formatting in one file. Current and older layout tests passed; non-integer schema versions are refused.

@@ -20,7 +20,7 @@ import pytest
 from ci.ci_tools.publication.pages.policy import Publication
 from ci.ci_tools.publication.pages.snapshot import apply_pages, remove_preview
 from ci.ci_tools.storage.artifacts import fingerprint
-from ci.ci_tools.storage.snapshot.build import apply_build_output
+from ci.ci_tools.storage.snapshot.build import BuildSnapshot
 from ci.ci_tools.storage.snapshot.git import update_snapshot
 
 
@@ -105,17 +105,17 @@ def test_build_output_replaces_everything_without_history(remote, tmp_path):
         "output_evidence": "verified",
     }
     first = update_snapshot(
-        str(remote), "build/dev", lambda root: apply_build_output(root, src, record)
+        str(remote), "build/dev", BuildSnapshot(src, record).apply
     )
     other = {**record, "target": "build/main"}
     other_sha = update_snapshot(
-        str(remote), "build/main", lambda root: apply_build_output(root, src, other)
+        str(remote), "build/main", BuildSnapshot(src, other).apply
     )
     (src / "old.txt").unlink()
     (src / "failure.log").write_text("failed")
     newer = {**record, "run_number": 3, "run_id": 43, "conclusion": "failure"}
     second = update_snapshot(
-        str(remote), "build/dev", lambda root: apply_build_output(root, src, newer)
+        str(remote), "build/dev", BuildSnapshot(src, newer).apply
     )
     assert first != second
     assert git(remote, "rev-list", "--count", "build/dev") == "1"
@@ -126,11 +126,11 @@ def test_build_output_replaces_everything_without_history(remote, tmp_path):
     assert git(remote, "rev-parse", "build/main") == other_sha
     with pytest.raises(ValueError, match="newer"):
         update_snapshot(
-            str(remote), "build/dev", lambda root: apply_build_output(root, src, record)
+            str(remote), "build/dev", BuildSnapshot(src, record).apply
         )
     assert git(remote, "rev-parse", "build/dev") == second
     assert (
-        update_snapshot(str(remote), "build/dev", lambda root: apply_build_output(root, src, newer))
+        update_snapshot(str(remote), "build/dev", BuildSnapshot(src, newer).apply)
         == second
     )
 
@@ -151,15 +151,13 @@ def test_incomplete_recovery_does_not_erase_verified_snapshot(remote, tmp_path):
     }
     (src / "job.json").write_text("{}")
     first = update_snapshot(
-        str(remote), "build/dev", lambda root: apply_build_output(root, src, record)
+        str(remote), "build/dev", BuildSnapshot(src, record).apply
     )
     with pytest.raises(ValueError, match="erase"):
         update_snapshot(
             str(remote),
             "build/dev",
-            lambda root: apply_build_output(
-                root, src, {**record, "output_evidence": "unavailable"}
-            ),
+            BuildSnapshot(src, {**record, "output_evidence": "unavailable"}).apply,
         )
     assert git(remote, "rev-parse", "build/dev") == first
 
@@ -409,7 +407,7 @@ def test_build_log_rotation_and_original_identity(remote, tmp_path):
     other = {**record, "target": "build/main"}
     (source / "logs/woodpecker.log").write_text("MAIN")
     main = update_snapshot(
-        str(remote), "build/main", lambda root: apply_build_output(root, source, other)
+        str(remote), "build/main", BuildSnapshot(source, other).apply
     )
 
     def store(number, attempt=1, *, has_log=True):
@@ -427,7 +425,7 @@ def test_build_log_rotation_and_original_identity(remote, tmp_path):
         else:
             log.unlink(missing_ok=True)
         return update_snapshot(
-            str(remote), "build/dev", lambda root: apply_build_output(root, source, current)
+            str(remote), "build/dev", BuildSnapshot(source, current).apply
         )
 
     def logs():
@@ -453,6 +451,11 @@ def test_build_log_rotation_and_original_identity(remote, tmp_path):
     assert "Run: 52" in log and "Attempt: 2" in log and "Source: " + "b" * 40 in log
     assert log.endswith("log 12/2")
     current = json.loads(git(remote, "show", "build/dev:record.json"))
+    (source / "logs/woodpecker.log").write_text("different content")
+    with pytest.raises(ValueError, match="Build log content mismatch"):
+        update_snapshot(str(remote), "build/dev", BuildSnapshot(source, current).apply)
+    assert git(remote, "rev-parse", "build/dev") == newest
+    assert git(remote, "show", "build/dev:logs/build/12-2-52.log") == log
     assert current["build_log"] == "logs/build/12-2-52.log"
     before = logs()
     store(13, has_log=False)
@@ -495,7 +498,7 @@ def test_workflow_output_is_independent(remote, tmp_path):
             "build": build,
         }
         return update_snapshot(
-            str(remote), "build/dev", lambda root: apply_build_output(root, source, record)
+            str(remote), "build/dev", BuildSnapshot(source, record).apply
         )
 
     def read(name):
@@ -614,7 +617,7 @@ def test_migrate_available_legacy_workflow_output(remote, tmp_path):
         "output_evidence": "verified",
         "build": {"workflows": ["docs"]},
     }
-    update_snapshot(str(remote), "build/dev", lambda root: apply_build_output(root, source, record))
+    update_snapshot(str(remote), "build/dev", BuildSnapshot(source, record).apply)
     newer = tmp_path / "new"
     newer.mkdir()
     new_build = {
@@ -626,7 +629,7 @@ def test_migrate_available_legacy_workflow_output(remote, tmp_path):
     (newer / "job.json").write_text(json.dumps(new_build))
     write_manifest(newer)
     current = {**record, "run_number": 2, "run_id": 42, "build": new_build}
-    update_snapshot(str(remote), "build/dev", lambda root: apply_build_output(root, newer, current))
+    update_snapshot(str(remote), "build/dev", BuildSnapshot(newer, current).apply)
     old = json.loads(git(remote, "show", "build/dev:output/docs/record.json"))
     assert old["result"] == "unavailable"
     assert old["run_id"] == 41
@@ -635,7 +638,7 @@ def test_migrate_available_legacy_workflow_output(remote, tmp_path):
     # Missing output from a later attempt does not erase the verified independent files.
     incomplete = {**current, "run_number": 3, "run_id": 43, "output_evidence": "partial"}
     update_snapshot(
-        str(remote), "build/dev", lambda root: apply_build_output(root, newer, incomplete)
+        str(remote), "build/dev", BuildSnapshot(newer, incomplete).apply
     )
     assert json.loads(git(remote, "show", "build/dev:output/ci-lint/record.json"))["run_id"] == 42
     assert git(remote, "show", "build/dev:output/docs/documentation/index.html") == "legacy site"
