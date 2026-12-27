@@ -43,7 +43,7 @@ python -m pytest -c ci/pyproject.toml ci/tests/unit/repository/merge/test_merge_
 python -m pytest -c ci/pyproject.toml ci/tests/integration/commands -q
 python -m pytest -c ci/pyproject.toml ci/tests/unit
 python -m pytest -c ci/pyproject.toml ci/tests/integration
-python -m pytest -c ci/pyproject.toml ci/tests/integration/publication/test_hosted_publication.py::test_generated_context_survives_invalid_replacement -q
+python -m pytest -c ci/pyproject.toml ci/tests/integration/publication/test_context_storage.py::test_generated_context_survives_invalid_replacement -q
 python -m behave ci/features --name 'Execute only the requested workflow and retain its result'
 python -m pytest -c ci/pyproject.toml ci/tests
 python -m behave ci/features
