@@ -12,8 +12,10 @@ context:
 
 import re
 
-GENERATED_BRANCHES = frozenset(
-    {"build", "build123", "run", "gh-pages", "doc/main", "doc/dev", "build/main", "build/dev"}
+# These obsolete generated refs can only be removed by an explicit exact-SHA request.
+RETIRED_STORAGE_BRANCHES = frozenset({"run", "build123"})
+GENERATED_BRANCHES = RETIRED_STORAGE_BRANCHES | frozenset(
+    {"build", "gh-pages", "doc/main", "doc/dev", "build/main", "build/dev"}
 )
 
 

@@ -4,7 +4,7 @@ component: merge
 purpose: Represent a merge request and its checked commit as objects.
 id: CR-096
 title: Merge operation and plan
-status: in-progress
+status: done
 requirements: [merge-01, sys03-01, sys03-02, sys03-03, sys03-04, sys03-05]
 ---
 
@@ -19,4 +19,4 @@ requirements: [merge-01, sys03-01, sys03-02, sys03-03, sys03-04, sys03-05]
 
 ## Report
 
-- Verification pending.
+- [Run 52067585900](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52067585900), source `856ef1fd`: 611 tests, Ruff, context and build/output checks passed on the first attempt. [PR #125](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/125) merged DEV `580c8f4d`. Independent requests and a changed head after preview verified.

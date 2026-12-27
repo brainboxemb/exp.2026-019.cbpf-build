@@ -92,7 +92,43 @@ A successful retained job identifies the work actually executed. Under the curre
 
 ## Branch cleanup
 
-The repository/cleanup/operation.py module reads all branch and PR pages. Its policy.py module selects eligible refs without side effects. Automatic cleanup uses exact merged DEV PR evidence and verified closed PR build and documentation snapshot evidence and retired run snapshot evidence; it never discards unmerged topic work. An explicit targeted request selects one reviewed topic branch by name and exact SHA and may discard unmerged work. Both modes keep permanent, protected and open-PR refs; targeted cleanup refuses current generated storage; only explicitly named retired legacy storage is exempt. Preview never deletes. Apply uses a Git lease on the inspected SHA and records each actual result. The authenticated remote dispatcher and local CLI call the same cleanup operation for inspection, preview, deletion and reporting; the hosted caller also configures Git credentials before applying eligible decisions. The policy has no side effects.
+- `CleanupOperation.run()` reads the current branches on every call, then previews or applies the decisions. The local CLI and remote command use it through `cleanup()`. Hosted apply also configures Git credentials.
+- `BranchInventory` computes protected branch names, merged DEV heads and closed PR numbers once from the branch and PR lists. It returns a `BranchDecision` for each selected branch. A `SnapshotCheck` value indicates whether the caller must check generated files before deletion; the reason text is only for the report. Protected branches never need these file checks.
+- Automatic cleanup deletes only exact merged DEV heads or verified closed PR/retired run snapshots. An explicit targeted request may discard an unmerged topic at its reviewed SHA. Permanent, protected and open-PR branches are always kept. Current generated storage is not a targeted cleanup candidate; only explicitly named retired refs are exempt.
+- Apply checks the inspected SHA with a Git lease. Preview never deletes. The report keeps the same fields and records the result of each actual deletion.
+
+```mermaid
+classDiagram
+    class CleanupOperation {
+        repository
+        target
+        run(apply) dict
+    }
+    class BranchInventory {
+        protected
+        merged
+        closed
+        plan()
+    }
+    class BranchDecision {
+        name
+        sha
+        eligible
+        reason
+        snapshot_check
+        to_report()
+    }
+    class SnapshotCheck {
+        <<enumeration>>
+        RUN
+        BUILD
+        DOC
+    }
+    CleanupOperation ..> BranchInventory : reads via inspect
+    BranchInventory ..> BranchDecision : decides
+    BranchDecision --> SnapshotCheck : optional check
+    CleanupOperation --> RunRecorder : records results
+```
 
 ## Performance measurement
 

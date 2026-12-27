@@ -20,8 +20,19 @@ from unittest.mock import patch
 import pytest
 
 from ci.ci_tools.reporting.recorder import RunRecorder
-from ci.ci_tools.repository.cleanup.operation import cleanup, cleanup_cli, delete_branch, pages
-from ci.ci_tools.repository.cleanup.policy import BranchDecision, cleanup_plan
+from ci.ci_tools.repository.cleanup.operation import (
+    CleanupOperation,
+    cleanup,
+    cleanup_cli,
+    delete_branch,
+    pages,
+)
+from ci.ci_tools.repository.cleanup.policy import (
+    BranchDecision,
+    BranchInventory,
+    SnapshotCheck,
+    cleanup_plan,
+)
 
 REPO = "owner/repo"
 
@@ -394,3 +405,64 @@ def test_cleanup_use_case(tmp_path, monkeypatch, capsys):
     assert targeted["branches"][0]["status"] == "deleted"
     assert targeted["branches"][0]["reason"] == "explicit discard; no exact merged DEV PR"
     assert refs() == initial - {"merged", "unmerged"}
+
+
+@pytest.mark.parametrize("name", ["build/pr-1", "doc/pr-1", "runs/42-1"])
+@pytest.mark.parametrize("protection", ["default", "protected", "open"])
+def test_protected_snapshot_never_needs_file_checks(name, protection):
+    """cleanup-01: Protection takes precedence over every generated branch check."""
+    from ci.ci_tools.repository.cleanup.operation import inspect
+
+    default = name if protection == "default" else "main"
+    pulls = [pull("topic")]
+    if protection == "open":
+        pulls.append(pull(name, state="open", merged=False))
+    branches = [branch(name, REV, protected=protection == "protected")]
+    with (
+        patch("ci.ci_tools.repository.cleanup.operation.pages", side_effect=[branches, pulls]),
+        patch(
+            "ci.ci_tools.repository.cleanup.operation.gh_json",
+            return_value={"full_name": REPO, "default_branch": default},
+        ) as api,
+    ):
+        (decision,) = inspect(REPO)
+    assert not decision.eligible
+    assert decision.snapshot_check is None
+    assert api.call_count == 1
+
+
+def test_branch_inventory_keeps_check_type_separate_from_report():
+    """cleanup-01: The decision carries the needed check, not a parsed reason string."""
+    names = ("build/pr-1", "doc/pr-1", "runs/42-1")
+    inventory = BranchInventory(
+        REPO, "main", [branch(name, REV) for name in names], [pull("topic")]
+    )
+    decisions = inventory.plan()
+    assert [decision.snapshot_check for decision in decisions] == [
+        SnapshotCheck.BUILD,
+        SnapshotCheck.DOC,
+        SnapshotCheck.RUN,
+    ]
+    assert all(not decision.eligible for decision in decisions)
+    assert all("snapshot_check" not in decision.to_report() for decision in decisions)
+
+
+def test_cleanup_operation_checks_again_after_preview(tmp_path):
+    """cleanup-03, cleanup-04: Apply cannot reuse a preview of a now-changed branch."""
+    operation = CleanupOperation(REPO, RunRecorder(tmp_path / "run"), target=("topic", REV))
+    with (
+        patch(
+            "ci.ci_tools.repository.cleanup.operation.inspect",
+            side_effect=[
+                (BranchDecision("topic", REV, True, "explicit discard"),),
+                ValueError("Branch revision changed since request"),
+            ],
+        ) as inspect,
+        patch("ci.ci_tools.repository.cleanup.operation.delete_branch") as delete,
+    ):
+        preview = operation.run(apply=False)
+        assert preview["branches"][0]["status"] == "eligible"
+        with pytest.raises(ValueError, match="revision changed"):
+            operation.run(apply=True)
+    assert inspect.call_count == 2
+    delete.assert_not_called()
