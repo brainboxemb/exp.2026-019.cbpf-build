@@ -4,7 +4,7 @@ component: snapshot-content
 purpose: Apply a checked build and its bounded log history through local file objects.
 id: CR-110
 title: Build snapshot and log history
-status: in-progress
+status: done
 requirements: [hosted-publication-01, hosted-publication-02, hosted-publication-04, hosted-publication-07, hosted-publication-08]
 ---
 
@@ -18,4 +18,4 @@ requirements: [hosted-publication-01, hosted-publication-02, hosted-publication-
 
 ## Report
 
-- Verification pending.
+- [Final PR run 52075693451](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52075693451) passed 652 tests, Ruff, context and build/output checks after formatting the shortened test call sites. [PR #139](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/139) merged DEV `4197c500`. [Integrated DEV run 52075884084](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52075884084) passed all 652 tests and checks with activated commands `610916a1`.

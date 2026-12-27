@@ -20,7 +20,7 @@ from unittest.mock import patch
 
 from behave import given, then, when
 
-from ci.ci_tools.commands.dispatcher import handle
+from ci.ci_tools.commands.dispatcher import CommandHandler
 from ci.ci_tools.execution.job import execute_job
 from ci.ci_tools.reporting.recorder import RunRecorder
 
@@ -175,7 +175,7 @@ def owner_request(context, command):
         patch("ci.ci_tools.repository.merge.operation.gh_json", side_effect=api),
         patch("ci.ci_tools.commands.dispatcher.subprocess.run") as dispatch,
     ):
-        context.command_result = handle(event, "issue_comment", "1", recorder)
+        context.command_result = CommandHandler(event, "issue_comment", "1", recorder).run()
     context.api_calls = [call.args for call in api.call_args_list]
     context.dispatched = [call.args[0] for call in dispatch.call_args_list]
     assert json.loads((recorder.output / "command.json").read_text()) == json.loads(
