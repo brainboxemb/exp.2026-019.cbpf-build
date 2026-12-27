@@ -86,9 +86,8 @@ def test_listener_and_help_work_without_yaml():
 def test_command_listener_without_site_packages(tmp_path):
     """The stable MAIN listener runs the handler and report with Python alone."""
     root = Path(__file__).resolve().parents[4]
-    write_json(
-        tmp_path / "command.json",
-        {"status": "success", "request": {"action": "job", "args": ["dev"]}},
+    (tmp_path / "command.json").write_text(
+        json.dumps({"status": "success", "request": {"action": "job", "args": ["dev"]}})
     )
     subprocess.run(
         [sys.executable, "-S", "-c", "from ci.ci_tools.commands.dispatcher import main"],

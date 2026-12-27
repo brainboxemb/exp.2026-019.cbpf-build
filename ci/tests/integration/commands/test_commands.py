@@ -1,0 +1,273 @@
+"""
+---
+kind: tests
+component: command-integration
+purpose: Execute basic owner commands through the real CLI in an isolated CI environment.
+tests: [ci/ci_tools/cli.py, ci/ci_tools/application/application.py, ci/ci_tools/commands/dispatcher.py]
+context:
+  architecture: ci/docs/architecture/execution.md
+---
+"""
+
+# These are command-level integration tests. Start at the real CLI, use a real
+# checkout and local Git refs, simulate gh responses and native execution,
+# then inspect the reported outcome, files and actual local Git changes.
+
+import base64
+import json
+
+import pytest
+
+from ci.ci_tools.cli import main
+
+
+@pytest.mark.parametrize(
+    "target,branch,pr,mode,request,selection,workflow",
+    [
+        ("pr 1", "topic", 1, "job", ".ci/pr.yml", None, "ci-pytest"),
+        ("dev", "dev", None, "job", ".ci/dev.yml", None, "ci-pytest"),
+        ("main", "main", None, "main", ".ci/main.yml", None, "ci-pytest"),
+        ("pr 1 custom", "topic", 1, "custom", "job.pr.yml", None, "other"),
+        ("dev ci-pytest", "dev", None, "selection", None, "ci-pytest", "ci-pytest"),
+    ],
+)
+def test_job_command_to_retained_result(mock_ci, target, branch, pr, mode, request, selection, workflow):
+    """uc03-01, commands-06: Submit a job and execute the selected source through the CLI.
+
+    Scenario:
+    - Create a committed checkout with standard PR/DEV/MAIN and custom PR jobs.
+    - Submit an owner job command and simulate the GitHub response for its current head.
+    - Expect the exact workflow request, source SHA, target and original command data.
+    - Execute the selected job locally with simulated Woodpecker and inspect job.json,
+      workflow results and the manifest. No live workflow is started.
+    """
+    repo, rev = mock_ci.repository, mock_ci.revision
+    command = f"/ci job {target}"
+    if pr is not None:
+        mock_ci.expect_gh(
+            "api", f"repos/{repo}/pulls/{pr}",
+            response={
+                "number": pr, "state": "open",
+                "head": {"ref": branch, "sha": rev, "repo": {"full_name": repo}},
+                "base": {"ref": "dev", "repo": {"full_name": repo}},
+            },
+        )
+    else:
+        mock_ci.expect_gh("api", f"repos/{repo}/git/ref/heads/{branch}", response={"object": {"sha": rev}})
+    inputs = {"target": mode, "expected_revision": rev}
+    if branch != "main":
+        inputs.update(source_branch=branch, pr=str(pr or ""))
+    else:
+        mock_ci.expect_gh(
+            "api", f"repos/{repo}/contents/.github/workflows/ci.yml?ref={rev}",
+            response={"content": base64.b64encode(b"\n      build_origin:\n").decode()},
+        )
+    if selection:
+        inputs["selection"] = selection
+    inputs["build_origin"] = json.dumps(mock_ci.origin(command), separators=(",", ":"))
+    dispatch = mock_ci.expect_dispatch("ci.yml", "main" if branch == "main" else "commands", inputs)
+    report = mock_ci.submit(command)
+    assert report["result"]["revision"] == rev
+    assert report["result"]["state"] == "requested"
+    assert mock_ci.gh_calls.count(dispatch) == 1
+    assert not mock_ci.native_calls
+
+    # Simulate the hosted handoff from the actual workflow arguments.
+    sent = next(call for call in mock_ci.gh_calls if call[:2] == ("workflow", "run"))
+    actual = dict(sent[i + 1].split("=", 1) for i, arg in enumerate(sent) if arg == "-f")
+    selected = actual.get("selection")
+    output = mock_ci.build(branch=branch, pr=pr, request=request, selection=selected)
+    job = json.loads((output / "job.json").read_text())
+    assert job["revision"] == actual["expected_revision"]
+    assert job["request_file"] == request
+    assert job["pr"] == pr
+    assert job["workflows"] == [workflow]
+    assert job["workflow_results"][workflow]["exit_code"] == 0
+    assert json.loads((output / "manifest.json").read_text())["producer"] == job
+    assert len(mock_ci.native_calls) == 1
+
+
+@pytest.mark.parametrize("stale", [False, True])
+def test_merge_command(mock_ci, stale):
+    """uc03-02: Check and merge only a PR with verified output for its current head.
+
+    Scenario:
+    - Supply open PR 1 to DEV and retained successful evidence for the current SHA
+      or an older SHA.
+    - Submit /ci merge 1 check, then /ci merge 1.
+    - Current evidence permits the check and one guarded squash request. Stale
+      evidence refuses both commands. Neither starts a subsequent DEV job.
+    """
+    repo, rev = mock_ci.repository, mock_ci.revision
+    pr = {
+        "number": 1, "state": "OPEN", "headRefOid": rev, "headRefName": "topic",
+        "baseRefName": "dev", "isCrossRepository": False, "isDraft": False,
+        "mergeable": "MERGEABLE", "statusCheckRollup": [],
+    }
+    mock_ci.expect_gh(
+        "pr", "view", "1", "--repo", repo, "--json",
+        "number,headRefName,baseRefName,headRefOid,isCrossRepository,state,isDraft,mergeable,statusCheckRollup",
+        response=pr,
+    )
+    record = {
+        "repository": repo, "target": "build/pr-1", "requested_pr": 1,
+        "head_sha": "b" * 40 if stale else rev, "conclusion": "success",
+        "build_evidence": "verified", "output_evidence": "verified",
+        "build": {"revision": rev, "exit_code": 0},
+    }
+    mock_ci.expect_gh(
+        "api", f"repos/{repo}/contents/record.json?ref=build%2Fpr-1",
+        response={"content": base64.b64encode(json.dumps(record).encode()).decode()},
+    )
+    status = "failed" if stale else "success"
+    checked = mock_ci.submit("/ci merge 1 check", status=status)
+    if not stale:
+        assert checked["result"]["method"] == "squash"
+        assert "merge_sha" not in checked["result"]
+        mock_ci.expect_gh(
+            "api", "--method", "PUT", f"repos/{repo}/pulls/1/merge",
+            "-f", f"sha={rev}", "-f", "merge_method=squash",
+            response={"merged": True, "sha": "c" * 40},
+        )
+    applied = mock_ci.submit("/ci merge 1", status=status)
+    writes = [call for call in mock_ci.gh_calls if "PUT" in call]
+    assert len(writes) == int(not stale)
+    if not stale:
+        assert applied["result"]["merge_sha"] == "c" * 40
+    assert not any(call[:2] == ("workflow", "run") for call in mock_ci.gh_calls)
+
+
+def test_cleanup_command(mock_ci):
+    """uc03-04: Preview and delete only a merged topic branch in a local remote.
+
+    Scenario:
+    - The local bare Git remote contains main, dev and topic at the reviewed SHA.
+    - Simulate GitHub reporting topic as merged into DEV.
+    - Submit cleanup preview and expect no ref changes; then submit cleanup apply.
+    - Expect topic deleted through the real Git lease, main and dev unchanged,
+      and the retained command report to identify the deleted branch.
+    """
+    repo, rev = mock_ci.repository, mock_ci.revision
+    mock_ci.expect_gh("api", f"repos/{repo}", response={"full_name": repo, "default_branch": "main"})
+    mock_ci.expect_gh(
+        "api", f"repos/{repo}/branches?per_page=100&page=1",
+        response=[{"name": name, "commit": {"sha": rev}, "protected": False} for name in ("main", "dev", "topic")],
+    )
+    mock_ci.expect_gh(
+        "api", f"repos/{repo}/pulls?state=all&per_page=100&page=1",
+        response=[{
+            "number": 1, "state": "closed", "merged_at": "2026-01-01T10:00:00Z",
+            "head": {"ref": "topic", "sha": rev, "repo": {"full_name": repo}},
+            "base": {"ref": "dev", "repo": {"full_name": repo}},
+        }],
+    )
+    before = mock_ci.refs()
+    preview = mock_ci.submit("/ci cleanup preview")
+    assert mock_ci.refs() == before
+    assert {item["name"]: item["status"] for item in preview["result"]["branches"]}["topic"] == "eligible"
+    mock_ci.expect_gh("auth", "setup-git")
+    result = mock_ci.submit("/ci cleanup apply")
+    assert mock_ci.refs().splitlines() == [f"dev {rev}", f"main {rev}"]
+    assert {item["name"]: item["status"] for item in result["result"]["branches"]}["topic"] == "deleted"
+
+
+def test_unauthorized_command_cannot_change_repository(mock_ci):
+    """Reject an owner-only command before any external request.
+
+    Scenario:
+    - Submit /ci cleanup apply as sender ID 7, while the repository owner is ID 42.
+    - Expect exit 1 and an error in the saved command report.
+    - Expect no GitHub request or native job and all original Git refs unchanged.
+    """
+    before = mock_ci.refs()
+    result = mock_ci.submit("/ci cleanup apply", status="failed", authorized=False, reply=False)
+    assert "owner" in result["error"]
+    assert not mock_ci.gh_calls and not mock_ci.native_calls
+    assert mock_ci.refs() == before
+
+
+def test_timing_command(mock_ci):
+    """Read the actual elapsed times from a simulated completed GitHub attempt.
+
+    Scenario:
+    - Supply run 42/1 with a job from 10:00:05 to 10:00:20 UTC.
+    - Submit /ci timing 42 1 through the remote CLI.
+    - Expect the exact attempt and job duration of 15 seconds in command.json.
+    - No workflow is started and no Git ref changes.
+    """
+    base = f"repos/{mock_ci.repository}/actions/runs/42/attempts/1"
+    mock_ci.expect_gh("api", base, response=mock_ci.completed_run())
+    mock_ci.expect_gh(
+        "api", base + "/jobs?per_page=100&page=1",
+        response={"total_count": 1, "jobs": [{
+            "id": 7, "name": "Build", "conclusion": "success",
+            "started_at": "2026-01-01T10:00:05Z",
+            "completed_at": "2026-01-01T10:00:20Z", "steps": [],
+        }]},
+    )
+    before = mock_ci.refs()
+    result = mock_ci.submit("/ci timing 42 1")["result"]
+    assert (result["run_id"], result["attempt"]) == (42, 1)
+    assert result["jobs"][0]["duration_s"] == 15
+    assert result["attempt_to_first_job_s"] == 5
+    assert mock_ci.refs() == before and not mock_ci.native_calls
+
+
+def test_store_and_publish_are_independent_commands(mock_ci):
+    """commands-04, commands-06: Recover retained output and request Pages separately.
+
+    Scenario:
+    - Run one DEV job with a simulated native test result, then partition its real
+      output into report and diagnostics ZIP artifacts.
+    - Submit /ci build store 42 1 using simulated GitHub metadata and ZIP downloads.
+    - Expect verified build/dev output with its test report, no new native run, and
+      no change to source or Pages refs.
+    - Submit /ci publish 42 1; expect a separate publication workflow request and
+      no rewrite of the stored build.
+    """
+    output = mock_ci.build()
+    mock_ci.retain_artifacts(output)
+    repo, rev = mock_ci.repository, mock_ci.revision
+    mock_ci.expect_gh("auth", "setup-git")
+    mock_ci.expect_gh(
+        "api", f"repos/{repo}/actions/runs/42/attempts/1", response=mock_ci.completed_run()
+    )
+    mock_ci.expect_gh("api", f"repos/{repo}/git/ref/heads/dev", response={"object": {"sha": rev}})
+    before = mock_ci.refs().splitlines()
+    result = mock_ci.submit("/ci build store 42 1")["result"]
+    assert set(result["snapshots"]) == {"build/dev"}
+    record = json.loads(mock_ci.git(mock_ci.remote, "show", "build/dev:record.json"))
+    assert record["run_id"] == 42 and record["head_sha"] == rev
+    assert record["build_evidence"] == record["output_evidence"] == "verified"
+    assert record["build"]["tests"]["passed"] == 1
+    assert "example" in mock_ci.git(
+        mock_ci.remote, "show", "build/dev:output/ci-pytest/tests/result.xml"
+    )
+    assert [line for line in mock_ci.refs().splitlines() if not line.startswith("build/dev ")] == before
+    before_publish = mock_ci.refs()
+    dispatch = mock_ci.expect_dispatch(
+        "publication.yml", "main", {"operation": "publish", "run": "42", "attempt": "1"}
+    )
+    result = mock_ci.submit("/ci publish 42 1")["result"]
+    assert result == {"run_id": 42, "attempt": 1, "state": "requested"}
+    assert mock_ci.gh_calls.count(dispatch) == 1
+    assert mock_ci.refs() == before_publish
+    assert len(mock_ci.native_calls) == 1
+
+
+def test_local_context_and_report_commands(mock_ci, capsys):
+    """cli-01: Generate navigation and display an existing job without rebuilding.
+
+    Scenario:
+    - Use the committed mock checkout and run the local context command.
+    - Expect the index to contain example.py and no native invocation.
+    - Run one job, then report its existing output through the local CLI.
+    - Expect a passing result displayed without running the native job again.
+    """
+    assert main(["context", "--root", str(mock_ci.checkout)]) == 0
+    assert "example.py" in (mock_ci.checkout / "build/context/modules.yml").read_text()
+    assert not mock_ci.native_calls
+    output = mock_ci.build()
+    assert main(["report", "--output", str(output)]) == 0
+    assert "| Result | passed |" in capsys.readouterr().out
+    assert len(mock_ci.native_calls) == 1

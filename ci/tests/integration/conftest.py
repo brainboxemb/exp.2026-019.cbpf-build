@@ -1,0 +1,265 @@
+"""
+---
+kind: test_support
+component: integration
+purpose: Supply an isolated repository, native runner and GitHub CLI responses for command scenarios.
+subject: ci/tests/integration
+context:
+  architecture: ci/docs/architecture/execution.md
+---
+"""
+
+# Run the production CLI and application with real temporary Git repositories.
+# Only external GitHub CLI calls and the Woodpecker runner are substituted.
+# An unregistered external command fails the test rather than contacting GitHub.
+
+import json
+import os
+import subprocess
+from pathlib import Path
+from zipfile import ZipFile
+
+import pytest
+
+from ci.ci_tools.cli import main
+from ci.ci_tools.execution import job
+
+
+class MockCI:
+    """One independent CI environment with a checkout and a local bare remote.
+
+    Register the expected gh arguments and their responses using expect_gh().
+    submit() supplies an owner comment event and reads the actual command report.
+    Git uses file transport only; the native runner writes controlled result files.
+    """
+
+    repository = "owner/repo"
+
+    def __init__(self, root, monkeypatch):
+        self.root = root
+        self.env = monkeypatch
+        self.checkout = root / "source"
+        self.remote = root / "remote.git"
+        self.responses = {}
+        self.gh_calls = []
+        self.native_calls = []
+        self.native_exit = 0
+        self.next_run = 100
+        self._run = subprocess.run
+        monkeypatch.chdir(root)
+        for key in list(os.environ):
+            if key.startswith(("GITHUB_", "RUNNER_", "CI_SOURCE_", "CI_BUILD_")) or key in (
+                "PR_HEAD_SHA",
+                "BUILD_OUTCOME",
+                "COMMAND_REVISION",
+                "PUBLICATION_REVISION",
+                "GIT_CONFIG_COUNT",
+                "GIT_CONFIG_PARAMETERS",
+            ):
+                monkeypatch.delenv(key, raising=False)
+        config = root / "gitconfig"
+        config.write_text(
+            f'[url "{self.remote.as_uri()}"]\n'
+            f'    insteadOf = https://github.com/{self.repository}.git\n'
+        )
+        monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(config))
+        monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
+        monkeypatch.setenv("GIT_ALLOW_PROTOCOL", "file")
+        self.git(root, "init", "--bare", str(self.remote))
+        self.checkout.mkdir()
+        self.git(self.checkout, "init", "-b", "dev")
+        self.git(self.checkout, "config", "user.name", "Integration test")
+        self.git(self.checkout, "config", "user.email", "test@example.invalid")
+        for name in ("ci-pytest", "other"):
+            self.write(f".woodpecker/{name}.yml", "skip_clone: true\nsteps: []\n")
+        for target in ("pr", "dev", "main"):
+            self.write(f".ci/{target}.yml", "workflows: [ci-pytest]\nparameters: {}\n")
+        self.write("job.pr.yml", "workflows: [other]\nparameters: {}\n")
+        self.write(".gitignore", "build/\n")
+        self.write("example.py", '"""Example module."""\n')
+        self.git(self.checkout, "add", ".")
+        self.git(self.checkout, "commit", "-m", "Integration source")
+        self.revision = self.git(self.checkout, "rev-parse", "HEAD")
+        for name in ("main", "dev", "topic"):
+            self.git(self.checkout, "push", str(self.remote), f"HEAD:refs/heads/{name}")
+        monkeypatch.setattr(subprocess, "run", self.run_external)
+        monkeypatch.setattr(job, "run_process", self.run_native)
+
+    def write(self, name, content):
+        path = self.checkout / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content, encoding="utf-8")
+
+    def git(self, root, *args):
+        return self._run(
+            ["git", *args], cwd=root, check=True, capture_output=True, text=True
+        ).stdout.strip()
+
+    def refs(self):
+        return self.git(self.remote, "for-each-ref", "--format=%(refname:short) %(objectname)")
+
+    def expect_gh(self, *args, response=None):
+        """Register one exact external command and its JSON or ZIP response."""
+        self.responses[args] = response
+
+    def run_external(self, args, **kwargs):
+        """Execute local Git or return a registered GitHub CLI response."""
+        if args[0] == "git":
+            return self._run(args, **kwargs)
+        if args[0] != "gh" or tuple(args[1:]) not in self.responses:
+            pytest.fail(f"Unexpected external command: {args!r}")
+        self.gh_calls.append(tuple(args[1:]))
+        response = self.responses[tuple(args[1:])]
+        payload = response if isinstance(response, bytes) else json.dumps(response).encode()
+        if hasattr(kwargs.get("stdout"), "write"):
+            kwargs["stdout"].write(payload)
+            payload = b""
+        stdout = payload.decode() if kwargs.get("text") else payload
+        return subprocess.CompletedProcess(args, 0, stdout, "" if kwargs.get("text") else b"")
+
+    def run_native(self, root, args, log, *, label):
+        """Produce native workflow result files without installing or running Woodpecker."""
+        assert root == self.checkout
+        assert args[:2] == ["woodpecker-cli", "exec"]
+        assert label == "woodpecker"
+        self.native_calls.append(args)
+        output = Path(next(arg.removeprefix("JOB_OUTPUT=") for arg in args if arg.startswith("JOB_OUTPUT=")))
+        definition = Path(args[-1])
+        files = sorted(definition.glob("*.yml")) if definition.is_dir() else [definition]
+        markers = output / "reports/workflows"
+        markers.mkdir(parents=True)
+        for path in files:
+            marker = f"started\nexit={self.native_exit}\n"
+            if path.stem == "ci-pytest":
+                report = output / "tests/result.xml"
+                report.parent.mkdir()
+                failed = int(self.native_exit != 0)
+                case = '<failure message="simulated failure"/>' if failed else ""
+                report.write_text(
+                    f'<testsuite tests="1" failures="{failed}" errors="0" skipped="0">'
+                    f'<testcase name="example">{case}</testcase></testsuite>'
+                )
+                marker = f"started\ntests/result.xml\nexit={self.native_exit}\n"
+            (markers / f"{path.stem}.txt").write_text(marker)
+        log.write_text("Simulated native workflow output\n")
+        return self.native_exit
+
+    def expect_dispatch(self, workflow, ref, inputs):
+        args = ["workflow", "run", workflow, "--repo", self.repository, "--ref", ref]
+        for name, value in inputs.items():
+            args.extend(("-f", f"{name}={value}"))
+        self.expect_gh(*args)
+        return tuple(args)
+
+    def origin(self, command):
+        return {
+            "trigger": "issue_comment",
+            "requested_by": "owner",
+            "application": None,
+            "command": command,
+            "reason": None,
+            "source": f"https://github.com/{self.repository}/issues/1#issuecomment-42",
+        }
+
+    def submit(self, command, *, status="success", authorized=True, reply=True):
+        """Invoke python -m ci's main function with a simulated owner comment."""
+        actor = {"id": 42 if authorized else 7, "type": "User", "login": "owner"}
+        event = {
+            "repository": {"full_name": self.repository, "owner": {"id": 42, "type": "User"}},
+            "sender": actor,
+            "action": "created",
+            "comment": {"body": command, "user": actor, "html_url": self.origin(command)["source"]},
+            "issue": {"number": 1},
+        }
+        run = self.next_run
+        self.next_run += 1
+        path = self.root / "event.json"
+        path.write_text(json.dumps(event))
+        for key, value in {
+            "GITHUB_EVENT_PATH": str(path),
+            "GITHUB_EVENT_NAME": "issue_comment",
+            "GITHUB_RUN_ID": str(run),
+            "GITHUB_RUN_ATTEMPT": "1",
+            "GITHUB_REPOSITORY": self.repository,
+            "GITHUB_SERVER_URL": "https://github.com",
+            "GITHUB_REF": "refs/heads/main",
+            "COMMAND_REVISION": "c" * 40,
+        }.items():
+            self.env.setenv(key, value)
+        if reply:
+            url = f"https://github.com/{self.repository}/actions/runs/{run}"
+            body = f"CI command {status}. [Run and command evidence]({url})."
+            self.expect_gh(
+                "api", "--method", "POST",
+                f"repos/{self.repository}/issues/1/comments", "-f", f"body={body}",
+            )
+        assert main(["remote"]) == int(status != "success")
+        report = json.loads((self.root / f"build/commands/{run}-1/command.json").read_text())
+        assert report["status"] == status
+        assert report["handler_revision"] == "c" * 40
+        return report
+
+    def completed_run(self, run=42, branch="dev"):
+        return {
+            "id": run,
+            "run_number": run,
+            "run_attempt": 1,
+            "repository": {"full_name": self.repository},
+            "head_repository": {"full_name": self.repository},
+            "head_sha": self.revision,
+            "head_branch": branch,
+            "path": ".github/workflows/ci.yml",
+            "event": "workflow_dispatch",
+            "status": "completed",
+            "conclusion": "success",
+            "run_started_at": "2026-01-01T10:00:00Z",
+            "updated_at": "2026-01-01T10:00:20Z",
+            "html_url": f"https://github.com/{self.repository}/actions/runs/{run}",
+        }
+
+    def build(self, *, run=42, branch="dev", pr=None, request=".ci/dev.yml", selection=None):
+        """Run the actual local job command and return the generated output directory."""
+        for key, value in {
+            "GITHUB_REPOSITORY": self.repository,
+            "GITHUB_RUN_ID": str(run),
+            "GITHUB_RUN_ATTEMPT": "1",
+            "GITHUB_EVENT_NAME": "workflow_dispatch",
+            "GITHUB_REF": f"refs/heads/{branch}",
+        }.items():
+            self.env.setenv(key, value)
+        output = self.root / f"job-{run}"
+        args = [
+            "job", "--root", str(self.checkout), "--output", str(output),
+            "--expected-revision", self.revision,
+        ]
+        if pr is not None:
+            args.extend(("--pr", str(pr)))
+        args.extend(("--selection", selection) if selection is not None else ("--request", request))
+        assert main(args) == self.native_exit
+        return output
+
+    def retain_artifacts(self, output, run=42):
+        """Partition real job output and register simulated GitHub ZIP downloads."""
+        destination = self.root / f"artifacts-{run}"
+        assert main(["partition", "--source", str(output), "--output", str(destination)]) == 0
+        for identity, folder in enumerate(sorted(destination.iterdir()), start=1):
+            archive = self.root / f"artifact-{run}-{identity}.zip"
+            with ZipFile(archive, "w") as stream:
+                for file in sorted(folder.rglob("*")):
+                    if file.is_file():
+                        stream.write(file, file.relative_to(folder).as_posix())
+            name = f"build-{folder.name}-{run}-1"
+            self.expect_gh(
+                "api", f"repos/{self.repository}/actions/runs/{run}/artifacts?name={name}&per_page=100",
+                response={"total_count": 1, "artifacts": [{"id": identity, "name": name, "expired": False}]},
+            )
+            self.expect_gh(
+                "api", f"repos/{self.repository}/actions/artifacts/{identity}/zip",
+                response=archive.read_bytes(),
+            )
+
+
+@pytest.fixture
+def mock_ci(tmp_path, monkeypatch):
+    """Provide one isolated mock CI environment for a public command scenario."""
+    return MockCI(tmp_path, monkeypatch)
