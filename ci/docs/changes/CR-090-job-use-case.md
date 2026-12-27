@@ -4,7 +4,7 @@ component: job
 purpose: Verify the selected PR job modes through the owner command and native execution adapter.
 id: CR-090
 title: PR job use-case verification
-status: in-progress
+status: done
 requirements: [commands-05, commands-06, job-01, job-03, job-04, sys04-01, sys04-03]
 ---
 
@@ -19,4 +19,4 @@ requirements: [commands-05, commands-06, job-01, job-03, job-04, sys04-01, sys04
 
 ## Report
 
-- Verification pending.
+- [Final run 51954846708](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51954846708), source `1651b7cc`: 571 native cases, Ruff, context and build/output evidence passed. [PR #116](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/116) merged DEV `6ed7df33`. The first run passed the tests and required one formatting correction. [Integrated DEV run 51955100189](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/51955100189) succeeded.

@@ -16,6 +16,19 @@ from ..evidence import read_evidence, safe_file, verify_manifest
 from .metadata import producer_order
 
 
+def _read_manifest(path: Path) -> dict:
+    """Reject malformed context metadata as a normal storage validation error."""
+    import yaml
+
+    try:
+        value = yaml.safe_load(path.read_text(encoding="utf-8"))
+    except yaml.YAMLError as exc:
+        raise ValueError("Invalid context manifest") from exc
+    if not isinstance(value, dict):
+        raise ValueError("Invalid context manifest")
+    return value
+
+
 def apply_context(
     root: Path,
     source: Path,
@@ -74,12 +87,9 @@ def apply_context(
     catalog_name = "_catalog.yml" if manifest_name.startswith("_") else "catalog.yml"
     if not {f"context/{manifest_name}", f"context/{catalog_name}"} <= set(inventory):
         raise ValueError("Incomplete context inventory")
-    context = yaml.safe_load(
-        safe_file(source, f"context/{manifest_name}").read_text(encoding="utf-8")
-    )
+    context = _read_manifest(safe_file(source, f"context/{manifest_name}"))
     if (
-        not isinstance(context, dict)
-        or context.get("generator") != "ci-context"
+        context.get("generator") != "ci-context"
         or context.get("schema_version") not in (1, 2, 3, 4, 5)
         or context.get("source_revision") != revision
         or context.get("source_state") != "clean"
@@ -154,7 +164,7 @@ def apply_context(
     if entries:
         if previous.is_symlink() or not previous.is_file():
             raise ValueError("Not a generated documentation snapshot")
-        existing = yaml.safe_load(previous.read_text(encoding="utf-8"))
+        existing = _read_manifest(previous)
         if (
             existing.get("generator") != "ci-context"
             or existing["publication"]["branch"] != branch
