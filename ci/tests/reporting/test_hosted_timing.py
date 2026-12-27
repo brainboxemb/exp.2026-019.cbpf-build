@@ -9,6 +9,10 @@ context:
 ---
 """
 
+# Simulate the GitHub timing API with completed, incomplete and overlapping jobs.
+# Check the requested run/attempt, measured durations, pagination and refusal
+# of invalid timestamps. No actual hosted run is started.
+
 from unittest.mock import patch
 
 import pytest

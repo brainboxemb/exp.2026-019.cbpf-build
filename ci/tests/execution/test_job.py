@@ -154,17 +154,16 @@ def test_target_request_is_independent(checkout, tmp_path, monkeypatch, request_
         patch("ci.ci_tools.execution.job.subprocess.check_output", side_effect=[REV, ""]),
         patch("ci.ci_tools.execution.job.run_process", return_value=0) as run,
     ):
-        assert main(
-            [
-                "job",
-                "--root",
-                str(checkout),
-                "--output",
-                str(tmp_path / "run"),
-                "--request",
-                request_file,
-            ]
-        ) == 0
+        argv = [
+            "job",
+            "--root",
+            str(checkout),
+            "--output",
+            str(tmp_path / "run"),
+            "--request",
+            request_file,
+        ]
+        assert main(argv) == 0
     assert run.call_args.args[1][-1] == str(checkout / f".woodpecker/{workflow}.yml")
     record = json.loads((tmp_path / "run/job.json").read_text())
     assert record["request_file"] == request_file
@@ -213,9 +212,8 @@ def test_explicit_selection(checkout, tmp_path, monkeypatch, selection, expected
         patch("ci.ci_tools.execution.job.subprocess.check_output", side_effect=[REV, ""]),
         patch("ci.ci_tools.execution.job.run_process", return_value=0) as run,
     ):
-        assert main(
-            ["job", "--root", str(checkout), "--output", str(output), "--selection", selection]
-        ) == 0
+        argv = ["job", "--root", str(checkout), "--output", str(output), "--selection", selection]
+        assert main(argv) == 0
     evidence = json.loads((output / "job.json").read_text())
     assert evidence["request_file"] is None
     assert evidence["selection"] == selection

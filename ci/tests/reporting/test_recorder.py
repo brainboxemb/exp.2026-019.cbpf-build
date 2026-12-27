@@ -10,6 +10,10 @@ context:
 ---
 """
 
+# Record events in a temporary invocation directory and read the actual JSON lines.
+# Check timestamps, append-only evidence and refusal to overwrite an existing run
+# or replace reserved event fields.
+
 import json
 from datetime import datetime, timedelta
 

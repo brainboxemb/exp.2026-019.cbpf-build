@@ -8,6 +8,9 @@ context:
 ---
 """
 
+# Create a small build output directory with known files and producer metadata.
+# Check the generated inventory and file hashes, including refusal of symlinks.
+
 import json
 
 import pytest

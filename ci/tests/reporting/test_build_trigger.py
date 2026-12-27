@@ -10,6 +10,10 @@ tests: [ci/ci_tools/reporting/build_trigger.py]
 ---
 """
 
+# Supply example GitHub events and forwarded request data to the trigger reader.
+# Check the reported original requester, reason and source across retries and
+# automatic runs, including missing or forged metadata. No GitHub calls are made.
+
 import json
 
 import pytest

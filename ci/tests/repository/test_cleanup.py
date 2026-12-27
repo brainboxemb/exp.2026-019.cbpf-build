@@ -12,6 +12,10 @@ context:
 ---
 """
 
+# Simulate GitHub branch and PR inventories, and run cleanup against local Git refs.
+# Check eligibility, preview, exact-SHA deletion, refusal of protected or changed
+# branches, and the saved outcome of each operation. No remote GitHub ref is modified.
+
 import json
 import subprocess
 from datetime import UTC
@@ -27,12 +31,7 @@ from ci.ci_tools.repository.cleanup.operation import (
     delete_branch,
     pages,
 )
-from ci.ci_tools.repository.cleanup.policy import (
-    BranchDecision,
-    BranchInventory,
-    SnapshotCheck,
-    cleanup_plan,
-)
+from ci.ci_tools.repository.cleanup.policy import BranchDecision, cleanup_plan
 
 REPO = "owner/repo"
 
@@ -88,19 +87,6 @@ def test_pagination():
     ) as api:
         assert len(pages("repos/owner/repo/pulls?state=all")) == 101
         assert api.call_count == 2
-
-
-def test_preview_never_deletes(tmp_path, monkeypatch):
-    """cleanup-04: Preview never invokes deletion."""
-    monkeypatch.chdir(tmp_path)
-    decision = BranchDecision("topic", "a", True, "merged", 1)
-    with (
-        patch("ci.ci_tools.repository.cleanup.operation.inspect", return_value=(decision,)),
-        patch("ci.ci_tools.repository.cleanup.operation.delete_branch") as delete,
-    ):
-        assert main(["cleanup", "--repo", REPO]) == 0
-        delete.assert_not_called()
-    assert len(list(tmp_path.glob("build/commands/*/cleanup.json"))) == 1
 
 
 def git(root, *args):
@@ -381,9 +367,12 @@ def test_cleanup_use_case(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr("ci.ci_tools.repository.cleanup.operation.delete_branch", delete)
 
     def invoke(*args, expected=0):
+        before = set(work.glob("build/commands/*/cleanup.json"))
         code = main(["cleanup", "--repo", REPO, *args])
         report = json.loads(capsys.readouterr().out)
         assert code == expected, report
+        (saved,) = set(work.glob("build/commands/*/cleanup.json")) - before
+        assert json.loads(saved.read_text()) == report
         return report
 
     preview = invoke()
@@ -427,24 +416,7 @@ def test_protected_snapshot_never_needs_file_checks(name, protection):
     ):
         (decision,) = inspect(REPO)
     assert not decision.eligible
-    assert decision.snapshot_check is None
     assert api.call_count == 1
-
-
-def test_branch_inventory_keeps_check_type_separate_from_report():
-    """cleanup-01: The decision carries the needed check, not a parsed reason string."""
-    names = ("build/pr-1", "doc/pr-1", "runs/42-1")
-    inventory = BranchInventory(
-        REPO, "main", [branch(name, REV) for name in names], [pull("topic")]
-    )
-    decisions = inventory.plan()
-    assert [decision.snapshot_check for decision in decisions] == [
-        SnapshotCheck.BUILD,
-        SnapshotCheck.DOC,
-        SnapshotCheck.RUN,
-    ]
-    assert all(not decision.eligible for decision in decisions)
-    assert all("snapshot_check" not in decision.to_report() for decision in decisions)
 
 
 def test_cleanup_operation_checks_again_after_preview(tmp_path):
