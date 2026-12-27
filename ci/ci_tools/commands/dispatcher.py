@@ -68,36 +68,26 @@ class WorkflowDispatch:
         subprocess.run(command, check=True, capture_output=True, text=True)
 
 
+@dataclass(frozen=True)
 class JobDispatch:
     """Start a CI job at an already resolved source commit."""
 
-    def __init__(
-        self,
-        repository: str,
-        branch: str,
-        revision: str,
-        pr: int | None,
-        *,
-        custom: bool = False,
-        selection: str | None = None,
-        origin: dict | None = None,
-    ) -> None:
-        self.repository = repository
-        self.branch = branch
-        self.revision = revision
-        self.pr = pr
-        self.selection = selection
-        self.origin = origin
-        if (branch == "main" and (custom or selection is not None)) or (
-            custom and selection is not None
+    repository: str
+    branch: str
+    revision: str
+    pr: int | None
+    mode: JobMode = JobMode.STANDARD
+    selection: str | None = None
+    origin: dict | None = None
+
+    def __post_init__(self) -> None:
+        if (
+            (self.branch == "main" and self.mode is not JobMode.STANDARD)
+            or (self.mode is JobMode.SELECTION) != (self.selection is not None)
         ):
             raise ValueError("Incompatible job selection")
-        self.mode = JobMode.STANDARD
-        if selection is not None:
-            parse_selection(selection)
-            self.mode = JobMode.SELECTION
-        elif custom:
-            self.mode = JobMode.CUSTOM
+        if self.selection is not None:
+            parse_selection(self.selection)
 
     def _can_forward_origin(self) -> bool:
         if self.origin is None:
@@ -141,22 +131,6 @@ class JobDispatch:
         if self.origin is not None:
             report["origin_forwarded"] = forward
         return report
-
-
-def dispatch_job(
-    repository: str,
-    branch: str,
-    revision: str,
-    pr: int | None,
-    *,
-    custom: bool = False,
-    selection: str | None = None,
-    origin: dict | None = None,
-) -> dict:
-    """Start a job for a checked source; the controller checks its SHA again."""
-    return JobDispatch(
-        repository, branch, revision, pr, custom=custom, selection=selection, origin=origin
-    ).run()
 
 
 class CommandExecutor:
@@ -218,15 +192,16 @@ class CommandExecutor:
 
     def _job(self, args: JobArguments, origin: dict | None) -> dict:
         """Find the current source and start only the requested job."""
-        options = {}
-        if args.mode is JobMode.CUSTOM:
-            options["custom"] = True
-        elif args.mode is JobMode.SELECTION:
-            options["selection"] = args.selection
-        if origin is not None:
-            options["origin"] = origin
         branch, revision = self._source(args)
-        return dispatch_job(self.repository, branch, revision, args.pr, **options)
+        return JobDispatch(
+            self.repository,
+            branch,
+            revision,
+            args.pr,
+            mode=args.mode,
+            selection=args.selection,
+            origin=origin,
+        ).run()
 
     def _source(self, args: JobArguments) -> tuple[str, str]:
         """Resolve the current PR head or integrated branch, rejecting changed SHAs."""
@@ -262,12 +237,16 @@ class CommandExecutor:
         if not args.dry_run and decision["target"] == "main":
             # A GITHUB_TOKEN merge may not trigger a push build.
             try:
-                options = {}
-                if origin is not None:
-                    options["origin"] = {**origin, "trigger": "promotion_verification"}
-                decision["verification"] = dispatch_job(
-                    self.repository, decision["target"], decision["merge_sha"], None, **options
+                promotion = (
+                    {**origin, "trigger": "promotion_verification"} if origin is not None else None
                 )
+                decision["verification"] = JobDispatch(
+                    self.repository,
+                    decision["target"],
+                    decision["merge_sha"],
+                    None,
+                    origin=promotion,
+                ).run()
             except (OSError, subprocess.CalledProcessError) as exc:
                 decision["errors"] = ["Merge succeeded; CI dispatch failed: " + str(exc)]
         return decision
@@ -290,13 +269,6 @@ class CommandExecutor:
             draft=args.draft,
             notes=notes,
         )
-
-
-def execute_request(
-    repository: str, request: Request, recorder: RunRecorder, *, origin: dict | None = None
-) -> dict:
-    """Execute an authorized, parsed command."""
-    return CommandExecutor(repository, recorder).run(request, origin=origin)
 
 
 class CommandHandler:
@@ -341,23 +313,16 @@ class CommandHandler:
             request=request.to_report(), actor=self.event["sender"]["login"], command_text=text
         )
         self.recorder.event("command_requested", **report["request"])
-        options = {}
+        origin = None
         if request.action in (CommandAction.JOB, CommandAction.MERGE):
             origin = command_origin(self.event, self.event_name, text, request.reason, os.environ)
             report["build_origin"] = origin
-            options["origin"] = origin
-        result = execute_request(
-            self.event["repository"]["full_name"], request, self.recorder, **options
-        )
+        executor = CommandExecutor(self.event["repository"]["full_name"], self.recorder)
+        result = executor.run(request, origin=origin)
         report["result"] = result
         report["status"] = (
             "failed" if result.get("errors") or result.get("status") == "failed" else "success"
         )
-
-
-def handle(event: dict, event_name: str, attempt: str, recorder: RunRecorder) -> dict:
-    """Handle one GitHub event from the workflow entry point."""
-    return CommandHandler(event, event_name, attempt, recorder).run()
 
 
 def main() -> int:
@@ -373,9 +338,9 @@ def main() -> int:
     """
     event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
     recorder = RunRecorder(output_directory("commands"))
-    report = handle(
+    report = CommandHandler(
         event, os.environ["GITHUB_EVENT_NAME"], os.environ["GITHUB_RUN_ATTEMPT"], recorder
-    )
+    ).run()
     print(json.dumps(report, indent=2))
     if os.environ["GITHUB_EVENT_NAME"] == "issue_comment" and "actor" in report:
         # Reply with status and a run link only, not the command or its output.

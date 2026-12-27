@@ -121,7 +121,7 @@ classDiagram
 - `CommandHandler` handles one event. It checks the sender and attempt before creating the request, then writes command.json even if execution fails.
 - `CommandExecutor` selects the operation using the parsed arguments. It checks the current PR or branch before starting a job. Merge, cleanup and release checks stay in their own packages.
 - `JobDispatch` builds the inputs for ci.yml. `WorkflowDispatch` passes named inputs to gh without using a shell. Pages uses the same workflow request class.
-- The functions handle(), execute_request() and dispatch_job() remain the entry points used by existing callers and tests.
+- `main()` creates a CommandHandler. After authorization, the handler calls CommandExecutor.run() directly. The executor passes the existing JobMode and selection to JobDispatch rather than rebuilding a dictionary of optional arguments. The command line and report formats stay unchanged.
 
 ## Execution
 
