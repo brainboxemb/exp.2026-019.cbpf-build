@@ -2,7 +2,7 @@
 ---
 kind: implementation
 component: partition
-purpose: "Partition build evidence into independent upload groups without duplication."
+purpose: "Split build output into separate artifact directories for GitHub Actions uploads."
 context:
   architecture: ci/docs/architecture/publication.md
 ---
@@ -16,7 +16,7 @@ from ..documentation.header import module_purpose
 
 
 def partition(source: Path, destination: Path) -> None:
-    """Keep canonical relative paths in every artifact, including diagnostics.
+    """Copy files into each artifact directory without changing their relative paths.
 
     A report-only download contains manifest, run record and summaries, not
     the site, wheels or raw diagnostic files. All other output is retained
@@ -44,7 +44,7 @@ def partition(source: Path, destination: Path) -> None:
 
 
 def partition_cli(argv: list[str]) -> int:
-    """Prepare disjoint artifact directories for native Actions upload."""
+    """Create separate artifact directories without copying a file into more than one group."""
     parser = argparse.ArgumentParser(description=module_purpose(__doc__))
     parser.add_argument("--source", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)

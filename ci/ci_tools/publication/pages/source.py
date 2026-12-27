@@ -2,7 +2,7 @@
 ---
 kind: implementation
 component: publication-source
-purpose: "Read native producer identity before consuming retained publication evidence."
+purpose: "Check that the requested GitHub Actions run succeeded on the current source commit."
 context:
   architecture: ci/docs/architecture/publication.md
 ---
@@ -29,7 +29,7 @@ def verify_source(
     source: Path | None = None,
     transfers: list[dict] | None = None,
 ) -> tuple[str, int]:
-    """Resolve the current eligible candidate or integrated source revision."""
+    """Check the run against the current branch or open PR and return the commit SHA."""
     request.artifact_names(run, attempt)
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository):
         raise ValueError("Expected OWNER/REPO")
@@ -86,10 +86,10 @@ def verify_source(
 def prepare_publication(
     repository: str, run: int, attempt: int, request: Publication, destination: Path
 ) -> dict:
-    """Download only selected artifacts and expose staging after revalidation.
+    """Download the required artifacts, check them and prepare the website folder.
 
-    This does not deploy Pages or mutate remote refs. The future writer must
-    revalidate once more at commit time, since preparation is not a lock.
+    Do not push or deploy here. Check the source commit again before pushing,
+    because the branch or PR may change after these files are prepared.
     """
     if destination.exists() or destination.is_symlink():
         raise FileExistsError(destination)

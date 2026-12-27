@@ -3,9 +3,9 @@
 kind: implementation
 component: publication
 purpose: >-
-  Validate and stage selected retained build output without running a build. Require the caller
-  to verify native producer identity and current source revision independently. Checksums alone
-  cannot authenticate a producer.
+  Check saved build files and copy the requested website content into a new directory.
+  The caller must check the GitHub run and current commit; file hashes alone cannot prove
+  which run produced the files.
 context:
   architecture: ci/docs/architecture/publication.md
 ---
@@ -43,7 +43,7 @@ def stage_publication(
     revision: str,
     run_number: int,
 ) -> dict:
-    """Stage an isolated public directory from only the selected artifact files.
+    """Prepare a new website directory from the requested build files.
 
     Full output must have a successful MAIN verification and both package wheels.
     No raw logs, JUnit XML, arbitrary report Markdown or full internal metadata
@@ -83,8 +83,8 @@ def stage_publication(
         raise ValueError("Not the requested integrated branch")
 
     if native:
-        # A full permanent job must be the fixed MAIN verification request,
-        # not a successful ordinary development job.
+        # A successful DEV or PR job is not enough to publish MAIN.
+        # Require the fixed MAIN job file.
         build = compact_job(evidence)
         if (
             request.profile != "full"

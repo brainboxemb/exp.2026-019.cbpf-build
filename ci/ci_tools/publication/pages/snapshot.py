@@ -2,7 +2,7 @@
 ---
 kind: implementation
 component: publication
-purpose: "Assemble the Pages snapshot and its overview."
+purpose: "Update website folders and regenerate the root index.html."
 context:
   architecture: ci/docs/architecture/publication.md
 ---
@@ -19,7 +19,7 @@ from .policy import Publication
 
 
 def _directory(root: Path, relative: str) -> Path:
-    """Never traverse an existing symlink inside a generated snapshot."""
+    """Find the website directory without following existing symlinks."""
     path = root
     for part in PurePosixPath(relative).parts:
         path = path / part
@@ -81,7 +81,7 @@ def _assert_public(staged: Path, request: Publication) -> dict:
 
 
 def pages_index(root: Path) -> None:
-    """Regenerate the small overview from the current snapshot only."""
+    """Write index.html with links to the available MAIN, DEV and TEST folders."""
     destinations = [
         name for name in ("main", "dev") if (_directory(root, name) / "manifest.json").is_file()
     ]
@@ -107,7 +107,7 @@ def pages_index(root: Path) -> None:
 
 
 def apply_pages(root: Path, staged: Path, request: Publication) -> None:
-    """Update one environment/PR and preserve all other published content."""
+    """Replace one website folder and update index.html; leave other folders alone."""
     manifest = _assert_public(staged, request)
     _replace(_directory(root, request.directory), staged, manifest)
     pages_index(root)
