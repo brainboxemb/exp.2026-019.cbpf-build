@@ -83,6 +83,46 @@ classDiagram
 - `Request.to_report()` keeps the original action, args and reason fields in command.json. The argument objects are not serialized into the report.
 - Authorization and checks against current GitHub data are still required before executing a command.
 
+## Command execution
+
+```mermaid
+classDiagram
+    class CommandHandler {
+        event
+        event_name
+        attempt
+        run() dict
+    }
+    class CommandExecutor {
+        repository
+        recorder
+        run(request) dict
+    }
+    class JobDispatch {
+        branch
+        revision
+        mode
+        run() dict
+    }
+    class WorkflowDispatch {
+        workflow
+        ref
+        inputs
+        run()
+    }
+    CommandHandler --> RunRecorder
+    CommandHandler ..> Request : authorizes and parses
+    CommandHandler ..> CommandExecutor : executes
+    CommandExecutor ..> JobDispatch : resolves source
+    CommandExecutor ..> WorkflowDispatch : requests Pages
+    JobDispatch ..> WorkflowDispatch : requests CI
+```
+
+- `CommandHandler` handles one event. It checks the sender and attempt before creating the request, then writes command.json even if execution fails.
+- `CommandExecutor` selects the operation using the parsed arguments. It checks the current PR or branch before starting a job. Merge, cleanup and release checks stay in their own packages.
+- `JobDispatch` builds the inputs for ci.yml. `WorkflowDispatch` passes named inputs to gh without using a shell. Pages uses the same workflow request class.
+- The functions handle(), execute_request() and dispatch_job() remain the entry points used by existing callers and tests.
+
 ## Execution
 
 ```mermaid
