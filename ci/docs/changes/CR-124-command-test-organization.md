@@ -1,0 +1,29 @@
+---
+kind: change_request
+component: verification
+purpose: Organize public command scenarios by operation and share real Git fixtures.
+id: CR-124
+title: Command test organization
+status: in-progress
+requirements: [sys02-04, sys02-06, sys03-02, sys03-03, sys03-04, sys03-05, sys03-06, sys03-07]
+---
+
+# CR 124 — Command test organization
+
+## Plan
+
+- Split the public command integration tests by operation rather than maintain one large test_commands.py. Preserve existing assertions and test functions. Keep the recovery/publication independence scenario together.
+- Separate direct component dispatch tests from full CLI scenarios. Move tests that replace merge, dispatch or cleanup operations to the unit suite.
+- Run the existing local cleanup use case using the shared mock CI environment and actual Git deletion instead of replacing the internal deletion function. Preserve checks for merged, unmerged, protected and open-PR branches.
+- Review gaps in the public command scenarios against existing requirements, especially failed job execution, dispatch provenance and the DEV-to-MAIN merge path. Exercise local Git and simulated external calls rather than create real GitHub releases or merges.
+- Update current test instructions and context; close CR-123 using its verified result. Do not change production code, requirements, dependencies or workflow defaults.
+- Verify with the established PR job selecting ci-lint, ci-pytest, ci-behave and context. Compare actual case results with the baseline and record the exact revision.
+
+## Progress
+
+- Baseline: DEV `ff8b8c8e`, verified as candidate `9674bd60` in [run 52123231138](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52123231138), 643 pytest cases and four Behave scenarios.
+- Split command cases into eight files, move four mocked routing functions into unit/application and retain the other direct dispatch cases under integration/application. Reuse mock_ci for local cleanup.
+
+## Report
+
+- Verification pending.
