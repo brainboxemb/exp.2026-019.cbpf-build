@@ -86,11 +86,7 @@ def stage_publication(
         # A successful DEV or PR job is not enough to publish MAIN.
         # Require the fixed MAIN job file.
         build = compact_job(evidence)
-        if (
-            request.profile != "full"
-            or request.environment != "main"
-            or not retained.is_main_job
-        ):
+        if request.profile != "full" or request.environment != "main" or not retained.is_main_job:
             raise ValueError("Expected complete MAIN verification job")
         planned = evidence["workflows"]
     else:

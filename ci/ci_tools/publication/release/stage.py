@@ -40,15 +40,11 @@ def stage(source: Path, destination: Path, revision: str) -> dict:
     if native:
         compact_job(report)
         manifest = retained.manifest(successful=True)
-        if (
-            not retained.is_main_job
-            or files
-            != {
-                key: value
-                for key, value in manifest["files"].items()
-                if key.startswith("products/") and key.endswith(".whl")
-            }
-        ):
+        if not retained.is_main_job or files != {
+            key: value
+            for key, value in manifest["files"].items()
+            if key.startswith("products/") and key.endswith(".whl")
+        }:
             raise ValueError("A successful full job and matching wheel inventory are required")
     else:
         expected = list(LEGACY_TASKS)
