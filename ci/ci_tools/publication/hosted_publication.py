@@ -23,12 +23,7 @@ from time import perf_counter
 from ..documentation.header import module_purpose
 from ..repository.github import gh_json
 from ..storage.evidence import RetainedReport
-from ..storage.hosted import (
-    BuildAttempt,
-    attempt_report,
-    record_snapshot,
-    store_run,
-)
+from ..storage.hosted import BuildAttempt, BuildStorage, attempt_report, record_snapshot
 from ..storage.snapshot.git import export_pages
 from .pages.policy import Publication
 from .pages.snapshot import apply_pages
@@ -111,41 +106,6 @@ class PagesPublication:
         return report
 
 
-def publish_run(repository: str, run: int, attempt: int, output: Path) -> dict:
-    """Publish the requested saved run."""
-    return PagesPublication(repository, run, attempt, output).run()
-
-
-def process_run(
-    repository: str,
-    run: int,
-    attempt: int,
-    output: Path,
-    *,
-    operation: str = "basic",
-    within_run: bool = False,
-    local_source: Path | None = None,
-    build_outcome: str | None = None,
-) -> dict:
-    """Run the requested build storage or website publication command."""
-    if operation == "publish":
-        if within_run:
-            raise ValueError("Invalid publication operation")
-        if local_source is not None or build_outcome is not None:
-            raise ValueError("Local storage requires a current execution outcome")
-        return publish_run(repository, run, attempt, output)
-    return store_run(
-        repository,
-        run,
-        attempt,
-        output,
-        operation=operation,
-        within_run=within_run,
-        local_source=local_source,
-        build_outcome=build_outcome,
-    )
-
-
 def redeploy(repository: str, output: Path) -> dict:
     """Copy the website files from gh-pages without starting a build."""
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository):
@@ -201,16 +161,15 @@ def hosted_cli(argv: list[str]) -> int:
             or (ref == "refs/heads/main" and kind in ("push", "workflow_dispatch"))
         ):
             raise ValueError("Basic storage requires the trusted CI controller")
-        report = process_run(
+        report = BuildStorage(
             repository,
             int(os.environ["GITHUB_RUN_ID"]),
             int(os.environ["GITHUB_RUN_ATTEMPT"]),
             args.output,
-            operation="basic",
             within_run=True,
             local_source=args.local_source,
             build_outcome=os.environ["BUILD_OUTCOME"] if args.local_source is not None else None,
-        )
+        ).run()
     else:
         if ref != "refs/heads/main" or kind != "workflow_dispatch":
             raise ValueError("Pages requires an explicit MAIN request")
@@ -224,13 +183,9 @@ def hosted_cli(argv: list[str]) -> int:
         if inputs["operation"] == "redeploy":
             report = redeploy(repository, args.output)
         elif inputs["operation"] == "publish":
-            report = process_run(
-                repository,
-                int(inputs["run"]),
-                int(inputs["attempt"]),
-                args.output,
-                operation="publish",
-            )
+            report = PagesPublication(
+                repository, int(inputs["run"]), int(inputs["attempt"]), args.output
+            ).run()
         else:
             raise ValueError("Unknown publication operation")
     print(json.dumps(report, indent=2))

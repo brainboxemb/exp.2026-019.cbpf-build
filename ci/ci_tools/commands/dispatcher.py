@@ -28,7 +28,7 @@ from ..reporting.recorder import RunRecorder
 from ..repository.cleanup.operation import cleanup
 from ..repository.github import gh_json
 from ..repository.merge.operation import merge_pr
-from ..storage.hosted import store_run
+from ..storage.hosted import BuildStorage, StorageMode
 from .arguments import (
     AttemptArguments,
     CleanupArguments,
@@ -170,13 +170,13 @@ class CommandExecutor:
         match action:
             case CommandAction.BUILD:
                 subprocess.run(["gh", "auth", "setup-git"], check=True, capture_output=True)
-                return store_run(
+                return BuildStorage(
                     self.repository,
                     args.run,
                     args.attempt,
                     self.recorder.output / "storage",
-                    operation="store",
-                )
+                    mode=StorageMode.RECOVERY,
+                ).run()
             case CommandAction.PUBLISH:
                 WorkflowDispatch(
                     self.repository,

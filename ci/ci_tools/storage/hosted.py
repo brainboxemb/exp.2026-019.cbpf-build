@@ -174,13 +174,13 @@ class BuildStorage:
         attempt: int,
         output: Path,
         *,
-        operation: str = StorageMode.CURRENT,
+        mode: StorageMode = StorageMode.CURRENT,
         within_run: bool = False,
         local_source: Path | None = None,
         build_outcome: str | None = None,
     ) -> None:
         try:
-            self.mode = StorageMode(operation)
+            self.mode = StorageMode(mode)
         except ValueError as exc:
             raise ValueError("Invalid publication operation") from exc
         if within_run and self.mode is not StorageMode.CURRENT:
@@ -269,27 +269,3 @@ class BuildStorage:
             verify=build.verify_target,
             **({"repository": self.repository} if pr is not None else {}),
         )
-
-
-def store_run(
-    repository: str,
-    run: int,
-    attempt: int,
-    output: Path,
-    *,
-    operation: str = "basic",
-    within_run: bool = False,
-    local_source: Path | None = None,
-    build_outcome: str | None = None,
-) -> dict:
-    """Run a build storage operation for existing CLI and command callers."""
-    return BuildStorage(
-        repository,
-        run,
-        attempt,
-        output,
-        operation=operation,
-        within_run=within_run,
-        local_source=local_source,
-        build_outcome=build_outcome,
-    ).run()
