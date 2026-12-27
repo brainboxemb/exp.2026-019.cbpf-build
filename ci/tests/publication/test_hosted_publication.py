@@ -854,3 +854,44 @@ def test_generated_context_survives_invalid_replacement(monkeypatch, tmp_path, r
         assert git(remote, "show", "doc/dev:modules.yml") == index
         report = tmp_path / f"report-{run}" / "publication.json"
         assert json.loads(report.read_text()) == result
+
+
+def test_build_attempt_objects_keep_exact_sources(monkeypatch, tmp_path):
+    """hosted-publication-02, hosted-publication-04: Keep and recheck each attempt's own SHA."""
+    first_source = tmp_path / "first"
+    second_source = tmp_path / "second"
+    fixture(first_source)
+    fixture(second_source)
+    newer = "b" * 40
+    path = second_source / "run.json"
+    evidence = json.loads(path.read_text())
+    evidence["metadata"].update(run_id="43", revision=newer)
+    path.write_text(json.dumps(evidence))
+    write_manifest(second_source)
+    revisions = {42: REV, 43: newer}
+    monkeypatch.setattr(
+        hosted,
+        "read_run",
+        lambda repository, run, attempt, **kw: native(id=run, head_sha=revisions[run]),
+    )
+    current = REV
+    monkeypatch.setattr(build_output, "gh_json", lambda *args: {"object": {"sha": current}})
+    first_transfers = []
+    first = hosted.BuildAttempt.read(REPO, 42, 1, first_source, first_transfers, local=True)
+    first.require_complete()
+    first.verify_target()
+    current = newer
+    second_transfers = []
+    second = hosted.BuildAttempt.read(REPO, 43, 1, second_source, second_transfers, local=True)
+    second.require_complete()
+    second.verify_target()
+    assert first.record["run_id"] == 42
+    assert first.record["head_sha"] == REV
+    assert second.record["run_id"] == 43
+    assert second.record["head_sha"] == newer
+    assert first.source == first_source
+    assert second.source == second_source
+    assert first.target == second.target == "build/dev"
+    assert first_transfers == second_transfers == []
+    with pytest.raises(ValueError, match="Integrated source changed"):
+        first.verify_target()
