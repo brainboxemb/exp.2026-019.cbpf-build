@@ -12,8 +12,6 @@ depends_on: ci/ci_tools/documentation/context_sources.py
 ---
 """
 
-import argparse
-import json
 import re
 import shutil
 import tempfile
@@ -24,7 +22,6 @@ import yaml
 
 from .context_layout import CURRENT_LAYOUT, GENERATOR, existing_manifest
 from .context_sources import SourceCatalog, SourceRecord, contract_section, git_query, short_summary
-from .header import module_purpose
 
 
 def _write(root, path, value):
@@ -330,15 +327,3 @@ class ContextGenerator:
 def generate(root: Path) -> dict:
     """Generate the index for the requested working tree."""
     return ContextGenerator(root).run()
-
-
-def context_cli(argv: list[str]) -> int:
-    """Generate build/context and print the file count, size and elapsed time.
-
-    Implements cli-01.
-    """
-    parser = argparse.ArgumentParser(description=module_purpose(__doc__))
-    parser.add_argument("--root", type=Path, default=Path.cwd())
-    args = parser.parse_args(argv)
-    print(json.dumps(generate(args.root), indent=2))
-    return 0

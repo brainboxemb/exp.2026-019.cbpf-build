@@ -27,13 +27,37 @@ Owner command
 MAIN promotion also runs the dedicated MAIN job. Documentation is generated
 when selected as part of a job or requested directly.
 
+## Application and interfaces
+
+Start in [application.py](../ci_tools/application.py). CIApplication contains the operations available to both interfaces. It selects and calls the existing build, repository, storage, publication, reporting and documentation classes. A local command and an authorized remote command use the same merge and cleanup methods; the remote MAIN promotion also requests its integrated verification job.
+
+```mermaid
+flowchart TD
+    Local[Local CLI: cli.py] --> App[CIApplication: application.py]
+    Remote[GitHub: CommandHandler] --> App
+    App --> Job[execution/]
+    App --> Repo[repository/]
+    App --> Store[storage/]
+    App --> Pub[publication/]
+    App --> Report[reporting/]
+    App --> Docs[documentation/]
+```
+
+- cli.py owns every local argparse subcommand and its output handling. It contains no repository eligibility rules.
+- commands/ owns remote argument parsing, owner authorization and command reports. CommandHandler passes the checked request to CIApplication.
+- Functional packages contain Python operations, not CLI parsers or command registrations. They do not import the interfaces or the application.
+- CIApplication checks the native hosted event before choosing current build storage or Pages. Normal build execution and navigation generation load their YAML-dependent modules only when needed.
+- The GitHub workflow still starts the processes and retains their artifacts; it is not a Python application class.
+
 ## Main parts
 
 Packages are relative to `ci/ci_tools/`.
 
 | Package | Role |
 | --- | --- |
-| commands/ | Accepts owner commands and dispatches operations. |
+| application.py | Central application API and operation selection. |
+| cli.py | Local argument parsing and result presentation. |
+| commands/ | Remote argument parsing, authorization and command evidence. |
 | execution/ | Runs the selected jobs through Woodpecker. |
 | repository/ | Communicates with GitHub and performs merges and cleanup. |
 | storage/ | Verifies and retains build output and context. |
@@ -52,7 +76,7 @@ Packages are relative to `ci/ci_tools/`.
 
 ## Python object structure
 
-Each build runs through a `JobExecution` instance. It stores the request and result and uses a separate `RunRecorder` to write the log. See [Jobs](architecture/job.md) for the class diagram. Other packages keep their existing entry points.
+Each build runs through a `JobExecution` instance. It stores the request and result and uses a separate `RunRecorder` to write the log. See [Jobs](architecture/job.md) for the class diagram. The other operation classes are reached through CIApplication; see the package-specific diagrams below.
 
 ## Further reading
 

@@ -10,7 +10,6 @@ context:
 ---
 """
 
-import argparse
 import json
 import re
 import subprocess
@@ -21,7 +20,6 @@ from tempfile import TemporaryDirectory
 from time import perf_counter
 from zipfile import BadZipFile, ZipFile
 
-from ...documentation.header import module_purpose
 from ...reporting.layout import evidence_root
 from ...repository.github import gh_json
 from ...storage.artifact_download import download_group, find_artifact
@@ -254,34 +252,3 @@ def release(
     return ReleaseOperation(
         repository, run_id, attempt, revision, tag, output, draft=draft, notes=notes
     ).run()
-
-
-def release_cli(argv: list[str]) -> int:
-    """Prepare release files for the requested version; draft only when requested."""
-    parser = argparse.ArgumentParser(
-        description=module_purpose(__doc__), prog="python -m ci release"
-    )
-    parser.add_argument("--repo", required=True)
-    parser.add_argument("--run", type=int, required=True)
-    parser.add_argument("--attempt", type=int, required=True)
-    parser.add_argument("--revision", required=True)
-    parser.add_argument("--tag", required=True)
-    parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--draft", action="store_true")
-    parser.add_argument("--notes", type=Path)
-    args = parser.parse_args(argv)
-    try:
-        report = release(
-            args.repo,
-            args.run,
-            args.attempt,
-            args.revision,
-            args.tag,
-            args.output,
-            draft=args.draft,
-            notes=args.notes,
-        )
-    except (OSError, ValueError) as exc:
-        parser.exit(1, f"Release failed: {exc}\n")
-    print(json.dumps(report, indent=2))
-    return int(report["status"] == "failed")

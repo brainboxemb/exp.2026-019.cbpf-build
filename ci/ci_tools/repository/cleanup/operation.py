@@ -11,18 +11,13 @@ context:
 ---
 """
 
-import argparse
 import base64
 import json
 import re
 import subprocess
 from dataclasses import replace
-from pathlib import Path
-from time import perf_counter
-from uuid import uuid4
 
 from ...documentation.context_layout import CURRENT_LAYOUT
-from ...documentation.header import module_purpose
 from ...reporting.recorder import RunRecorder
 from ...storage.refs import run_branch, snapshot_message
 from ..github import gh_json
@@ -206,37 +201,3 @@ def cleanup(
     return CleanupOperation(repository, recorder, target=target).run(
         apply=apply, setup_git=setup_git
     )
-
-
-def cleanup_cli(argv: list[str]) -> int:
-    """List branches to delete by default; delete only with --apply."""
-    parser = argparse.ArgumentParser(
-        description=module_purpose(__doc__), prog="python -m ci cleanup"
-    )
-    parser.add_argument("--repo", required=True, metavar="OWNER/REPO")
-    parser.add_argument("--apply", action="store_true", help="Delete eligible remote branches.")
-    parser.add_argument(
-        "--branch",
-        nargs=2,
-        metavar=("NAME", "HEAD_SHA"),
-        help="Select one reviewed topic branch, even if unmerged.",
-    )
-    args = parser.parse_args(argv)
-    recorder = RunRecorder(Path("build/commands") / ("cleanup-" + uuid4().hex))
-    start = perf_counter()
-    report = {"repository": args.repo, "apply": args.apply, "branches": [], "errors": []}
-    recorder.event("cleanup_started", repository=args.repo, apply=args.apply)
-    try:
-        target = tuple(args.branch) if args.branch else None
-        report.update(cleanup(args.repo, recorder, apply=args.apply, target=target))
-    except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as exc:
-        report["errors"].append(str(exc))
-    report["duration_s"] = perf_counter() - start
-    (recorder.output / "cleanup.json").write_text(
-        json.dumps(report, indent=2) + "\n", encoding="utf-8"
-    )
-    recorder.event(
-        "cleanup_finished", errors=len(report["errors"]), duration_s=report["duration_s"]
-    )
-    print(json.dumps(report, indent=2))
-    return int(bool(report["errors"]))

@@ -4,7 +4,7 @@ component: cli
 purpose: Use standard argument parsing for local command routing and the final remote reason option.
 id: CR-117
 title: Standard CLI routing and reason option
-status: in-progress
+status: done
 requirements: [cli-01, commands-08, commands-07]
 ---
 
@@ -19,4 +19,4 @@ requirements: [cli-01, commands-08, commands-07]
 
 ## Report
 
-- Verification pending.
+- [Final run 52090933232](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52090933232) passed 657 tests (646 pytest, 11 Behave), Ruff, context and stored output checks. [PR #147](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/147) merged DEV `fd85f37f`. Initial run needed one formatting correction. Active commands not changed by that merge.
