@@ -4,7 +4,7 @@ component: context
 purpose: Keep each source file's data in a record and use one source catalog per checkout.
 id: CR-112
 title: Source records and catalog
-status: in-progress
+status: done
 requirements: [context-01, context-02, context-04, context-05, context-07]
 ---
 
@@ -19,4 +19,4 @@ requirements: [context-01, context-02, context-04, context-05, context-07]
 
 ## Report
 
-- Verification pending.
+- [Final run 52076958834](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52076958834) passed 652 tests, Ruff, context and build/output checks. [PR #141](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/141) merged DEV `c00454c3`. Initial run needed formatting. Actual index remains schema 5, 127 source files and 143 contract IDs. No test expectations changed.

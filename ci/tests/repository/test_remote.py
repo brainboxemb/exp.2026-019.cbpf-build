@@ -27,6 +27,7 @@ from ci.ci_tools.commands.arguments import (
 from ci.ci_tools.commands.dispatcher import CommandExecutor, CommandHandler, JobDispatch
 from ci.ci_tools.commands.request import parse
 from ci.ci_tools.reporting.recorder import RunRecorder
+from ci.ci_tools.storage.hosted import StorageMode
 
 REV = "a" * 40
 REPO = "owner/repo"
@@ -381,18 +382,20 @@ def test_targeted_cleanup_refusal_is_failure(tmp_path):
 def test_build_recovery_dispatches_only_storage(tmp_path):
     """commands-04: Exact recovery does not start a build or website publication."""
     with (
-        patch(
-            "ci.ci_tools.commands.dispatcher.store_run", return_value={"status": "success"}
-        ) as store,
+        patch("ci.ci_tools.commands.dispatcher.BuildStorage") as store,
         patch("ci.ci_tools.commands.dispatcher.JobDispatch") as dispatch,
         patch("ci.ci_tools.commands.dispatcher.subprocess.run") as run,
     ):
+        store.return_value.run.return_value = {"status": "success"}
         result = CommandExecutor(REPO, RunRecorder(tmp_path / "run")).run(
             parse("/ci build store 42 1")
         )
     assert result["status"] == "success"
     dispatch.assert_not_called()
-    store.assert_called_once_with(REPO, 42, 1, tmp_path / "run/storage", operation="store")
+    store.assert_called_once_with(
+        REPO, 42, 1, tmp_path / "run/storage", mode=StorageMode.RECOVERY
+    )
+    store.return_value.run.assert_called_once_with()
     run.assert_called_once_with(["gh", "auth", "setup-git"], check=True, capture_output=True)
 
 
