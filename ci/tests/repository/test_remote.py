@@ -48,6 +48,9 @@ def event(body, *, user_id=42, user_type="User", action="created"):
     "body",
     [
         "/ci shell ls",
+        "/ci cleanup --help",
+        "/ci cleanup branch -- feature/a " + REV + " apply",
+        "/ci job dev --reason=unexpected",
         "/ci cleanup apply; rm",
         "/ci build feature/x all",
         "/ci build store 0 1",

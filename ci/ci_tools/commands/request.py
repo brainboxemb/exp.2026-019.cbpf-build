@@ -43,7 +43,7 @@ class Request:
 
 
 def parse(text: str) -> Request:
-    """Parse and check the /ci command without changing the repository.
+    """Read one /ci command and delegate its arguments to the standard parser.
 
     Implements commands-03.
     Implements commands-05.
@@ -76,6 +76,7 @@ def parse(text: str) -> Request:
             if reason is None:
                 raise ValueError("Reason must not be empty")
             text = text[: option.start()]
+    # Keep original whitespace-separated tokens for the existing command report.
     parts = text.split()
     if len(parts) < 2 or parts[0] != "/ci":
         raise ValueError("Expected /ci COMMAND")
