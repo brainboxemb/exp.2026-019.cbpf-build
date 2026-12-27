@@ -4,7 +4,7 @@ component: verification
 purpose: Explain test files and remove duplicate or implementation-only checks.
 id: CR-122
 title: Clear behavioral tests
-status: in-progress
+status: done
 requirements: [job-03, job-04, cleanup-01, cleanup-04, sys01-06, sys01-07, sys01-08, sys01-13]
 ---
 
@@ -20,4 +20,7 @@ requirements: [job-03, job-04, cleanup-01, cleanup-04, sys01-06, sys01-07, sys01
 
 ## Report
 
-- Verification pending.
+- [PR #153](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/153), [run 52101888290](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52101888290): 635 tests passed (624 pytest and 11 Behave), zero failures, errors or skips; Ruff, context and stored output checks passed on the first run. Merged DEV `f20d664f` with the exact verified source tree.
+- Nine duplicate or implementation-only cases removed in this change, 19 since CR-120 (654 to 635). All 25 CI test files now explain their subject and test setup in a file-level comment. The actual CLI now exercises the five job definitions and explicit selections in the existing job tests.
+- No production code, policy, requirement, workflow or dependency changes. Workflow configuration safety checks and real Git cases remain. The consumer example's tests are unchanged.
+- Limit: the review and successful execution do not establish an exhaustive mutation score. No claim is made that every remaining case is indispensable.
