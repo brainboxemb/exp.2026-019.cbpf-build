@@ -248,7 +248,9 @@ def execute_job(
             evidence["passed"] = False
             evidence["workflow_evidence_error"] = str(exc)
             evidence["error"] = str(exc)
-        recorder.event("job_finished", **evidence)
+        finished = evidence.copy()
+        finished["source_event"] = finished.pop("event")
+        recorder.event("job_finished", **finished)
         reports = output / "reports"
         reports.mkdir(exist_ok=True)
         counts = junit_counts(sorted((output / "tests").rglob("*.xml")))

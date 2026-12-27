@@ -37,3 +37,15 @@ def test_recorder_preserves_original_event_stream(tmp_path):
     with pytest.raises(FileExistsError):
         RunRecorder(output)
     assert path.read_bytes() == combined
+
+
+@pytest.mark.parametrize("field", ["time", "event"])
+def test_recorder_refuses_reserved_fields(tmp_path, field):
+    """recorder-01: Keep the recorded event identifier and timestamp authoritative."""
+    recorder = RunRecorder(tmp_path / "run")
+    recorder.event("started")
+    path = recorder.output / "logs/events.jsonl"
+    before = path.read_bytes()
+    with pytest.raises(ValueError, match="Reserved event field"):
+        recorder.event("finished", **{field: "override"})
+    assert path.read_bytes() == before

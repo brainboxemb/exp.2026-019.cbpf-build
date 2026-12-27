@@ -1,5 +1,5 @@
 component: recorder
 requirements:
   - id: recorder-01
-    text: Create a fresh run directory and append timestamped events without overwriting existing evidence.
+    text: Create a fresh run directory and append timestamped events without overwriting existing evidence. The recorder owns the event identifier and UTC timestamp; caller data must not replace either field.
     parent: sys05-07
