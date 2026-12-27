@@ -3,15 +3,14 @@
 kind: test_support
 component: job
 purpose: >-
-  Exercise owner commands, shared merge eligibility and job execution using local Git and
-  retained reports. Replace external GitHub and Woodpecker calls; do not contact GitHub.
+  Exercise direct job execution and rejected PR job requests using local Git.
+  Replace external GitHub and Woodpecker calls; do not contact GitHub.
 context:
   architecture: ci/docs/architecture/job.md
   requirements: ci/docs/design/job.yml
 ---
 """
 
-import base64
 import json
 import subprocess
 from pathlib import Path
@@ -26,7 +25,6 @@ from ci.ci_tools.reporting.recorder import RunRecorder
 
 REPO = "owner/repo"
 HEAD = "a" * 40
-MERGED = "b" * 40
 
 
 def workspace(context):
@@ -99,13 +97,6 @@ def run_job(context):
     execute(context, ".ci/pr.yml", context.revision)
 
 
-@when("the requested DEV job is executed through the native adapter")
-def run_dev(context):
-    """Run the standard DEV job using the revision from the accepted request."""
-    execute(context, ".ci/dev.yml", context.command_result["result"]["revision"])
-    assert context.job_result["request_file"] == ".ci/dev.yml"
-
-
 @then("only the workflow {name} is invoked and reported")
 def selected(context, name):
     """Check actual invocation, successful retained result and manifest producer."""
@@ -128,36 +119,6 @@ def rejected(context):
     assert context.manifest["producer"] == context.job_result
 
 
-@given("an open DEV pull request with {freshness} successful build evidence")
-def pull_request(context, freshness):
-    """Supply native PR and retained evidence responses, current or stale."""
-    workspace(context)
-    pr = {
-        "number": 42,
-        "headRefName": "topic",
-        "baseRefName": "dev",
-        "headRefOid": HEAD,
-        "isCrossRepository": False,
-        "state": "OPEN",
-        "isDraft": False,
-        "mergeable": "MERGEABLE",
-        "statusCheckRollup": [],
-    }
-    revision = HEAD if freshness == "current" else MERGED
-    record = {
-        "repository": REPO,
-        "target": "build/pr-42",
-        "requested_pr": 42,
-        "head_sha": revision,
-        "conclusion": "success",
-        "build_evidence": "verified",
-        "output_evidence": "verified",
-        "build": {"revision": revision, "exit_code": 0},
-    }
-    payload = {"content": base64.b64encode(json.dumps(record).encode()).decode()}
-    context.responses = [pr, payload, {"merged": True, "sha": MERGED}]
-
-
 @when("the owner submits {command}")
 def owner_request(context, command):
     """Run the real authorization, parsing, dispatch and command reporting path."""
@@ -169,76 +130,16 @@ def owner_request(context, command):
         "comment": {"user": actor, "body": command},
     }
     recorder = RunRecorder(context.workspace / "command")
-    # Patch both GitHub API import sites to the same simulated external boundary.
+    # Supply the PR response and reject any dispatch in the refusal scenarios.
     with (
-        patch("ci.ci_tools.application.application.gh_json", side_effect=context.responses) as api,
-        patch("ci.ci_tools.repository.merge.operation.gh_json", side_effect=api),
+        patch("ci.ci_tools.application.application.gh_json", side_effect=context.responses),
         patch("ci.ci_tools.application.dispatch.subprocess.run") as dispatch,
     ):
         context.command_result = CommandHandler(event, "issue_comment", "1", recorder).run()
-    context.api_calls = [call.args for call in api.call_args_list]
     context.dispatched = [call.args[0] for call in dispatch.call_args_list]
     assert json.loads((recorder.output / "command.json").read_text()) == json.loads(
         json.dumps(context.command_result)
     )
-
-
-@then("the inspected head is squash merged without dispatching a job")
-def merged(context):
-    """Confirm the guarded external mutation and the reported merge identity."""
-    assert context.command_result["status"] == "success"
-    result = context.command_result["result"]
-    assert result["head_sha"] == HEAD
-    assert result["merge_sha"] == MERGED
-    writes = [args for args in context.api_calls if "PUT" in args]
-    assert len(writes) == 1
-    assert "repos/owner/repo/pulls/42/merge" in writes[0]
-    assert f"sha={HEAD}" in writes[0]
-    assert "merge_method=squash" in writes[0]
-    assert context.dispatched == []
-
-
-@then("the inspected head is reported as eligible without merging or dispatching a job")
-def preview(context):
-    """Report the inspected merge candidate without making a change."""
-    assert context.command_result["status"] == "success"
-    result = context.command_result["result"]
-    assert result["head_sha"] == HEAD
-    assert result["number"] == 42
-    assert result["target"] == "dev"
-    assert result["method"] == "squash"
-    assert "merge_sha" not in result
-    assert len(context.api_calls) == 2
-    assert not any("PUT" in args for args in context.api_calls)
-    assert context.dispatched == []
-
-
-@then("the command fails without merging or dispatching a job")
-def refused(context):
-    """Stale evidence cannot result in either an external merge or dispatch."""
-    assert context.command_result["status"] == "failed"
-    assert context.command_result["error"]
-    assert not any("PUT" in args for args in context.api_calls)
-    assert context.dispatched == []
-
-
-@then("the current DEV revision is dispatched using the standard job")
-def dev_requested(context):
-    """Check the actual dispatch target, revision and standard mode."""
-    assert context.command_result["status"] == "success"
-    result = context.command_result["result"]
-    assert result["state"] == "requested"
-    assert result["branch"] == "dev"
-    assert result["revision"] == context.revision
-    assert result["mode"] == "standard"
-    assert len(context.dispatched) == 1
-    argv = context.dispatched[0]
-    assert argv[:4] == ["gh", "workflow", "run", "ci.yml"]
-    assert argv[argv.index("--ref") + 1] == "commands"
-    assert "target=job" in argv
-    assert "source_branch=dev" in argv
-    assert f"expected_revision={context.revision}" in argv
-    assert not any("selection=" in token for token in argv)
 
 
 @given("a committed checkout for an open PR")
@@ -275,55 +176,6 @@ def change_pr(context):
 def request_previous(context):
     """Submit the reviewed SHA after the native head changed."""
     owner_request(context, f"/ci job pr 42 {context.revision}")
-
-
-@when("the requested PR job is executed through the native adapter")
-def run_requested_pr(context):
-    """Simulate the hosted handoff with the actual dispatched inputs."""
-    assert context.command_result["status"] == "success"
-    assert len(context.dispatched) == 1
-    argv = context.dispatched[0]
-    assert argv[:4] == ["gh", "workflow", "run", "ci.yml"]
-    assert argv[argv.index("--ref") + 1] == "commands"
-    inputs = dict(
-        argv[index + 1].split("=", 1) for index, value in enumerate(argv) if value == "-f"
-    )
-    assert inputs["pr"] == "42"
-    assert inputs["source_branch"] == "topic"
-    assert inputs["expected_revision"] == context.revision
-    context.dispatched_inputs = inputs
-    execute(
-        context,
-        {"job": ".ci/pr.yml", "custom": "job.pr.yml"}.get(inputs["target"]),
-        inputs["expected_revision"],
-        selection=inputs.get("selection"),
-        pr=int(inputs["pr"]),
-    )
-
-
-@then("the PR job uses {mode} and invokes only {workflow}")
-def pr_job_result(context, mode, workflow):
-    """Verify selected mode, actual execution and retained source/result."""
-    result = context.command_result["result"]
-    assert result["state"] == "requested"
-    assert result["mode"] == mode
-    assert result["pr"] == 42
-    assert result["revision"] == context.revision
-    assert context.dispatched_inputs["target"] == {"standard": "job"}.get(mode, mode)
-    selected(context, workflow)
-    assert context.job_result["pr"] == 42
-    expected_file = {"standard": ".ci/pr.yml", "custom": "job.pr.yml", "selection": None}[mode]
-    assert context.job_result["request_file"] == expected_file
-    if mode == "selection":
-        selector = "ci/tests/test_example.py"
-        selection = f"ci-pytest PYTEST_SELECTION={selector}"
-        assert context.dispatched_inputs["selection"] == selection
-        assert context.job_result["selection"] == selection
-        assert context.job_result["parameters"] == {"PYTEST_SELECTION": selector}
-        assert f"PYTEST_SELECTION={selector}" in context.native_arguments
-    else:
-        assert "selection" not in context.dispatched_inputs
-        assert context.job_result["parameters"] == {}
 
 
 @then("the PR job request is refused without dispatch")

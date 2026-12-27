@@ -20,4 +20,7 @@ requirements: [sys02-01, sys02-02, sys02-04, sys02-05, sys02-06, sys02-07]
 
 ## Report
 
-- Verification pending.
+- First full candidate run failed during pytest collection because `request` is a reserved pytest fixture name; Ruff also identified four files requiring formatting. Corrected both in `1f62dadc`.
+- [Second run](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52121525608): 636 pytest cases passed, one failed; all 11 Behave scenarios, Ruff and context passed. The cleanup fixture ran `git push` outside a checkout, unlike the hosted command workflow. Corrected the working directory in `634dc93f` without changing production code.
+- [Focused command run](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52121919041): 13/13 passed on `634dc93f`.
+- Consolidate the overlapping Behave merge and job dispatch scenarios into the public CLI integration tests; keep the two direct job scenarios and the two PR refusal scenarios in Behave. Preserve explicit PR test selection and requirement links. Simulate a squash merge with actual local Git commits and assert the resulting DEV ref and content. Final full verification pending.

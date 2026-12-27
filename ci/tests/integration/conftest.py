@@ -75,7 +75,8 @@ class MockCI:
         for target in ("pr", "dev", "main"):
             workflows = "ci-pytest, packages" if target == "main" else "ci-pytest"
             self.write(f".ci/{target}.yml", f"workflows: [{workflows}]\nparameters: {{}}\n")
-        self.write("job.pr.yml", "workflows: [other]\nparameters: {}\n")
+        for target in ("pr", "dev"):
+            self.write(f"job.{target}.yml", "workflows: [other]\nparameters: {}\n")
         self.write(".gitignore", "build/\n")
         self.write("example.py", '"""Example module."""\n')
         self.git(self.checkout, "add", ".")
@@ -102,7 +103,7 @@ class MockCI:
         return self.git(self.remote, "for-each-ref", "--format=%(refname:short) %(objectname)")
 
     def expect_gh(self, *args, response=None):
-        """Register one exact external command and its JSON or ZIP response."""
+        """Register an exact external command and its response or response function."""
         self.responses[args] = response
 
     def run_external(self, args, **kwargs):
@@ -113,6 +114,8 @@ class MockCI:
             pytest.fail(f"Unexpected external command: {args!r}")
         self.gh_calls.append(tuple(args[1:]))
         response = self.responses[tuple(args[1:])]
+        if callable(response):
+            response = response()
         payload = response if isinstance(response, bytes) else json.dumps(response).encode()
         if hasattr(kwargs.get("stdout"), "write"):
             kwargs["stdout"].write(payload)
@@ -203,18 +206,22 @@ class MockCI:
             self.env.setenv(key, value)
         if reply:
             url = f"https://github.com/{self.repository}/actions/runs/{run}"
-            body = f"CI command {status}. [Run and command evidence]({url})."
-            self.expect_gh(
-                "api",
-                "--method",
-                "POST",
-                f"repos/{self.repository}/issues/1/comments",
-                "-f",
-                f"body={body}",
-            )
-        assert main(["remote"]) == int(status != "success")
+            for outcome in ("success", "failed"):
+                body = f"CI command {outcome}. [Run and command evidence]({url})."
+                self.expect_gh(
+                    "api",
+                    "--method",
+                    "POST",
+                    f"repos/{self.repository}/issues/1/comments",
+                    "-f",
+                    f"body={body}",
+                )
+        exit_code = main(["remote"])
         report = json.loads((self.checkout / f"build/commands/{run}-1/command.json").read_text())
-        assert report["status"] == status
+        assert exit_code == int(status != "success"), report
+        assert report["status"] == status, report
+        if reply:
+            assert self.gh_calls[-1][-1] == f"body=CI command {status}. [Run and command evidence]({url})."
         assert report["handler_revision"] == "c" * 40
         return report
 
