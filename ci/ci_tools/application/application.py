@@ -16,7 +16,7 @@ from pathlib import Path
 from time import perf_counter
 from uuid import uuid4
 
-rom ..publication.hosted_publication import PagesPublication, redeploy
+from ..publication.hosted_publication import PagesPublication, redeploy
 from ..publication.release.operation import release
 from ..publication.release.stage import stage
 from ..reporting.hosted import collect
@@ -42,7 +42,6 @@ from .model import (
     ReleaseArguments,
     Request,
 )
-
 
 
 class CIApplication:
@@ -86,12 +85,11 @@ class CIApplication:
         """Split the saved build files into artifact groups."""
         partition(source, output)
 
-    def render_report(
-        self, output: Path, kind: str, *, job_status: str
-    ) -> str:
+    def render_report(self, output: Path, kind: str, *, job_status: str) -> str:
         """Write and return a report from saved output."""
         summary = self.environment.get("GITHUB_STEP_SUMMARY")
-        return RunReport(output, kind, job_status=job_status).write(Path(summary) if summary else None)
+        destination = Path(summary) if summary else None
+        return RunReport(output, kind, job_status=job_status).write(destination)
 
     def read_timing(self, repository: str, run: int, attempt: int | None = None) -> dict:
         """Read timing for a completed run."""

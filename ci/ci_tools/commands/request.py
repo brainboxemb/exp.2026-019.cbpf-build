@@ -12,6 +12,7 @@ context:
 """
 
 import shlex
+
 from ..application.model import CommandAction, Request
 from .arguments import parse_arguments
 

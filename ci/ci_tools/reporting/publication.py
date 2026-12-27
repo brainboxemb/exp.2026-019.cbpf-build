@@ -36,9 +36,8 @@ class PublicationReport:
             with Path(environment["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as file:
                 file.write("## Publication storage result\n\n")
                 file.write(f"Status: {report['status']} — Pages: {report['pages_state']}\n\n")
-                file.write(
-                    f"Publisher revision: {environment.get('PUBLICATION_REVISION', 'unavailable')}\n\n"
-                )
+                revision = environment.get("PUBLICATION_REVISION", "unavailable")
+                file.write(f"Publisher revision: {revision}\n\n")
                 for name, result in report["snapshots"].items():
                     file.write(f"- {name}: `{result['sha']}`\n")
                 for artifact in report["artifacts"]:
