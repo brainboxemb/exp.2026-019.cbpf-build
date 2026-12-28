@@ -14,7 +14,16 @@ Run only the work requested by the user. Use the same build definitions locally 
 
 ### Local development
 
-Run Python source directly from the checkout. `cli.py` defines one argparse subparser tree for all local commands. Each handler calls a named method on CIApplication and displays its result. The application creates local run directories, saves cleanup and merge evidence, stores timing, and chooses default output paths. The reporting package writes hosted publication outputs and summaries. The functional packages do not parse arguments. YAML-dependent job and context modules load only when needed. Command help describes the application operation and its arguments. It does not import implementation modules or read documentation headers. `remote` and `check-route` read environment data and accept no positional arguments. Their help must not execute an operation. Select individual tests with pytest or Behave. Unit tests in `ci/tests/unit/` are grouped by the package under test. Integration tests in `ci/tests/integration/commands/` exercise public commands, one file per command or related use case. Other integration directories exercise interacting components. Tests that replace application operations belong under `unit/`. The shared `ci/tests/support/mock_ci.py` environment supplies temporary Git repositories, registered GitHub CLI responses and simulated native workflow output for pytest and Behave; the application and CLI remain real. The environment composes the GitHub CLI simulator in `mock_github.py` and the native runner simulator in `mock_woodpecker.py`; hosted run records and controller request fixtures are in `hosted_runs.py`. The separate Behave suite in `ci/features/` checks direct job execution and refused PR requests; successful owner job dispatch and merge scenarios use the pytest command suite. No package build is needed for source tests. See [Operations](../operations.md#test-a-change).
+Run Python source directly from the checkout. The CI tool does not need its own wheel or a consumer wheel for development tests.
+
+- `cli.py` defines the local argparse commands. Each handler calls a named method on CIApplication and displays its result. Help does not import implementation modules or read documentation headers. The remote and check-route commands read environment data and accept no positional arguments.
+- CIApplication creates run directories, saves cleanup and merge evidence, stores timing, and chooses default output paths. Functional packages receive operation inputs rather than parsing arguments. YAML-dependent job and context modules load only when needed.
+- Unit tests live under `ci/tests/unit/`, grouped by the package under test. Tests that replace internal application operations also belong here.
+- Integration tests live under `ci/tests/integration/`. The commands directory exercises public commands; other directories exercise interacting components, real local Git or workflow configuration.
+- The shared MockCI environment uses actual temporary Git repositories. `mock_github.py` supplies registered external GitHub CLI responses; `mock_woodpecker.py` writes simulated native workflow output. The CLI, application and file processing remain real. Saved-run and controller-request fixtures live in `hosted_runs.py`.
+- Behave uses the same environment for direct job execution and refused PR requests. Successful owner dispatch and merge scenarios use pytest; do not duplicate them in Behave.
+
+Select individual tests or whole test layers using [Operations](../operations.md#test-a-change).
 
 ### Job execution
 
@@ -59,8 +68,16 @@ flowchart TD
 - Retain the requested workflows, parameters, actual revision, exit code and elapsed time in job.json.
 - Keep native logs and JUnit reports in the per-run output directory. In logs/events.jsonl the recorder owns event and time. The job_finished event retains the native GitHub event separately as source_event; job.json keeps its original event field.
 - The source job writes its Markdown report to reports/summary.md. The CI controller (`.github/workflows/ci.yml`, Publish build summary step) publishes that exact file, including after a failed job. This is the workflow-side implementation of summary-03; inspect the workflow rather than inferring it from a Python report renderer. If no report exists, the step displays its unavailability and the observed execution status. Artifact retention and storage remain independent.
-- Count tests from native reports. The aggregate remains in test_counts; test_suites records counts by CI unit, CI integration, CI Behave, library pytest and unclassified/other reports when present. CI pytest layer identity comes from the native JUnit file attribute. Old or incomplete case lists remain unclassified; an invalid report is unavailable. The same validated counts appear in the retained record and Markdown report. Missing or invalid counts are unavailable, not zero tests. Rendering and retained-record validation use the same test count fields and nonnegative integer check. A missing or contradictory success status is unavailable; an explicitly failed job retains its failure even when its native exit code is zero.
-- Do not infer individual step results from an aggregate exit code.
+- The aggregate job outcome and the individual workflow outcomes are separate. A missing or contradictory aggregate success status is unavailable; an explicitly failed job retains its failure even when the native exit code is zero.
+- Render the requested workflows with their recorded exit codes and declared output paths. No marker means the workflow result is unavailable. A start marker without an exit code means it started, but its final result is unavailable. Invalid marker evidence is not displayed as observed results.
+
+### Native test counts
+
+- `reporting/test_results.py` reads each native JUnit XML file once and validates the counts in its leaf suites. It does not execute tests.
+- `tests/ci-unit.xml` is the existing CI pytest output filename, covering both unit and integration tests. Classify each case by its recorded source file. Each leaf's case outcomes must agree with its own totals before the layer counts can be used. Older or incomplete case lists remain unclassified.
+- Keep CI Behave, library pytest and other native reports separate. An absent report does not mean zero executed tests. An unreadable report makes its counts unavailable; other available suite counts remain visible.
+- Keep the aggregate in test_counts and the separate counts in test_suites in job.json. The retained build record stores the validated counts under tests and test_suites. Both report generation and retained-record validation use the same count validation.
+- Never infer individual workflow or test results from the aggregate Woodpecker exit code.
 - Record failed runs as well as successful runs.
 - A dispatch request is not a passed job.
 - The same CI job stores local output after execution (also on failure when the checkout is available). It writes the matching build ref and independently updates verified context. Native artifacts remain available for recovery. Pages requires a separate request.
@@ -90,7 +107,7 @@ classDiagram
     JobExecution ..> JobReport : writes source job summary
 ```
 
-- JobReport renders one job.json result. JobExecution uses the same class to write its summary as the report command uses when reading saved output.
+- JobReport in `reporting/summary.py` renders one job.json result. It uses the shared native count validator in `reporting/test_results.py` and workflow result validator in `storage/workflow_evidence.py`. JobExecution and the report command use the same renderer.
 - CommandReport reads the command text and formats the result of the requested operation. It never runs the command.
 - RunReport reads one output directory, adds the native run context and writes the command summary or the requested Actions Summary. Missing or invalid data is shown as unavailable.
 
