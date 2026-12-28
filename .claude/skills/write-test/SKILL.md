@@ -23,7 +23,7 @@ Follow write-code-documentation and the coding standard's test scenario format. 
 - Keep each test focused on one behavior; check all observable results needed to establish that behavior.
 - Use descriptive names, reusable fixtures and pytest.mark.parametrize. Use pytest.raises with the specific exception. Assert actual output, errors and absence of forbidden effects; avoid incidental internal call order or exact wording unless required.
 - Link only requirements or use cases actually exercised. Preserve an existing ID prefix on the first docstring line; use @verifies.<id> for Behave. File-level tests metadata identifies the software target. See documentation-spec.md section 5.
-- Test collection and results come from native JUnit, not the static source index.
+- Test collection and results come from native JUnit, not the static source index. The CI pytest collection hook writes the authored requirement IDs as a `verifies` property for each executed case using the same prefix rule as context generation. Do not duplicate the IDs in a separate fixture or infer them from test names.
 
 ## Verify
 

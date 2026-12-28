@@ -80,6 +80,12 @@ def test_source_pytest_selection(tmp_path, selection, count):
     assert all(case.find("skipped") is None for case in cases)
     if "::" in selection:
         assert cases[0].attrib["name"] == selection.split("::")[-1]
+    if "test_optional_reason_does_not_change_selection" in selection:
+        assert cases[0].findall("properties/property[@name='verifies']")[0].get("value") == (
+            "commands-08, sys04-06"
+        )
+    if "test_merge_routes.py" in selection:
+        assert not cases[0].findall("properties/property[@name='verifies']")
     total, suites = read_test_results(tmp_path)
     assert total == {"passed": len(cases), "failed": 0, "errors": 0, "skipped": 0}
     assert suites == {"ci-unit": total}
@@ -153,3 +159,75 @@ def test_ci_pytest_collection_excludes_consumer():
             for path in (ROOT / "ci/tests" / layer).rglob("test_*.py")
         }
         assert actual_files == expected_files
+
+
+def test_native_requirement_properties_include_unsuccessful_cases(tmp_path):
+    """context-07, sys07-07: Preserve authored requirement IDs on actual pytest results.
+
+    Scenario:
+    - Run a temporary test module through native pytest with the CI test plugin.
+    - Execute a parameterized linked test with one failure, a linked skipped case,
+      a linked setup error, and an unlinked passing case.
+    - Check the native JUnit property and outcome of each case independently.
+      Repeated IDs are deduplicated and ordinary prose cannot create a link.
+    """
+    source = tmp_path / "test_outcomes.py"
+    source.write_text(
+        '''import pytest
+
+@pytest.mark.parametrize("value", [0, 1])
+def test_linked(value):
+    """sys05-04, summary-01, sys05-04: Example linked case."""
+    assert value == 0
+
+@pytest.mark.skip(reason="unavailable")
+def test_skipped():
+    """sys05-04: Example skipped case."""
+
+@pytest.fixture
+def broken():
+    raise RuntimeError("setup failed")
+
+def test_setup_error(broken):
+    """sys05-04: Example setup error."""
+
+def test_unlinked():
+    """Check result: sys05-04 is mentioned but not declared."""
+    assert True
+'''
+    )
+    report = tmp_path / "outcomes.xml"
+    result = subprocess.run(
+        [
+            *PYTEST,
+            "-p",
+            "ci.tests.conftest",
+            f"--confcutdir={tmp_path}",
+            f"--rootdir={tmp_path}",
+            str(source),
+            "-q",
+            f"--junitxml={report}",
+        ],
+        cwd=ROOT,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 1, result.stdout + result.stderr
+    cases = {case.attrib["name"]: case for case in ET.parse(report).findall(".//testcase")}
+    assert set(cases) == {
+        "test_linked[0]",
+        "test_linked[1]",
+        "test_skipped",
+        "test_setup_error",
+        "test_unlinked",
+    }
+    for name in ("test_linked[0]", "test_linked[1]", "test_skipped", "test_setup_error"):
+        expected = "summary-01, sys05-04" if name.startswith("test_linked") else "sys05-04"
+        props = cases[name].findall("properties/property[@name='verifies']")
+        assert [prop.get("value") for prop in props] == [expected]
+    assert not cases["test_unlinked"].findall("properties/property[@name='verifies']")
+    assert cases["test_linked[0]"].find("failure") is None
+    assert cases["test_linked[1]"].find("failure") is not None
+    assert cases["test_skipped"].find("skipped") is not None
+    assert cases["test_setup_error"].find("error") is not None
