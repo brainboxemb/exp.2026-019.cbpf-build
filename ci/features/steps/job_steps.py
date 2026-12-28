@@ -50,10 +50,13 @@ def selected(context, name):
     assert Path(context.ci.native_calls[0][-1]).stem == name
     assert context.job_result["workflows"] == [name]
     assert context.job_result["workflow_results"] == {
-        name: {"exit_code": 0, "paths": ["tests/result.xml"]}
+        name: {"exit_code": 0, "paths": ["tests/ci-unit.xml"]}
     }
     assert context.job_result["revision"] == context.ci.revision
     assert context.job_result["exit_code"] == 0
+    assert context.job_result["test_suites"] == {
+        "ci-unit": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}
+    }
     assert context.manifest["producer"] == context.job_result
 
 

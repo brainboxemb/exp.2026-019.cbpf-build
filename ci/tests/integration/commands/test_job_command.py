@@ -116,6 +116,11 @@ def test_job_command_to_retained_result(
     assert job["workflows"] == expected
     assert all(job["workflow_results"][name]["exit_code"] == 0 for name in expected)
     assert all(f"| {name} | passed | 0 |" in summary for name in expected)
+    if workflow == "ci-pytest":
+        assert job["test_suites"] == {
+            "ci-unit": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}
+        }
+        assert "| CI unit | 1 | 0 | 0 | 0 |" in summary
     assert json.loads((output / "manifest.json").read_text())["producer"] == job
     assert len(mock_ci.native_calls) == 1
     if selection:
@@ -171,8 +176,11 @@ def test_failed_dispatched_job(mock_ci, failure):
     if failure == "native":
         assert job["revision"] == rev and job["exit_code"] == 7
         assert job["test_counts"]["failed"] == 1
+        assert job["test_suites"] == {
+            "ci-unit": {"passed": 0, "failed": 1, "errors": 0, "skipped": 0}
+        }
         assert job["workflow_results"]["ci-pytest"]["exit_code"] == 7
-        assert "| ci-pytest | failed | 7 | tests/result.xml |" in summary
+        assert "| ci-pytest | failed | 7 | tests/ci-unit.xml |" in summary
         assert len(mock_ci.native_calls) == 1
     else:
         assert job["revision"] == changed and job["exit_code"] is None
