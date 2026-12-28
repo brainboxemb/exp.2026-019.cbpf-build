@@ -14,12 +14,28 @@ from inspect import getdoc
 
 import pytest
 
+from ci.ci_tools.documentation.context_sources import split_test_intent
+
+
+def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
+    """Attach declared requirements to every collected CI pytest case.
+
+    Pytest retains the individual parameterized case names and actual outcomes.
+    Add only authored IDs; do not infer coverage or copy the scenario text.
+    Collection happens before setup, so failed and skipped cases also carry IDs.
+    """
+    for item in items:
+        if isinstance(item, pytest.Function):
+            identities, _ = split_test_intent(getdoc(item.function) or "")
+            if identities:
+                item.user_properties.append(("verifies", ", ".join(identities)))
+
 
 @pytest.fixture
 def record_case(
     request: pytest.FixtureRequest, record_property: Callable[[str, object], None]
 ) -> Callable[[str], None]:
-    """Record stable case identity, requirement and the owning test docstring.
+    """Record an optional scenario ID and its full authored test description.
 
     Keep the intent in the test itself. Parameterized invocations share that
     intent, but pytest retains their separate execution identities and results.
@@ -28,10 +44,9 @@ def record_case(
     def record(case_id: str) -> None:
         intent = getdoc(request.function)
         assert intent, f"{request.node.nodeid}: missing test intent"
-        requirement, separator, _ = intent.splitlines()[0].partition(": ")
-        assert separator and requirement, "Missing requirement ID on first docstring line"
+        identities, _ = split_test_intent(intent)
+        assert identities, "Missing requirement ID on first docstring line"
         record_property("scenario_id", case_id)
-        record_property("verifies", requirement)
         record_property("intent", intent)
 
     return record

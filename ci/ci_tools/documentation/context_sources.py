@@ -181,13 +181,26 @@ def _test_functions(tree, prefix=""):
             yield from _test_functions(node, prefix + node.name + ".")
 
 
+def split_test_intent(doc: str) -> tuple[tuple[str, ...], str]:
+    """Read the explicit requirement prefix and remaining test description.
+
+    Only a comma-separated ID list followed by a colon and space is a
+    requirement reference. An ordinary description is returned unchanged.
+    Use the same rule for source navigation and native pytest reports.
+    """
+    match = _TEST_ID.match(doc)
+    if match is None:
+        return (), doc
+    return tuple(sorted(set(match.group(1).split(", ")))), doc[match.end():]
+
+
 def _pytest_cases(record: SourceRecord, tree):
     """Record the test name, source line and short description."""
     names = {}
     calls = {}
     for name, node in _test_functions(tree):
         doc = ast.get_docstring(node) or ""
-        purpose = _TEST_ID.sub("", doc, count=1)
+        _, purpose = split_test_intent(doc)
         case = {"name": name, "line": node.lineno, "purpose": short_summary(purpose) or None}
         if any(
             ast.unparse(decorator).startswith(("pytest.mark.parametrize(", "parametrize("))
@@ -297,8 +310,8 @@ class PythonSource:
                         getattr(node, "lineno", 1),
                         symbol=self.names.get(node, ""),
                     )
-                match = _TEST_ID.match(doc)
-                if match and node in names:
+                identities, _ = split_test_intent(doc)
+                if identities and node in names:
                     extra = {"symbol": names[node]}
                     for call in ast.walk(node):
                         if (
@@ -311,7 +324,7 @@ class PythonSource:
                         ):
                             extra["case"] = call.args[0].value
                             break
-                    for identity in sorted(set(match.group(1).split(", "))):
+                    for identity in identities:
                         record.add_contract(identity, "declared_test", node.lineno, **extra)
             if (
                 isinstance(node, ast.Call)

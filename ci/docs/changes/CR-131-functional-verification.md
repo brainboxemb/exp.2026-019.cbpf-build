@@ -4,7 +4,7 @@ component: verification
 purpose: Check independent test selection and exercise the complete simulated Pages command handoff.
 id: CR-131
 title: Functional verification and use case audit
-status: in-progress
+status: done
 requirements: [sys02-01, sys02-04, sys02-07, sys06-11, sys05-21, hosted-publication-03, hosted-publication-04]
 ---
 
@@ -29,4 +29,5 @@ requirements: [sys02-01, sys02-04, sys02-07, sys06-11, sys05-21, hosted-publicat
 
 - Baseline DEV `4dd06d03`: [run 52289682976](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52289682976), 672 cases passed.
 - [Independent integration run 52290532906](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52290532906): 221 integration cases passed, with only ci-integration counts reported. Ruff identified one formatting change; corrected it and tightened the collection check to reject unexpected source paths rather than filtering them out.
-- Final candidate verification pending.
+- [Independent unit run 52290834517](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52290834517): 451 unit cases and Ruff passed; the report contains only the CI unit suite.
+- [Final candidate run 52290972100](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52290972100): 451 unit, 221 integration and four Behave cases (676 total), Ruff and context passed. All baseline cases retained; four new Pages refusal cases passed. [PR #165](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/165) merged with identical tree at DEV `85c8fdf1`. [DEV navigation run 52291325345](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52291325345) published the matching revision.
