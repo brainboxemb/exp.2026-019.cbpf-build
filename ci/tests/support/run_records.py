@@ -1,15 +1,24 @@
-"""Example native run responses and retained controller request files."""
+"""
+---
+kind: test_support
+component: run-record-fixtures
+purpose: Provide example native run responses and retained controller request files.
+subject: ci/tests
+context:
+  architecture: ci/docs/architecture/publication.md
+---
+"""
 
 import json
 from pathlib import Path
 
 import pytest
 
-
 REPO = "owner/repo"
 
 
 def producer(**overrides):
+    """Return native GitHub run metadata with test-specific overrides."""
     return {
         "id": 42,
         "run_attempt": 1,
@@ -28,6 +37,7 @@ def producer(**overrides):
 
 
 def write_request(root: Path, **changes) -> None:
+    """Write the retained controller source request with test-specific overrides."""
     path = root / "reports/request.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
@@ -47,4 +57,5 @@ def write_request(root: Path, **changes) -> None:
 
 
 def no_download(*args, **kwargs):
+    """Fail if an already available report is downloaded again."""
     pytest.fail("Local or already retained request must not be downloaded")

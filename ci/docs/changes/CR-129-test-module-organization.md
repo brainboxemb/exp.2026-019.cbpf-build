@@ -22,4 +22,5 @@ requirements: [sys02-04, sys02-06]
 ## Report
 
 - Baseline DEV `eed91430`: [run 52286596949](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52286596949), 652 cases passed.
-- Verification pending.
+- [Initial run 52287560247](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52287560247): 647 pytest cases passed, one failed because a moved test helper was not shared. Four Behave scenarios and context passed. Share the helper, correct Ruff imports and formatting, and verify the completed direct-dispatch migration.
+- Final candidate verification pending.

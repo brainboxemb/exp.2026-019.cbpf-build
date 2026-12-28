@@ -15,7 +15,7 @@ context:
 import pytest
 
 from ci.ci_tools.documentation.context import generate
-from ci.tests.support.context_files import define_products, read, section, write
+from ci.tests.support.context_files import define_products, read, section, write, write_use_cases
 
 
 def test_explicit_and_candidate_links(checkout):

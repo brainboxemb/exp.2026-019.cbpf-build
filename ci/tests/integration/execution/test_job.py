@@ -19,6 +19,11 @@ from ci.ci_tools.execution.job import JobExecution, execute_job
 from ci.tests.support.local_git import git
 
 
+def head(root):
+    """Return the checked-out Git revision expected by the job."""
+    return git(root, "rev-parse", "HEAD")
+
+
 @pytest.mark.parametrize("exit_code", [0, 7])
 def test_one_native_invocation(job_checkout, tmp_path, exit_code, monkeypatch):
     """job-02, sys01-05, sys05-02, sys05-05: Retain the actual exit code, revision and selected workflow."""
@@ -29,7 +34,7 @@ def test_one_native_invocation(job_checkout, tmp_path, exit_code, monkeypatch):
     output = tmp_path / "run"
     with patch("ci.ci_tools.execution.job.run_process", return_value=exit_code) as run:
         assert (
-            execute_job(job_checkout, output, expected_revision=git(job_checkout, "rev-parse", "HEAD"), pr=1)
+            execute_job(job_checkout, output, expected_revision=head(job_checkout), pr=1)
             == exit_code
         )
     run.assert_called_once()
@@ -39,7 +44,7 @@ def test_one_native_invocation(job_checkout, tmp_path, exit_code, monkeypatch):
     assert "JOB_OUTPUT=" + output.as_posix() in argv
     result = json.loads((output / "job.json").read_text())
     assert result["passed"] == (exit_code == 0)
-    assert result["exit_code"] == exit_code and result["revision"] == git(job_checkout, "rev-parse", "HEAD")
+    assert result["exit_code"] == exit_code and result["revision"] == head(job_checkout)
     assert result["workflows"] == ["selected"]
     assert result["pr"] == 1
     assert result["event"] == "workflow_dispatch"
@@ -84,7 +89,7 @@ def test_changed_checkout(job_checkout, tmp_path, mock_ci):
     - Run the job against the earlier requested SHA.
     - The adapter reads the new HEAD, reports the mismatch and never starts Woodpecker.
     """
-    requested = git(job_checkout, "rev-parse", "HEAD")
+    requested = head(job_checkout)
     mock_ci.write("new-source.txt", "Changed source\n")
     mock_ci.git(job_checkout, "add", "new-source.txt")
     mock_ci.git(job_checkout, "commit", "-m", "Change after request")
@@ -92,7 +97,7 @@ def test_changed_checkout(job_checkout, tmp_path, mock_ci):
     assert execute_job(job_checkout, output, expected_revision=requested) == 1
     assert not mock_ci.native_calls
     result = json.loads((output / "job.json").read_text())
-    assert result["revision"] == git(job_checkout, "rev-parse", "HEAD") != requested
+    assert result["revision"] == head(job_checkout) != requested
     assert result["error"] == "Checkout revision does not match request"
     assert result["passed"] is False
 
@@ -188,7 +193,7 @@ def test_successful_process_with_invalid_workflow_evidence(job_checkout, tmp_pat
 def test_independent_job_objects(job_checkout, tmp_path):
     """job-02, job-03: Two jobs keep separate requests and results."""
     (job_checkout / ".ci/dev.yml").write_text("workflows: [other]\nparameters: {}\n")
-    first = JobExecution(job_checkout, tmp_path / "pr", expected_revision=git(job_checkout, "rev-parse", "HEAD"), pr=42)
+    first = JobExecution(job_checkout, tmp_path / "pr", expected_revision=head(job_checkout), pr=42)
     second = JobExecution(job_checkout, tmp_path / "dev", request_file=".ci/dev.yml")
     assert not first.output.exists()
     assert not second.output.exists()

@@ -12,8 +12,6 @@ context:
 ---
 """
 
-import pytest
-
 from ci.ci_tools.documentation.context import generate
 from ci.tests.support.context_files import section, write
 

@@ -15,20 +15,7 @@ context:
 import pytest
 
 from ci.ci_tools.documentation.context import generate
-from ci.tests.support.context_files import define_products, section, write
-
-
-def write_use_cases(root, prefix=""):
-    """Provide one numbered group containing a linked and an unlinked case."""
-    write(
-        root,
-        prefix + "docs/use-cases/uc01-example.yml",
-        "group: Example\nuse_cases:\n"
-        "  - id: uc01-01\n    title: Run example\n    actor: Developer\n"
-        "    steps: [Receive the operation result.]\n"
-        "  - id: uc01-02\n    title: Run another example\n    actor: Developer\n"
-        "    steps: [Receive another operation result.]\n",
-    )
+from ci.tests.support.context_files import define_products, section, write, write_use_cases
 
 
 def test_use_case_parent_and_test_links(checkout):
