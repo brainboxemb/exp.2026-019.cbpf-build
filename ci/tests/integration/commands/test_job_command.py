@@ -108,12 +108,14 @@ def test_job_command_to_retained_result(
         "attempt": "1",
     }
     assert report["build_origin"] == origin
-    assert "Verify &#124; $(not shell)" in (output / "reports/summary.md").read_text()
+    summary = (output / "reports/summary.md").read_text()
+    assert "Verify &#124; $(not shell)" in summary
     assert job["request_file"] == request_file
     assert job["pr"] == pr
     expected = [workflow, "packages"] if branch == "main" else [workflow]
     assert job["workflows"] == expected
     assert all(job["workflow_results"][name]["exit_code"] == 0 for name in expected)
+    assert all(f"| {name} | passed | 0 |" in summary for name in expected)
     assert json.loads((output / "manifest.json").read_text())["producer"] == job
     assert len(mock_ci.native_calls) == 1
     if selection:
@@ -164,13 +166,16 @@ def test_failed_dispatched_job(mock_ci, failure):
     job = json.loads((output / "job.json").read_text())
     assert job["passed"] is False
     assert json.loads((output / "manifest.json").read_text())["producer"] == job
-    assert "| Result | failed |" in (output / "reports/summary.md").read_text()
+    summary = (output / "reports/summary.md").read_text()
+    assert "| Result | failed |" in summary
     if failure == "native":
         assert job["revision"] == rev and job["exit_code"] == 7
         assert job["test_counts"]["failed"] == 1
         assert job["workflow_results"]["ci-pytest"]["exit_code"] == 7
+        assert "| ci-pytest | failed | 7 | tests/result.xml |" in summary
         assert len(mock_ci.native_calls) == 1
     else:
         assert job["revision"] == changed and job["exit_code"] is None
         assert job["error"] == "Checkout revision does not match request"
+        assert "## Workflow results" not in summary
         assert not mock_ci.native_calls

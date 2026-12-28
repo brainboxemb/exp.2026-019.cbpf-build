@@ -20,7 +20,7 @@ import json
 
 import pytest
 
-from ci.ci_tools.reporting.summary import RunReport, junit_counts, report
+from ci.ci_tools.reporting.summary import JobReport, RunReport, junit_counts, report
 
 
 def write_json(path, data):
@@ -216,3 +216,66 @@ def test_run_reports_read_independent_output_directories(tmp_path):
     assert "| Revision | first |" not in command_text
     assert not (first / "reports/summary.md").exists()
     assert (second / "reports/summary.md").read_text() == command_text
+
+
+def test_workflow_report_distinguishes_recorded_and_missing_results():
+    """summary-01, job-05, sys05-03: Render observed exits, incomplete and missing markers.
+
+    A failed job contains one successful, one failed, one started and one
+    unrecorded workflow. Do not attribute the aggregate exit to the other
+    workflows or treat declared output paths as verified file contents.
+    """
+    evidence = {
+        "workflows": ["ci-pytest", "ci-lint", "context", "packages"],
+        "exit_code": 7,
+        "passed": False,
+        "workflow_results": {
+            "ci-pytest": {"exit_code": 0, "paths": ["tests/ci-unit.xml"]},
+            "ci-lint": {"exit_code": 7, "paths": []},
+            "context": {"exit_code": None, "paths": ["context"]},
+        },
+    }
+    result = "\n".join(JobReport(evidence).render())
+    assert "| Result | failed |" in result
+    assert "| ci-pytest | passed | 0 | tests/ci-unit.xml |" in result
+    assert "| ci-lint | failed | 7 | — |" in result
+    assert "| context | started; result unavailable | — | context |" in result
+    assert "| packages | unavailable | — | — |" in result
+
+
+def test_older_workflow_report_does_not_infer_individual_success():
+    """summary-01, job-05: An aggregate-only historical report has no individual exits."""
+    result = "\n".join(
+        JobReport({"workflows": ["ci-pytest"], "exit_code": 0, "passed": True}).render()
+    )
+    assert "| Result | passed |" in result
+    assert "| ci-pytest | unavailable | — | — |" in result
+
+
+@pytest.mark.parametrize(
+    "results,extra",
+    [
+        ([], {}),
+        ({"other": {"exit_code": 0, "paths": []}}, {}),
+        ({"ci-pytest": {"exit_code": True, "paths": []}}, {}),
+        ({"ci-pytest": {"exit_code": 7, "paths": []}}, {}),
+        ({"ci-pytest": {"exit_code": 0, "paths": ["../tests"]}}, {}),
+        ({"ci-pytest": {"exit_code": 0, "paths": []}}, {"workflow_evidence_error": "invalid"}),
+    ],
+)
+def test_invalid_workflow_report_is_unavailable(results, extra):
+    """summary-01, sys05-04: Do not present invalid workflow evidence as an observed result."""
+    result = "\n".join(
+        JobReport(
+            {
+                "workflows": ["ci-pytest"],
+                "exit_code": 0,
+                "passed": not extra,
+                "workflow_results": results,
+                **extra,
+            }
+        ).render()
+    )
+    assert "Workflow result evidence unavailable." in result
+    assert "| ci-pytest | passed |" not in result
+    assert "| ci-pytest | failed |" not in result
