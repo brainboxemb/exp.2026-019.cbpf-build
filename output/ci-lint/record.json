@@ -1,0 +1,13 @@
+{
+  "repository": "brainboxemb/exp.2026-019.cbpf-build",
+  "target": "build/pr-167",
+  "run_id": 52295307961,
+  "run_number": 427,
+  "attempt": 1,
+  "head_sha": "50af3b34b61645e10d12aede3c738766f949c8fd",
+  "workflow": "ci-lint",
+  "exit_code": 0,
+  "result": "success",
+  "parameters": {},
+  "files": {}
+}

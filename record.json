@@ -1,0 +1,68 @@
+{
+  "controller_sha": "6601e57d83b33d6c2d6c8c90e78dfd460022e5d8",
+  "build_job_id": 161728592432,
+  "requested_pr": 167,
+  "schema_version": 1,
+  "repository": "brainboxemb/exp.2026-019.cbpf-build",
+  "run_id": 52295307961,
+  "attempt": 1,
+  "run_number": 427,
+  "event": "workflow_dispatch",
+  "head_sha": "50af3b34b61645e10d12aede3c738766f949c8fd",
+  "head_branch": "cr-133-unit-test-navigation",
+  "created_at": "2026-12-28T12:30:15Z",
+  "url": "https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52295307961/attempts/1",
+  "conclusion": "success",
+  "run_started_at": "2026-12-28T12:30:15Z",
+  "updated_at": "2026-12-28T12:30:33Z",
+  "build_evidence": "verified",
+  "build": {
+    "revision": "50af3b34b61645e10d12aede3c738766f949c8fd",
+    "engine": "woodpecker",
+    "workflows": [
+      "ci-lint",
+      "context"
+    ],
+    "build_trigger": {
+      "trigger": "issue_comment",
+      "requested_by": "brainboxemb",
+      "application": "ChatGPT Codex Connector",
+      "command": "/ci job pr 167 50af3b34b61645e10d12aede3c738766f949c8fd ci-lint context --reason \"Verify direct unit test navigation links and CR-132 report closure\"",
+      "reason": "Verify direct unit test navigation links and CR-132 report closure",
+      "source": "https://github.com/brainboxemb/exp.2026-019.cbpf-build/issues/63#issuecomment-8150268226",
+      "target": "PR #167",
+      "workflow_actor": "github-actions[bot]",
+      "retry_actor": null,
+      "run_id": "52295307961",
+      "attempt": "1"
+    },
+    "exit_code": 0,
+    "timing_s": {
+      "execution": 2.584074805,
+      "total": 2.599682599000001
+    },
+    "tests": null,
+    "test_suites": {},
+    "workflow_results": {
+      "ci-lint": {
+        "exit_code": 0,
+        "paths": []
+      },
+      "context": {
+        "exit_code": 0,
+        "paths": [
+          "context"
+        ]
+      }
+    },
+    "parameters": {},
+    "pr": 167,
+    "request_mode": "selection"
+  },
+  "target": "build/pr-167",
+  "missing_files": [],
+  "output_errors": [],
+  "output_evidence": "verified",
+  "build_log": "logs/build/427-1-52295307961.log",
+  "storage_schema": 2
+}
