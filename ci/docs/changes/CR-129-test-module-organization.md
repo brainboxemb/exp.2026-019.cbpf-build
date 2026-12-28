@@ -4,7 +4,7 @@ component: verification
 purpose: Organize context, run evidence and job tests by behavior.
 id: CR-129
 title: Test module organization
-status: in-progress
+status: done
 requirements: [sys02-04, sys02-06]
 ---
 
@@ -23,4 +23,4 @@ requirements: [sys02-04, sys02-06]
 
 - Baseline DEV `eed91430`: [run 52286596949](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52286596949), 652 cases passed.
 - [Initial run 52287560247](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52287560247): 647 pytest cases passed, one failed because a moved test helper was not shared. Four Behave scenarios and context passed. Share the helper, correct Ruff imports and formatting, and verify the completed direct-dispatch migration.
-- Final candidate verification pending.
+- [Final candidate run 52287985041](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52287985041): 432 unit, 216 integration and four Behave cases passed, plus Ruff and context. All original JUnit case names and counts match the baseline. [PR #163](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/163) merged; candidate `51f25037` and DEV squash `ac8242ad` have identical trees. [DEV context](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52288348686) published.

@@ -62,3 +62,6 @@ requirements:
   - id: sys05-20
     text: "The Build trigger section shall display the original optional reason verbatim when supplied, or Not supplied for an explicit request without a reason and Not applicable for an automatic trigger without one."
     parent: uc02-03
+  - id: sys05-21
+    text: "The build report shall distinguish executed CI unit tests, integration tests, Behave scenarios and library tests when native report data identifies them, without counting an unexecuted or unavailable suite as zero."
+    parent: uc02-03

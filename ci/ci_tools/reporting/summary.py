@@ -14,22 +14,14 @@ context:
 import json
 import os
 from pathlib import Path
-from xml.etree import ElementTree
 
 from .build_trigger import escape_cell as cell
 from .build_trigger import render_trigger
 from .layout import evidence_root
 
-COUNT_FIELDS = ("passed", "failed", "errors", "skipped")
-
-
-def valid_test_counts(value: object) -> bool:
-    """Check that all four test counts are present and are nonnegative integers."""
-    return (
-        isinstance(value, dict)
-        and set(value) == set(COUNT_FIELDS)
-        and all(type(number) is int and number >= 0 for number in value.values())
-    )
+from .test_results import COUNT_FIELDS, SUITE_LABELS, valid_test_suites
+from .test_results import junit_counts as junit_counts
+from .test_results import valid_test_counts as valid_test_counts
 
 
 def table(headers: tuple[str, ...], rows) -> str:
@@ -46,37 +38,6 @@ def table(headers: tuple[str, ...], rows) -> str:
 def duration(value: float | None) -> str:
     """Format seconds, or show a dash when a timing is missing."""
     return "—" if value is None else f"{value:.3f} s"
-
-
-def junit_counts(files: list[Path]) -> tuple[int, int, int, int] | None:
-    """Sum leaf JUnit suites, avoiding double counting aggregate suites.
-
-    Implements summary-01.
-
-    Counts are passed, failed, errors and skipped. Missing or malformed
-    reports do not become zero tests or successful tests.
-    """
-    if not files:
-        return None
-    counts = [0, 0, 0, 0]
-    for path in files:
-        try:
-            suites = list(ElementTree.parse(path).getroot().iter("testsuite"))
-            leaves = [suite for suite in suites if not suite.findall("testsuite")]
-            if not leaves:
-                return None
-            for suite in leaves:
-                total = int(suite.attrib["tests"])
-                failed, errors, skipped = (
-                    int(suite.get(key, "0")) for key in ("failures", "errors", "skipped")
-                )
-                values = (total - failed - errors - skipped, failed, errors, skipped)
-                if min(values) < 0:
-                    return None
-                counts = [a + b for a, b in zip(counts, values, strict=True)]
-        except (OSError, ValueError, KeyError, ElementTree.ParseError):
-            return None
-    return tuple(counts)
 
 
 def read_json(path: Path) -> dict | None:
@@ -101,6 +62,7 @@ class JobReport:
         """
         evidence = self.evidence
         counts = evidence.get("test_counts")
+        suites = evidence.get("test_suites")
         trigger = evidence.get("build_trigger")
         passed, code = evidence.get("passed"), evidence.get("exit_code")
         result = "unavailable"
@@ -138,6 +100,28 @@ class JobReport:
                     else (None,) * 4
                 ],
             ),
+            *self._suite_report(suites, counts),
+        ]
+
+
+    @staticmethod
+    def _suite_report(suites: object, counts: object) -> list[str]:
+        """Show separate counts when the saved report contains valid suite data."""
+        if suites is None or suites == {}:
+            return []
+        if not valid_test_suites(suites, counts):
+            return ["Test-suite breakdown unavailable."]
+        rows = []
+        for key, label in SUITE_LABELS.items():
+            if key not in suites:
+                continue
+            result = suites[key]
+            rows.append((label, *(result[field] for field in COUNT_FIELDS)) if result is not None
+                        else (label, None, None, None, None))
+        return [
+            "### Tests by suite",
+            "Only produced native reports are listed.",
+            table(("Suite", "Passed", "Failed", "Errors", "Skipped"), rows),
         ]
 
 

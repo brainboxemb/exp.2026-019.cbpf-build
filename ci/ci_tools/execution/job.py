@@ -25,7 +25,8 @@ import yaml
 
 from ..reporting.build_trigger import load_trigger
 from ..reporting.recorder import RunRecorder
-from ..reporting.summary import JobReport, junit_counts
+from ..reporting.summary import JobReport
+from ..reporting.test_results import read_test_results
 from ..storage.manifest import write_manifest
 from ..storage.workflow_evidence import read_workflow_results
 from .definition import JobDefinition
@@ -273,11 +274,8 @@ class JobExecution:
         recorder.event("job_finished", **finished)
         reports = self.output / "reports"
         reports.mkdir(exist_ok=True)
-        counts = junit_counts(sorted((self.output / "tests").rglob("*.xml")))
-        self.result["test_counts"] = (
-            dict(zip(("passed", "failed", "errors", "skipped"), counts, strict=True))
-            if counts is not None
-            else None
+        self.result["test_counts"], self.result["test_suites"] = read_test_results(
+            self.output / "tests"
         )
         if (
             self.definition == JobDefinition.MAIN
