@@ -17,7 +17,6 @@ use_cases:
       - The developer receives the results for that revision.
     alternatives:
       - "Test or workflow failure: diagnostics identify it."
-    status: partial
 
   - id: uc02-03
     title: See the result of a CI run
