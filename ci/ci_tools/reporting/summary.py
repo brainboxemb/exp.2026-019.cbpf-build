@@ -3,7 +3,7 @@
 kind: implementation
 component: summary
 purpose: >-
-  Read CI job and command results, write Markdown reports and count JUnit test results.
+  Render recorded CI job and command results, workflow exits and native test counts as Markdown.
   Escape table values and show when results or counts are missing.
 context:
   architecture: ci/docs/architecture/execution.md
