@@ -1,0 +1,961 @@
+products:
+  ci-tools:
+    sys01-01:
+      source: ci/docs/requirements/sys01-execution.yml
+      parent: uc03-06
+      verified_by:
+      - source: ci/tests/integration/application/test_remote_dispatch.py
+        line: 68
+        test: test_main_job_dispatches_exact_revision
+    sys01-02:
+      source: ci/docs/requirements/sys01-execution.yml
+      parent: uc01-01
+      verified_by:
+      - source: ci/tests/integration/execution/test_source_verification.py
+        line: 36
+        test: test_source_entry_point_without_installed_package
+    sys01-03:
+      source: ci/docs/requirements/sys01-execution.yml
+      parent: uc02-02
+      verified_by:
+      - source: ci/tests/integration/commands/test_job_command.py
+        line: 133
+        test: test_failed_dispatched_job
+      - source: ci/tests/integration/execution/test_job.py
+        line: 87
+        test: test_changed_checkout
+    sys01-04:
+      source: ci/docs/requirements/sys01-execution.yml
+      parent: uc02-01
+      verified_by:
+      - source: ci/tests/integration/configuration/test_hosted_configuration.py
+        line: 76
+        test: test_hosted_controller_executes_checkout_source
+    sys01-05:
+      source: ci/docs/requirements/sys01-execution.yml
+      parent: uc03-01
+      derived_requirements:
+      - job-01
+      - job-04
+      verified_by:
+      - source: ci/tests/integration/execution/test_job.py
+        line: 31
+        test: test_one_native_invocation
+    sys01-06:
+      source: ci/docs/requirements/sys01-execution.yml
+      parent:
+      - uc03-01
+      - uc03-06
+      derived_requirements:
+      - job-03
+      verified_by:
+      - source: ci/tests/integration/execution/test_job_selection.py
+        line: 35
+        test: test_target_request_is_independent
+    sys01-07:
+      source: ci/docs/requirements/sys01-execution.yml
+      parent: uc03-01
+      derived_requirements:
+      - commands-05
+      - job-03
+      verified_by:
+      - source: ci/tests/integration/execution/test_job_selection.py
+        line: 35
+        test: test_target_request_is_independent
+    sys01-08:
+      source: ci/docs/requirements/sys01-execution.yml
+      parent: uc03-01
+      derived_requirements:
+      - commands-05
+      - commands-07
+      - job-04
+      verified_by:
+      - source: ci/tests/integration/execution/test_job_selection.py
+        line: 92
+        test: test_explicit_selection
+    sys01-09:
+      source: ci/docs/requirements/sys01-execution.yml
+      parent:
+      - uc03-05
+      - uc03-06
+      derived_requirements:
+      - commands-05
+      - job-03
+    sys01-10:
+      source: ci/docs/requirements/sys01-execution.yml
+      parent:
+      - uc03-01
+      - uc03-02
+      verified_by:
+      - source: ci/tests/integration/commands/test_job_command.py
+        line: 41
+        test: test_job_command_to_retained_result
+      - source: ci/tests/integration/commands/test_merge_command.py
+        line: 23
+        test: test_merge_command
+      - source: ci/tests/integration/configuration/test_hosted_configuration.py
+        line: 49
+        test: test_automatic_main_trigger_configuration
+      - source: ci/tests/unit/application/test_remote_application.py
+        line: 43
+        test: test_dev_merge_does_not_dispatch
+    sys01-11:
+      source: ci/docs/requirements/sys01-execution.yml
+      parent: uc03-05
+      verified_by:
+      - source: ci/tests/integration/configuration/test_hosted_configuration.py
+        line: 49
+        test: test_automatic_main_trigger_configuration
+    sys01-12:
+      source: ci/docs/requirements/sys01-execution.yml
+      parent: uc03-05
+      verified_by:
+      - source: ci/tests/integration/configuration/test_hosted_configuration.py
+        line: 49
+        test: test_automatic_main_trigger_configuration
+    sys01-13:
+      source: ci/docs/requirements/sys01-execution.yml
+      parent: uc03-01
+      derived_requirements:
+      - commands-07
+      - job-04
+      verified_by:
+      - source: ci/tests/integration/execution/test_job_selection.py
+        line: 92
+        test: test_explicit_selection
+    sys02-01:
+      source: ci/docs/requirements/sys02-testing.yml
+      parent: uc01-02
+      verified_by:
+      - source: ci/tests/integration/execution/test_source_verification.py
+        line: 63
+        test: test_source_pytest_selection
+      - source: ci/tests/integration/execution/test_source_verification.py
+        line: 163
+        test: test_ci_pytest_collection_excludes_consumer
+    sys02-02:
+      source: ci/docs/requirements/sys02-testing.yml
+      parent: uc01-02
+      verified_by:
+      - source: ci/tests/integration/configuration/test_hosted_configuration.py
+        line: 89
+        test: test_source_verification_workflows_are_independent
+    sys02-03:
+      source: ci/docs/requirements/sys02-testing.yml
+      parent: uc02-02
+      verified_by:
+      - source: ci/tests/integration/configuration/test_hosted_configuration.py
+        line: 89
+        test: test_source_verification_workflows_are_independent
+    sys02-04:
+      source: ci/docs/requirements/sys02-testing.yml
+      parent: uc01-02
+      verified_by:
+      - source: ci/tests/integration/execution/test_source_verification.py
+        line: 101
+        test: test_source_integration_selection_uses_local_git
+      - source: ci/tests/integration/execution/test_source_verification.py
+        line: 163
+        test: test_ci_pytest_collection_excludes_consumer
+    sys02-05:
+      source: ci/docs/requirements/sys02-testing.yml
+      parent: uc01-02
+      verified_by:
+      - source: ci/tests/integration/execution/test_source_verification.py
+        line: 63
+        test: test_source_pytest_selection
+    sys02-06:
+      source: ci/docs/requirements/sys02-testing.yml
+      parent: uc01-02
+      verified_by:
+      - source: ci/tests/integration/execution/test_source_verification.py
+        line: 101
+        test: test_source_integration_selection_uses_local_git
+    sys02-07:
+      source: ci/docs/requirements/sys02-testing.yml
+      parent: uc01-02
+      verified_by:
+      - source: ci/tests/integration/execution/test_source_verification.py
+        line: 163
+        test: test_ci_pytest_collection_excludes_consumer
+    sys02-08:
+      source: ci/docs/requirements/sys02-testing.yml
+      parent: uc02-02
+      verified_by:
+      - source: ci/tests/integration/configuration/test_hosted_configuration.py
+        line: 89
+        test: test_source_verification_workflows_are_independent
+    sys02-09:
+      source: ci/docs/requirements/sys02-testing.yml
+      parent: uc02-02
+      verified_by:
+      - source: ci/tests/integration/configuration/test_hosted_configuration.py
+        line: 89
+        test: test_source_verification_workflows_are_independent
+    sys02-10:
+      source: ci/docs/requirements/sys02-testing.yml
+      parent: uc02-02
+      verified_by:
+      - source: ci/tests/integration/configuration/test_hosted_configuration.py
+        line: 89
+        test: test_source_verification_workflows_are_independent
+    sys03-01:
+      source: ci/docs/requirements/sys03-repository-operations.yml
+      parent:
+      - uc03-02
+      - uc03-05
+      derived_requirements:
+      - merge-01
+      verified_by:
+      - source: ci/tests/integration/commands/test_merge_command.py
+        line: 23
+        test: test_merge_command
+      - source: ci/tests/unit/repository/merge/test_merge_operation.py
+        line: 134
+        test: test_dry_run_never_writes
+    sys03-02:
+      source: ci/docs/requirements/sys03-repository-operations.yml
+      parent: uc03-02
+      derived_requirements:
+      - merge-01
+      verified_by:
+      - source: ci/tests/integration/application/test_remote_dispatch.py
+        line: 170
+        test: test_short_merge_requires_current_verified_head
+      - source: ci/tests/integration/repository/test_merge.py
+        line: 23
+        test: test_local_cli_refuses_missing_dev_evidence
+      - source: ci/tests/unit/repository/merge/test_merge_operation.py
+        line: 161
+        test: test_dev_merge_without_automatic_check
+      - source: ci/tests/unit/repository/merge/test_merge_operation.py
+        line: 193
+        test: test_dev_merge_refuses_wrong_or_failed_evidence
+    sys03-03:
+      source: ci/docs/requirements/sys03-repository-operations.yml
+      parent: uc03-05
+      derived_requirements:
+      - merge-01
+      verified_by:
+      - source: ci/tests/integration/commands/test_merge_command.py
+        line: 131
+        test: test_main_promotion_command
+      - source: ci/tests/unit/repository/merge/test_merge_operation.py
+        line: 72
+        test: test_merge_method
+      - source: ci/tests/unit/repository/merge/test_merge_operation.py
+        line: 122
+        test: test_refused_merge_never_writes
+    sys03-04:
+      source: ci/docs/requirements/sys03-repository-operations.yml
+      parent:
+      - uc03-02
+      - uc03-05
+      derived_requirements:
+      - merge-01
+      verified_by:
+      - source: ci/tests/unit/repository/merge/test_merge_operation.py
+        line: 122
+        test: test_refused_merge_never_writes
+      - source: ci/tests/unit/repository/merge/test_merge_operation.py
+        line: 145
+        test: test_expected_head_prevents_stale_merge
+    sys03-05:
+      source: ci/docs/requirements/sys03-repository-operations.yml
+      parent:
+      - uc03-02
+      - uc03-05
+      derived_requirements:
+      - merge-01
+      verified_by:
+      - source: ci/tests/integration/commands/test_merge_command.py
+        line: 23
+        test: test_merge_command
+      - source: ci/tests/integration/commands/test_merge_command.py
+        line: 131
+        test: test_main_promotion_command
+      - source: ci/tests/unit/application/test_remote_application.py
+        line: 63
+        test: test_merge_dispatch_failure_retains_merge_sha
+      - source: ci/tests/unit/repository/merge/test_merge_operation.py
+        line: 72
+        test: test_merge_method
+    sys03-06:
+      source: ci/docs/requirements/sys03-repository-operations.yml
+      parent: uc03-04
+      derived_requirements:
+      - cleanup-04
+      verified_by:
+      - source: ci/tests/unit/application/test_remote_application.py
+        line: 143
+        test: test_cleanup_preview_has_no_mutation
+    sys03-07:
+      source: ci/docs/requirements/sys03-repository-operations.yml
+      parent: uc03-04
+      derived_requirements:
+      - cleanup-01
+      - cleanup-02
+      - cleanup-04
+      verified_by:
+      - source: ci/tests/integration/repository/test_cleanup.py
+        line: 48
+        test: test_local_targeted_cleanup
+    sys03-08:
+      source: ci/docs/requirements/sys03-repository-operations.yml
+      parent: uc03-04
+      derived_requirements:
+      - cleanup-04
+      verified_by:
+      - source: ci/tests/integration/repository/test_cleanup.py
+        line: 69
+        test: test_cleanup_reports_actual_deletion_outcomes
+    sys03-09:
+      source: ci/docs/requirements/sys03-repository-operations.yml
+      parent: uc03-04
+      derived_requirements:
+      - cleanup-03
+      - commands-03
+    sys03-10:
+      source: ci/docs/requirements/sys03-repository-operations.yml
+      parent: uc03-04
+      derived_requirements:
+      - cleanup-01
+      - cleanup-03
+      - commands-03
+      verified_by:
+      - source: ci/tests/integration/commands/test_cleanup_command.py
+        line: 68
+        test: test_targeted_cleanup_command
+      - source: ci/tests/unit/application/test_remote_application.py
+        line: 184
+        test: test_targeted_cleanup_refusal_is_failure
+    sys03-11:
+      source: ci/docs/requirements/sys03-repository-operations.yml
+      parent: uc03-04
+      derived_requirements:
+      - cleanup-01
+      - cleanup-03
+    sys04-01:
+      source: ci/docs/requirements/sys04-commands.yml
+      parent: uc03-01
+      derived_requirements:
+      - commands-06
+      verified_by:
+      - source: ci/features/jobs.feature
+        line: 17
+        test: Refuse a closed PR job
+      - source: ci/tests/integration/application/test_remote_dispatch.py
+        line: 79
+        test: test_pr_job_dispatches_only_requested_revision
+    sys04-02:
+      source: ci/docs/requirements/sys04-commands.yml
+      parent:
+      - uc03-01
+      - uc03-06
+      verified_by:
+      - source: ci/tests/integration/application/test_remote_dispatch.py
+        line: 79
+        test: test_pr_job_dispatches_only_requested_revision
+      - source: ci/tests/unit/application/test_remote_application.py
+        line: 96
+        test: test_dev_job_dispatches_exact_revision
+      - source: ci/tests/unit/application/test_remote_application.py
+        line: 130
+        test: test_short_branch_job_resolves_revision
+    sys04-03:
+      source: ci/docs/requirements/sys04-commands.yml
+      parent:
+      - uc03-01
+      - uc03-06
+      verified_by:
+      - source: ci/features/jobs.feature
+        line: 25
+        test: Refuse a changed PR revision
+      - source: ci/tests/integration/application/test_remote_dispatch.py
+        line: 97
+        test: test_stale_dev_job_never_dispatches
+    sys04-04:
+      source: ci/docs/requirements/sys04-commands.yml
+      parent: uc03-03
+      derived_requirements:
+      - commands-01
+      - commands-06
+    sys04-05:
+      source: ci/docs/requirements/sys04-commands.yml
+      parent: uc03-03
+      derived_requirements:
+      - commands-02
+      verified_by:
+      - source: ci/tests/unit/commands/test_dispatcher.py
+        line: 60
+        test: test_handler_revision_in_evidence
+    sys04-06:
+      source: ci/docs/requirements/sys04-commands.yml
+      parent:
+      - uc03-01
+      - uc03-06
+      derived_requirements:
+      - commands-08
+      verified_by:
+      - source: ci/tests/unit/commands/test_request.py
+        line: 79
+        test: test_optional_reason_does_not_change_selection
+    sys05-01:
+      source: ci/docs/requirements/sys05-reporting.yml
+      parent:
+      - uc02-02
+      - uc02-03
+      derived_requirements:
+      - job-02
+      - summary-01
+      - summary-02
+      verified_by:
+      - source: ci/tests/integration/execution/test_job.py
+        line: 169
+        test: test_successful_process_with_invalid_workflow_evidence
+      - source: ci/tests/unit/reporting/test_summary.py
+        line: 45
+        test: test_job_summary_preserves_status_and_counts
+    sys05-02:
+      source: ci/docs/requirements/sys05-reporting.yml
+      parent:
+      - uc02-02
+      - uc02-03
+      derived_requirements:
+      - job-02
+      - summary-01
+      verified_by:
+      - source: ci/tests/integration/execution/test_job.py
+        line: 31
+        test: test_one_native_invocation
+      - source: ci/tests/unit/reporting/test_summary.py
+        line: 45
+        test: test_job_summary_preserves_status_and_counts
+    sys05-03:
+      source: ci/docs/requirements/sys05-reporting.yml
+      parent:
+      - uc02-02
+      - uc02-03
+      derived_requirements:
+      - job-02
+      verified_by:
+      - source: ci/tests/integration/commands/test_job_command.py
+        line: 133
+        test: test_failed_dispatched_job
+      - source: ci/tests/unit/reporting/test_summary.py
+        line: 45
+        test: test_job_summary_preserves_status_and_counts
+    sys05-04:
+      source: ci/docs/requirements/sys05-reporting.yml
+      parent: uc02-03
+      derived_requirements:
+      - hosted-publication-04
+      - summary-01
+      - summary-06
+      verified_by:
+      - source: ci/tests/integration/execution/test_job.py
+        line: 169
+        test: test_successful_process_with_invalid_workflow_evidence
+      - source: ci/tests/integration/publication/test_pages.py
+        line: 135
+        test: test_invalid_publication_preserves_previous_site
+      - source: ci/tests/unit/reporting/test_summary.py
+        line: 67
+        test: test_missing_job_evidence
+      - source: ci/tests/unit/reporting/test_summary.py
+        line: 148
+        test: test_unavailable_job_result_is_not_success_or_failure
+      - source: ci/tests/unit/reporting/test_summary.py
+        line: 165
+        test: test_invalid_counts_are_unavailable
+      - source: ci/tests/unit/reporting/test_summary.py
+        line: 184
+        test: test_invalid_command_status_or_shape_is_unavailable
+      - source: ci/tests/unit/reporting/test_test_results.py
+        line: 118
+        test: test_missing_and_invalid_reports_are_unavailable
+      - source: ci/tests/unit/reporting/test_test_results.py
+        line: 171
+        test: test_invalid_saved_suite_counts_are_not_verified
+      - source: ci/tests/unit/storage/test_run_history.py
+        line: 22
+        test: test_missing_report_does_not_invent_test_results
+    sys05-05:
+      source: ci/docs/requirements/sys05-reporting.yml
+      parent: uc02-03
+      derived_requirements:
+      - job-02
+      verified_by:
+      - source: ci/tests/integration/execution/test_job.py
+        line: 31
+        test: test_one_native_invocation
+    sys05-06:
+      source: ci/docs/requirements/sys05-reporting.yml
+      parent: uc02-03
+      verified_by:
+      - source: ci/tests/integration/commands/test_timing_command.py
+        line: 16
+        test: test_timing_command
+      - source: ci/tests/unit/reporting/test_summary.py
+        line: 130
+        test: test_run_report_identifies_native_attempt
+    sys05-07:
+      source: ci/docs/requirements/sys05-reporting.yml
+      parent: uc02-03
+      derived_requirements:
+      - hosted-01
+      - job-02
+      - recorder-01
+      verified_by:
+      - source: ci/tests/integration/commands/test_timing_command.py
+        line: 16
+        test: test_timing_command
+      - source: ci/tests/unit/reporting/test_hosted_timing.py
+        line: 25
+        test: test_collect_exact_attempt_and_job_step_intervals
+    sys05-08:
+      source: ci/docs/requirements/sys05-reporting.yml
+      parent: uc02-03
+      derived_requirements:
+      - hosted-01
+      verified_by:
+      - source: ci/tests/unit/reporting/test_hosted_timing.py
+        line: 25
+        test: test_collect_exact_attempt_and_job_step_intervals
+      - source: ci/tests/unit/reporting/test_hosted_timing.py
+        line: 120
+        test: test_timing_multiple_pages_and_overlapping_jobs
+    sys05-09:
+      source: ci/docs/requirements/sys05-reporting.yml
+      parent: uc02-01
+      verified_by:
+      - source: ci/tests/integration/publication/test_publication_workflow.py
+        line: 14
+        test: test_publication_listener_has_no_history_schedule
+    sys05-10:
+      source: ci/docs/requirements/sys05-reporting.yml
+      parent: uc02-01
+      verified_by:
+      - source: ci/tests/integration/publication/test_publication_workflow.py
+        line: 14
+        test: test_publication_listener_has_no_history_schedule
+    sys05-11:
+      source: ci/docs/requirements/sys05-reporting.yml
+      parent: uc02-01
+      derived_requirements:
+      - summary-02
+      verified_by:
+      - source: ci/tests/integration/publication/test_publication_workflow.py
+        line: 14
+        test: test_publication_listener_has_no_history_schedule
+    sys05-12:
+      source: ci/docs/requirements/sys05-reporting.yml
+      parent: uc02-01
+      verified_by:
+      - source: ci/tests/integration/publication/test_publication_workflow.py
+        line: 14
+        test: test_publication_listener_has_no_history_schedule
+    sys05-13:
+      source: ci/docs/requirements/sys05-reporting.yml
+      parent:
+      - uc02-01
+      - uc02-03
+      derived_requirements:
+      - hosted-publication-05
+      verified_by:
+      - source: ci/tests/unit/storage/test_source_request.py
+        line: 22
+        test: test_source_request_is_independent_of_title
+    sys05-14:
+      source: ci/docs/requirements/sys05-reporting.yml
+      parent: uc02-03
+      derived_requirements:
+      - summary-03
+      verified_by:
+      - source: ci/tests/integration/configuration/test_hosted_configuration.py
+        line: 113
+        test: test_publish_build_summary
+    sys05-15:
+      source: ci/docs/requirements/sys05-reporting.yml
+      parent: uc02-03
+      derived_requirements:
+      - summary-04
+      - summary-05
+      verified_by:
+      - source: ci/tests/integration/configuration/test_hosted_configuration.py
+        line: 155
+        test: test_controller_publishes_prepared_trigger_for_old_or_failed_source
+      - source: ci/tests/integration/execution/test_job.py
+        line: 130
+        test: test_retained_trigger_is_part_of_build_evidence
+    sys05-16:
+      source: ci/docs/requirements/sys05-reporting.yml
+      parent: uc02-03
+      derived_requirements:
+      - commands-09
+      - summary-04
+      verified_by:
+      - source: ci/tests/integration/application/test_remote_dispatch.py
+        line: 254
+        test: test_authenticated_comment_forwards_original_origin
+      - source: ci/tests/unit/reporting/test_build_trigger.py
+        line: 58
+        test: test_delegated_request_and_retry
+    sys05-17:
+      source: ci/docs/requirements/sys05-reporting.yml
+      parent:
+      - uc02-03
+      - uc03-05
+      derived_requirements:
+      - commands-09
+      - summary-05
+      verified_by:
+      - source: ci/tests/integration/commands/test_merge_command.py
+        line: 131
+        test: test_main_promotion_command
+      - source: ci/tests/unit/application/test_remote_application.py
+        line: 202
+        test: test_post_promotion_dispatch_preserves_source
+      - source: ci/tests/unit/reporting/test_build_trigger.py
+        line: 75
+        test: test_direct_manual_request_ignores_forged_forwarded_metadata
+      - source: ci/tests/unit/reporting/test_build_trigger.py
+        line: 121
+        test: test_automatic_triggers
+    sys05-18:
+      source: ci/docs/requirements/sys05-reporting.yml
+      parent: uc02-03
+      derived_requirements:
+      - commands-09
+      - job-06
+      - summary-05
+      verified_by:
+      - source: ci/tests/integration/application/test_remote_dispatch.py
+        line: 254
+        test: test_authenticated_comment_forwards_original_origin
+      - source: ci/tests/integration/commands/test_job_command.py
+        line: 41
+        test: test_job_command_to_retained_result
+      - source: ci/tests/integration/execution/test_job.py
+        line: 130
+        test: test_retained_trigger_is_part_of_build_evidence
+      - source: ci/tests/unit/reporting/test_build_trigger.py
+        line: 58
+        test: test_delegated_request_and_retry
+    sys05-19:
+      source: ci/docs/requirements/sys05-reporting.yml
+      parent: uc02-03
+      derived_requirements:
+      - summary-04
+      verified_by:
+      - source: ci/tests/unit/reporting/test_build_trigger.py
+        line: 131
+        test: test_missing_origin_is_not_attributed_to_bot
+    sys05-20:
+      source: ci/docs/requirements/sys05-reporting.yml
+      parent: uc02-03
+      derived_requirements:
+      - summary-04
+      verified_by:
+      - source: ci/tests/unit/reporting/test_build_trigger.py
+        line: 121
+        test: test_automatic_triggers
+      - source: ci/tests/unit/reporting/test_build_trigger.py
+        line: 145
+        test: test_explicit_request_without_reason
+    sys05-21:
+      source: ci/docs/requirements/sys05-reporting.yml
+      parent: uc02-03
+      derived_requirements:
+      - summary-06
+      verified_by:
+      - source: ci/tests/integration/commands/test_test_suite_reporting.py
+        line: 17
+        test: test_suite_counts_survive_job_and_recovery
+      - source: ci/tests/unit/reporting/test_test_results.py
+        line: 32
+        test: test_native_suite_breakdown
+    sys06-01:
+      source: ci/docs/requirements/sys06-storage-publication.yml
+      parent: uc02-03
+      derived_requirements:
+      - hosted-publication-01
+    sys06-02:
+      source: ci/docs/requirements/sys06-storage-publication.yml
+      parent: uc02-03
+      derived_requirements:
+      - hosted-publication-01
+      verified_by:
+      - source: ci/tests/integration/storage/test_workflow_snapshot.py
+        line: 23
+        test: test_workflow_output_is_independent
+    sys06-03:
+      source: ci/docs/requirements/sys06-storage-publication.yml
+      parent: uc02-03
+      derived_requirements:
+      - hosted-publication-01
+      - hosted-publication-04
+      - hosted-publication-05
+      - job-05
+      verified_by:
+      - source: ci/tests/integration/storage/test_workflow_snapshot.py
+        line: 23
+        test: test_workflow_output_is_independent
+      - source: ci/tests/unit/storage/test_run_record.py
+        line: 76
+        test: test_run_record_native_identity_and_verified_job
+    sys06-04:
+      source: ci/docs/requirements/sys06-storage-publication.yml
+      parent: uc02-03
+      derived_requirements:
+      - hosted-publication-01
+      - hosted-publication-08
+      verified_by:
+      - source: ci/tests/integration/storage/test_workflow_snapshot.py
+        line: 23
+        test: test_workflow_output_is_independent
+    sys06-05:
+      source: ci/docs/requirements/sys06-storage-publication.yml
+      parent: uc02-03
+      derived_requirements:
+      - commands-04
+      - hosted-publication-02
+      - hosted-publication-03
+      verified_by:
+      - source: ci/tests/integration/publication/test_recovery.py
+        line: 114
+        test: test_workflow_storage_and_exact_recovery
+    sys06-06:
+      source: ci/docs/requirements/sys06-storage-publication.yml
+      parent: uc02-03
+      derived_requirements:
+      - commands-04
+      - hosted-publication-02
+      verified_by:
+      - source: ci/tests/integration/publication/test_recovery.py
+        line: 114
+        test: test_workflow_storage_and_exact_recovery
+    sys06-07:
+      source: ci/docs/requirements/sys06-storage-publication.yml
+      parent: uc02-03
+      derived_requirements:
+      - hosted-publication-02
+      verified_by:
+      - source: ci/tests/integration/publication/test_recovery.py
+        line: 29
+        test: test_pr_recovery_refusal_preserves_all_refs
+    sys06-08:
+      source: ci/docs/requirements/sys06-storage-publication.yml
+      parent: uc02-03
+      derived_requirements:
+      - hosted-publication-02
+      verified_by:
+      - source: ci/tests/integration/publication/test_recovery.py
+        line: 29
+        test: test_pr_recovery_refusal_preserves_all_refs
+    sys06-09:
+      source: ci/docs/requirements/sys06-storage-publication.yml
+      parent: uc02-03
+      derived_requirements:
+      - hosted-publication-02
+      verified_by:
+      - source: ci/tests/integration/publication/test_recovery.py
+        line: 114
+        test: test_workflow_storage_and_exact_recovery
+    sys06-10:
+      source: ci/docs/requirements/sys06-storage-publication.yml
+      parent: uc02-03
+      verified_by:
+      - source: ci/tests/integration/configuration/test_hosted_configuration.py
+        line: 64
+        test: test_retention_configuration
+    sys06-11:
+      source: ci/docs/requirements/sys06-storage-publication.yml
+      parent: uc03-08
+      derived_requirements:
+      - commands-06
+      - hosted-publication-03
+      verified_by:
+      - source: ci/tests/integration/publication/test_pages.py
+        line: 72
+        test: test_permanent_storage_uses_one_report_download
+      - source: ci/tests/unit/publication/test_hosted_policy.py
+        line: 43
+        test: test_pr_publication_requires_explicit_request
+    sys06-12:
+      source: ci/docs/requirements/sys06-storage-publication.yml
+      parent: uc02-03
+      derived_requirements:
+      - hosted-publication-01
+      verified_by:
+      - source: ci/tests/integration/publication/test_pages.py
+        line: 72
+        test: test_permanent_storage_uses_one_report_download
+    sys06-13:
+      source: ci/docs/requirements/sys06-storage-publication.yml
+      parent: uc02-03
+      derived_requirements:
+      - hosted-publication-01
+      - hosted-publication-08
+      - job-05
+      verified_by:
+      - source: ci/tests/integration/storage/test_workflow_snapshot.py
+        line: 23
+        test: test_workflow_output_is_independent
+    sys06-14:
+      source: ci/docs/requirements/sys06-storage-publication.yml
+      parent: uc02-03
+      derived_requirements:
+      - hosted-publication-01
+      - job-05
+      verified_by:
+      - source: ci/tests/integration/storage/test_workflow_snapshot.py
+        line: 23
+        test: test_workflow_output_is_independent
+    sys06-15:
+      source: ci/docs/requirements/sys06-storage-publication.yml
+      parent: uc02-03
+      derived_requirements:
+      - hosted-publication-07
+      verified_by:
+      - source: ci/tests/integration/storage/test_build_snapshot.py
+        line: 83
+        test: test_build_log_rotation_and_original_identity
+    sys06-16:
+      source: ci/docs/requirements/sys06-storage-publication.yml
+      parent: uc02-03
+      derived_requirements:
+      - hosted-publication-07
+      verified_by:
+      - source: ci/tests/integration/storage/test_build_snapshot.py
+        line: 83
+        test: test_build_log_rotation_and_original_identity
+    sys06-17:
+      source: ci/docs/requirements/sys06-storage-publication.yml
+      parent: uc02-03
+      derived_requirements:
+      - hosted-publication-07
+      verified_by:
+      - source: ci/tests/integration/storage/test_build_snapshot.py
+        line: 83
+        test: test_build_log_rotation_and_original_identity
+    sys06-18:
+      source: ci/docs/requirements/sys06-storage-publication.yml
+      parent: uc02-03
+      derived_requirements:
+      - hosted-publication-08
+      verified_by:
+      - source: ci/tests/integration/storage/test_workflow_snapshot.py
+        line: 23
+        test: test_workflow_output_is_independent
+    sys06-19:
+      source: ci/docs/requirements/sys06-storage-publication.yml
+      parent: uc02-03
+      derived_requirements:
+      - hosted-publication-02
+      verified_by:
+      - source: ci/tests/integration/publication/test_recovery.py
+        line: 29
+        test: test_pr_recovery_refusal_preserves_all_refs
+      - source: ci/tests/integration/publication/test_recovery.py
+        line: 114
+        test: test_workflow_storage_and_exact_recovery
+    sys06-20:
+      source: ci/docs/requirements/sys06-storage-publication.yml
+      parent: uc02-03
+      derived_requirements:
+      - hosted-publication-07
+      verified_by:
+      - source: ci/tests/integration/storage/test_build_snapshot.py
+        line: 83
+        test: test_build_log_rotation_and_original_identity
+    sys07-01:
+      source: ci/docs/requirements/sys07-documentation.yml
+      derived_requirements:
+      - context-01
+      - context-06
+    sys07-02:
+      source: ci/docs/requirements/sys07-documentation.yml
+      parent: uc03-07
+      derived_requirements:
+      - cli-01
+      - context-02
+      - context-03
+      - context-04
+      - context-05
+      verified_by:
+      - source: ci/tests/integration/publication/test_context_storage.py
+        line: 95
+        test: test_native_job_context_without_products
+    sys07-03:
+      source: ci/docs/requirements/sys07-documentation.yml
+      parent: uc03-07
+      derived_requirements:
+      - context-02
+      - context-03
+      - context-04
+      - context-05
+    sys07-04:
+      source: ci/docs/requirements/sys07-documentation.yml
+      parent: uc03-07
+      derived_requirements:
+      - hosted-publication-03
+      - hosted-publication-06
+      verified_by:
+      - source: ci/tests/integration/publication/test_context_storage.py
+        line: 32
+        test: test_documentation_only_updates_independent_ref
+      - source: ci/tests/integration/publication/test_context_storage.py
+        line: 95
+        test: test_native_job_context_without_products
+      - source: ci/tests/integration/publication/test_context_storage.py
+        line: 160
+        test: test_pr_context_snapshot
+      - source: ci/tests/integration/publication/test_context_storage.py
+        line: 263
+        test: test_generated_context_survives_invalid_replacement
+    sys07-05:
+      source: ci/docs/requirements/sys07-documentation.yml
+      parent: uc03-07
+      derived_requirements:
+      - hosted-publication-06
+      verified_by:
+      - source: ci/tests/integration/publication/test_context_storage.py
+        line: 32
+        test: test_documentation_only_updates_independent_ref
+      - source: ci/tests/integration/publication/test_context_storage.py
+        line: 160
+        test: test_pr_context_snapshot
+      - source: ci/tests/integration/publication/test_context_storage.py
+        line: 263
+        test: test_generated_context_survives_invalid_replacement
+    sys07-06:
+      source: ci/docs/requirements/sys07-documentation.yml
+      parent: uc03-07
+      derived_requirements:
+      - hosted-publication-06
+      verified_by:
+      - source: ci/tests/integration/publication/test_context_storage.py
+        line: 160
+        test: test_pr_context_snapshot
+      - source: ci/tests/integration/publication/test_context_storage.py
+        line: 263
+        test: test_generated_context_survives_invalid_replacement
+    sys07-07:
+      source: ci/docs/requirements/sys07-documentation.yml
+      parent: uc03-07
+      derived_requirements:
+      - context-07
+      verified_by:
+      - source: ci/tests/integration/documentation/test_context_test_navigation.py
+        line: 19
+        test: test_individual_test_navigation
+      - source: ci/tests/integration/documentation/test_context_test_navigation.py
+        line: 69
+        test: test_feature_scenarios_are_indexed
+      - source: ci/tests/integration/execution/test_source_verification.py
+        line: 163
+        test: test_ci_pytest_collection_excludes_consumer
+      - source: ci/tests/integration/execution/test_source_verification.py
+        line: 212
+        test: test_native_requirement_properties_include_unsuccessful_cases
