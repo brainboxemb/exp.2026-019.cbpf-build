@@ -16,6 +16,7 @@ requirements: [sys02-04, sys02-06]
 - Separate run metadata, native execution history, retained evidence and structured source requests.
 - Separate job execution, workflow selection and real shell result markers.
 - Reuse the existing test fixtures; retain all cases, assertions and requirement IDs. Keep production code and workflow configuration unchanged.
+- Replace the remaining direct dispatch mocks with the shared external CLI simulator. Use real Git revisions and an actual local squash merge; keep explicit SHA, provenance and backwards-compatible MAIN dispatch checks.
 - Verify all CI tests, lint and context and compare JUnit inventories.
 
 ## Report
