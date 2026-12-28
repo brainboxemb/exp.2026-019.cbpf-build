@@ -1,0 +1,114 @@
+<testsuite name="jobs.Explicit CI jobs" tests="4" errors="0" failures="0" skipped="0" time="0.232637" timestamp="2026-12-28T11:35:38.939828" hostname="runnervmee2he"><testcase classname="jobs.Explicit CI jobs" name="Execute only the requested workflow and retain its result" status="passed" time="0.059146"><system-out>
+<![CDATA[
+@scenario.begin
+
+  @verifies.job-01 @verifies.job-02
+  Scenario: Execute only the requested workflow and retain its result
+    Given a checkout with a job selecting the workflow ci-pytest ... passed in 0.051s
+    When the job is executed through the native adapter ... passed in 0.008s
+    Then only the workflow ci-pytest is invoked and reported ... passed in 0.000s
+
+@scenario.end
+--------------------------------------------------------------------------------
+]]>
+</system-out></testcase><testcase classname="jobs.Explicit CI jobs" name="Reject an unknown workflow before execution" status="passed" time="0.058813"><system-out>
+<![CDATA[
+@scenario.begin
+
+  @verifies.job-01
+  Scenario: Reject an unknown workflow before execution
+    Given a checkout with a job selecting the workflow missing ... passed in 0.053s
+    When the job is executed through the native adapter ... passed in 0.006s
+    Then no workflow is invoked and the retained job reports failure ... passed in 0.000s
+
+@scenario.end
+--------------------------------------------------------------------------------
+]]>
+</system-out></testcase><testcase classname="jobs.Explicit CI jobs" name="Refuse a closed PR job" status="passed" time="0.05246"><system-out>
+<![CDATA[
+@scenario.begin
+
+  @verifies.uc03-01 @verifies.sys04-01
+  Scenario: Refuse a closed PR job
+    Given a committed checkout for an open PR ... passed in 0.044s
+    And the PR is closed ... passed in 0.000s
+    When the owner submits /ci job pr 42 ... passed in 0.008s
+    Then the PR job request is refused without dispatch ... passed in 0.000s
+
+@scenario.end
+--------------------------------------------------------------------------------
+
+Captured stdout:
+{
+  "event": "issue_comment",
+  "attempt": "1",
+  "status": "failed",
+  "handler_revision": "cccccccccccccccccccccccccccccccccccccccc",
+  "request": {
+    "action": "job",
+    "args": [
+      "pr",
+      "42"
+    ],
+    "reason": null
+  },
+  "actor": "owner",
+  "command_text": "/ci job pr 42",
+  "build_origin": {
+    "trigger": "issue_comment",
+    "requested_by": "owner",
+    "application": null,
+    "command": "/ci job pr 42",
+    "reason": null,
+    "source": "https://github.com/owner/repo/issues/1#issuecomment-42"
+  },
+  "error": "Expected current same-repository DEV PR head",
+  "duration_s": 0.0019864080000004947
+}
+
+]]>
+</system-out></testcase><testcase classname="jobs.Explicit CI jobs" name="Refuse a changed PR revision" status="passed" time="0.062218"><system-out>
+<![CDATA[
+@scenario.begin
+
+  @verifies.uc03-01 @verifies.sys04-03
+  Scenario: Refuse a changed PR revision
+    Given a committed checkout for an open PR ... passed in 0.059s
+    And the PR head has changed ... passed in 0.000s
+    When the owner requests the previous PR revision ... passed in 0.003s
+    Then the PR job request is refused without dispatch ... passed in 0.000s
+
+@scenario.end
+--------------------------------------------------------------------------------
+
+Captured stdout:
+{
+  "event": "issue_comment",
+  "attempt": "1",
+  "status": "failed",
+  "handler_revision": "cccccccccccccccccccccccccccccccccccccccc",
+  "request": {
+    "action": "job",
+    "args": [
+      "pr",
+      "42",
+      "7d19e92ca9de484005b2dc944a3ce28330ea20d1"
+    ],
+    "reason": null
+  },
+  "actor": "owner",
+  "command_text": "/ci job pr 42 7d19e92ca9de484005b2dc944a3ce28330ea20d1",
+  "build_origin": {
+    "trigger": "issue_comment",
+    "requested_by": "owner",
+    "application": null,
+    "command": "/ci job pr 42 7d19e92ca9de484005b2dc944a3ce28330ea20d1",
+    "reason": null,
+    "source": "https://github.com/owner/repo/issues/1#issuecomment-42"
+  },
+  "error": "Expected current same-repository DEV PR head",
+  "duration_s": 0.000453935000003014
+}
+
+]]>
+</system-out></testcase></testsuite>
