@@ -1,0 +1,20 @@
+{
+  "repository": "brainboxemb/exp.2026-019.cbpf-build",
+  "target": "build/dev",
+  "run_id": 52302383269,
+  "run_number": 435,
+  "attempt": 1,
+  "head_sha": "daaff5ba4b67500d97bbece792f6b4096fb6765f",
+  "workflow": "ci-pytest",
+  "exit_code": 0,
+  "result": "success",
+  "parameters": {
+    "PYTEST_SELECTION": "ci/tests/unit/commands/test_request.py::test_optional_reason_does_not_change_selection[dev]"
+  },
+  "files": {
+    "tests/ci-unit.xml": {
+      "size": 523,
+      "sha256": "3a3e257f341877447f4a0e2480f1130c4be1dc623faad9977827285115dc0425"
+    }
+  }
+}

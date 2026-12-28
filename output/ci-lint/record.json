@@ -1,0 +1,16 @@
+{
+  "repository": "brainboxemb/exp.2026-019.cbpf-build",
+  "target": "build/dev",
+  "run_id": 52096154018,
+  "run_number": 378,
+  "attempt": 1,
+  "head_sha": "0dad9cbceb95b92a83f4d420c53639e2c189fa7a",
+  "workflow": "ci-lint",
+  "exit_code": 0,
+  "result": "success",
+  "parameters": {
+    "PYTEST_SELECTION": "ci/tests",
+    "BEHAVE_SELECTION": "ci/features"
+  },
+  "files": {}
+}

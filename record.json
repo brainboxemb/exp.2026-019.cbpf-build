@@ -1,0 +1,62 @@
+{
+  "controller_sha": "6601e57d83b33d6c2d6c8c90e78dfd460022e5d8",
+  "build_job_id": 161759922609,
+  "requested_pr": 0,
+  "schema_version": 1,
+  "repository": "brainboxemb/exp.2026-019.cbpf-build",
+  "run_id": 52304679242,
+  "attempt": 1,
+  "run_number": 440,
+  "event": "workflow_dispatch",
+  "head_sha": "cfb3a935da1d684cebd320d5a8466d11c9a3ed28",
+  "head_branch": "dev",
+  "created_at": "2026-12-28T13:26:53Z",
+  "url": "https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52304679242/attempts/1",
+  "conclusion": "success",
+  "run_started_at": "2026-12-28T13:26:53Z",
+  "updated_at": "2026-12-28T13:27:07Z",
+  "build_evidence": "verified",
+  "build": {
+    "revision": "cfb3a935da1d684cebd320d5a8466d11c9a3ed28",
+    "engine": "woodpecker",
+    "workflows": [
+      "context"
+    ],
+    "build_trigger": {
+      "trigger": "issue_comment",
+      "requested_by": "brainboxemb",
+      "application": "ChatGPT Codex Connector",
+      "command": "/ci job dev cfb3a935da1d684cebd320d5a8466d11c9a3ed28 context --reason \"Publish final DEV navigation after CR-135 through CR-139\"",
+      "reason": "Publish final DEV navigation after CR-135 through CR-139",
+      "source": "https://github.com/brainboxemb/exp.2026-019.cbpf-build/issues/63#issuecomment-8151779675",
+      "target": "DEV",
+      "workflow_actor": "github-actions[bot]",
+      "retry_actor": null,
+      "run_id": "52304679242",
+      "attempt": "1"
+    },
+    "exit_code": 0,
+    "timing_s": {
+      "execution": 0.9805722899999978,
+      "total": 0.9997781480000185
+    },
+    "tests": null,
+    "test_suites": {},
+    "workflow_results": {
+      "context": {
+        "exit_code": 0,
+        "paths": [
+          "context"
+        ]
+      }
+    },
+    "parameters": {},
+    "request_mode": "selection"
+  },
+  "target": "build/dev",
+  "missing_files": [],
+  "output_errors": [],
+  "output_evidence": "verified",
+  "build_log": "logs/build/440-1-52304679242.log",
+  "storage_schema": 2
+}
