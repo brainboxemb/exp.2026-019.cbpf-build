@@ -59,16 +59,22 @@ def expect_dev_run(mock_ci, run=42, *, event="workflow_dispatch"):
     mock_ci.expect_gh("api", f"repos/{repo}/actions/runs/{run}/attempts/1", response=producer)
 
 
-def source_request(mock_ci, source, run, *, branch="dev", revision=None, pr=0):
-    """Write the controller's trusted source request using real local commit identities."""
-    repo, remote, checkout = mock_ci.repository, mock_ci.remote, mock_ci.checkout
+def active_controller(mock_ci):
+    """Create or read the real local commit used as the active commands revision."""
+    remote, checkout = mock_ci.remote, mock_ci.checkout
     if not any(line.startswith("commands ") for line in mock_ci.refs().splitlines()):
         tree = mock_ci.git(checkout, "rev-parse", f"{mock_ci.revision}^{{tree}}")
         controller = mock_ci.git(
             checkout, "commit-tree", tree, "-p", mock_ci.revision, "-m", "Command controller"
         )
         mock_ci.git(checkout, "push", str(remote), f"{controller}:refs/heads/commands")
-    controller = mock_ci.git(remote, "rev-parse", "refs/heads/commands")
+    return mock_ci.git(remote, "rev-parse", "refs/heads/commands")
+
+
+def source_request(mock_ci, source, run, *, branch="dev", revision=None, pr=0):
+    """Write the controller's trusted source request using real local commit identities."""
+    repo = mock_ci.repository
+    controller = active_controller(mock_ci)
     reports = source / "reports"
     reports.mkdir(exist_ok=True)
     (reports / "request.json").write_text(

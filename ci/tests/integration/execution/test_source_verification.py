@@ -20,12 +20,14 @@ from pathlib import Path
 
 import pytest
 
+from ci.ci_tools.reporting.test_results import read_test_results
+
 ROOT = Path(__file__).resolve().parents[4]
 PYTEST = [sys.executable, "-m", "pytest", "-c", "ci/pyproject.toml"]
 
 
 def test_source_entry_point_without_installed_package(monkeypatch):
-    """sys01-02: Execute a real CI command from source with site packages disabled."""
+    """uc01-01, sys01-02: Execute a real CI command from source with site packages disabled."""
     monkeypatch.setenv("SOURCE", "dev")
     monkeypatch.setenv("TARGET", "main")
     monkeypatch.setenv("SAME_REPO", "true")
@@ -52,8 +54,8 @@ def test_source_entry_point_without_installed_package(monkeypatch):
     ],
 )
 def test_source_pytest_selection(tmp_path, selection, count):
-    """sys02-01, sys02-05: Execute only the chosen source test cases without a package build."""
-    report = tmp_path / "selected.xml"
+    """uc01-02, sys02-01, sys02-05, summary-06: Execute only the chosen unit cases from source."""
+    report = tmp_path / "ci-unit.xml"
     subprocess.run(
         [*PYTEST, selection, "-q", f"--junitxml={report}"],
         cwd=ROOT,
@@ -78,12 +80,15 @@ def test_source_pytest_selection(tmp_path, selection, count):
     assert all(case.find("skipped") is None for case in cases)
     if "::" in selection:
         assert cases[0].attrib["name"] == selection.split("::")[-1]
+    total, suites = read_test_results(tmp_path)
+    assert total == {"passed": len(cases), "failed": 0, "errors": 0, "skipped": 0}
+    assert suites == {"ci-unit": total}
 
 
 def test_source_integration_selection_uses_local_git(tmp_path, monkeypatch):
-    """sys02-04, sys02-06: Run one real Git integration case using only local file transport."""
+    """uc01-02, sys02-04, sys02-06, summary-06: Select a real Git integration case without network access."""
     monkeypatch.setenv("GIT_ALLOW_PROTOCOL", "file")
-    report = tmp_path / "integration.xml"
+    report = tmp_path / "ci-unit.xml"
     subprocess.run(
         [
             *PYTEST,
@@ -101,21 +106,50 @@ def test_source_integration_selection_uses_local_git(tmp_path, monkeypatch):
     assert cases[0].attrib["name"] == "test_failed_mutation_does_not_change_ref"
     assert not list(cases[0].iter("failure")) and not list(cases[0].iter("error"))
     assert cases[0].find("skipped") is None
+    total, suites = read_test_results(tmp_path)
+    assert total == {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}
+    assert suites == {"ci-integration": total}
 
 
-def test_ci_pytest_collection_excludes_consumer():
-    """sys02-07: The full CI source test command collects CI tests, not consumer tests."""
+def collect(selection):
+    """Collect actual pytest node IDs relative to the CI product root."""
     result = subprocess.run(
-        [*PYTEST, "ci/tests", "--collect-only", "-q"],
+        [*PYTEST, selection, "--collect-only", "-q"],
         cwd=ROOT,
         check=False,
         capture_output=True,
         text=True,
     )
     assert result.returncode == 0, result.stdout + result.stderr
-    nodeids = [line for line in result.stdout.splitlines() if "::test_" in line]
-    assert nodeids
-    # pytest reports paths relative to its CI rootdir, not the checkout root.
-    assert all(line.startswith(("tests/", "ci/tests/")) for line in nodeids)
-    assert any("test_merge_routes.py::test_merge_routes" in line for line in nodeids)
-    assert not any("test_library.py::" in line for line in nodeids)
+    nodeids = [
+        line.removeprefix("ci/")
+        for line in result.stdout.splitlines()
+        if line.startswith(("tests/", "ci/tests/")) and "::" in line
+    ]
+    assert nodeids and len(set(nodeids)) == len(nodeids)
+    return set(nodeids)
+
+
+def test_ci_pytest_collection_excludes_consumer():
+    """uc01-02, sys02-01, sys02-04, sys02-07: Partition CI tests into independent selectable suites.
+
+    Scenario:
+    - Collect the full CI pytest suite, unit directory and integration directory
+      through their documented source commands.
+    - Require the two layers to be disjoint and together equal to the full suite.
+    - Check that every collected file belongs to its own test layer. Consumer
+      tests and test support modules must not appear in the collection.
+    """
+    all_cases = collect("ci/tests")
+    unit = collect("ci/tests/unit")
+    integration = collect("ci/tests/integration")
+    assert not unit & integration
+    assert unit | integration == all_cases
+    for layer, cases in (("unit", unit), ("integration", integration)):
+        assert all(node.startswith(f"tests/{layer}/") for node in cases)
+        actual_files = {node.split("::", 1)[0] for node in cases}
+        expected_files = {
+            path.relative_to(ROOT / "ci").as_posix()
+            for path in (ROOT / "ci/tests" / layer).rglob("test_*.py")
+        }
+        assert actual_files == expected_files

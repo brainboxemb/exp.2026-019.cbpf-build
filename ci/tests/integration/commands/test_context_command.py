@@ -16,7 +16,7 @@ from ci.ci_tools.cli import main
 
 
 def test_local_context_and_report_commands(mock_ci, capsys):
-    """cli-01: Generate navigation and display an existing job without rebuilding.
+    """uc02-03, cli-01: Generate navigation and display an existing job without rebuilding.
 
     Scenario:
     - Use the committed mock checkout and run the local context command.

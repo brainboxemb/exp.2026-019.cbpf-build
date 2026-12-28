@@ -41,7 +41,7 @@ import pytest
 def test_job_command_to_retained_result(
     mock_ci, target, branch, pr, mode, request_file, selection, workflow
 ):
-    """uc03-01, commands-05, commands-06, job-01, job-02, job-03, job-04, sys01-10, sys05-18: Execute the requested job through the CLI.
+    """uc03-01, uc03-06, commands-05, commands-06, job-01, job-02, job-03, job-04, sys01-10, sys05-18: Execute the requested job through the CLI.
 
     Scenario:
     - Create a committed checkout with standard PR/DEV/MAIN and custom PR/DEV jobs.
