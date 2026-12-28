@@ -22,4 +22,5 @@ requirements: [summary-01, summary-06, sys05-04, sys05-21]
 
 - Baseline DEV `b5bccd20`: [run 52296143384](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52296143384), all 677 cases passed.
 - [Regression run 52300126951](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52300126951) against the original reader: both new regressions failed as intended; 19 existing cases passed. Contradictory leaf outcomes were classified as valid layers and the unsupported encoding raised LookupError.
+- [Run 52300472035](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52300472035): all 676 pytest cases and four Behave scenarios passed; context and lint rules passed. Applied the single reported Ruff formatting correction.
 - Final candidate verification pending.

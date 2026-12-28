@@ -155,7 +155,9 @@ def read_test_results(root: Path) -> tuple[dict | None, dict]:
             key = "other"
         groups.setdefault(key, []).append(total)
     suites.update({key: count_dict(_sum_counts(counts)) for key, counts in groups.items()})
-    return count_dict(_sum_counts(totals)), {key: suites[key] for key in SUITE_LABELS if key in suites}
+    return count_dict(_sum_counts(totals)), {
+        key: suites[key] for key in SUITE_LABELS if key in suites
+    }
 
 
 def valid_test_suites(value: object, total: object) -> bool:
