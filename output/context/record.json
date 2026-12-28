@@ -1,0 +1,46 @@
+{
+  "repository": "brainboxemb/exp.2026-019.cbpf-build",
+  "target": "build/pr-173",
+  "run_id": 52304317648,
+  "run_number": 439,
+  "attempt": 1,
+  "head_sha": "d9add101da349148b39a635b77b2f7178d9c68c7",
+  "workflow": "context",
+  "exit_code": 0,
+  "result": "success",
+  "parameters": {},
+  "files": {
+    "context/_catalog.yml": {
+      "size": 272,
+      "sha256": "4e39ed5c370ecac10887f15c2989b40eaf22697962de764d500b5ffd135179c0"
+    },
+    "context/_manifest.yml": {
+      "size": 174,
+      "sha256": "6841fe087e96d0ed2d15e61eac8782b8cf0839eb522efe5133a9745fae577519"
+    },
+    "context/architecture.yml": {
+      "size": 1558,
+      "sha256": "bbee38618fb8bf9ac26be6d39e79721d86e22d0a57ede4feab64c13666efc485"
+    },
+    "context/module_requirements.yml": {
+      "size": 35505,
+      "sha256": "5f63a9ee4e87fa6b3dff4a20018ec7ebc19576ad0d03a14bce682d48dfd46c6b"
+    },
+    "context/modules.yml": {
+      "size": 37632,
+      "sha256": "4497b77fd9d9d5aeea56c69e0fda5a49c652072c60fd9bee504f572fca81e50b"
+    },
+    "context/requirements.yml": {
+      "size": 34065,
+      "sha256": "46ef6e976a1102669290c973816c4ccf531ede944dfcc1f3ad6a7e2294d7bede"
+    },
+    "context/tests.yml": {
+      "size": 79946,
+      "sha256": "0e4e44ca63b6eeb0bf800fc6ebaf04c9b63667c74aa9a8e7045a411c905bf629"
+    },
+    "context/use-cases.yml": {
+      "size": 6215,
+      "sha256": "49959ee82cd01cba374fef26c85d366b0c6dc349b035f2130738f6a099c06ed4"
+    }
+  }
+}
