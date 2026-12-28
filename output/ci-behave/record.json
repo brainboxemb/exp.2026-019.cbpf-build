@@ -1,0 +1,21 @@
+{
+  "repository": "brainboxemb/exp.2026-019.cbpf-build",
+  "target": "build/pr-170",
+  "run_id": 52301985194,
+  "run_number": 434,
+  "attempt": 1,
+  "head_sha": "db6a921c27db9b89625ef75e6cdce945f9eadae5",
+  "workflow": "ci-behave",
+  "exit_code": 0,
+  "result": "success",
+  "parameters": {
+    "PYTEST_SELECTION": "ci/tests",
+    "BEHAVE_SELECTION": "ci/features"
+  },
+  "files": {
+    "tests/behave/TESTS-jobs.xml": {
+      "size": 4100,
+      "sha256": "630f8c20369cbf5c7728e247dcb459817e999ab0ac5656a5f4e994b1b3d1a2f9"
+    }
+  }
+}
