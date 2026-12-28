@@ -1,0 +1,109 @@
+{
+  "controller_sha": "6601e57d83b33d6c2d6c8c90e78dfd460022e5d8",
+  "build_job_id": 161756848753,
+  "requested_pr": 172,
+  "schema_version": 1,
+  "repository": "brainboxemb/exp.2026-019.cbpf-build",
+  "run_id": 52303760136,
+  "attempt": 1,
+  "run_number": 438,
+  "event": "workflow_dispatch",
+  "head_sha": "82d0f4e2a24cc2dab77d83fffc5ce3d9c4e94409",
+  "head_branch": "cr-138-shared-native-test-report-fixture",
+  "created_at": "2026-12-28T13:21:30Z",
+  "url": "https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52303760136/attempts/1",
+  "conclusion": "success",
+  "run_started_at": "2026-12-28T13:21:30Z",
+  "updated_at": "2026-12-28T13:22:11Z",
+  "build_evidence": "verified",
+  "build": {
+    "revision": "82d0f4e2a24cc2dab77d83fffc5ce3d9c4e94409",
+    "engine": "woodpecker",
+    "workflows": [
+      "ci-lint",
+      "ci-pytest",
+      "ci-behave",
+      "context"
+    ],
+    "build_trigger": {
+      "trigger": "issue_comment",
+      "requested_by": "brainboxemb",
+      "application": "ChatGPT Codex Connector",
+      "command": "/ci job pr 172 82d0f4e2a24cc2dab77d83fffc5ce3d9c4e94409 ci-lint ci-pytest ci-behave context --reason \"Final CR-138 verification after Ruff formatting\"",
+      "reason": "Final CR-138 verification after Ruff formatting",
+      "source": "https://github.com/brainboxemb/exp.2026-019.cbpf-build/issues/63#issuecomment-8151629193",
+      "target": "PR #172",
+      "workflow_actor": "github-actions[bot]",
+      "retry_actor": null,
+      "run_id": "52303760136",
+      "attempt": "1"
+    },
+    "exit_code": 0,
+    "timing_s": {
+      "execution": 26.578673988999995,
+      "total": 26.590444102
+    },
+    "tests": {
+      "passed": 689,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "test_suites": {
+      "ci-unit": {
+        "passed": 462,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "ci-integration": {
+        "passed": 223,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "ci-behave": {
+        "passed": 4,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "workflow_results": {
+      "ci-behave": {
+        "exit_code": 0,
+        "paths": [
+          "tests/behave"
+        ]
+      },
+      "ci-lint": {
+        "exit_code": 0,
+        "paths": []
+      },
+      "ci-pytest": {
+        "exit_code": 0,
+        "paths": [
+          "tests/ci-unit.xml"
+        ]
+      },
+      "context": {
+        "exit_code": 0,
+        "paths": [
+          "context"
+        ]
+      }
+    },
+    "parameters": {
+      "PYTEST_SELECTION": "ci/tests",
+      "BEHAVE_SELECTION": "ci/features"
+    },
+    "pr": 172,
+    "request_mode": "selection"
+  },
+  "target": "build/pr-172",
+  "missing_files": [],
+  "output_errors": [],
+  "output_evidence": "verified",
+  "build_log": "logs/build/438-1-52303760136.log",
+  "storage_schema": 2
+}
