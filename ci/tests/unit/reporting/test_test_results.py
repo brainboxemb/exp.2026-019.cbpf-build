@@ -101,6 +101,40 @@ def test_incomplete_case_evidence_remains_unclassified(tmp_path, xml):
     assert valid_test_suites(suites, total)
 
 
+def test_leaf_case_outcomes_must_match_their_own_suite(tmp_path):
+    """summary-06: Contradictory leaf outcomes cannot establish per-layer counts.
+
+    Each native suite declares its own counts. Swapping the failed case between
+    suites leaves the overall totals unchanged, but is not valid layer evidence.
+    Keep the available aggregate and mark the breakdown unclassified.
+    """
+    write_report(
+        tmp_path,
+        "ci-unit.xml",
+        '<testsuites><testsuite tests="1" failures="1">'
+        '<testcase file="tests/unit/test_one.py"/>'
+        '</testsuite><testsuite tests="1">'
+        '<testcase file="tests/integration/test_two.py"><failure/></testcase>'
+        "</testsuite></testsuites>",
+    )
+    total, suites = read_test_results(tmp_path)
+    assert total == counts(1, 1)
+    assert suites == {"ci-pytest-unclassified": total}
+
+
+def test_unknown_xml_encoding_does_not_hide_other_results(tmp_path):
+    """summary-01, summary-06: An unreadable encoding is unavailable, not a job exception."""
+    write_report(
+        tmp_path,
+        "ci-unit.xml",
+        '<?xml version="1.0" encoding="unknown-encoding"?><testsuite tests="1"/>',
+    )
+    write_report(tmp_path, "behave/one.xml", '<testsuite tests="1"/>')
+    total, suites = read_test_results(tmp_path)
+    assert total is None
+    assert suites == {"ci-pytest-unclassified": None, "ci-behave": counts(1)}
+
+
 def test_unrecognized_case_paths_are_not_layer_evidence(tmp_path):
     """summary-06: Do not infer the layer from a name, absolute or parent-relative file."""
     write_report(
