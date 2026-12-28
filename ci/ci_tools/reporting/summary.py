@@ -18,7 +18,6 @@ from pathlib import Path
 from .build_trigger import escape_cell as cell
 from .build_trigger import render_trigger
 from .layout import evidence_root
-
 from .test_results import COUNT_FIELDS, SUITE_LABELS, valid_test_suites
 from .test_results import junit_counts as junit_counts
 from .test_results import valid_test_counts as valid_test_counts
@@ -103,7 +102,6 @@ class JobReport:
             *self._suite_report(suites, counts),
         ]
 
-
     @staticmethod
     def _suite_report(suites: object, counts: object) -> list[str]:
         """Show separate counts when the saved report contains valid suite data."""
@@ -116,8 +114,12 @@ class JobReport:
             if key not in suites:
                 continue
             result = suites[key]
-            rows.append((label, *(result[field] for field in COUNT_FIELDS)) if result is not None
-                        else (label, None, None, None, None))
+            values = (
+                tuple(result[field] for field in COUNT_FIELDS)
+                if result is not None
+                else (None,) * 4
+            )
+            rows.append((label, *values))
         return [
             "### Tests by suite",
             "Only produced native reports are listed.",
