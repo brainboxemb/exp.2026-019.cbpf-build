@@ -1,0 +1,63 @@
+{
+  "controller_sha": "6601e57d83b33d6c2d6c8c90e78dfd460022e5d8",
+  "build_job_id": 161753410544,
+  "requested_pr": 171,
+  "schema_version": 1,
+  "repository": "brainboxemb/exp.2026-019.cbpf-build",
+  "run_id": 52302745424,
+  "attempt": 1,
+  "run_number": 436,
+  "event": "workflow_dispatch",
+  "head_sha": "4752b6861ffb97e83c355c25a2de9915ee4e5470",
+  "head_branch": "cr-137-hosted-test-use-case",
+  "created_at": "2026-12-28T13:15:28Z",
+  "url": "https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52302745424/attempts/1",
+  "conclusion": "success",
+  "run_started_at": "2026-12-28T13:15:28Z",
+  "updated_at": "2026-12-28T13:15:45Z",
+  "build_evidence": "verified",
+  "build": {
+    "revision": "4752b6861ffb97e83c355c25a2de9915ee4e5470",
+    "engine": "woodpecker",
+    "workflows": [
+      "context"
+    ],
+    "build_trigger": {
+      "trigger": "issue_comment",
+      "requested_by": "brainboxemb",
+      "application": "ChatGPT Codex Connector",
+      "command": "/ci job pr 171 4752b6861ffb97e83c355c25a2de9915ee4e5470 context --reason \"Verify updated hosted test use case and exact parameter selector documentation\"",
+      "reason": "Verify updated hosted test use case and exact parameter selector documentation",
+      "source": "https://github.com/brainboxemb/exp.2026-019.cbpf-build/issues/63#issuecomment-8151457421",
+      "target": "PR #171",
+      "workflow_actor": "github-actions[bot]",
+      "retry_actor": null,
+      "run_id": "52302745424",
+      "attempt": "1"
+    },
+    "exit_code": 0,
+    "timing_s": {
+      "execution": 0.9847917649999545,
+      "total": 0.9983821469999157
+    },
+    "tests": null,
+    "test_suites": {},
+    "workflow_results": {
+      "context": {
+        "exit_code": 0,
+        "paths": [
+          "context"
+        ]
+      }
+    },
+    "parameters": {},
+    "pr": 171,
+    "request_mode": "selection"
+  },
+  "target": "build/pr-171",
+  "missing_files": [],
+  "output_errors": [],
+  "output_evidence": "verified",
+  "build_log": "logs/build/436-1-52302745424.log",
+  "storage_schema": 2
+}
