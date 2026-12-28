@@ -18,3 +18,7 @@ requirements:
   - id: summary-05
     text: Prepare the trigger from the native event or trusted forwarded origin before source validation and show it even when the source report is unavailable.
     parent: [sys05-15, sys05-17, sys05-18]
+
+  - id: summary-06
+    text: Preserve aggregate native JUnit counts and retain optional per-suite counts in job.json and record.json. Identify CI pytest layers by recorded test file paths, Behave and library tests by their native report paths, and keep unclassified results separate. Validate agreement with the aggregate; do not infer missing suite results.
+    parent: [sys05-04, sys05-21]

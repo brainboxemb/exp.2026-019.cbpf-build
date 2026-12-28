@@ -17,7 +17,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from ..reporting.build_trigger import normalize_trigger
-from ..reporting.summary import valid_test_counts
+from ..reporting.test_results import valid_test_counts, valid_test_suites
 from .artifact_download import download_group
 from .evidence import read_json
 from .workflow_evidence import validate_workflow_results
@@ -102,6 +102,12 @@ def compact_job(evidence: dict) -> dict:
     counts = evidence.get("test_counts")
     if counts is not None and not valid_test_counts(counts):
         raise ValueError("Invalid job test counts")
+    suite_data = {}
+    if "test_suites" in evidence:
+        suites = evidence["test_suites"]
+        if not valid_test_suites(suites, counts):
+            raise ValueError("Invalid job test-suite counts")
+        suite_data = {"test_suites": suites}
     workflow_data = {}
     if "workflow_evidence_error" in evidence:
         raise ValueError("Invalid workflow evidence")
@@ -126,6 +132,7 @@ def compact_job(evidence: dict) -> dict:
             {"execution": evidence.get("duration_s"), "total": evidence.get("total_s")}
         ),
         "tests": counts,
+        **suite_data,
         **workflow_data,
     }
 
