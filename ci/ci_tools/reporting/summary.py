@@ -138,8 +138,10 @@ class JobReport:
                 rows.append((name, "unavailable", None, None))
                 continue
             code = result["exit_code"]
-            status = "started; result unavailable" if code is None else (
-                "passed" if code == 0 else "failed"
+            status = (
+                "started; result unavailable"
+                if code is None
+                else ("passed" if code == 0 else "failed")
             )
             rows.append((name, status, code, ", ".join(result["paths"]) or None))
         return [
