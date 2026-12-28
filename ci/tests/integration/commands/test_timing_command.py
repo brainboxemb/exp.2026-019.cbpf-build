@@ -14,7 +14,7 @@ context:
 
 
 def test_timing_command(mock_ci):
-    """Read the actual elapsed times from a simulated completed GitHub attempt.
+    """uc02-03, sys05-06, sys05-07: Read elapsed times from a simulated completed GitHub attempt.
 
     Scenario:
     - Supply run 42/1 with a job from 10:00:05 to 10:00:20 UTC.
