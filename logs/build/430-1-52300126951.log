@@ -1,0 +1,186 @@
+Run: 52300126951
+Attempt: 1
+Run number: 430
+Source: fc0de8c474bd869cff55ebce4af1f0709e3d055e
+
+Command: ['woodpecker-cli', 'exec', '--backend-engine', 'local', '--repo-path', '/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build', '--pipeline-event', 'manual', '--env', 'PYTEST_SELECTION=ci/tests/unit/reporting/test_test_results.py', '--env', 'JOB_OUTPUT=/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/build/runs/52300126951-1', '/home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/.woodpecker/ci-pytest.yml']
+Working directory: /home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build
+
+⚠️  pipeline has 1 warnings:
+   ⚠️  Consider adding a `when` block with an `event` filter to this step or the entire workflow
+# ci-pytest
+[pytest:L0:0s] ▶  workflow_name=ci-pytest
+[pytest:L1:0s] workflow_paths='tests/ci-unit.xml'
+[pytest:L2:0s] . ci/ci_tools/execution/workflow_result.sh
+[pytest:L3:0s] 
+[pytest:L4:0s] ▶  python -m pip install -r ci/requirements-config.txt pytest==8.4.2
+[pytest:L5:0s] Collecting pytest==8.4.2
+[pytest:L6:0s]   Downloading pytest-8.4.2-py3-none-any.whl.metadata (7.7 kB)
+[pytest:L7:0s] Requirement already satisfied: PyYAML==6.0.3 in /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages (from -r ci/requirements-config.txt (line 1)) (6.0.3)
+[pytest:L8:0s] Collecting iniconfig>=1 (from pytest==8.4.2)
+[pytest:L9:0s]   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+[pytest:L10:0s] Collecting packaging>=20 (from pytest==8.4.2)
+[pytest:L11:0s]   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+[pytest:L12:0s] Collecting pluggy<2,>=1.5 (from pytest==8.4.2)
+[pytest:L13:0s]   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+[pytest:L14:0s] Collecting pygments>=2.7.2 (from pytest==8.4.2)
+[pytest:L15:0s]   Downloading pygments-2.21.1-py3-none-any.whl.metadata (2.5 kB)
+[pytest:L16:0s] Downloading pytest-8.4.2-py3-none-any.whl (365 kB)
+[pytest:L17:0s] Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+[pytest:L18:0s] Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+[pytest:L19:0s] Downloading packaging-26.4-py3-none-any.whl (140 kB)
+[pytest:L20:1s] Downloading pygments-2.21.1-py3-none-any.whl (1.3 MB)
+[pytest:L21:1s]    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 61.8 MB/s  0:00:00
+[pytest:L22:1s] Installing collected packages: pygments, pluggy, packaging, iniconfig, pytest
+[pytest:L23:1s] 
+[pytest:L24:1s] Successfully installed iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pygments-2.21.1 pytest-8.4.2
+[pytest:L25:1s] ▶  mkdir -p "${JOB_OUTPUT}/tests"
+[pytest:L26:1s] ▶  python -m pytest -q -c ci/pyproject.toml "${PYTEST_SELECTION}" --junitxml="${JOB_OUTPUT}/tests/ci-unit.xml"
+[pytest:L27:2s] .......FF............                                                    [100%]
+[pytest:L28:2s] =================================== FAILURES ===================================
+[pytest:L29:2s] ______________ test_leaf_case_outcomes_must_match_their_own_suite ______________
+[pytest:L30:2s] 
+[pytest:L31:2s] tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_leaf_case_outcomes_must_m0')
+[pytest:L32:2s] 
+[pytest:L33:2s]     def test_leaf_case_outcomes_must_match_their_own_suite(tmp_path):
+[pytest:L34:2s]         """summary-06: Contradictory leaf outcomes cannot establish per-layer counts.
+[pytest:L35:2s]     
+[pytest:L36:2s]         Each native suite declares its own counts. Swapping the failed case between
+[pytest:L37:2s]         suites leaves the overall totals unchanged, but is not valid layer evidence.
+[pytest:L38:2s]         Keep the available aggregate and mark the breakdown unclassified.
+[pytest:L39:2s]         """
+[pytest:L40:2s]         write_report(
+[pytest:L41:2s]             tmp_path,
+[pytest:L42:2s]             "ci-unit.xml",
+[pytest:L43:2s]             '<testsuites><testsuite tests="1" failures="1">'
+[pytest:L44:2s]             '<testcase file="tests/unit/test_one.py"/>'
+[pytest:L45:2s]             '</testsuite><testsuite tests="1">'
+[pytest:L46:2s]             '<testcase file="tests/integration/test_two.py"><failure/></testcase>'
+[pytest:L47:2s]             "</testsuite></testsuites>",
+[pytest:L48:2s]         )
+[pytest:L49:2s]         total, suites = read_test_results(tmp_path)
+[pytest:L50:2s]         assert total == counts(1, 1)
+[pytest:L51:2s] >       assert suites == {"ci-pytest-unclassified": total}
+[pytest:L52:2s] E       AssertionError: assert {'ci-integrat...'skipped': 0}} == {'ci-pytest-u...'skipped': 0}}
+[pytest:L53:2s] E         
+[pytest:L54:2s] E         Left contains 2 more items:
+[pytest:L55:2s] E         {'ci-integration': {'errors': 0, 'failed': 1, 'passed': 0, 'skipped': 0},
+[pytest:L56:2s] E          'ci-unit': {'errors': 0, 'failed': 0, 'passed': 1, 'skipped': 0}}
+[pytest:L57:2s] E         Right contains 1 more item:
+[pytest:L58:2s] E         {'ci-pytest-unclassified': {'errors': 0,
+[pytest:L59:2s] E                                     'failed': 1,
+[pytest:L60:2s] E                                     'passed': 1,
+[pytest:L61:2s] E                                     'skipped': 0}}
+[pytest:L62:2s] E         
+[pytest:L63:2s] E         Full diff:
+[pytest:L64:2s] E           {
+[pytest:L65:2s] E         -     'ci-pytest-unclassified': {
+[pytest:L66:2s] E         +     'ci-integration': {
+[pytest:L67:2s] E                   'errors': 0,
+[pytest:L68:2s] E                   'failed': 1,
+[pytest:L69:2s] E         +         'passed': 0,
+[pytest:L70:2s] E         +         'skipped': 0,
+[pytest:L71:2s] E         +     },
+[pytest:L72:2s] E         +     'ci-unit': {
+[pytest:L73:2s] E         +         'errors': 0,
+[pytest:L74:2s] E         +         'failed': 0,
+[pytest:L75:2s] E                   'passed': 1,
+[pytest:L76:2s] E                   'skipped': 0,
+[pytest:L77:2s] E               },
+[pytest:L78:2s] E           }
+[pytest:L79:2s] 
+[pytest:L80:2s] ci/tests/unit/reporting/test_test_results.py:122: AssertionError
+[pytest:L81:2s] ____________ test_unknown_xml_encoding_does_not_hide_other_results _____________
+[pytest:L82:2s] 
+[pytest:L83:2s] tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_unknown_xml_encoding_does0')
+[pytest:L84:2s] 
+[pytest:L85:2s]     def test_unknown_xml_encoding_does_not_hide_other_results(tmp_path):
+[pytest:L86:2s]         """summary-01, summary-06: An unreadable encoding is unavailable, not a job exception."""
+[pytest:L87:2s]         write_report(
+[pytest:L88:2s]             tmp_path,
+[pytest:L89:2s]             "ci-unit.xml",
+[pytest:L90:2s]             '<?xml version="1.0" encoding="unknown-encoding"?><testsuite tests="1"/>',
+[pytest:L91:2s]         )
+[pytest:L92:2s]         write_report(tmp_path, "behave/one.xml", '<testsuite tests="1"/>')
+[pytest:L93:2s] >       total, suites = read_test_results(tmp_path)
+[pytest:L94:2s]                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L95:2s] 
+[pytest:L96:2s] ci/tests/unit/reporting/test_test_results.py:133: 
+[pytest:L97:2s] _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+[pytest:L98:2s] ci/ci_tools/reporting/test_results.py:126: in read_test_results
+[pytest:L99:2s]     total = count_dict(junit_counts(files))
+[pytest:L100:2s]                        ^^^^^^^^^^^^^^^^^^^
+[pytest:L101:2s] ci/ci_tools/reporting/test_results.py:48: in junit_counts
+[pytest:L102:2s]     suites = list(ElementTree.parse(path).getroot().iter("testsuite"))
+[pytest:L103:2s]                   ^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L104:2s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/xml/etree/ElementTree.py:1204: in parse
+[pytest:L105:2s]     tree.parse(source, parser)
+[pytest:L106:2s] _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+[pytest:L107:2s] 
+[pytest:L108:2s] self = <xml.etree.ElementTree.ElementTree object at 0x7f05f86d8050>
+[pytest:L109:2s] source = <_io.BufferedReader name='/tmp/pytest-of-runner/pytest-0/test_unknown_xml_encoding_does0/ci-unit.xml'>
+[pytest:L110:2s] parser = <xml.etree.ElementTree.XMLParser object at 0x7f05f85df740>
+[pytest:L111:2s] 
+[pytest:L112:2s]     def parse(self, source, parser=None):
+[pytest:L113:2s]         """Load external XML document into element tree.
+[pytest:L114:2s]     
+[pytest:L115:2s]         *source* is a file name or file object, *parser* is an optional parser
+[pytest:L116:2s]         instance that defaults to XMLParser.
+[pytest:L117:2s]     
+[pytest:L118:2s]         ParseError is raised if the parser fails to parse the document.
+[pytest:L119:2s]     
+[pytest:L120:2s]         Returns the root element of the given source document.
+[pytest:L121:2s]     
+[pytest:L122:2s]         """
+[pytest:L123:2s]         close_source = False
+[pytest:L124:2s]         if not hasattr(source, "read"):
+[pytest:L125:2s]             source = open(source, "rb")
+[pytest:L126:2s]             close_source = True
+[pytest:L127:2s]         try:
+[pytest:L128:2s]             if parser is None:
+[pytest:L129:2s]                 # If no parser was specified, create a default XMLParser
+[pytest:L130:2s]                 parser = XMLParser()
+[pytest:L131:2s]                 if hasattr(parser, '_parse_whole'):
+[pytest:L132:2s]                     # The default XMLParser, when it comes from an accelerator,
+[pytest:L133:2s]                     # can define an internal _parse_whole API for efficiency.
+[pytest:L134:2s]                     # It can be used to parse the whole source without feeding
+[pytest:L135:2s]                     # it with chunks.
+[pytest:L136:2s] >                   self._root = parser._parse_whole(source)
+[pytest:L137:2s]                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[pytest:L138:2s] E                   LookupError: unknown encoding: unknown-encoding
+[pytest:L139:2s] 
+[pytest:L140:2s] /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/xml/etree/ElementTree.py:569: LookupError
+[pytest:L141:2s] - generated xml file: /home/runner/work/exp.2026-019.cbpf-build/exp.2026-019.cbpf-build/build/runs/52300126951-1/tests/ci-unit.xml -
+[pytest:L142:2s] =========================== short test summary info ============================
+[pytest:L143:2s] FAILED ci/tests/unit/reporting/test_test_results.py::test_leaf_case_outcomes_must_match_their_own_suite - AssertionError: assert {'ci-integrat...'skipped': 0}} == {'ci-pytest-u...'skipped': 0}}
+[pytest:L144:2s]   
+[pytest:L145:2s]   Left contains 2 more items:
+[pytest:L146:2s]   {'ci-integration': {'errors': 0, 'failed': 1, 'passed': 0, 'skipped': 0},
+[pytest:L147:2s]    'ci-unit': {'errors': 0, 'failed': 0, 'passed': 1, 'skipped': 0}}
+[pytest:L148:2s]   Right contains 1 more item:
+[pytest:L149:2s]   {'ci-pytest-unclassified': {'errors': 0,
+[pytest:L150:2s]                               'failed': 1,
+[pytest:L151:2s]                               'passed': 1,
+[pytest:L152:2s]                               'skipped': 0}}
+[pytest:L153:2s]   
+[pytest:L154:2s]   Full diff:
+[pytest:L155:2s]     {
+[pytest:L156:2s]   -     'ci-pytest-unclassified': {
+[pytest:L157:2s]   +     'ci-integration': {
+[pytest:L158:2s]             'errors': 0,
+[pytest:L159:2s]             'failed': 1,
+[pytest:L160:2s]   +         'passed': 0,
+[pytest:L161:2s]   +         'skipped': 0,
+[pytest:L162:2s]   +     },
+[pytest:L163:2s]   +     'ci-unit': {
+[pytest:L164:2s]   +         'errors': 0,
+[pytest:L165:2s]   +         'failed': 0,
+[pytest:L166:2s]             'passed': 1,
+[pytest:L167:2s]             'skipped': 0,
+[pytest:L168:2s]         },
+[pytest:L169:2s]     }
+[pytest:L170:2s] FAILED ci/tests/unit/reporting/test_test_results.py::test_unknown_xml_encoding_does_not_hide_other_results - LookupError: unknown encoding: unknown-encoding
+[pytest:L171:2s] 2 failed, 19 passed in 0.13s
+uuid=01MAYBTF7GDHNEZ96BXAR696RH: exit code 1
+
+{"level":"fatal","error":"uuid=01MAYBTF7GDHNEZ96BXAR696RH: exit code 1","time":"2026-12-28T13:00:50Z","message":"error running cli"}
