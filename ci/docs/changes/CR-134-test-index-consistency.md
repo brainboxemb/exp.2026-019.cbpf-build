@@ -4,7 +4,7 @@ component: verification
 purpose: Verify that native pytest collection and the source navigation index identify the same authored tests.
 id: CR-134
 title: Test index consistency
-status: in-progress
+status: done
 requirements: [context-05, context-07, sys07-03, sys07-07, sys02-07]
 ---
 
@@ -22,4 +22,4 @@ requirements: [context-05, context-07, sys07-03, sys07-07, sys02-07]
 
 - Baseline DEV `8083a349`; [CR-133 verification](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52295307961) passed lint and context.
 - Full retained CR-132 evidence, [run 52294405031](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52294405031): 673 native pytest cases map to all 254 statically indexed pytest functions; no missing functions or mismatched requirement IDs.
-- Verification pending.
+- [Final candidate run 52296143384](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52296143384): 451 unit, 222 integration and four Behave cases passed (677 total), Ruff and context passed. All 673 native pytest cases agree with the 254 indexed functions and their exact requirement IDs; all four native Behave scenarios match the authored tags. [PR #168](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/168) merged; candidate `b5d3279c` and DEV `b5bccd20` have identical trees.
