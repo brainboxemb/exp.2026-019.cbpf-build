@@ -122,6 +122,23 @@ def test_leaf_case_outcomes_must_match_their_own_suite(tmp_path):
     assert suites == {"ci-pytest-unclassified": total}
 
 
+def test_consistent_leaf_suites_are_classified_independently(tmp_path):
+    """summary-06: Combine valid case counts across multiple native leaf suites."""
+    write_report(
+        tmp_path,
+        "ci-unit.xml",
+        '<testsuites><testsuite tests="1" failures="1">'
+        '<testcase file="tests/unit/test_one.py"><failure/></testcase>'
+        '</testsuite><testsuite tests="1">'
+        '<testcase file="tests/integration/test_two.py"/>'
+        "</testsuite></testsuites>",
+    )
+    total, suites = read_test_results(tmp_path)
+    assert total == counts(1, 1)
+    assert suites == {"ci-unit": counts(failed=1), "ci-integration": counts(1)}
+    assert valid_test_suites(suites, total)
+
+
 def test_unknown_xml_encoding_does_not_hide_other_results(tmp_path):
     """summary-01, summary-06: An unreadable encoding is unavailable, not a job exception."""
     write_report(

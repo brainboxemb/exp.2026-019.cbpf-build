@@ -32,7 +32,42 @@ def valid_test_counts(value: object) -> bool:
     )
 
 
-def junit_counts(files: list[Path]) -> tuple[int, int, int, int] | None:
+Counts = tuple[int, int, int, int]
+
+
+def _sum_counts(counts: list[Counts | None]) -> Counts | None:
+    """Combine available counts; one missing result makes the total unavailable."""
+    if not counts or any(value is None for value in counts):
+        return None
+    return tuple(map(sum, zip(*counts, strict=True)))
+
+
+def _read_suites(path: Path) -> list[tuple[ElementTree.Element, Counts]] | None:
+    """Parse one report and validate the counts of each nonaggregate suite."""
+    try:
+        root = ElementTree.parse(path).getroot()
+        leaves = [suite for suite in root.iter("testsuite") if not suite.findall("testsuite")]
+        result = []
+        for suite in leaves:
+            total = int(suite.attrib["tests"])
+            failed, errors, skipped = (
+                int(suite.get(key, "0")) for key in ("failures", "errors", "skipped")
+            )
+            counts = (total - failed - errors - skipped, failed, errors, skipped)
+            if min(counts) < 0:
+                return None
+            result.append((suite, counts))
+        return result or None
+    except (OSError, ValueError, LookupError, ElementTree.ParseError):
+        return None
+
+
+def _report_counts(suites: list[tuple[ElementTree.Element, Counts]] | None) -> Counts | None:
+    """Return the total for an already parsed report."""
+    return _sum_counts([counts for _, counts in suites]) if suites is not None else None
+
+
+def junit_counts(files: list[Path]) -> Counts | None:
     """Sum leaf JUnit suites, avoiding double counting aggregate suites.
 
     Implements summary-01.
@@ -40,30 +75,10 @@ def junit_counts(files: list[Path]) -> tuple[int, int, int, int] | None:
     Counts are passed, failed, errors and skipped. Missing or malformed
     reports do not become zero tests or successful tests.
     """
-    if not files:
-        return None
-    counts = [0, 0, 0, 0]
-    for path in files:
-        try:
-            suites = list(ElementTree.parse(path).getroot().iter("testsuite"))
-            leaves = [suite for suite in suites if not suite.findall("testsuite")]
-            if not leaves:
-                return None
-            for suite in leaves:
-                total = int(suite.attrib["tests"])
-                failed, errors, skipped = (
-                    int(suite.get(key, "0")) for key in ("failures", "errors", "skipped")
-                )
-                values = (total - failed - errors - skipped, failed, errors, skipped)
-                if min(values) < 0:
-                    return None
-                counts = [a + b for a, b in zip(counts, values, strict=True)]
-        except (OSError, ValueError, KeyError, ElementTree.ParseError):
-            return None
-    return tuple(counts)
+    return _sum_counts([_report_counts(_read_suites(path)) for path in files])
 
 
-def count_dict(counts: tuple[int, int, int, int] | None) -> dict | None:
+def count_dict(counts: Counts | None) -> dict | None:
     """Convert native count order to the saved report fields."""
     return dict(zip(COUNT_FIELDS, counts, strict=True)) if counts is not None else None
 
@@ -81,36 +96,35 @@ def _case_suite(case: ElementTree.Element) -> str:
     return "ci-pytest-unclassified"
 
 
-def _ci_pytest_counts(path: Path) -> dict:
-    """Split the CI pytest report only when its case outcomes match its totals.
+def _ci_pytest_counts(
+    suites: list[tuple[ElementTree.Element, Counts]] | None, total: Counts | None
+) -> dict:
+    """Classify cases only when each leaf's outcomes agree with its own counts.
 
     Older JUnit reports may omit case files or individual outcomes. Keep their
     valid aggregate as unclassified instead of guessing which suite ran.
     """
-    total = junit_counts([path])
     fallback = {"ci-pytest-unclassified": count_dict(total)}
-    if total is None:
+    if suites is None:
         return fallback
     groups: dict[str, list[int]] = {}
-    try:
-        for suite in ElementTree.parse(path).getroot().iter("testsuite"):
-            if suite.findall("testsuite"):
-                continue
-            for case in suite.findall("testcase"):
-                outcomes = [
-                    index
-                    for index, tag in enumerate(("failure", "error", "skipped"), start=1)
-                    if case.find(tag) is not None
-                ]
-                if len(outcomes) > 1:
-                    return fallback
-                counts = groups.setdefault(_case_suite(case), [0, 0, 0, 0])
-                counts[outcomes[0] if outcomes else 0] += 1
-    except (OSError, ElementTree.ParseError):
-        return fallback
-    if not groups or tuple(map(sum, zip(*groups.values(), strict=True))) != total:
-        return fallback
-    return {key: count_dict(tuple(counts)) for key, counts in groups.items()}
+    for suite, expected in suites:
+        observed = [0, 0, 0, 0]
+        for case in suite.findall("testcase"):
+            outcomes = [
+                index
+                for index, tag in enumerate(("failure", "error", "skipped"), start=1)
+                if case.find(tag) is not None
+            ]
+            if len(outcomes) > 1:
+                return fallback
+            outcome = outcomes[0] if outcomes else 0
+            observed[outcome] += 1
+            counts = groups.setdefault(_case_suite(case), [0, 0, 0, 0])
+            counts[outcome] += 1
+        if tuple(observed) != expected:
+            return fallback
+    return {key: count_dict(tuple(counts)) for key, counts in groups.items()} or fallback
 
 
 def read_test_results(root: Path) -> tuple[dict | None, dict]:
@@ -119,17 +133,19 @@ def read_test_results(root: Path) -> tuple[dict | None, dict]:
     Implements summary-01.
     Implements summary-06.
 
-    Retain the existing aggregate and identify the reports actually produced.
+    Read each file once so aggregate and per-suite counts use the same evidence.
     Unknown custom XML reports stay separate; missing reports are not zero.
     """
-    files = sorted(root.rglob("*.xml"))
-    total = count_dict(junit_counts(files))
-    groups: dict[str, list[Path]] = {}
+    totals = []
+    groups: dict[str, list[Counts | None]] = {}
     suites = {}
-    for path in files:
+    for path in sorted(root.rglob("*.xml")):
+        parsed = _read_suites(path)
+        total = _report_counts(parsed)
+        totals.append(total)
         relative = path.relative_to(root)
         if relative.as_posix() == "ci-unit.xml":
-            suites.update(_ci_pytest_counts(path))
+            suites.update(_ci_pytest_counts(parsed, total))
             continue
         if relative.parts[0] == "behave":
             key = "ci-behave"
@@ -137,9 +153,9 @@ def read_test_results(root: Path) -> tuple[dict | None, dict]:
             key = "library-pytest"
         else:
             key = "other"
-        groups.setdefault(key, []).append(path)
-    suites.update({key: count_dict(junit_counts(paths)) for key, paths in groups.items()})
-    return total, {key: suites[key] for key in SUITE_LABELS if key in suites}
+        groups.setdefault(key, []).append(total)
+    suites.update({key: count_dict(_sum_counts(counts)) for key, counts in groups.items()})
+    return count_dict(_sum_counts(totals)), {key: suites[key] for key in SUITE_LABELS if key in suites}
 
 
 def valid_test_suites(value: object, total: object) -> bool:
