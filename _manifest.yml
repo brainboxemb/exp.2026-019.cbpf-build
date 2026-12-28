@@ -1,0 +1,14 @@
+schema_version: 5
+generator: ci-context
+source_revision: cfb3a935da1d684cebd320d5a8466d11c9a3ed28
+source_state: clean
+entry: _catalog.yml
+source_files: 186
+contract_ids: 145
+publication:
+  repository: brainboxemb/exp.2026-019.cbpf-build
+  branch: dev
+  revision: cfb3a935da1d684cebd320d5a8466d11c9a3ed28
+  run_id: 52304679242
+  attempt: 1
+  run_number: 440
