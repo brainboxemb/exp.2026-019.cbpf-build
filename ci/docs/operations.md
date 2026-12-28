@@ -43,10 +43,11 @@ To bypass job files, append workflow names and optional selectors after the PR n
 ```text
 /ci job dev ci-pytest PYTEST_SELECTION=ci/tests/integration/execution
 /ci job pr PR ci-pytest PYTEST_SELECTION=ci/tests/integration/execution/test_job.py::test_changed_checkout
+/ci job dev ci-pytest PYTEST_SELECTION=ci/tests/unit/commands/test_request.py::test_optional_reason_does_not_change_selection[dev]
 /ci job dev context
 ```
 
-Without a selector the chosen test workflow runs its full directory. Only explicitly named workflows run. Ordinary PR and DEV jobs do not build HTML or packages. Select context for navigation; select docs only for HTML verification or publication. The same selection is available locally:
+A pytest node ID may include a parameter case in brackets. Pass the exact node ID as one selector; only that collected case is run. Without a selector the chosen test workflow runs its full directory. Only explicitly named workflows run. Ordinary PR and DEV jobs do not build HTML or packages. Select context for navigation; select docs only for HTML verification or publication. The same selection is available locally:
 
 ```sh
 python -m ci job --selection 'ci-pytest context PYTEST_SELECTION=ci/tests/integration/execution'

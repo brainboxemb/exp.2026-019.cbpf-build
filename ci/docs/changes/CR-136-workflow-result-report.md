@@ -4,7 +4,7 @@ component: summary
 purpose: Display recorded individual workflow outcomes in the existing Markdown build report.
 id: CR-136
 title: Workflow result report
-status: in-progress
+status: done
 requirements: [summary-01, job-05, sys05-03, sys05-04, sys05-05]
 ---
 
@@ -22,4 +22,4 @@ requirements: [summary-01, job-05, sys05-03, sys05-04, sys05-05]
 
 - Baseline DEV `a04295bb`: [run 52300784457](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52300784457), all 680 cases passed.
 - [Run 52301697948](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52301697948): 684 pytest and four Behave cases passed; context and lint rules passed. The retained Markdown correctly identifies ci-lint as failed while the other three workflows passed and all 688 tests passed. Applied the one reported Ruff formatting correction.
-- Final candidate verification pending.
+- [Final candidate run 52301985194](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52301985194): 462 unit, 222 integration and four Behave cases (688 total), Ruff and context passed. Eight new cases passed; all baseline cases retained. Markdown rows match the actual stored workflow exits. [PR #170](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/170) merged; candidate `db6a921c` and DEV `daaff5ba` have identical trees.
