@@ -15,6 +15,7 @@ import json
 import os
 from pathlib import Path
 
+from ..storage.workflow_evidence import validate_workflow_results
 from .build_trigger import escape_cell as cell
 from .build_trigger import render_trigger
 from .layout import evidence_root
@@ -90,6 +91,7 @@ class JobReport:
                     ("Error", evidence.get("error")),
                 ],
             ),
+            *self._workflow_report(),
             "## Native test reports",
             table(
                 ("Passed", "Failed", "Errors", "Skipped"),
@@ -100,6 +102,49 @@ class JobReport:
                 ],
             ),
             *self._suite_report(suites, counts),
+        ]
+
+    def _workflow_report(self) -> list[str]:
+        """Display each requested workflow's recorded exit and declared output paths.
+
+        Implements summary-01.
+
+        A missing marker does not establish that a workflow started. A start
+        marker without an exit code does not establish its result. Do not
+        infer either from the combined Woodpecker exit code.
+        """
+        names = self.evidence.get("workflows")
+        if (
+            not isinstance(names, list)
+            or not names
+            or not all(isinstance(name, str) for name in names)
+            or len(names) != len(set(names))
+        ):
+            return []
+        try:
+            if "workflow_evidence_error" in self.evidence:
+                raise ValueError("Invalid workflow evidence")
+            results = validate_workflow_results(names, self.evidence.get("workflow_results", {}))
+            if self.evidence.get("exit_code") == 0 and any(
+                result["exit_code"] != 0 for result in results.values()
+            ):
+                raise ValueError("Workflow result contradicts successful job")
+        except ValueError:
+            return ["## Workflow results", "Workflow result evidence unavailable."]
+        rows = []
+        for name in names:
+            result = results.get(name)
+            if result is None:
+                rows.append((name, "unavailable", None, None))
+                continue
+            code = result["exit_code"]
+            status = "started; result unavailable" if code is None else (
+                "passed" if code == 0 else "failed"
+            )
+            rows.append((name, status, code, ", ".join(result["paths"]) or None))
+        return [
+            "## Workflow results",
+            table(("Workflow", "Result", "Exit code", "Declared output paths"), rows),
         ]
 
     @staticmethod
