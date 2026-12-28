@@ -3,6 +3,10 @@
 kind: tests
 component: job
 purpose: Select exact workflows and reject incompatible job requests.
+tests:
+  - ci/ci_tools/cli.py
+  - ci/ci_tools/execution/job.py
+  - ci/ci_tools/execution/job_selection.py
 context:
   architecture: ci/docs/architecture/job.md
   requirements: ci/docs/design/job.yml

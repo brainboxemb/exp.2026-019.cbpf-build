@@ -3,7 +3,7 @@
 kind: tests
 component: job
 purpose: Validate job request files without running Woodpecker.
-tests: [ci/ci_tools/execution/job.py]
+tests: [ci/ci_tools/execution/job.py, ci/ci_tools/execution/definition.py, ci/ci_tools/execution/yaml_loader.py]
 context:
   architecture: ci/docs/architecture/job.md
 ---

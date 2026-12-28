@@ -3,6 +3,10 @@
 kind: tests
 component: source-verification
 purpose: Verify that the source checkout supports the documented local test entry points.
+tests:
+  - ci/ci_tools/cli.py
+  - ci/ci_tools/reporting/test_results.py
+  - ci/ci_tools/documentation/context.py
 context:
   architecture: ci/docs/architecture/execution.md
   verification: ci/docs/operations.md#test-a-change
@@ -13,13 +17,16 @@ context:
 # Check their JUnit results and confirm CI tests are separate from consumer tests.
 # One selected integration test uses a local Git remote; no wheel is built.
 
+import json
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import pytest
+import yaml
 
+from ci.ci_tools.documentation.context import ContextIndex
 from ci.ci_tools.reporting.test_results import read_test_results
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -117,39 +124,57 @@ def test_source_integration_selection_uses_local_git(tmp_path, monkeypatch):
     assert suites == {"ci-integration": total}
 
 
-def collect(selection):
-    """Collect actual pytest node IDs relative to the CI product root."""
+def collect(selection, destination):
+    """Read real pytest collection IDs and the requirement properties attached by the hook."""
     result = subprocess.run(
-        [*PYTEST, selection, "--collect-only", "-q"],
+        [
+            *PYTEST,
+            "-p",
+            "ci.tests.support.collection_report",
+            "--ci-collection-report",
+            str(destination),
+            selection,
+            "--collect-only",
+            "-q",
+        ],
         cwd=ROOT,
         check=False,
         capture_output=True,
         text=True,
     )
     assert result.returncode == 0, result.stdout + result.stderr
-    nodeids = [
-        line.removeprefix("ci/")
-        for line in result.stdout.splitlines()
-        if line.partition("::")[0].endswith(".py") and "::" in line
-    ]
-    assert nodeids and len(set(nodeids)) == len(nodeids)
-    return set(nodeids)
+    records = json.loads(destination.read_text())
+    cases = {item["nodeid"].removeprefix("ci/"): item["verifies"] for item in records}
+    assert cases and len(cases) == len(records)
+    return cases
 
 
-def test_ci_pytest_collection_excludes_consumer():
-    """uc01-02, sys02-01, sys02-04, sys02-07: Partition CI tests into independent selectable suites.
+def source_cases(nodeids):
+    """Map parameterized native node IDs to the authored qualified test names."""
+    return {
+        node: (
+            "ci/" + node.partition("::")[0],
+            node.partition("::")[2].partition("[")[0].replace("::", "."),
+        )
+        for node in nodeids
+    }
+
+
+def test_ci_pytest_collection_excludes_consumer(tmp_path):
+    """uc01-02, sys02-01, sys02-04, sys02-07, context-07, sys07-07: Partition CI tests and check authored links.
 
     Scenario:
     - Collect the full CI pytest suite, unit directory and integration directory
       through their documented source commands.
     - Require the two layers to be disjoint and together equal to the full suite.
-    - Check that every collected file belongs to its own test layer. Consumer
-      tests and test support modules must not appear in the collection.
+    - Compare each collected function and its actual requirement properties to
+      the source index, including parameterized instances. No consumer tests
+      or test support modules may appear.
     """
-    all_cases = collect("ci/tests")
-    unit = collect("ci/tests/unit")
-    integration = collect("ci/tests/integration")
-    assert not unit & integration
+    all_cases = collect("ci/tests", tmp_path / "all.json")
+    unit = collect("ci/tests/unit", tmp_path / "unit.json")
+    integration = collect("ci/tests/integration", tmp_path / "integration.json")
+    assert not unit.keys() & integration.keys()
     assert unit | integration == all_cases
     for layer, cases in (("unit", unit), ("integration", integration)):
         assert all(node.startswith(f"tests/{layer}/") for node in cases)
@@ -159,6 +184,29 @@ def test_ci_pytest_collection_excludes_consumer():
             for path in (ROOT / "ci/tests" / layer).rglob("test_*.py")
         }
         assert actual_files == expected_files
+
+    index = ContextIndex(ROOT)
+    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    state = (
+        "dirty"
+        if subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT).strip()
+        else "clean"
+    )
+    output = tmp_path / "context"
+    index.write(output, revision, state)
+    groups = yaml.safe_load((output / "tests.yml").read_text())["products"]["ci-tools"]
+    declared = {
+        (entry["source"], case["name"]): case["verifies"]
+        for entries in groups.values()
+        for entry in entries
+        if entry["source"].startswith("ci/tests/")
+        for case in entry.get("cases", [])
+    }
+    collected = source_cases(all_cases)
+    assert set(collected.values()) == set(declared)
+    for node, source in collected.items():
+        expected = [", ".join(declared[source])] if declared[source] else []
+        assert all_cases[node] == expected, node
 
 
 def test_native_requirement_properties_include_unsuccessful_cases(tmp_path):

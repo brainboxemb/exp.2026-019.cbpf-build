@@ -3,6 +3,8 @@
 kind: tests
 component: job
 purpose: Check native workflow output markers using the actual shell helper.
+tests:
+  - ci/ci_tools/storage/workflow_evidence.py
 context:
   architecture: ci/docs/architecture/job.md
   requirements: ci/docs/design/job.yml

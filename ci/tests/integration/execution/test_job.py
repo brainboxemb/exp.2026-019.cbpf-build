@@ -3,6 +3,9 @@
 kind: tests
 component: job
 purpose: Run native jobs and retain their actual execution results.
+tests:
+  - ci/ci_tools/execution/job.py
+  - ci/ci_tools/storage/run_record.py
 context:
   architecture: ci/docs/architecture/job.md
   requirements: ci/docs/design/job.yml

@@ -4,7 +4,7 @@ component: verification
 purpose: Identify the Python modules exercised directly by existing unit tests.
 id: CR-133
 title: Unit test navigation
-status: in-progress
+status: done
 requirements: [context-05, sys07-03]
 ---
 
@@ -21,4 +21,4 @@ requirements: [context-05, sys07-03]
 ## Report
 
 - Baseline DEV `67193ecb`: [run 52294405031](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52294405031), 677 passed.
-- Verification pending.
+- [Run 52295307961](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52295307961): Ruff and context passed. All 29 unit test modules have direct software targets; all 44 declared module links have reverse references. [PR #167](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/167) merged; verified candidate `50af3b34` and DEV `8083a349` have identical trees.
