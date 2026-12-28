@@ -3,6 +3,10 @@
 kind: tests
 component: manifest
 purpose: "Verify the publication inventory against actual files and canonical paths."
+tests:
+  - ci/ci_tools/storage/manifest.py
+  - ci/ci_tools/storage/artifacts.py
+  - ci/ci_tools/reporting/layout.py
 context:
   architecture: ci/docs/architecture/publication.md
 ---

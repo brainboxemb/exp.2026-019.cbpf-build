@@ -3,6 +3,8 @@
 kind: tests
 component: cli
 purpose: Check application reports when called directly.
+tests:
+  - ci/ci_tools/application/application.py
 context:
   architecture: ci/docs/architecture.md
 ---

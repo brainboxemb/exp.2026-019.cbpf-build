@@ -3,6 +3,8 @@
 kind: tests
 component: hosted
 purpose: "Test the timing collector against mocked native GitHub API responses."
+tests:
+  - ci/ci_tools/reporting/hosted.py
 context:
   architecture: ci/docs/architecture/execution.md
   requirements: ci/docs/design/hosted.yml
