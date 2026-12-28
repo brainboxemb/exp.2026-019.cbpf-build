@@ -1,0 +1,16 @@
+schema_version: 5
+generator: ci-context
+source_revision: db6a921c27db9b89625ef75e6cdce945f9eadae5
+source_state: clean
+entry: _catalog.yml
+source_files: 186
+contract_ids: 145
+publication:
+  repository: brainboxemb/exp.2026-019.cbpf-build
+  branch: pr-170
+  revision: db6a921c27db9b89625ef75e6cdce945f9eadae5
+  run_id: 52301985194
+  attempt: 1
+  run_number: 434
+  pr: 170
+  source_branch: cr-136-workflow-result-report
