@@ -28,4 +28,5 @@ requirements: [sys02-01, sys02-04, sys02-07, sys06-11, sys05-21, hosted-publicat
 ## Report
 
 - Baseline DEV `4dd06d03`: [run 52289682976](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52289682976), 672 cases passed.
-- Verification pending.
+- [Independent integration run 52290532906](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52290532906): 221 integration cases passed, with only ci-integration counts reported. Ruff identified one formatting change; corrected it and tightened the collection check to reject unexpected source paths rather than filtering them out.
+- Final candidate verification pending.

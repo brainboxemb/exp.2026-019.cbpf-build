@@ -31,9 +31,7 @@ def request_publication(mock_ci, monkeypatch, capsys, *, expected="success"):
     assert command["result"] == {"run_id": 42, "attempt": 1, "state": "requested"}
     (dispatch,) = [call for call in mock_ci.gh_calls if call[:2] == ("workflow", "run")]
     assert dispatch == expected_dispatch
-    inputs = dict(
-        dispatch[i + 1].split("=", 1) for i, arg in enumerate(dispatch) if arg == "-f"
-    )
+    inputs = dict(dispatch[i + 1].split("=", 1) for i, arg in enumerate(dispatch) if arg == "-f")
     mock_ci.checkout_ref("commands")
     event = mock_ci.root / "publication-event.json"
     event.write_text(

@@ -124,7 +124,7 @@ def collect(selection):
     nodeids = [
         line.removeprefix("ci/")
         for line in result.stdout.splitlines()
-        if line.startswith(("tests/", "ci/tests/")) and "::" in line
+        if line.partition("::")[0].endswith(".py") and "::" in line
     ]
     assert nodeids and len(set(nodeids)) == len(nodeids)
     return set(nodeids)
