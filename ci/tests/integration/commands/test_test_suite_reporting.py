@@ -68,6 +68,7 @@ def test_suite_counts_survive_job_and_recovery(mock_ci, monkeypatch):
     assert record["build_evidence"] == record["output_evidence"] == "verified"
     assert record["build"]["test_suites"] == expected
     assert record["build"]["tests"] == evidence["test_counts"]
-    assert mock_ci.git(
-        mock_ci.remote, "show", "build/dev:output/ci-pytest/tests/ci-unit.xml"
-    ) == (output / "tests/ci-unit.xml").read_text()
+    assert (
+        mock_ci.git(mock_ci.remote, "show", "build/dev:output/ci-pytest/tests/ci-unit.xml")
+        == (output / "tests/ci-unit.xml").read_text()
+    )

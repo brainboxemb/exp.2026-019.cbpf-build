@@ -87,7 +87,7 @@ def test_selected_layer_has_no_invented_zero_rows(tmp_path, layer):
         '<testsuite tests="2"/>',
         '<testsuite tests="2"><testcase file="tests/unit/test_one.py"/></testsuite>',
         '<testsuite tests="2"><testcase file="tests/unit/test_one.py"><failure/>'
-        '<error/></testcase></testsuite>',
+        "<error/></testcase></testsuite>",
         '<testsuite tests="2"><testcase file="tests/unit/test_one.py"><failure/></testcase>'
         '<testcase file="tests/integration/test_two.py"/></testsuite>',
     ],

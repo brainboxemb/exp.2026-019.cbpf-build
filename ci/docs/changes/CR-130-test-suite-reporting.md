@@ -21,4 +21,5 @@ requirements: [sys05-04, sys05-21, summary-01, summary-06]
 ## Report
 
 - Baseline DEV `ac8242ad`: 652 verified cases in [run 52287985041](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52287985041).
-- Verification pending.
+- [Run 52289422118](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52289422118): all 668 pytest cases and four Behave scenarios passed; context and lint rules passed. The native compact record reports 451 CI unit, 217 CI integration and four Behave cases (672 total). Corrected two formatting findings in the new tests.
+- Final candidate verification pending.
