@@ -20,6 +20,7 @@ class MockWoodpecker:
         self.checkout = checkout
         self.native_calls = []
         self.native_exit = 0
+        self.pytest_report: str | None = None
 
     def run_native(self, root, args, log, *, label):
         """Produce native workflow result files without installing or running Woodpecker."""
@@ -37,15 +38,21 @@ class MockWoodpecker:
         for path in files:
             marker = f"started\nexit={self.native_exit}\n"
             if path.stem == "ci-pytest":
-                report = output / "tests/result.xml"
+                report = output / "tests/ci-unit.xml"
                 report.parent.mkdir()
                 failed = int(self.native_exit != 0)
                 case = '<failure message="simulated failure"/>' if failed else ""
-                report.write_text(
+                default = (
                     f'<testsuite tests="1" failures="{failed}" errors="0" skipped="0">'
-                    f'<testcase name="example">{case}</testcase></testsuite>'
+                    f'<testcase name="example" file="tests/unit/test_example.py">{case}</testcase>'
+                    "</testsuite>"
                 )
-                marker = f"started\ntests/result.xml\nexit={self.native_exit}\n"
+                # Tests may supply mixed or malformed native XML to exercise the real reader.
+                report.write_text(
+                    default if self.pytest_report is None else self.pytest_report,
+                    encoding="utf-8",
+                )
+                marker = f"started\ntests/ci-unit.xml\nexit={self.native_exit}\n"
             elif path.stem == "packages":
                 for group in ("ci", "library"):
                     wheel = output / "products" / group / "fixture-0.1.0-py3-none-any.whl"

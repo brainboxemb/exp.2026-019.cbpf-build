@@ -42,8 +42,9 @@ def test_store_and_publish_are_independent_commands(mock_ci):
     assert record["run_id"] == 42 and record["head_sha"] == rev
     assert record["build_evidence"] == record["output_evidence"] == "verified"
     assert record["build"]["tests"]["passed"] == 1
+    assert record["build"]["test_suites"] == {"ci-unit": record["build"]["tests"]}
     assert "example" in mock_ci.git(
-        mock_ci.remote, "show", "build/dev:output/ci-pytest/tests/result.xml"
+        mock_ci.remote, "show", "build/dev:output/ci-pytest/tests/ci-unit.xml"
     )
     assert [
         line for line in mock_ci.refs().splitlines() if not line.startswith("build/dev ")
