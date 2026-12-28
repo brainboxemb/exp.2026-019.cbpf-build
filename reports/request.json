@@ -1,0 +1,9 @@
+{
+  "repository": "brainboxemb/exp.2026-019.cbpf-build",
+  "run_id": 52290972100,
+  "attempt": 1,
+  "controller_sha": "6601e57d83b33d6c2d6c8c90e78dfd460022e5d8",
+  "head_sha": "5d84d33cce1408508dbe8f4d3a8c7ca7743a4082",
+  "head_branch": "cr-131-functional-verification",
+  "requested_pr": 165
+}
