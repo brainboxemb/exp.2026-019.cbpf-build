@@ -20,4 +20,5 @@ requirements: [summary-01, summary-06, sys02-06, sys05-04, sys05-21]
 ## Report
 
 - Baseline DEV `e8c029e8`: [CR-136 full run 52301985194](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52301985194), 688 passed. CR-137 documentation candidate [run 52302745424](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52302745424) passed context.
-- Verification pending.
+- [Run 52303425732](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52303425732): 685 pytest cases and four Behave scenarios passed; context and lint rules passed. Applied the one reported Ruff formatting correction.
+- Final candidate verification pending.

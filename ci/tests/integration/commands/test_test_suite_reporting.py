@@ -88,6 +88,6 @@ def test_unreadable_native_report_survives_job_and_recovery(mock_ci):
     assert record["build_evidence"] == record["output_evidence"] == "verified"
     assert record["build"]["tests"] is None
     assert record["build"]["test_suites"] == evidence["test_suites"]
-    assert mock_ci.git(
-        mock_ci.remote, "show", "build/dev:output/ci-pytest/tests/ci-unit.xml"
-    ) == raw
+    assert (
+        mock_ci.git(mock_ci.remote, "show", "build/dev:output/ci-pytest/tests/ci-unit.xml") == raw
+    )
