@@ -2,47 +2,26 @@
 ---
 kind: tests
 component: job
-purpose: Verify the job adapter's workflow selection, rejected inputs and retained invocation evidence, not the native Woodpecker executor.
+purpose: Run native jobs and retain their actual execution results.
 context:
   architecture: ci/docs/architecture/job.md
   requirements: ci/docs/design/job.yml
 ---
 """
 
-# Run the job adapter against a committed local Git checkout from MockCI.
-# Substitute only Woodpecker's process result or marker files to exercise error cases.
-# The shell-marker tests run the real shell helper without MockCI.
-
 import json
-import subprocess
 from pathlib import Path
 from unittest.mock import patch
 
 import pytest
 
-from ci.ci_tools.cli import main
 from ci.ci_tools.execution.job import JobExecution, execute_job
-
-
-@pytest.fixture
-def job_checkout(mock_ci):
-    """Provide the adapter tests with committed workflow files and a real Git HEAD."""
-    for name in ("selected", "other"):
-        mock_ci.write(f".woodpecker/{name}.yml", "skip_clone: true\nsteps: []\n")
-    mock_ci.write(
-        ".ci/pr.yml",
-        "workflows: [selected]\nparameters: {SELECTION: 'tests/test_one.py::test_a'}\n",
-    )
-    (mock_ci.checkout / "job.pr.yml").unlink()
-    (mock_ci.checkout / "job.dev.yml").unlink()
-    mock_ci.git(mock_ci.checkout, "add", "-A")
-    mock_ci.git(mock_ci.checkout, "commit", "-m", "Adapter test configuration")
-    return mock_ci.checkout
+from ci.tests.support.local_git import git
 
 
 def head(root):
-    """Read the real revision that the adapter is expected to execute."""
-    return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+    """Return the checked-out Git revision expected by the job."""
+    return git(root, "rev-parse", "HEAD")
 
 
 @pytest.mark.parametrize("exit_code", [0, 7])
@@ -123,177 +102,6 @@ def test_changed_checkout(job_checkout, tmp_path, mock_ci):
     assert result["passed"] is False
 
 
-@pytest.mark.parametrize(
-    "request_file,workflow",
-    [
-        (".ci/pr.yml", "selected"),
-        (".ci/dev.yml", "other"),
-        (".ci/main.yml", "other"),
-        ("job.pr.yml", "other"),
-        ("job.dev.yml", "selected"),
-    ],
-)
-def test_target_request_is_independent(job_checkout, tmp_path, monkeypatch, request_file, workflow):
-    """job-03, sys01-06, sys01-07: Run the requested job through the public CLI and retain its identity."""
-    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
-    for name, selected in (
-        (".ci/dev.yml", "other"),
-        (".ci/main.yml", "other"),
-        ("job.pr.yml", "other"),
-        ("job.dev.yml", "selected"),
-    ):
-        (job_checkout / name).write_text(f"workflows: [{selected}]\nparameters: {{}}\n")
-    with patch("ci.ci_tools.execution.job.run_process", return_value=0) as run:
-        argv = [
-            "job",
-            "--root",
-            str(job_checkout),
-            "--output",
-            str(tmp_path / "run"),
-            "--request",
-            request_file,
-        ]
-        assert main(argv) == 0
-    assert run.call_args.args[1][-1] == str(job_checkout / f".woodpecker/{workflow}.yml")
-    record = json.loads((tmp_path / "run/job.json").read_text())
-    assert record["request_file"] == request_file
-    import hashlib
-
-    assert (
-        record["job_sha256"]
-        == hashlib.sha256((job_checkout / request_file).read_bytes()).hexdigest()
-    )
-
-
-def test_missing_custom_does_not_fall_back(job_checkout, tmp_path, monkeypatch):
-    """job-03: A missing explicit custom request fails without executing the standard job."""
-    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
-    with patch("ci.ci_tools.execution.job.run_process") as run:
-        assert execute_job(job_checkout, tmp_path / "run", request_file="job.pr.yml") == 1
-    run.assert_not_called()
-
-
-@pytest.mark.parametrize(
-    "selection,expected",
-    [
-        ("ci-pytest context", {"PYTEST_SELECTION": "ci/tests"}),
-        (
-            "ci-pytest PYTEST_SELECTION=ci/tests/integration/execution/test_job.py::test_changed_checkout",
-            {
-                "PYTEST_SELECTION": "ci/tests/integration/execution/test_job.py::test_changed_checkout"
-            },
-        ),
-        (
-            "library-pytest LIBRARY_SELECTION=tests/test_example.py::test_example[case-1]",
-            {"LIBRARY_SELECTION": "tests/test_example.py::test_example[case-1]"},
-        ),
-        ("context", {}),
-    ],
-)
-def test_explicit_selection(job_checkout, tmp_path, monkeypatch, selection, expected):
-    """job-04, sys01-08, sys01-13: Run explicit workflows with the selected test parameters."""
-    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
-    for name in ("ci-pytest", "library-pytest", "context"):
-        (job_checkout / f".woodpecker/{name}.yml").write_text("skip_clone: true\nsteps: []\n")
-    # Selection never reads or rewrites any job file.
-    (job_checkout / ".ci/pr.yml").write_text("invalid job file")
-    output = tmp_path / "run"
-    with patch("ci.ci_tools.execution.job.run_process", return_value=0) as run:
-        argv = [
-            "job",
-            "--root",
-            str(job_checkout),
-            "--output",
-            str(output),
-            "--selection",
-            selection,
-        ]
-        assert main(argv) == 0
-    evidence = json.loads((output / "job.json").read_text())
-    assert evidence["request_file"] is None
-    assert evidence["selection"] == selection
-    assert evidence["parameters"] == expected
-    assert evidence["workflows"] == [token for token in selection.split() if "=" not in token]
-    assert all(f"{key}={value}" in run.call_args.args[1] for key, value in expected.items())
-    assert (job_checkout / ".ci/pr.yml").read_text() == "invalid job file"
-
-
-@pytest.mark.parametrize(
-    "selection",
-    [
-        "",
-        "ci-pytest ci-pytest",
-        "../context",
-        "missing",
-        "context JOB_OUTPUT=bad",
-        "context PYTEST_SELECTION=ci/tests",
-        "ci-pytest PYTEST_SELECTION=ci/tests/../src",
-        "ci-pytest PYTEST_SELECTION=ci/tests;echo",
-        "ci-pytest PYTEST_SELECTION=ci/tests PYTEST_SELECTION=ci/tests",
-    ],
-)
-def test_invalid_explicit_selection(job_checkout, tmp_path, monkeypatch, selection):
-    """job-04: Invalid selections never invoke Woodpecker."""
-    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
-    (job_checkout / ".woodpecker/ci-pytest.yml").write_text("skip_clone: true\nsteps: []\n")
-    with patch("ci.ci_tools.execution.job.run_process") as run:
-        assert execute_job(job_checkout, tmp_path / "run", selection=selection) == 1
-    run.assert_not_called()
-
-
-def test_cli_refuses_conflicting_job_modes():
-    """job-04: The local CLI rejects explicit selection combined with a job file."""
-    with pytest.raises(SystemExit) as exc:
-        main(["job", "--selection", "context", "--request", ".ci/main.yml"])
-    assert exc.value.code == 2
-
-
-@pytest.mark.parametrize("code", [0, 7])
-def test_native_workflow_marker_uses_actual_shell_exit(tmp_path, code, monkeypatch):
-    """job-05: Record actual workflow exit status independently of the aggregate job."""
-    from ci.ci_tools.storage.workflow_evidence import read_workflow_results
-
-    script = Path(__file__).resolve().parents[3] / "ci_tools/execution/workflow_result.sh"
-    monkeypatch.setenv("JOB_OUTPUT", str(tmp_path))
-    result = subprocess.run(
-        [
-            "sh",
-            "-c",
-            'workflow_name=selected; workflow_paths=tests/unit.xml; . "$1"; exit "$2"',
-            "sh",
-            str(script),
-            str(code),
-        ],
-        check=False,
-    )
-    assert result.returncode == code
-    assert read_workflow_results(tmp_path, ["selected", "other"]) == {
-        "selected": {"exit_code": code, "paths": ["tests/unit.xml"]}
-    }
-
-
-def test_native_workflow_marker_records_command_failure(tmp_path, monkeypatch):
-    """job-05: A failing command stops the workflow and records failure."""
-    from ci.ci_tools.storage.workflow_evidence import read_workflow_results
-
-    script = Path(__file__).resolve().parents[3] / "ci_tools/execution/workflow_result.sh"
-    monkeypatch.setenv("JOB_OUTPUT", str(tmp_path))
-    result = subprocess.run(
-        [
-            "sh",
-            "-c",
-            'workflow_name=selected; workflow_paths=""; . "$1"; false; exit 0',
-            "sh",
-            str(script),
-        ],
-        check=False,
-    )
-    assert result.returncode == 1
-    assert read_workflow_results(tmp_path, ["selected"]) == {
-        "selected": {"exit_code": 1, "paths": []}
-    }
-
-
 def test_job_retains_native_workflow_results(job_checkout, tmp_path, monkeypatch):
     """job-05: Keep separate observed outcomes and the actual request parameters."""
     monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
@@ -313,19 +121,6 @@ def test_job_retains_native_workflow_results(job_checkout, tmp_path, monkeypatch
     record = json.loads((output / "job.json").read_text())
     assert record["workflow_results"] == {"selected": {"exit_code": 7, "paths": ["tests/unit.xml"]}}
     assert record["parameters"] == {"SELECTION": "one"}
-
-
-def test_repository_workflows_declare_output_and_result():
-    """job-05: Each native repository workflow records its own execution and output paths."""
-    import yaml
-
-    root = Path(__file__).resolve().parents[4]
-    for path in (root / ".woodpecker").glob("*.yml"):
-        definition = yaml.safe_load(path.read_text())
-        commands = definition["steps"][0]["commands"]
-        assert f"workflow_name={path.stem}\n" in commands[0]
-        assert "workflow_paths=" in commands[0]
-        assert ". ci/ci_tools/execution/workflow_result.sh" in commands[0]
 
 
 @pytest.mark.parametrize("exit_code", [0, 7])

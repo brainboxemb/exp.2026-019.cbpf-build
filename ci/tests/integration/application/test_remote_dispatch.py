@@ -2,232 +2,180 @@
 ---
 kind: tests
 component: remote
-purpose: Verify application and dispatch behavior using simulated GitHub responses.
+purpose: Verify direct application dispatch and authenticated request handling at the external CLI boundary.
+tests: [ci/ci_tools/application/application.py, ci/ci_tools/application/dispatch.py, ci/ci_tools/commands/dispatcher.py]
 context:
   architecture: ci/docs/architecture/execution.md
 ---
 """
 
-# Exercise the real application and dispatch components directly. The public CLI
-# scenarios are under integration/commands; these cases check component-level inputs
-# and error boundaries with GitHub I/O simulated.
+# Run the real application and dispatch components. MockCI simulates only
+# external GitHub calls; local Git commits and command reports are real.
 
 import base64
 import json
-from unittest.mock import patch
 
 import pytest
 
 from ci.ci_tools.application import CIApplication
-from ci.ci_tools.commands.dispatcher import CommandHandler
 from ci.ci_tools.commands.request import parse
 from ci.ci_tools.reporting.recorder import RunRecorder
-from ci.tests.support.commands import REPO, REV, event
 
 
-def test_main_job_dispatches_exact_revision(tmp_path):
+def execute(mock_ci, command):
+    """Call the application directly, without adding owner-comment metadata."""
+    return CIApplication().execute_remote(
+        mock_ci.repository, RunRecorder(mock_ci.root / "run"), parse(command)
+    )
+
+
+def current_ref(mock_ci, branch):
+    """Register the current SHA of a real local remote branch."""
+    rev = mock_ci.git(mock_ci.remote, "rev-parse", f"refs/heads/{branch}")
+    mock_ci.expect_gh(
+        "api",
+        f"repos/{mock_ci.repository}/git/ref/heads/{branch}",
+        response={"object": {"sha": rev}},
+    )
+    return rev
+
+
+def open_pr(mock_ci, branch="feature/example"):
+    """Register an open PR whose head refers to a real local commit."""
+    repo = mock_ci.repository
+    rev = mock_ci.revision
+    mock_ci.git(mock_ci.checkout, "push", str(mock_ci.remote), f"{rev}:refs/heads/{branch}")
+    rev = mock_ci.advance_branch(branch)
+    mock_ci.git(mock_ci.checkout, "switch", "dev")
+    mock_ci.expect_gh(
+        "api",
+        f"repos/{repo}/pulls/1",
+        response={
+            "number": 1,
+            "state": "open",
+            "head": {"ref": branch, "sha": rev, "repo": {"full_name": repo}},
+            "base": {"ref": "dev", "repo": {"full_name": repo}},
+        },
+    )
+    return rev
+
+
+def dispatches(mock_ci):
+    """Return all external workflow requests, in the order received."""
+    return [call for call in mock_ci.gh_calls if call[:2] == ("workflow", "run")]
+
+
+def test_main_job_dispatches_exact_revision(mock_ci):
     """sys01-01: Dispatch MAIN verification at the specified source revision."""
-    with (
-        patch("ci.ci_tools.application.application.gh_json", return_value={"object": {"sha": REV}}),
-        patch("ci.ci_tools.application.dispatch.subprocess.run") as run,
-    ):
-        result = CIApplication().execute_remote(
-            REPO, RunRecorder(tmp_path / "run"), parse(f"/ci job main {REV}")
-        )
+    rev = current_ref(mock_ci, "main")
+    expected = mock_ci.expect_dispatch(
+        "ci.yml", "main", {"target": "main", "expected_revision": rev}
+    )
+    result = execute(mock_ci, f"/ci job main {rev}")
     assert result["state"] == "requested"
-    assert run.call_args.args[0] == [
-        "gh",
-        "workflow",
-        "run",
-        "ci.yml",
-        "--repo",
-        REPO,
-        "--ref",
-        "main",
-        "-f",
-        "target=main",
-        "-f",
-        "expected_revision=" + REV,
-    ]
+    assert dispatches(mock_ci) == [expected]
 
 
-def test_pr_job_dispatches_only_requested_revision(tmp_path):
+def test_pr_job_dispatches_only_requested_revision(mock_ci):
     """sys04-02, commands-06, sys04-01: Resolve a same-repository PR and dispatch the exact requested head."""
-    pr = {
-        "number": 1,
-        "state": "open",
-        "head": {"ref": "feature/example", "sha": REV, "repo": {"full_name": REPO}},
-        "base": {"ref": "dev", "repo": {"full_name": REPO}},
-    }
-    with (
-        patch("ci.ci_tools.application.application.gh_json", return_value=pr),
-        patch("ci.ci_tools.application.dispatch.subprocess.run") as run,
-    ):
-        result = CIApplication().execute_remote(
-            REPO, RunRecorder(tmp_path / "run"), parse(f"/ci job pr 1 {REV}")
-        )
-    assert result["state"] == "requested"
-    assert run.call_args.args[0] == [
-        "gh",
-        "workflow",
-        "run",
+    rev = open_pr(mock_ci)
+    expected = mock_ci.expect_dispatch(
         "ci.yml",
-        "--repo",
-        REPO,
-        "--ref",
         "commands",
-        "-f",
-        "target=job",
-        "-f",
-        "expected_revision=" + REV,
-        "-f",
-        "source_branch=feature/example",
-        "-f",
-        "pr=1",
-    ]
+        {
+            "target": "job",
+            "expected_revision": rev,
+            "source_branch": "feature/example",
+            "pr": "1",
+        },
+    )
+    result = execute(mock_ci, f"/ci job pr 1 {rev}")
+    assert result["state"] == "requested"
+    assert dispatches(mock_ci) == [expected]
 
 
-def test_stale_dev_job_never_dispatches(tmp_path):
+def test_stale_dev_job_never_dispatches(mock_ci):
     """sys04-03: Refuse a changed integrated revision."""
-    with (
-        patch(
-            "ci.ci_tools.application.application.gh_json",
-            return_value={"object": {"sha": "b" * 40}},
-        ),
-        patch("ci.ci_tools.application.dispatch.subprocess.run") as run,
-        pytest.raises(ValueError, match="revision changed"),
-    ):
-        CIApplication().execute_remote(
-            REPO, RunRecorder(tmp_path / "run"), parse(f"/ci job dev {REV}")
-        )
-    run.assert_not_called()
+    old = mock_ci.revision
+    assert mock_ci.advance_branch("dev") != old
+    current_ref(mock_ci, "dev")
+    with pytest.raises(ValueError, match="revision changed"):
+        execute(mock_ci, f"/ci job dev {old}")
+    assert not dispatches(mock_ci)
 
 
 @pytest.mark.parametrize(
     "command,branch,pr",
     [
-        (f"/ci job pr 1 {REV} custom", "feature/example", 1),
-        (f"/ci job dev {REV} custom", "dev", None),
+        ("/ci job pr 1 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa custom", "feature/example", 1),
+        ("/ci job dev aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa custom", "dev", None),
     ],
 )
-def test_custom_dispatch_is_explicit(tmp_path, command, branch, pr):
+def test_custom_dispatch_is_explicit(mock_ci, command, branch, pr):
     """commands-05: Custom dispatch is explicit and bound to the exact target."""
-    response = (
-        {"object": {"sha": REV}}
-        if pr is None
-        else {
-            "number": pr,
-            "state": "open",
-            "head": {"ref": branch, "sha": REV, "repo": {"full_name": REPO}},
-            "base": {"ref": "dev", "repo": {"full_name": REPO}},
-        }
-    )
-    with (
-        patch("ci.ci_tools.application.application.gh_json", return_value=response),
-        patch("ci.ci_tools.application.dispatch.subprocess.run") as run,
-    ):
-        result = CIApplication().execute_remote(REPO, RunRecorder(tmp_path / "run"), parse(command))
-    assert result["mode"] == "custom"
-    assert run.call_args.args[0] == [
-        "gh",
-        "workflow",
-        "run",
+    rev = open_pr(mock_ci, branch) if pr else current_ref(mock_ci, branch)
+    expected = mock_ci.expect_dispatch(
         "ci.yml",
-        "--repo",
-        REPO,
-        "--ref",
         "commands",
-        "-f",
-        "target=custom",
-        "-f",
-        "expected_revision=" + REV,
-        "-f",
-        f"source_branch={branch}",
-        "-f",
-        f"pr={pr or ''}",
-    ]
+        {
+            "target": "custom",
+            "expected_revision": rev,
+            "source_branch": branch,
+            "pr": str(pr or ""),
+        },
+    )
+    result = execute(mock_ci, command.replace("a" * 40, rev))
+    assert result["mode"] == "custom"
+    assert dispatches(mock_ci) == [expected]
 
 
-def test_pages_dispatch_is_independent(tmp_path):
+def test_pages_dispatch_is_independent(mock_ci):
     """commands-06: Dispatch exact Pages evidence without requesting a build."""
-    with patch("ci.ci_tools.application.dispatch.subprocess.run") as run:
-        result = CIApplication().execute_remote(
-            REPO, RunRecorder(tmp_path / "run"), parse("/ci publish 42 1")
-        )
+    expected = mock_ci.expect_dispatch(
+        "publication.yml", "main", {"operation": "publish", "run": "42", "attempt": "1"}
+    )
+    result = execute(mock_ci, "/ci publish 42 1")
     assert result == {"run_id": 42, "attempt": 1, "state": "requested"}
-    assert run.call_args.args[0] == [
-        "gh",
-        "workflow",
-        "run",
-        "publication.yml",
-        "--repo",
-        REPO,
-        "--ref",
-        "main",
-        "-f",
-        "operation=publish",
-        "-f",
-        "run=42",
-        "-f",
-        "attempt=1",
-    ]
+    assert dispatches(mock_ci) == [expected]
     for command in ("/ci publish 0 1", "/ci publish 42 0", "/ci publish 42 1 extra"):
         with pytest.raises(ValueError):
             parse(command)
 
 
 @pytest.mark.parametrize("target,pr", [("dev", None), ("feature/example", 1)])
-def test_explicit_workflow_dispatch(tmp_path, target, pr):
+def test_explicit_workflow_dispatch(mock_ci, target, pr):
     """commands-07: Forward only the explicit workflow names and test selector."""
+    rev = open_pr(mock_ci, target) if pr else current_ref(mock_ci, target)
     selection = "ci-pytest context PYTEST_SELECTION=ci/tests/integration/execution"
-    command = f"/ci job dev {REV} {selection}" if pr is None else f"/ci job pr 1 {REV} {selection}"
-    response = (
-        {"object": {"sha": REV}}
-        if pr is None
-        else {
-            "number": pr,
-            "state": "open",
-            "head": {"ref": target, "sha": REV, "repo": {"full_name": REPO}},
-            "base": {"ref": "dev", "repo": {"full_name": REPO}},
-        }
+    command = f"/ci job pr 1 {rev} {selection}" if pr else f"/ci job dev {rev} {selection}"
+    expected = mock_ci.expect_dispatch(
+        "ci.yml",
+        "commands",
+        {
+            "target": "selection",
+            "expected_revision": rev,
+            "source_branch": target,
+            "pr": str(pr or ""),
+            "selection": selection,
+        },
     )
-    with (
-        patch("ci.ci_tools.application.application.gh_json", return_value=response),
-        patch("ci.ci_tools.application.dispatch.subprocess.run") as run,
-    ):
-        result = CIApplication().execute_remote(REPO, RunRecorder(tmp_path / "run"), parse(command))
+    result = execute(mock_ci, command)
     assert result["mode"] == "selection"
     assert result["selection"] == selection
-    assert run.call_args.args[0] == [
-        "gh",
-        "workflow",
-        "run",
-        "ci.yml",
-        "--repo",
-        REPO,
-        "--ref",
-        "commands",
-        "-f",
-        "target=selection",
-        "-f",
-        "expected_revision=" + REV,
-        "-f",
-        f"source_branch={target}",
-        "-f",
-        f"pr={pr or ''}",
-        "-f",
-        "selection=" + selection,
-    ]
+    assert dispatches(mock_ci) == [expected]
 
 
 @pytest.mark.parametrize("check", [False, True])
 @pytest.mark.parametrize("verified", [False, True])
-def test_short_merge_requires_current_verified_head(tmp_path, check, verified):
+def test_short_merge_requires_current_verified_head(mock_ci, check, verified):
     """sys03-02, merge-01: Remote requests exercise the shared merge eligibility operation."""
+    repo, base = mock_ci.repository, mock_ci.revision
+    rev = open_pr(mock_ci)
+    before = mock_ci.refs()
     pr = {
         "number": 1,
         "state": "OPEN",
-        "headRefOid": REV,
+        "headRefOid": rev,
         "headRefName": "feature/example",
         "baseRefName": "dev",
         "isCrossRepository": False,
@@ -235,85 +183,122 @@ def test_short_merge_requires_current_verified_head(tmp_path, check, verified):
         "mergeable": "MERGEABLE",
         "statusCheckRollup": [],
     }
+    mock_ci.expect_gh(
+        "pr",
+        "view",
+        "1",
+        "--repo",
+        repo,
+        "--json",
+        "number,headRefName,baseRefName,headRefOid,isCrossRepository,state,isDraft,mergeable,statusCheckRollup",
+        response=pr,
+    )
     record = {
-        "repository": REPO,
+        "repository": repo,
         "target": "build/pr-1",
         "requested_pr": 1,
-        "head_sha": REV if verified else "b" * 40,
+        "head_sha": rev if verified else base,
         "conclusion": "success",
         "build_evidence": "verified",
         "output_evidence": "verified",
-        "build": {"revision": REV, "exit_code": 0},
+        "build": {"revision": rev, "exit_code": 0},
     }
-    response = {"content": base64.b64encode(json.dumps(record).encode()).decode()}
-    recorder = RunRecorder(tmp_path / "run")
+    mock_ci.expect_gh(
+        "api",
+        f"repos/{repo}/contents/record.json?ref=build%2Fpr-1",
+        response={"content": base64.b64encode(json.dumps(record).encode()).decode()},
+    )
+
+    def merge():
+        work = mock_ci.checkout
+        mock_ci.git(work, "merge", "--squash", rev)
+        mock_ci.git(work, "commit", "-m", "Squash PR 1")
+        merged = mock_ci.git(work, "rev-parse", "HEAD")
+        mock_ci.git(work, "push", str(mock_ci.remote), "HEAD:refs/heads/dev")
+        return {"merged": True, "sha": merged}
+
+    if verified and not check:
+        mock_ci.expect_gh(
+            "api",
+            "--method",
+            "PUT",
+            f"repos/{repo}/pulls/1/merge",
+            "-f",
+            f"sha={rev}",
+            "-f",
+            "merge_method=squash",
+            response=merge,
+        )
     command = "/ci merge 1 check" if check else "/ci merge 1"
-    with patch(
-        "ci.ci_tools.repository.merge.operation.gh_json",
-        side_effect=[pr, response, {"merged": True, "sha": "b" * 40}],
-    ) as gh:
-        if verified:
-            result = CIApplication().execute_remote(REPO, recorder, parse(command))
-            assert result["head_sha"] == REV
-            assert ("merge_sha" in result) is not check
-        else:
-            with pytest.raises(ValueError, match="no successful verified build"):
-                CIApplication().execute_remote(REPO, recorder, parse(command))
-    writes = [call for call in gh.call_args_list if "PUT" in call.args]
+    if verified:
+        result = execute(mock_ci, command)
+        assert result["head_sha"] == rev
+        assert ("merge_sha" in result) is not check
+    else:
+        with pytest.raises(ValueError, match="no successful verified build"):
+            execute(mock_ci, command)
+    writes = [call for call in mock_ci.gh_calls if "PUT" in call]
     assert len(writes) == int(verified and not check)
     if writes:
-        assert f"sha={REV}" in writes[0].args
+        assert f"sha={rev}" in writes[0]
+        merged = mock_ci.git(mock_ci.remote, "rev-parse", "refs/heads/dev")
+        assert result["merge_sha"] == merged
+        assert mock_ci.git(mock_ci.remote, "rev-parse", f"{merged}^") == base
+        assert mock_ci.git(mock_ci.remote, "rev-parse", f"{merged}^{{tree}}") == mock_ci.git(
+            mock_ci.remote, "rev-parse", f"{rev}^{{tree}}"
+        )
+    else:
+        assert mock_ci.refs() == before
 
 
-def test_authenticated_comment_forwards_original_origin(tmp_path):
+def test_authenticated_comment_forwards_original_origin(mock_ci):
     """sys05-16, sys05-18, commands-09: Pass the verified owner, app, comment and reason as data."""
     command = '/ci job dev ci-pytest context --reason "Verify | $(not shell)"'
-    payload = event(command)
-    payload["comment"].update(
-        html_url=f"https://github.com/{REPO}/issues/1#issuecomment-42",
-        performed_via_github_app={"name": "ChatGPT Codex Connector"},
+    rev = current_ref(mock_ci, "dev")
+    origin = mock_ci.origin(
+        command, reason="Verify | $(not shell)", application="ChatGPT Codex Connector"
     )
-    with (
-        patch("ci.ci_tools.application.application.gh_json", return_value={"object": {"sha": REV}}),
-        patch("ci.ci_tools.application.dispatch.subprocess.run") as run,
-    ):
-        result = CommandHandler(payload, "issue_comment", "1", RunRecorder(tmp_path / "run")).run()
+    expected = mock_ci.expect_dispatch(
+        "ci.yml",
+        "commands",
+        {
+            "target": "selection",
+            "expected_revision": rev,
+            "source_branch": "dev",
+            "pr": "",
+            "selection": "ci-pytest context",
+            "build_origin": json.dumps(origin, separators=(",", ":")),
+        },
+    )
+    result = mock_ci.submit(command, application="ChatGPT Codex Connector")
     assert result["status"] == "success"
     assert result["result"]["origin_forwarded"] is True
-    args = run.call_args.args[0]
+    assert dispatches(mock_ci) == [expected]
+    args = expected
     assert args[args.index("selection=ci-pytest context") + 1] == "-f"
-    origin = json.loads(args[-1].removeprefix("build_origin="))
-    assert origin == result["build_origin"]
-    assert origin == {
-        "trigger": "issue_comment",
-        "requested_by": "owner",
-        "application": "ChatGPT Codex Connector",
-        "command": command,
-        "reason": "Verify | $(not shell)",
-        "source": f"https://github.com/{REPO}/issues/1#issuecomment-42",
-    }
+    assert json.loads(args[-1].removeprefix("build_origin=")) == result["build_origin"] == origin
 
 
 @pytest.mark.parametrize("supported", [True, False])
-def test_main_origin_respects_independent_controller(tmp_path, supported):
+def test_main_origin_respects_independent_controller(mock_ci, supported):
     """commands-09: Forward origin only when the independently promoted MAIN supports it."""
     content = "\n      build_origin:\n" if supported else "\n      target:\n"
     command = '/ci job main --reason "Verify MAIN"'
-    with (
-        patch(
-            "ci.ci_tools.application.application.gh_json",
-            return_value={"object": {"sha": REV}},
-        ),
-        patch(
-            "ci.ci_tools.application.dispatch.gh_json",
-            return_value={"content": base64.b64encode(content.encode()).decode()},
-        ),
-        patch("ci.ci_tools.application.dispatch.subprocess.run") as run,
-    ):
-        result = CommandHandler(
-            event(command), "issue_comment", "1", RunRecorder(tmp_path / "run")
-        ).run()
+    rev = current_ref(mock_ci, "main")
+    mock_ci.expect_gh(
+        "api",
+        f"repos/{mock_ci.repository}/contents/.github/workflows/ci.yml?ref={rev}",
+        response={"content": base64.b64encode(content.encode()).decode()},
+    )
+    inputs = {"target": "main", "expected_revision": rev}
+    if supported:
+        inputs["build_origin"] = json.dumps(
+            mock_ci.origin(command, reason="Verify MAIN"), separators=(",", ":")
+        )
+    expected = mock_ci.expect_dispatch("ci.yml", "main", inputs)
+    result = mock_ci.submit(command)
     assert result["status"] == "success"
     assert result["result"]["origin_forwarded"] is supported
-    assert any(arg.startswith("build_origin=") for arg in run.call_args.args[0]) is supported
+    assert dispatches(mock_ci) == [expected]
+    assert any(arg.startswith("build_origin=") for arg in expected) is supported
     assert result["build_origin"]["reason"] == "Verify MAIN"
