@@ -1,0 +1,173 @@
+{
+  "schema_version": 2,
+  "producer": {
+    "schema_version": 1,
+    "engine": "woodpecker",
+    "repository": "brainboxemb/exp.2026-019.cbpf-build",
+    "event": "workflow_dispatch",
+    "ref": "refs/heads/cr-134-test-index-consistency",
+    "run_id": "52296143384",
+    "run_attempt": "1",
+    "pr": 168,
+    "request_file": null,
+    "revision": "b5d3279c8c100c27c792b7fa7ef86ce5b4bb9438",
+    "workflows": [
+      "ci-lint",
+      "ci-pytest",
+      "ci-behave",
+      "context"
+    ],
+    "parameters": {
+      "PYTEST_SELECTION": "ci/tests",
+      "BEHAVE_SELECTION": "ci/features"
+    },
+    "exit_code": 0,
+    "duration_s": 35.582008415000004,
+    "passed": true,
+    "build_trigger": {
+      "trigger": "issue_comment",
+      "requested_by": "brainboxemb",
+      "application": "ChatGPT Codex Connector",
+      "command": "/ci job pr 168 b5d3279c8c100c27c792b7fa7ef86ce5b4bb9438 ci-lint ci-pytest ci-behave context --reason \"Verify native collection, authored requirement links and direct module navigation\"",
+      "reason": "Verify native collection, authored requirement links and direct module navigation",
+      "source": "https://github.com/brainboxemb/exp.2026-019.cbpf-build/issues/63#issuecomment-8150400685",
+      "target": "PR #168",
+      "workflow_actor": "github-actions[bot]",
+      "retry_actor": null,
+      "run_id": "52296143384",
+      "attempt": "1"
+    },
+    "source_state": "clean",
+    "selection": "ci-lint ci-pytest ci-behave context",
+    "job_sha256": "0449cd5b6bf1a7abea0dedd4b838900dd76d23c3b0c85e590a325889cab3d11a",
+    "total_s": 35.59751035800001,
+    "workflow_results": {
+      "ci-behave": {
+        "exit_code": 0,
+        "paths": [
+          "tests/behave"
+        ]
+      },
+      "ci-lint": {
+        "exit_code": 0,
+        "paths": []
+      },
+      "ci-pytest": {
+        "exit_code": 0,
+        "paths": [
+          "tests/ci-unit.xml"
+        ]
+      },
+      "context": {
+        "exit_code": 0,
+        "paths": [
+          "context"
+        ]
+      }
+    },
+    "test_counts": {
+      "passed": 677,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "test_suites": {
+      "ci-unit": {
+        "passed": 451,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "ci-integration": {
+        "passed": 222,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "ci-behave": {
+        "passed": 4,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    }
+  },
+  "passed": true,
+  "files": {
+    "job.json": {
+      "size": 2287,
+      "sha256": "3ae512897ff561f1ea68a3f980617cba357ab9670b1df9da5298ea6ad86bea7d"
+    },
+    "tests/behave/TESTS-jobs.xml": {
+      "size": 4100,
+      "sha256": "3506142919a6a3c7a5b72f6ffad4295ca076319bf726fae841df3b9234d182bd"
+    },
+    "tests/ci-unit.xml": {
+      "size": 184324,
+      "sha256": "ce1a96c42906566e33733435ad5abcfe169f38534fd1004bc455db7b0ed5772d"
+    },
+    "reports/summary.md": {
+      "size": 1292,
+      "sha256": "c35d9adadcfdfca056ac06ea3f3a0a449a6693197b311cbb649c0ab604f8427a"
+    },
+    "reports/workflows/ci-behave.txt": {
+      "size": 28,
+      "sha256": "6f11f0c97a3a69bed52dd1770912f450fc1408fea90bd117bd1f3aa0833e0cda"
+    },
+    "reports/workflows/ci-lint.txt": {
+      "size": 16,
+      "sha256": "3e21fea031042248f5a89b3b962c622a229552f3c0ab0c0220d217b578a939c4"
+    },
+    "reports/workflows/ci-pytest.txt": {
+      "size": 33,
+      "sha256": "7eb150f4ef9c18f9e35eb433296024682fdd5415e222e61269355db4d114a308"
+    },
+    "reports/workflows/context.txt": {
+      "size": 23,
+      "sha256": "f10675924879471c735ddf07b52b1ed8847782c952283271b1789106361d6caf"
+    },
+    "logs/events.jsonl": {
+      "size": 1857,
+      "sha256": "dee3b7d6e06212fcfdaefb244bde81624da8558409e357a8cacef7723e65771e"
+    },
+    "logs/woodpecker.log": {
+      "size": 13258,
+      "sha256": "0f90b42d1995c19eeb909632d0603687a3eda5bdd46e8f1cffb7ee9fba40707f"
+    }
+  },
+  "inventory_duration_s": 0.00318446299999664,
+  "context_files": {
+    "context/_catalog.yml": {
+      "size": 272,
+      "sha256": "4e39ed5c370ecac10887f15c2989b40eaf22697962de764d500b5ffd135179c0"
+    },
+    "context/_manifest.yml": {
+      "size": 174,
+      "sha256": "6eb7792f7fa17088fc0d8937eadd1d29cca915b562299203e1a4dff0c8f78dcb"
+    },
+    "context/architecture.yml": {
+      "size": 1558,
+      "sha256": "bbee38618fb8bf9ac26be6d39e79721d86e22d0a57ede4feab64c13666efc485"
+    },
+    "context/module_requirements.yml": {
+      "size": 33756,
+      "sha256": "0888665509a7836ade49b43f2254ded38c3462b795617b68e35f1d6f8e877ca6"
+    },
+    "context/modules.yml": {
+      "size": 37475,
+      "sha256": "73d9c52375082bc74d1e31138fd0e3804a07b3be400a4932d78e46e53dec62ea"
+    },
+    "context/requirements.yml": {
+      "size": 33581,
+      "sha256": "44d68fc9297a2ff63611748474a480aa3c48d0621e0de80f35af97337bfacb4b"
+    },
+    "context/tests.yml": {
+      "size": 78317,
+      "sha256": "51aecf521f7e45bbf5a3d4e55667f6d50e2a315b1d6231688556aee40a659a5f"
+    },
+    "context/use-cases.yml": {
+      "size": 6215,
+      "sha256": "49959ee82cd01cba374fef26c85d366b0c6dc349b035f2130738f6a099c06ed4"
+    }
+  }
+}
