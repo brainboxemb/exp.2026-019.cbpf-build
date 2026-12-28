@@ -4,7 +4,7 @@ component: verification
 purpose: Organize hosted integration tests and isolate the two external simulators.
 id: CR-127
 title: Test support organization
-status: in-progress
+status: done
 requirements: [sys02-04, sys02-06]
 ---
 
@@ -22,4 +22,4 @@ requirements: [sys02-04, sys02-06]
 
 - Baseline DEV `db3c49c8`: [run 52131318987](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52131318987), 432 unit, 216 pytest integration and four Behave cases passed.
 - [Run 52132235118](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52132235118): all 648 pytest cases and four Behave scenarios passed; context and lint rules passed. Applied the two reported Ruff formatting changes without changing assertions.
-- Final candidate verification pending.
+- [Final candidate run 52132467926](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52132467926): 432 unit, 216 pytest integration and four Behave cases passed; Ruff and context passed. Candidate `e9246b56` and DEV squash `09da722c` have identical trees. [PR #161](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/161) merged; [DEV context](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52132687158) published.

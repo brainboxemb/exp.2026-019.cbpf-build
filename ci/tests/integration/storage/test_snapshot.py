@@ -19,19 +19,7 @@ import subprocess
 import pytest
 
 from ci.ci_tools.storage.snapshot.git import update_snapshot
-
-
-def git(root, *args):
-    return subprocess.check_output(
-        ["git", *args], cwd=root, stderr=subprocess.PIPE, text=True
-    ).strip()
-
-
-@pytest.fixture
-def remote(tmp_path):
-    path = tmp_path / "remote.git"
-    git(tmp_path, "init", "--bare", str(path))
-    return path
+from ci.tests.support.local_git import git
 
 
 def put(root, path, text):
