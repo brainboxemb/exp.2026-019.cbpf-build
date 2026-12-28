@@ -191,7 +191,7 @@ def split_test_intent(doc: str) -> tuple[tuple[str, ...], str]:
     match = _TEST_ID.match(doc)
     if match is None:
         return (), doc
-    return tuple(sorted(set(match.group(1).split(", ")))), doc[match.end():]
+    return tuple(sorted(set(match.group(1).split(", ")))), doc[match.end() :]
 
 
 def _pytest_cases(record: SourceRecord, tree):
