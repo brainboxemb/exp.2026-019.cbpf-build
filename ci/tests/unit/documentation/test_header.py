@@ -3,6 +3,8 @@
 kind: tests
 component: documentation
 purpose: Test the documentation header parser with valid and invalid input.
+tests:
+  - ci/ci_tools/documentation/header.py
 context:
   architecture: ci/docs/architecture.md
 ---

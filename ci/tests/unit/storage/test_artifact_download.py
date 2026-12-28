@@ -3,6 +3,8 @@
 kind: tests
 component: artifact-download
 purpose: "Check selective download and archive extraction without remote writes."
+tests:
+  - ci/ci_tools/storage/artifact_download.py
 context:
   architecture: ci/docs/architecture/publication.md
 ---

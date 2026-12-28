@@ -3,6 +3,9 @@
 kind: tests
 component: summary
 purpose: "Render actual evidence fixtures without invoking GitHub or build tools."
+tests:
+  - ci/ci_tools/reporting/summary.py
+  - ci/ci_tools/reporting/test_results.py
 context:
   architecture: ci/docs/architecture/execution.md
   requirements: ci/docs/design/summary.yml

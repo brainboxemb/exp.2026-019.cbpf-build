@@ -4,7 +4,7 @@ component: verification
 purpose: Carry authored pytest requirement links into the actual executed case reports.
 id: CR-132
 title: Native pytest requirement links
-status: in-progress
+status: done
 requirements: [sys07-07, context-07]
 ---
 
@@ -22,4 +22,4 @@ requirements: [sys07-07, context-07]
 
 - Baseline DEV `85c8fdf1`, [run 52290972100](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52290972100): 676 cases, 672 pytest, zero verifies properties.
 - [Initial run 52294128419](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52294128419): 673 pytest and four Behave cases passed; native JUnit contains 478 verifies properties. Context and Ruff checks passed; Ruff formatting identified one slice spacing correction. Applied the exact formatting correction.
-- Final candidate verification pending.
+- [Final run 52294405031](https://github.com/brainboxemb/exp.2026-019.cbpf-build/actions/runs/52294405031): 451 unit, 222 integration and four Behave cases (677 total), Ruff and context passed. 478 native pytest cases carry declared requirement IDs (301 unit, 177 integration). [PR #166](https://github.com/brainboxemb/exp.2026-019.cbpf-build/pull/166) merged; verified candidate `fc645fad` and DEV `67193ecb` have identical trees.

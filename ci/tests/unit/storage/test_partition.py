@@ -3,6 +3,8 @@
 kind: tests
 component: partition
 purpose: "Partition every file exactly once, including failed invocation evidence."
+tests:
+  - ci/ci_tools/storage/partition.py
 context:
   architecture: ci/docs/architecture/publication.md
 ---
